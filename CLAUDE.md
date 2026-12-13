@@ -22,7 +22,8 @@ Because the corpus totals ~3.1 million words across 131 files, **never attempt t
 4. Cite the exact source file and section heading in code comments (e.g., `// Ref: Docs/RulesCorpus/02_combat_and_conditions.md §<n> <Section Heading>`) whenever implementing a rule.
 
 ## 4. Unity & C# Engineering Standards
-- **Data-Driven Content:** Do not hardcode monsters, spells, powers, or items inside C# switch statements. Model rules as data structures (`ScriptableObject` definitions or structured JSON/YAML configs) generated from verified corpus entries.
+- **Data-Driven Content:** Do not hardcode monsters, spells, powers, or items inside C# switch statements. Model rules as data structures generated from verified corpus entries.
+- **Content Files:** Rules content (monsters, powers, equipment and other game data) lives as JSON under `Assets/Content/` and is the single source of truth. Each entry cites the corpus file and heading it came from. Unity assets (`ScriptableObject`s, prefabs) hold presentation only (models, portraits, sounds, effects) and refer to rules entries by ID. If Inspector editing of rules data is ever wanted, generate the assets from the JSON with an editor tool; never maintain rules data in two places.
 - **Tactical Grid & Exploration Split:**
   - Exploration state manages party movement, world triggers, and encounter initiation.
   - Combat state freezes world roam, initializes the tactical grid, rolls initiative, and enforces strict turn/action economy from the corpus.
@@ -42,3 +43,4 @@ Because the corpus totals ~3.1 million words across 131 files, **never attempt t
   `& "D:\Program Files\Unity Editor\6000.7.0f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults Logs/editmode-results.xml -logFile Logs/editmode.log`
   (PowerShell; drop the leading `&` in cmd.) Check the results XML for failures.
 - **Scope Discipline:** You may freely create and edit code, tests, configs, and documentation outside `Docs/RulesCorpus/`. Keep commits/changes focused on one system or feature at a time.
+- **Improving These Rules:** This file is not immutable. If a change to these project rules would make the project better, suggest it to the user with the reason. Change this file only after the user agrees.
