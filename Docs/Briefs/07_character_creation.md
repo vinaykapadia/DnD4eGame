@@ -1,6 +1,6 @@
 # Brief 07: Character Creation (1st Level)
 
-Status: **draft, awaiting approval** (2026-12-13).
+Status: **approved with changes** (2026-12-13); see §5. The scope grew to all eight PHB classes and races, so §6 adds the rules for the four added classes and races as they are read.
 
 Goal: heroes come from real builds instead of the hand-made stand-in fighter. A player picks a race, class, ability scores, skills, a feat, powers and gear; the engine computes every number from the corpus rules, and the result fights in the sandbox. Levelling up is a later brief.
 
@@ -75,3 +75,19 @@ The sandbox lets you pick which saved hero (or example hero) fights. A full part
 | D7 | Gear: shop item by item with 100 gp, or pick a ready-made kit? | Both: a suggested kit per class that you can then change item by item. Only combat gear (armor, shields, weapons, implements) for now; adventuring gear later. |
 | D8 | Out of scope for now? | Rituals, cantrips that only matter outside combat (*ghost sound*, *light*, *mage hand*, *prestidigitation*), languages, alignment rules, backgrounds, themes, hybrid and multiclass. Name, alignment and deity are stored as text. |
 | D9 | One hero per fight in this step, with the party next? | Yes, keep them separate: this step ends with your own hero fighting the kobolds; the next step adds a party. |
+
+## 5. Decisions (2026-12-13)
+
+| # | Decision |
+|---|---|
+| D1 | **All eight PHB classes:** cleric, fighter, paladin, ranger, rogue, warlock, warlord, wizard (classic builds), with their PHB 1st-level powers. Other books' classes and powers come in the later content step. |
+| D2 | **All eight PHB races:** dragonborn, dwarf, eladrin, elf, half-elf, halfling, human, tiefling (HOFL reprints where they replace the PHB text). |
+| D3 | **Point buy only** (22 points from 8, 10, 10, 10, 10, 10). No standard arrays, no rolling. |
+| D4 | As suggested: humans choose *heroic effort* or an extra 1st-level at-will power. |
+| D5 | **Feats, middle road:** every heroic feat that a hero buildable with these races and classes could take, whose effect the engine supports. The list grows as classes and races are added. |
+| D6–D9 | As suggested: skills chosen and computed now; a suggested kit per class, editable, combat gear only; rituals, non-combat cantrips, languages, backgrounds, themes, hybrid and multiclass left out; one hero per fight, party next. |
+| Tooling | Powers are imported from the corpus Markdown into JSON by an editor tool, then checked by tests, instead of being typed by hand. |
+
+## 6. Added classes and races (to be filled in as read)
+
+Rules and gaps for paladin, ranger, warlock, warlord and for dragonborn, half-elf, halfling, tiefling are added here before their code is written.
