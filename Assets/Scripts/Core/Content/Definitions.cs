@@ -323,6 +323,8 @@ namespace DnD4e.Core.Content
         AdjacentEnemyShiftsOrEnemyMovesAdjacent,
         /// <summary>A close or an area attack hits or misses the owner.</summary>
         HitOrMissedByCloseOrAreaAttack,
+        /// <summary>An enemy marked by the owner and adjacent to it shifts, or makes an attack that doesn't include the owner (Combat Challenge).</summary>
+        MarkedAdjacentEnemyShiftsOrAttacksOther,
     }
 
     /// <summary>Named requirements a power checks before use.</summary>
@@ -426,5 +428,9 @@ namespace DnD4e.Core.Content
         public List<ImplementDefinition> Implements { get; set; } = new List<ImplementDefinition>();
         public List<PowerDefinition> Powers { get; set; } = new List<PowerDefinition>();
         public List<MonsterDefinition> Monsters { get; set; } = new List<MonsterDefinition>();
+        public List<ClassDefinition> Classes { get; set; } = new List<ClassDefinition>();
+        public List<HeroDefinition> Heroes { get; set; } = new List<HeroDefinition>();
+        public List<MapDefinition> Maps { get; set; } = new List<MapDefinition>();
+        public List<EncounterDefinition> Encounters { get; set; } = new List<EncounterDefinition>();
     }
 }

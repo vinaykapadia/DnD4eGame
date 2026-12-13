@@ -1,0 +1,300 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using DnD4e.Core.Combat;
+using DnD4e.Core.Content;
+using DnD4e.Core.Grid;
+
+namespace DnD4e.Core.Play
+{
+    /// <summary>
+    /// The computer's turns (Brief 06 §3.6, D8). Deterministic and simple, steered by the creature's role
+    /// (03 "Monster Roles in Detail (DMG pp. 54–55)"): artillery keeps its distance and shoots, skirmishers shift before
+    /// they strike, soldiers and minions close in and fight, preferring a flanking square. It only issues commands a
+    /// player could, so the rules treat both alike. Also usable for the party, for automatic play in tests.
+    /// </summary>
+    public sealed class TacticalAI : ICombatDecisions
+    {
+        private readonly HashSet<string> _refused = new HashSet<string>();
+        private (Combatant who, int round) _turn;
+        private IReadOnlyList<GridPos> _plannedShift;
+
+        public CombatCommand ChooseCommand(CombatSession s, Combatant me)
+        {
+            _lastGrid = s.Grid;
+            if (_turn.who != me || _turn.round != s.Encounter.Round)
+            {
+                _turn = (me, s.Encounter.Round);
+                _refused.Clear();
+            }
+            var cmd = Decide(s, me);
+            return cmd != null && !_refused.Contains(cmd.ToString()) ? cmd : CombatCommand.EndTurn();
+        }
+
+        public void CommandRefused(CombatSession s, Combatant active, CombatCommand command, string reason) =>
+            _refused.Add(command.ToString());
+
+        private CombatCommand Decide(CombatSession s, Combatant me)
+        {
+            var grid = s.Grid;
+            var budget = s.Encounter.Budget;
+            var enemies = Enemies(grid, me);
+            if (enemies.Count == 0 || budget == null) return CombatCommand.EndTurn();
+            if (me.Conditions.Has(Condition.Prone)) return budget.CanTake(ActionType.Move) ? CombatCommand.StandUp() : null;
+
+            bool artillery = me.Role.IndexOf("Artillery", StringComparison.OrdinalIgnoreCase) >= 0;
+            bool adjacentToEnemy = enemies.Any(e => Adjacent(grid, me, e));
+
+            // Artillery steps out of melee before shooting.
+            if (artillery && adjacentToEnemy && budget.CanTake(ActionType.Minor))
+            {
+                var shift = ShiftPower(me, ActionType.Minor);
+                var path = shift != null ? PlanShift(grid, me, shift, p => !enemies.Any(e => AdjacentAt(grid, me, p, e)), p => -NearestEnemy(grid, me, p, enemies)) : null;
+                if (path != null) return UseShift(shift, path);
+            }
+
+            if (budget.CanTake(ActionType.Standard))
+            {
+                // A skirmisher whose attack grows with each square shifted shifts first (MV Kobold Quickblade).
+                if (GainsFromShifting(me))
+                {
+                    var target = BestTarget(grid, me, enemies, melee: true);
+                    if (target != null && Adjacent(grid, me, target) && budget.CanTake(ActionType.Minor))
+                    {
+                        var shift = ShiftPower(me, ActionType.Minor);
+                        var path = shift != null ? PlanShift(grid, me, shift, p => AdjacentAt(grid, me, p, target), p => FlankScore(grid, me, p, target)) : null;
+                        if (path != null) return UseShift(shift, path);
+                    }
+                }
+
+                var attack = BestAttack(s, me, enemies, artillery);
+                if (attack != null) return attack;
+
+                if (budget.CanTake(ActionType.Move)) return Approach(s, me, enemies, artillery);
+                return null;
+            }
+
+            // After attacking: artillery that is still in melee moves away when it safely can.
+            if (artillery && adjacentToEnemy && budget.CanTake(ActionType.Move))
+            {
+                var options = Pathfinder.Reachable(grid, me, MoveMode.Walk).Values
+                    .Where(o => o.Risk == 0 && !enemies.Any(e => AdjacentAt(grid, me, o.Destination, e)))
+                    .OrderByDescending(o => NearestEnemy(grid, me, o.Destination, enemies)).FirstOrDefault();
+                if (options != null) return CombatCommand.Move(options.Path);
+            }
+            return null;
+        }
+
+        private CombatCommand BestAttack(CombatSession s, Combatant me, List<Combatant> enemies, bool artillery)
+        {
+            var powers = me.PowerDefinitions
+                .Where(p => p.Attack != null && !p.IsTriggered && me.Powers.IsAvailable(p.Id)
+                            && s.Encounter.Budget.CanTake(Encounter.ToActionType(p.Action)))
+                .OrderBy(p => artillery && p.Range.AttackKind != AttackKind.Ranged ? 1 : 0)
+                .ThenBy(p => p.Usage == PowerUsage.AtWill ? 1 : 0)
+                .ThenBy(p => p.UsesPerEncounter > 0 ? 0 : 1)
+                .ThenBy(p => p.BasicAttack ? 1 : 0)
+                .ThenBy(p => p.Requirement != RequirementKind.None ? 0 : 1)
+                .ToList();
+            var ordered = enemies.OrderByDescending(e => e.HitPoints.IsBloodied)
+                .ThenBy(e => GridGeometry.PlainDistance(s.Grid.SpaceOf(me), s.Grid.SpaceOf(e)))
+                .ThenBy(e => e.Id, StringComparer.Ordinal).ToList();
+            foreach (var p in powers)
+            foreach (var t in ordered)
+                if (PowerResolver.CheckUse(s.Grid, me, p, new[] { t }) == null)
+                    return CombatCommand.Power(p.Id, t);
+            return null;
+        }
+
+        private CombatCommand Approach(CombatSession s, Combatant me, List<Combatant> enemies, bool artillery)
+        {
+            var grid = s.Grid;
+            // A skirmisher can close in by shifting with a move-action shift power (Fleet Feet), and shifting gains it damage.
+            if (GainsFromShifting(me))
+            {
+                var fleet = ShiftPower(me, ActionType.Move);
+                var target = BestTarget(grid, me, enemies, melee: true);
+                if (fleet != null && target != null)
+                {
+                    var path = PlanShift(grid, me, fleet, p => AdjacentAt(grid, me, p, target), p => FlankScore(grid, me, p, target));
+                    if (path != null) return UseShift(fleet, path);
+                }
+            }
+
+            var reach = Pathfinder.Reachable(grid, me, MoveMode.Walk);
+            if (reach.Count == 0) return null;
+            PathOption best;
+            if (artillery)
+            {
+                var ranged = me.PowerDefinitions.Where(p => p.Attack != null && p.Range.AttackKind == AttackKind.Ranged).ToList();
+                best = reach.Values
+                    .Where(o => !enemies.Any(e => AdjacentAt(grid, me, o.Destination, e)))
+                    .Where(o => ranged.Any(p => enemies.Any(e => CanTargetFrom(grid, me, o.Destination, p, e))))
+                    .OrderBy(o => o.Risk).ThenByDescending(o => NearestEnemy(grid, me, o.Destination, enemies)).ThenBy(o => o.Cost)
+                    .FirstOrDefault();
+            }
+            else
+            {
+                best = reach.Values
+                    .Where(o => enemies.Any(e => AdjacentAt(grid, me, o.Destination, e)))
+                    .OrderBy(o => o.Risk)
+                    .ThenByDescending(o => enemies.Max(e => AdjacentAt(grid, me, o.Destination, e) ? FlankScore(grid, me, o.Destination, e) : 0))
+                    .ThenBy(o => o.Cost)
+                    .FirstOrDefault();
+            }
+            // Nothing in reach this turn: get closer, avoiding opportunity attacks.
+            best ??= reach.Values
+                .OrderBy(o => NearestEnemyPath(grid, me, o.Destination, enemies)).ThenBy(o => o.Risk).ThenBy(o => o.Cost)
+                .FirstOrDefault();
+            if (best == null) return null;
+            // Don't walk away from an enemy we're already next to just to stand next to another.
+            if (!artillery && enemies.Any(e => Adjacent(grid, me, e))) return null;
+            return CombatCommand.Move(best.Path);
+        }
+
+        // ---- Choices the rules ask for ----
+
+        public bool UseTrigger(CombatSession s, TriggerOffer offer)
+        {
+            _lastGrid = s.Grid;
+            var me = offer.Owner;
+            var shiftStep = offer.Power.Effect?.FirstOrDefault(st => st.Kind == StepKind.Shift);
+            if (shiftStep == null) return true; // attacks (Combat Challenge) are always worth it
+            var enemies = Enemies(s.Grid, me);
+            var trigger = offer.TriggeringCreature;
+            if (offer.Power.Trigger == TriggerKind.HitOrMissedByCloseOrAreaAttack)
+            {
+                // Escape: get as far from enemies as the shift allows.
+                _plannedShift = PlanShift(s.Grid, me, offer.Power, _ => true, p => NearestEnemy(s.Grid, me, p, enemies));
+            }
+            else
+            {
+                // Stay on the enemy that moved: follow it if it got away, otherwise look for a flanking square.
+                _plannedShift = Adjacent(s.Grid, me, trigger) ? null
+                    : PlanShift(s.Grid, me, offer.Power, p => AdjacentAt(s.Grid, me, p, trigger), p => FlankScore(s.Grid, me, p, trigger));
+            }
+            return _plannedShift != null;
+        }
+
+        public bool TakeOpportunityAttack(CombatSession s, Combatant attacker, Combatant target)
+        {
+            _lastGrid = s.Grid;
+            return true;
+        }
+
+        public IReadOnlyList<GridPos> ShiftPath(Combatant mover, int distance)
+        {
+            var p = _plannedShift ?? Array.Empty<GridPos>();
+            _plannedShift = null;
+            return p.Count <= distance ? p : p.Take(distance).ToList();
+        }
+
+        public IReadOnlyList<GridPos> ForcedMovePath(Combatant user, Combatant target, ForcedMoveKind kind, int distance)
+        {
+            // Greedy: each square moves the target away from (push), toward (pull) or around (slide) the user.
+            var grid = target == null ? null : _lastGrid; // the board of the last session that asked
+            if (grid == null) return Array.Empty<GridPos>();
+            var source = grid.SpaceOf(user);
+            var path = new List<GridPos>();
+            var current = grid.PositionOf(target);
+            for (int i = 0; i < distance; i++)
+            {
+                GridPos? pick = null;
+                int bestScore = int.MinValue;
+                for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    if (dx == 0 && dy == 0) continue;
+                    var next = current.Offset(dx, dy);
+                    var trial = path.Concat(new[] { next }).ToList();
+                    if (!ForcedMovement.Validate(grid, target, kind, source, distance, trial).Legal) continue;
+                    int d = GridGeometry.PlainDistance(BattleGrid.SpaceAt(target, next), source);
+                    int score = kind == ForcedMoveKind.Pull ? -d : d;
+                    if (score > bestScore)
+                    {
+                        bestScore = score;
+                        pick = next;
+                    }
+                }
+                if (pick == null) break;
+                path.Add(pick.Value);
+                current = pick.Value;
+            }
+            return path;
+        }
+
+        private BattleGrid _lastGrid;
+
+        public Combatant ChooseCreature(Combatant user, IReadOnlyList<Combatant> candidates) =>
+            candidates.OrderBy(c => c.HitPoints.Current).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
+
+        public bool TakeOptional(Combatant user, EffectStep step) => true;
+
+        // ---- Helpers ----
+
+        private CombatCommand UseShift(PowerDefinition power, IReadOnlyList<GridPos> path)
+        {
+            _plannedShift = path;
+            return CombatCommand.Power(power.Id);
+        }
+
+        private static List<Combatant> Enemies(BattleGrid grid, Combatant me) =>
+            grid.Combatants.Where(e => !e.IsAllyOf(me) && CombatSession.IsUp(e)).OrderBy(e => e.Id, StringComparer.Ordinal).ToList();
+
+        private static bool GainsFromShifting(Combatant me) =>
+            me.PowerDefinitions.Any(p => p.Hit.Any(st => st.PerSquareShifted > 0));
+
+        /// <summary>A personal power that only shifts the user and takes the given action (Shifty, Fleet Feet).</summary>
+        private static PowerDefinition ShiftPower(Combatant me, ActionType action) =>
+            me.PowerDefinitions.FirstOrDefault(p => p.Attack == null && !p.IsTriggered && me.Powers.IsAvailable(p.Id)
+                                                    && Encounter.ToActionType(p.Action) == action
+                                                    && p.Effect.Count == 1 && p.Effect[0].Kind == StepKind.Shift
+                                                    && p.Effect[0].Applies == StepTarget.User);
+
+        private static IReadOnlyList<GridPos> PlanShift(BattleGrid grid, Combatant me, PowerDefinition power,
+            Func<GridPos, bool> acceptable, Func<GridPos, int> score)
+        {
+            int distance = power.Effect.First(st => st.Kind == StepKind.Shift).Distance;
+            var options = Pathfinder.Reachable(grid, me, MoveMode.Shift, distance - 1).Values
+                .Where(o => o.Path.Count <= distance && acceptable(o.Destination))
+                .OrderByDescending(o => score(o.Destination)).ThenByDescending(o => o.Path.Count)
+                .ThenBy(o => o.Destination.Y).ThenBy(o => o.Destination.X)
+                .FirstOrDefault();
+            return options?.Path;
+        }
+
+        private static Combatant BestTarget(BattleGrid grid, Combatant me, List<Combatant> enemies, bool melee) =>
+            enemies.OrderByDescending(e => Adjacent(grid, me, e))
+                .ThenByDescending(e => e.HitPoints.IsBloodied)
+                .ThenBy(e => GridGeometry.PathDistance(grid, grid.SpaceOf(me), grid.SpaceOf(e)))
+                .FirstOrDefault();
+
+        private static bool Adjacent(BattleGrid grid, Combatant a, Combatant b) =>
+            grid.IsPlaced(a) && grid.IsPlaced(b) && GridGeometry.Adjacent(grid.SpaceOf(a), grid.SpaceOf(b));
+
+        private static bool AdjacentAt(BattleGrid grid, Combatant me, GridPos at, Combatant other) =>
+            GridGeometry.Adjacent(BattleGrid.SpaceAt(me, at), grid.SpaceOf(other));
+
+        /// <summary>2 if an ally is on the opposite side of the target (flanking), 1 otherwise.</summary>
+        private static int FlankScore(BattleGrid grid, Combatant me, GridPos at, Combatant target)
+        {
+            var t = grid.PositionOf(target);
+            var opposite = new GridPos(2 * t.X - at.X, 2 * t.Y - at.Y);
+            return grid.Combatants.Any(a => a != me && a.IsAllyOf(me) && CombatSession.IsUp(a) && grid.SpaceOf(a).Contains(opposite)) ? 2 : 1;
+        }
+
+        private static int NearestEnemy(BattleGrid grid, Combatant me, GridPos at, List<Combatant> enemies) =>
+            enemies.Count == 0 ? 0 : enemies.Min(e => GridGeometry.PlainDistance(BattleGrid.SpaceAt(me, at), grid.SpaceOf(e)));
+
+        private static int NearestEnemyPath(BattleGrid grid, Combatant me, GridPos at, List<Combatant> enemies) =>
+            enemies.Count == 0 ? 0 : enemies.Min(e => GridGeometry.PathDistance(grid, BattleGrid.SpaceAt(me, at), grid.SpaceOf(e)));
+
+        private static bool CanTargetFrom(BattleGrid grid, Combatant me, GridPos at, PowerDefinition power, Combatant target)
+        {
+            var from = BattleGrid.SpaceAt(me, at);
+            var to = grid.SpaceOf(target);
+            int max = power.Range.Kind == RangeKind.RangedWeapon ? me.MainWeapon?.NormalRange ?? 0 : power.Range.Distance;
+            return Targeting.Range(grid, from, to) <= max && GridGeometry.LineOfEffect(grid, from, to);
+        }
+    }
+}

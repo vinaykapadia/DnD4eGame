@@ -1,0 +1,21 @@
+{
+  "maps": [
+    {
+      "id": "sandbox-room",
+      "name": "Sandbox Room",
+      "rows": [
+        "############",
+        "#....#.....#",
+        "#....#..~~.#",
+        "#..........#",
+        "#.o.....o..#",
+        "#....rr....#",
+        "#..........#",
+        "#.~~.......#",
+        "#..........#",
+        "############"
+      ],
+      "design": "Brief 06 §3.5: a small test room with a wall stub, two pillars for cover, rubble and patches of difficult terrain."
+    }
+  ]
+}

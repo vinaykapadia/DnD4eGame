@@ -40,7 +40,7 @@ namespace DnD4e.Tests.EditMode
             Assert.AreEqual(2, Library.Shields.Count());
             Assert.AreEqual(6, Library.Implements.Count());
             Assert.AreEqual(4, Library.Monsters.Count());
-            Assert.AreEqual(4, Library.Powers.Count());
+            Assert.AreEqual(6, Library.Powers.Count(), "4 fighter at-wills and 2 basic attacks");
         }
 
         [Test]
@@ -160,7 +160,7 @@ namespace DnD4e.Tests.EditMode
                 InitiativeModifier = 30,
             };
             c.AbilityScores[Ability.Strength] = 16;
-            foreach (var p in Lib.Powers) c.PowerDefinitions.Add(p);
+            foreach (var p in Lib.Powers.Where(p => p.Id.StartsWith("fighter-"))) c.PowerDefinitions.Add(p);
             g.Place(c, new GridPos(x, y));
             return c;
         }

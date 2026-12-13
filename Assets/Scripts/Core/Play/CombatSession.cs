@@ -1,0 +1,408 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using DnD4e.Core.Combat;
+using DnD4e.Core.Content;
+using DnD4e.Core.Grid;
+using DnD4e.Core.Rules;
+
+namespace DnD4e.Core.Play
+{
+    /// <summary>
+    /// Runs a fight turn by turn: asks each side's <see cref="ICombatDecisions"/> what to do, carries it out through
+    /// <see cref="Encounter"/>, and handles the moments the rules hand to other creatures: opportunity attacks,
+    /// immediate interrupts (Combat Challenge) and triggered powers. It adds no rules of its own (Brief 06 §3.3).
+    /// </summary>
+    public sealed class CombatSession
+    {
+        private readonly Dictionary<string, ICombatDecisions> _deciders;
+        private readonly IRandomProvider _random;
+        private readonly List<string> _log = new List<string>();
+        private readonly Dictionary<Combatant, (bool bloodied, LifeState state, string conditions)> _seen =
+            new Dictionary<Combatant, (bool, LifeState, string)>();
+        private int _triggerDepth;
+
+        public Encounter Encounter { get; }
+        public BattleGrid Grid => Encounter.Grid;
+        public IReadOnlyList<Combatant> Combatants => Encounter.Combatants;
+        public IReadOnlyList<string> Log => _log;
+        public CombatResult Result { get; private set; }
+        /// <summary>Raised for everything the screen may want to show. Called on whatever thread runs the session.</summary>
+        public event Action<CombatEvent> Happened;
+
+        public CombatSession(BattleGrid grid, IEnumerable<Combatant> combatants, IRandomProvider random,
+            IDictionary<string, ICombatDecisions> deciders)
+        {
+            _random = random ?? throw new ArgumentNullException(nameof(random));
+            _deciders = new Dictionary<string, ICombatDecisions>(deciders ?? throw new ArgumentNullException(nameof(deciders)));
+            Encounter = new Encounter(combatants, random) { Grid = grid ?? throw new ArgumentNullException(nameof(grid)) };
+        }
+
+        public static CombatSession FromScenario(Scenario s, IRandomProvider random, ICombatDecisions party, ICombatDecisions monsters) =>
+            new CombatSession(s.Grid, s.Combatants, random, new Dictionary<string, ICombatDecisions>
+            {
+                [Scenario.PartySide] = party,
+                [Scenario.MonsterSide] = monsters,
+            });
+
+        public ICombatDecisions DecisionsFor(Combatant c) =>
+            _deciders.TryGetValue(c.Side, out var d) ? d : throw new InvalidOperationException($"No one decides for side '{c.Side}'.");
+
+        public static bool IsUp(Combatant c) => c.HitPoints.State == LifeState.Conscious;
+
+        public void Start()
+        {
+            Encounter.Start();
+            foreach (var c in Combatants) _seen[c] = Snapshot(c);
+            Say("Initiative: " + string.Join(", ", Encounter.Initiative.Order.Select(c => $"{c.Id} {Encounter.Initiative.InitiativeOf(c)}")) + ".");
+        }
+
+        /// <summary>Plays turns until one side is down (or the turn limit, a guard against a stuck fight).</summary>
+        public CombatResult RunToEnd(int maxTurns = 300)
+        {
+            if (Encounter.Initiative.Order.Count == 0) Start();
+            for (int i = 0; i < maxTurns && Result == CombatResult.Ongoing; i++) RunTurn();
+            return Result;
+        }
+
+        /// <summary>Plays the next creature's whole turn.</summary>
+        public void RunTurn()
+        {
+            if (Result != CombatResult.Ongoing) return;
+            foreach (var line in Encounter.BeginTurn().Lines) Say(line);
+            var c = Encounter.Active;
+            Emit(new CombatEvent { Kind = CombatEventKind.TurnStarted, Actor = c, Text = $"{c.Id}'s turn." });
+            Announce();
+            if (CheckEnd()) return;
+
+            if (c.HitPoints.State == LifeState.Conscious && Encounter.Budget.CanAct)
+            {
+                var decider = DecisionsFor(c);
+                int refusals = 0;
+                for (int n = 0; n < 40; n++)
+                {
+                    var cmd = decider.ChooseCommand(this, c);
+                    if (cmd == null || cmd.Kind == CommandKind.EndTurn) break;
+                    var why = Execute(c, cmd);
+                    Announce();
+                    if (CheckEnd()) return;
+                    if (why != null)
+                    {
+                        decider.CommandRefused(this, c, cmd, why);
+                        if (++refusals >= 5) break;
+                    }
+                    if (c.HitPoints.State != LifeState.Conscious || Encounter.Budget == null) break;
+                }
+            }
+            foreach (var line in Encounter.EndTurn().Lines) Say(line);
+            Announce();
+            CheckEnd();
+        }
+
+        /// <summary>Carries out one command for the active creature. Returns null if done, or why it was refused.</summary>
+        public string Execute(Combatant c, CombatCommand cmd)
+        {
+            if (c != Encounter.Active) return "not this creature's turn";
+            switch (cmd.Kind)
+            {
+                case CommandKind.Move: return Move(c, cmd);
+                case CommandKind.Charge: return Charge(c, cmd);
+                case CommandKind.UsePower: return UsePower(c, cmd);
+                case CommandKind.StandUp:
+                    if (!Encounter.StandUp()) return "can't stand up now";
+                    Say($"{c.Id} stands up.");
+                    return null;
+                case CommandKind.SecondWind:
+                    if (!Encounter.SecondWind()) return "can't use second wind now";
+                    Say($"{c.Id} uses second wind.");
+                    return null;
+                case CommandKind.TotalDefense:
+                    if (!Encounter.TotalDefense()) return "no standard action left";
+                    Say($"{c.Id} takes total defense.");
+                    return null;
+                case CommandKind.SpendActionPoint:
+                    if (!Encounter.SpendActionPoint(cmd.ExtraAction)) return "can't spend an action point now";
+                    Say($"{c.Id} spends an action point for an extra {cmd.ExtraAction.ToString().ToLowerInvariant()} action.");
+                    return null;
+                default:
+                    return null;
+            }
+        }
+
+        // ---- Movement ----
+
+        private string Move(Combatant c, CombatCommand cmd)
+        {
+            var check = Movement.Validate(Grid, c, cmd.Path, cmd.Mode, null, cmd.DoubleMove ? Movement.Allowance(c, cmd.Mode) : 0);
+            if (!check.Legal) return check.Reason;
+            if (!Encounter.Budget.CanTake(ActionType.Move)) return "no move action left";
+            if (cmd.Mode == MoveMode.Shift && !BeforeShift(c))
+            {
+                // The interrupt invalidated the shift: the action is lost (02 §2 Action Types, Interrupt).
+                Encounter.TakeAction(ActionType.Move);
+                return null;
+            }
+            var start = Grid.PositionOf(c);
+            var result = Encounter.MoveAsking(cmd.Path, cmd.Mode, null, cmd.DoubleMove, oa => OpportunityAttack(oa, c));
+            if (!result.Legal) return result.Reason;
+            EmitMove(c, start, cmd.Path, result);
+            HandleTriggers(result.Triggers);
+            return null;
+        }
+
+        private string Charge(Combatant c, CombatCommand cmd)
+        {
+            var target = cmd.Targets.FirstOrDefault();
+            var mba = c.MeleeBasicAttack;
+            if (target == null || mba == null) return "a charge needs a target and a melee basic attack";
+            var start = Grid.PositionOf(c);
+            var result = Encounter.MoveAsking(cmd.Path, MoveMode.Charge, target, false, oa => OpportunityAttack(oa, c));
+            if (!result.Legal) return result.Reason;
+            EmitMove(c, start, cmd.Path, result);
+            HandleTriggers(result.Triggers);
+            if (result.Stopped || !IsUp(c) || !Grid.IsPlaced(target) || target.HitPoints.IsDead) return null;
+            if (PowerResolver.CheckUse(Grid, c, mba, new[] { target }) != null)
+            {
+                Say($"{c.Id} can't reach {target.Id} at the end of the charge.");
+                return null;
+            }
+            if (!BeforeAttack(c, mba, new[] { target })) return null;
+            var outcome = PowerResolver.Resolve(Grid, c, mba, new[] { target }, _random, DecisionsFor(c), c.Id,
+                new ResolveOptions { Charge = true, BeforeShift = BeforeShift });
+            Report(c, outcome);
+            return null;
+        }
+
+        private void EmitMove(Combatant c, GridPos start, IReadOnlyList<GridPos> path, MoveResult result)
+        {
+            int steps = path.ToList().IndexOf(result.End) + 1;
+            if (result.End == start) steps = 0;
+            var taken = path.Take(Math.Max(0, steps)).ToList();
+            if (taken.Count > 0)
+                Emit(new CombatEvent { Kind = CombatEventKind.Moved, Actor = c, Path = taken, Text = $"{c.Id} moves to {result.End}." });
+            Say(result.Stopped ? $"{c.Id}'s move stops at {result.End}." : $"{c.Id} moves to {result.End}.");
+        }
+
+        /// <summary>Asks an enemy about an opportunity attack; resolves it. Null if declined; true if it stops the move.</summary>
+        private bool? OpportunityAttack(ProvokedAttack oa, Combatant mover)
+        {
+            var attacker = oa.Attacker;
+            var mba = attacker.MeleeBasicAttack;
+            if (mba == null || PowerResolver.CheckUse(Grid, attacker, mba, new[] { mover }) != null) return null;
+            if (!DecisionsFor(attacker).TakeOpportunityAttack(this, attacker, mover)) return null;
+            Say($"{attacker.Id} makes an opportunity attack against {mover.Id}.");
+            var outcome = PowerResolver.Resolve(Grid, attacker, mba, new[] { mover }, _random, DecisionsFor(attacker),
+                Encounter.Active?.Id, new ResolveOptions { OpportunityAttack = true });
+            Report(attacker, outcome);
+            bool hit = outcome.Targets.Any(t => t.Hit);
+            // Combat Superiority: an enemy struck by the fighter's opportunity attack stops moving (fighter.md PHB p. 76).
+            return !IsUp(mover) || !CanKeepMoving(mover) || (hit && attacker.Has(ClassFeature.CombatSuperiority));
+        }
+
+        private static bool CanKeepMoving(Combatant c)
+        {
+            var k = c.Conditions;
+            return !(k.Has(Condition.Immobilized) || k.Has(Condition.Restrained) || k.Has(Condition.Stunned)
+                     || k.Has(Condition.Prone) || k.Has(Condition.Unconscious) || k.Has(Condition.Helpless));
+        }
+
+        // ---- Powers ----
+
+        private string UsePower(Combatant c, CombatCommand cmd)
+        {
+            var power = c.PowerDefinitions.FirstOrDefault(p => p.Id == cmd.PowerId);
+            if (power == null) return $"{c.Id} has no power '{cmd.PowerId}'";
+            if (power.IsTriggered) return "a triggered power is used only when it is offered";
+            if (!c.Powers.IsAvailable(power.Id)) return $"{power.Name} is expended";
+            var action = Encounter.ToActionType(power.Action);
+            if (!Encounter.Budget.CanTake(action)) return $"no {action.ToString().ToLowerInvariant()} action left";
+            var why = PowerResolver.CheckUse(Grid, c, power, cmd.Targets);
+            if (why != null) return why;
+
+            if (power.Attack != null && !BeforeAttack(c, power, cmd.Targets))
+            {
+                // An interrupt or opportunity attack dropped or disabled the attacker: the action is lost.
+                Encounter.TakeAction(action);
+                return null;
+            }
+            var outcome = Encounter.UsePower(power, cmd.Targets, DecisionsFor(c), new ResolveOptions { BeforeShift = BeforeShift });
+            if (!outcome.Used) return outcome.Reason;
+            Report(c, outcome);
+            HandleTriggers(outcome.Triggers);
+            return null;
+        }
+
+        /// <summary>
+        /// What happens before an attack lands: opportunity attacks for ranged and area attacks made next to an enemy, and
+        /// Combat Challenge's interrupt. Returns false if the attacker can no longer make the attack.
+        /// </summary>
+        private bool BeforeAttack(Combatant attacker, PowerDefinition power, IReadOnlyList<Combatant> targets)
+        {
+            var kind = power.Range.AttackKind;
+            if (kind == AttackKind.Ranged || kind == AttackKind.Area)
+            {
+                foreach (var enemy in Movement.ProvokedByRangedOrArea(Grid, attacker).ToList())
+                {
+                    if (!Encounter.CanUseOpportunityAction(enemy)) continue;
+                    var mba = enemy.MeleeBasicAttack;
+                    if (mba == null || PowerResolver.CheckUse(Grid, enemy, mba, new[] { attacker }) != null) continue;
+                    if (!DecisionsFor(enemy).TakeOpportunityAttack(this, enemy, attacker)) continue;
+                    Encounter.UseOpportunityAction(enemy);
+                    Say($"{enemy.Id} makes an opportunity attack against {attacker.Id} for using a {kind.ToString().ToLowerInvariant()} power.");
+                    var outcome = PowerResolver.Resolve(Grid, enemy, mba, new[] { attacker }, _random, DecisionsFor(enemy),
+                        Encounter.Active?.Id, new ResolveOptions { OpportunityAttack = true });
+                    Report(enemy, outcome);
+                    if (!CanStillAct(attacker)) return false;
+                }
+            }
+            foreach (var fighter in ChallengersOf(attacker).Where(f => !targets.Contains(f)).ToList())
+            {
+                OfferCombatChallenge(fighter, attacker, "attacks someone else");
+                if (!CanStillAct(attacker)) return false;
+            }
+            return true;
+        }
+
+        /// <summary>Before a creature shifts: Combat Challenge's interrupt. Returns false if it can no longer shift.</summary>
+        private bool BeforeShift(Combatant mover)
+        {
+            foreach (var fighter in ChallengersOf(mover).ToList())
+                OfferCombatChallenge(fighter, mover, "shifts");
+            return CanStillAct(mover) && CanKeepMoving(mover);
+        }
+
+        private static bool CanStillAct(Combatant c) => IsUp(c) && c.Conditions.CanTakeActions;
+
+        /// <summary>Enemies of <paramref name="c"/> with Combat Challenge who marked it and are adjacent to it.</summary>
+        private IEnumerable<Combatant> ChallengersOf(Combatant c) =>
+            Grid.Combatants.Where(f => f != c && !f.IsAllyOf(c) && f.Has(ClassFeature.CombatChallenge)
+                                       && c.MarkedBy == f.Id
+                                       && GridGeometry.Adjacent(Grid.SpaceOf(f), Grid.SpaceOf(c)));
+
+        /// <summary>
+        /// Combat Challenge: when an enemy marked by you and adjacent to you shifts or attacks someone else, you can make
+        /// a melee basic attack against it as an immediate interrupt (fighter.md PHB p. 76, 08/2012 errata).
+        /// </summary>
+        private void OfferCombatChallenge(Combatant fighter, Combatant enemy, string what)
+        {
+            var mba = fighter.MeleeBasicAttack;
+            if (mba == null || fighter == Encounter.Active || !fighter.ImmediateActionAvailable || !IsUp(fighter)) return;
+            if (!fighter.Conditions.CanTakeImmediateOrOpportunityActions) return;
+            if (PowerResolver.CheckUse(Grid, fighter, mba, new[] { enemy }) != null) return;
+            var offer = new TriggerOffer(fighter, mba, enemy);
+            if (!DecisionsFor(fighter).UseTrigger(this, offer)) return;
+            Say($"Combat Challenge: {fighter.Id} interrupts as {enemy.Id} {what}.");
+            var outcome = Encounter.UseTriggeredPower(offer, new[] { enemy }, DecisionsFor(fighter));
+            if (outcome.Used) Report(fighter, outcome);
+        }
+
+        private void HandleTriggers(IEnumerable<TriggerOffer> offers)
+        {
+            if (_triggerDepth > 4) return;
+            _triggerDepth++;
+            try
+            {
+                foreach (var offer in offers.ToList())
+                {
+                    if (!PowerResolver.CanOffer(offer.Owner, offer.Power) || !IsUp(offer.Owner)) continue;
+                    if (offer.Owner == Encounter.Active) continue; // immediate actions are never on your own turn (02 §2)
+                    if (!DecisionsFor(offer.Owner).UseTrigger(this, offer)) continue;
+                    bool self = offer.Power.Range.IsPersonal || offer.Power.Target.Kind == TargetKind.Self;
+                    var targets = self ? Array.Empty<Combatant>() : new[] { offer.TriggeringCreature };
+                    var outcome = Encounter.UseTriggeredPower(offer, targets, DecisionsFor(offer.Owner),
+                        new ResolveOptions { BeforeShift = BeforeShift });
+                    if (!outcome.Used) continue;
+                    Report(offer.Owner, outcome);
+                    HandleTriggers(outcome.Triggers);
+                }
+            }
+            finally
+            {
+                _triggerDepth--;
+            }
+        }
+
+        // ---- Reporting ----
+
+        private void Report(Combatant user, PowerOutcome outcome)
+        {
+            foreach (var line in outcome.Log.Lines) Say(line);
+            foreach (var t in outcome.Targets)
+            {
+                if (t.Roll != null)
+                    Emit(new CombatEvent
+                    {
+                        Kind = CombatEventKind.Attack, Actor = user, Target = t.Target, Hit = t.Hit,
+                        Critical = t.Roll.Value.Outcome == AttackOutcome.CriticalHit,
+                        Text = $"{user.Id} {(t.Hit ? "hits" : "misses")} {t.Target.Id}.",
+                    });
+                foreach (var d in t.Damage)
+                    Emit(new CombatEvent { Kind = CombatEventKind.Damage, Actor = user, Target = t.Target, Amount = d.Final, Text = $"{t.Target.Id} takes {d.Final}." });
+            }
+        }
+
+        private (bool, LifeState, string) Snapshot(Combatant c) =>
+            (c.HitPoints.IsBloodied, c.HitPoints.State,
+             string.Join(", ", c.Conditions.All.Where(k => k != Condition.Dying).Select(k => k.ToString().ToLowerInvariant()).OrderBy(s => s)));
+
+        /// <summary>
+        /// Tells the player what changed: bloodied, conditions gained and lost, healing past bloodied, death
+        /// (01 "Informing Players (DMG pp. 26–27)"). Dead monsters leave the board.
+        /// </summary>
+        private void Announce()
+        {
+            foreach (var c in Combatants)
+            {
+                var now = Snapshot(c);
+                if (!_seen.TryGetValue(c, out var was)) was = now;
+                _seen[c] = now;
+                if (now.Item2 != was.Item2)
+                {
+                    string state = now.Item2 switch
+                    {
+                        LifeState.Dead => "is dead",
+                        LifeState.Dying => "is dying",
+                        LifeState.KnockedOut => "is knocked out",
+                        _ => "is back on its feet",
+                    };
+                    Status(c, $"{c.Id} {state}.");
+                    if (now.Item2 == LifeState.Dead && !c.HitPoints.IsAdventurer && Grid.IsPlaced(c)) Grid.Remove(c);
+                    continue;
+                }
+                if (now.Item2 != LifeState.Conscious) continue;
+                if (now.Item1 && !was.Item1) Status(c, $"{c.Id} is bloodied.");
+                if (!now.Item1 && was.Item1) Status(c, $"{c.Id} is no longer bloodied.");
+                if (now.Item3 != was.Item3)
+                    Status(c, now.Item3.Length == 0 ? $"{c.Id} has no conditions now." : $"{c.Id}: {now.Item3}.");
+            }
+        }
+
+        private void Status(Combatant c, string text)
+        {
+            _log.Add(text);
+            Emit(new CombatEvent { Kind = CombatEventKind.Status, Actor = c, Text = text });
+        }
+
+        private bool CheckEnd()
+        {
+            if (Result != CombatResult.Ongoing) return true;
+            bool partyUp = Combatants.Any(c => c.Side == Scenario.PartySide && IsUp(c));
+            bool monstersUp = Combatants.Any(c => c.Side != Scenario.PartySide && IsUp(c));
+            if (partyUp && monstersUp) return false;
+            Result = partyUp ? CombatResult.PartyWins : CombatResult.MonstersWin;
+            Encounter.End();
+            var text = Result == CombatResult.PartyWins ? "Victory: the monsters are defeated." : "Defeat: the party is down.";
+            _log.Add(text);
+            Emit(new CombatEvent { Kind = CombatEventKind.Ended, Text = text });
+            return true;
+        }
+
+        private void Say(string line)
+        {
+            _log.Add(line);
+            Emit(new CombatEvent { Kind = CombatEventKind.Log, Text = line });
+        }
+
+        private void Emit(CombatEvent e) => Happened?.Invoke(e);
+    }
+}

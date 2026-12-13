@@ -1,0 +1,106 @@
+using System;
+using System.Collections.Generic;
+using DnD4e.Core.Combat;
+using DnD4e.Core.Content;
+using DnD4e.Core.Grid;
+
+namespace DnD4e.Core.Play
+{
+    public enum CommandKind
+    {
+        Move,
+        Charge,
+        UsePower,
+        StandUp,
+        SecondWind,
+        TotalDefense,
+        SpendActionPoint,
+        EndTurn,
+    }
+
+    /// <summary>One thing the active creature does on its turn, chosen by the player or by the monster turn logic.</summary>
+    public sealed class CombatCommand
+    {
+        public CommandKind Kind { get; private set; }
+        public IReadOnlyList<GridPos> Path { get; private set; } = Array.Empty<GridPos>();
+        public MoveMode Mode { get; private set; }
+        public bool DoubleMove { get; private set; }
+        public string PowerId { get; private set; }
+        public IReadOnlyList<Combatant> Targets { get; private set; } = Array.Empty<Combatant>();
+        public ActionType ExtraAction { get; private set; }
+
+        public static CombatCommand Move(IReadOnlyList<GridPos> path, MoveMode mode = MoveMode.Walk, bool doubleMove = false) =>
+            new CombatCommand { Kind = CommandKind.Move, Path = path, Mode = mode, DoubleMove = doubleMove };
+
+        public static CombatCommand Charge(IReadOnlyList<GridPos> path, Combatant target) =>
+            new CombatCommand { Kind = CommandKind.Charge, Path = path, Mode = MoveMode.Charge, Targets = new[] { target } };
+
+        public static CombatCommand Power(string powerId, params Combatant[] targets) =>
+            new CombatCommand { Kind = CommandKind.UsePower, PowerId = powerId, Targets = targets ?? Array.Empty<Combatant>() };
+
+        public static CombatCommand StandUp() => new CombatCommand { Kind = CommandKind.StandUp };
+        public static CombatCommand SecondWind() => new CombatCommand { Kind = CommandKind.SecondWind };
+        public static CombatCommand TotalDefense() => new CombatCommand { Kind = CommandKind.TotalDefense };
+        public static CombatCommand ActionPoint(ActionType extra) => new CombatCommand { Kind = CommandKind.SpendActionPoint, ExtraAction = extra };
+        public static CombatCommand EndTurn() => new CombatCommand { Kind = CommandKind.EndTurn };
+
+        public override string ToString() => Kind switch
+        {
+            CommandKind.Move => $"{Mode} {Path.Count} squares",
+            CommandKind.Charge => $"charge {Targets[0].Id}",
+            CommandKind.UsePower => $"{PowerId} on {string.Join(", ", System.Linq.Enumerable.Select(Targets, t => t.Id))}",
+            _ => Kind.ToString(),
+        };
+    }
+
+    /// <summary>
+    /// Who decides for one side: the player (through the screen) or the computer. The rules ask through this interface
+    /// whenever a choice is the creature's to make (Brief 06 §3.3).
+    /// </summary>
+    public interface ICombatDecisions : IPowerChoices
+    {
+        /// <summary>The next thing the active creature does this turn; <see cref="CombatCommand.EndTurn"/> to stop.</summary>
+        CombatCommand ChooseCommand(CombatSession session, Combatant active);
+
+        /// <summary>Whether to use an offered triggered power (Brief 06 D9: the player is always asked).</summary>
+        bool UseTrigger(CombatSession session, TriggerOffer offer);
+
+        /// <summary>Whether <paramref name="attacker"/> makes an opportunity attack against <paramref name="target"/>.</summary>
+        bool TakeOpportunityAttack(CombatSession session, Combatant attacker, Combatant target);
+
+        /// <summary>Called when a command was refused, so the decider can try something else.</summary>
+        void CommandRefused(CombatSession session, Combatant active, CombatCommand command, string reason);
+    }
+
+    public enum CombatEventKind
+    {
+        TurnStarted,
+        Moved,
+        Attack,
+        Damage,
+        Status,
+        Log,
+        Ended,
+    }
+
+    /// <summary>Something that happened, for the screen to show (animations, floating numbers, the log).</summary>
+    public sealed class CombatEvent
+    {
+        public CombatEventKind Kind { get; internal set; }
+        public Combatant Actor { get; internal set; }
+        public Combatant Target { get; internal set; }
+        public IReadOnlyList<GridPos> Path { get; internal set; }
+        public bool Hit { get; internal set; }
+        public bool Critical { get; internal set; }
+        public int Amount { get; internal set; }
+        public string Text { get; internal set; }
+        public override string ToString() => Text ?? Kind.ToString();
+    }
+
+    public enum CombatResult
+    {
+        Ongoing,
+        PartyWins,
+        MonstersWin,
+    }
+}

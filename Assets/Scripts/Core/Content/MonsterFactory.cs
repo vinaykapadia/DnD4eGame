@@ -19,6 +19,7 @@ namespace DnD4e.Core.Content
                 GroupKey = m.Id,
                 DefinitionId = m.Id,
                 Level = m.Level,
+                Role = m.Role ?? "",
                 InitiativeModifier = m.Initiative,
                 DexterityScore = m.AbilityScores.TryGetValue(Ability.Dexterity, out var dex) ? dex : 10,
                 Size = m.Size,

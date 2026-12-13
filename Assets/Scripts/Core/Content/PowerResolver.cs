@@ -69,6 +69,20 @@ namespace DnD4e.Core.Content
         public override string ToString() => Used ? Log.ToString() : $"not used: {Reason}";
     }
 
+    /// <summary>How a power is being used, beyond the power itself.</summary>
+    public sealed class ResolveOptions
+    {
+        /// <summary>An opportunity attack (Combat Superiority adds the Wisdom modifier).</summary>
+        public bool OpportunityAttack { get; set; }
+        /// <summary>The attack at the end of a charge: +1 to the attack roll (02 "Charge (RC pp. 240–241)").</summary>
+        public bool Charge { get; set; }
+        /// <summary>
+        /// Called before the user shifts as part of the power, so interrupts (Combat Challenge) can happen first.
+        /// Returns false if the shift can no longer happen.
+        /// </summary>
+        public Func<Combatant, bool> BeforeShift { get; set; }
+    }
+
     /// <summary>
     /// Carries out a power defined as data: range and target checks, attack rolls with positional modifiers, and the
     /// Hit, Miss and Effect steps. It doesn't spend actions or uses; <see cref="Encounter"/> does that first.
@@ -78,8 +92,10 @@ namespace DnD4e.Core.Content
     public static class PowerResolver
     {
         public static PowerOutcome Resolve(BattleGrid grid, Combatant user, PowerDefinition power,
-            IReadOnlyList<Combatant> targets, IRandomProvider random, IPowerChoices choices, string currentTurnId)
+            IReadOnlyList<Combatant> targets, IRandomProvider random, IPowerChoices choices, string currentTurnId,
+            ResolveOptions options = null)
         {
+            options = options ?? new ResolveOptions();
             if (grid == null) throw new ArgumentNullException(nameof(grid));
             if (user == null) throw new ArgumentNullException(nameof(user));
             if (power == null) throw new ArgumentNullException(nameof(power));
@@ -95,7 +111,7 @@ namespace DnD4e.Core.Content
             if (!power.Range.IsPersonal && (kind == AttackKind.Ranged || kind == AttackKind.Area) && power.Attack != null)
                 outcome.ProvokedOpportunityAttacks.AddRange(Movement.ProvokedByRangedOrArea(grid, user));
 
-            var ctx = new Context(grid, user, power, random, choices, currentTurnId, outcome);
+            var ctx = new Context(grid, user, power, random, choices, currentTurnId, outcome, options);
             if (targets.Count == 0)
             {
                 ctx.Apply(power.Effect, null, crit: false, fromMiss: false);
@@ -112,7 +128,7 @@ namespace DnD4e.Core.Content
                         && Targeting.Range(grid, grid.SpaceOf(user), grid.SpaceOf(target)) > user.MainWeapon.NormalRange.Value;
                     var mods = AttackContext.Build(grid, user, target, kind, longRange: longRange,
                         attackIncludesMarker: user.MarkedBy != null && user.MarkedBy == target.Id);
-                    tr.AttackBonus = AttackBonus(user, power) + mods.Total;
+                    tr.AttackBonus = AttackBonus(user, power, options) + mods.Total;
                     bool adjacent = GridGeometry.Adjacent(grid.SpaceOf(user), grid.SpaceOf(target));
                     tr.Defense = target.Defense(power.Attack.Defense, rangedFromNonadjacent: kind == AttackKind.Ranged && !adjacent);
                     var roll = AttackRolls.Roll(random, tr.AttackBonus, tr.Defense);
@@ -121,6 +137,14 @@ namespace DnD4e.Core.Content
                     bool crit = roll.Outcome == AttackOutcome.CriticalHit;
                     if (roll.IsHit) ctx.Apply(power.Hit, target, crit, fromMiss: false, result: tr);
                     else ctx.Apply(power.Miss, target, crit: false, fromMiss: true, result: tr);
+
+                    // Combat Challenge: every time you attack an enemy, hit or miss, you can mark it (fighter.md PHB p. 76).
+                    if (user.Has(ClassFeature.CombatChallenge) && !target.IsAllyOf(user) && target.HitPoints.State != LifeState.Dead)
+                    {
+                        target.AddEffect(new Effect("Combat Challenge (mark)", user.Id, DurationKind.EndOfNextTurn, user.Id)
+                            { MarkerId = user.Id }.With(Condition.Marked), currentTurnId);
+                        outcome.Log.Add($"{user.Id} marks {target.Id} (Combat Challenge).");
+                    }
 
                     if (kind == AttackKind.Close || kind == AttackKind.Area)
                         foreach (var p in target.PowerDefinitions.Where(p => p.Trigger == TriggerKind.HitOrMissedByCloseOrAreaAttack))
@@ -194,11 +218,24 @@ namespace DnD4e.Core.Content
         /// The attack bonus before situational modifiers: a monster's printed bonus; or ability modifier + half level +
         /// the power's own bonus + weapon proficiency for weapon powers. Ref: Brief 01 (AttackRolls.AdventurerAttackModifier); Brief 05 D6.
         /// </summary>
-        public static int AttackBonus(Combatant user, PowerDefinition power)
+        public static int AttackBonus(Combatant user, PowerDefinition power, ResolveOptions options = null)
         {
             var a = power.Attack;
-            if (a.Bonus != null) return a.Bonus.Value + a.PowerBonus;
+            int situational = 0;
+            if (options != null && options.Charge) situational += 1;
+            if (options != null && options.OpportunityAttack && user.Has(ClassFeature.CombatSuperiority))
+                situational += user.AbilityModifier(Ability.Wisdom); // Combat Superiority (fighter.md PHB p. 76)
+            if (a.Bonus != null) return a.Bonus.Value + a.PowerBonus + situational;
             var others = new ModifierSet();
+            if (situational != 0) others.Add(situational, BonusType.Untyped, "situational");
+            // Fighter Weapon Talent: +1 to weapon attack rolls with the chosen style (fighter.md PHB p. 76, 08/2012 errata).
+            if (power.HasKeyword("Weapon") && user.MainWeapon != null)
+            {
+                bool twoHandedWeapon = user.MainWeapon.TwoHanded;
+                if ((twoHandedWeapon && user.Has(ClassFeature.FighterWeaponTalentTwoHanded))
+                    || (!twoHandedWeapon && user.Has(ClassFeature.FighterWeaponTalentOneHanded)))
+                    others.Add(1, BonusType.Untyped, "Fighter Weapon Talent");
+            }
             if (a.PowerBonus != 0) others.Add(a.PowerBonus, BonusType.Untyped, power.Id); // "Strength + 2 vs. AC": part of the power's attack
             if (power.HasKeyword("Weapon") && user.MainWeapon != null && user.MainWeapon.ProficiencyBonus != 0)
                 others.Add(user.MainWeapon.ProficiencyBonus, BonusType.Proficiency, user.MainWeapon.Id);
@@ -244,10 +281,12 @@ namespace DnD4e.Core.Content
             private readonly IPowerChoices _choices;
             private readonly string _turnId;
             private readonly PowerOutcome _outcome;
+            private readonly ResolveOptions _options;
 
             public Context(BattleGrid grid, Combatant user, PowerDefinition power, IRandomProvider random,
-                IPowerChoices choices, string turnId, PowerOutcome outcome)
+                IPowerChoices choices, string turnId, PowerOutcome outcome, ResolveOptions options)
             {
+                _options = options;
                 _grid = grid;
                 _user = user;
                 _power = power;
@@ -466,6 +505,11 @@ namespace DnD4e.Core.Content
                     allowance = step.Distance;
                 }
                 if (path.Count == 0) return;
+                if (_options.BeforeShift != null && !_options.BeforeShift(_user))
+                {
+                    Log.Add($"{_user.Id} can no longer shift.");
+                    return;
+                }
                 var start = _grid.PositionOf(_user);
                 var check = Movement.Validate(_grid, _user, path, MoveMode.Shift, extraAllowance: allowance - 1);
                 if (!check.Legal)

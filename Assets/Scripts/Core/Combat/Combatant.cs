@@ -61,6 +61,8 @@ namespace DnD4e.Core.Combat
         /// <summary>The content entry this creature was built from, if any.</summary>
         public string DefinitionId { get; set; }
         public int Level { get; set; } = 1;
+        /// <summary>The monster role from its stat block ("Skirmisher", "Minion Skirmisher"...), or the class role.</summary>
+        public string Role { get; set; } = "";
         public Dictionary<Content.Ability, int> AbilityScores { get; } = new Dictionary<Content.Ability, int>();
         /// <summary>Defenses before conditions and effects (a monster's printed defenses, or an adventurer's computed ones).</summary>
         public Content.DefenseValues BaseDefenses { get; set; } = new Content.DefenseValues { AC = 10, Fortitude = 10, Reflex = 10, Will = 10 };
@@ -72,6 +74,13 @@ namespace DnD4e.Core.Combat
         public List<Content.PowerDefinition> PowerDefinitions { get; } = new List<Content.PowerDefinition>();
         /// <summary>Squares shifted since the start of this creature's current turn.</summary>
         public int SquaresShiftedThisTurn { get; internal set; }
+        /// <summary>Class features the rules code implements (Brief 06).</summary>
+        public HashSet<Content.ClassFeature> Features { get; } = new HashSet<Content.ClassFeature>();
+        public bool Has(Content.ClassFeature f) => Features.Contains(f);
+
+        /// <summary>The melee basic attack (also used for opportunity attacks and charges; 02 "Basic Attacks (RC pp. 238–239)").</summary>
+        public Content.PowerDefinition MeleeBasicAttack =>
+            PowerDefinitions.FirstOrDefault(p => p.BasicAttack && p.Range != null && p.Range.AttackKind == Grid.AttackKind.Melee);
 
         /// <summary>Ability modifier for the given ability (score 10 if unknown). Ref: 01 §2 Ability Scores.</summary>
         public int AbilityModifier(Content.Ability ability) =>

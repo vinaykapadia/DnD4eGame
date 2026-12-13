@@ -20,6 +20,10 @@ namespace DnD4e.Core.Content
         private readonly Dictionary<string, ImplementDefinition> _implements = new Dictionary<string, ImplementDefinition>();
         private readonly Dictionary<string, PowerDefinition> _powers = new Dictionary<string, PowerDefinition>();
         private readonly Dictionary<string, MonsterDefinition> _monsters = new Dictionary<string, MonsterDefinition>();
+        private readonly Dictionary<string, ClassDefinition> _classes = new Dictionary<string, ClassDefinition>();
+        private readonly Dictionary<string, HeroDefinition> _heroes = new Dictionary<string, HeroDefinition>();
+        private readonly Dictionary<string, MapDefinition> _maps = new Dictionary<string, MapDefinition>();
+        private readonly Dictionary<string, EncounterDefinition> _encounters = new Dictionary<string, EncounterDefinition>();
         private readonly List<string> _errors = new List<string>();
 
         public IReadOnlyList<string> Errors => _errors;
@@ -37,6 +41,54 @@ namespace DnD4e.Core.Content
         public ImplementDefinition Implement(string id) => Get(_implements, id, "implement");
         public PowerDefinition Power(string id) => Get(_powers, id, "power");
         public MonsterDefinition Monster(string id) => Get(_monsters, id, "monster");
+        public ClassDefinition Class(string id) => Get(_classes, id, "class");
+        public HeroDefinition Hero(string id) => Get(_heroes, id, "hero");
+        public MapDefinition Map(string id) => Get(_maps, id, "map");
+        public EncounterDefinition Encounter(string id) => Get(_encounters, id, "encounter");
+        public IEnumerable<ClassDefinition> Classes => _classes.Values;
+        public IEnumerable<HeroDefinition> Heroes => _heroes.Values;
+        public IEnumerable<MapDefinition> Maps => _maps.Values;
+        public IEnumerable<EncounterDefinition> Encounters => _encounters.Values;
+
+        /// <summary>
+        /// Checks references between entries (a hero's class and powers, an encounter's map and creatures). Call it
+        /// after every file has been added; the loader does.
+        /// </summary>
+        public void CheckReferences()
+        {
+            foreach (var h in Heroes)
+            {
+                string w = $"hero {h.Id}";
+                if (!_classes.ContainsKey(h.Class ?? "")) _errors.Add($"{w}: unknown class '{h.Class}'");
+                if (h.Weapon != null && !_weapons.ContainsKey(h.Weapon)) _errors.Add($"{w}: unknown weapon '{h.Weapon}'");
+                if (h.Armor != null && !_armor.ContainsKey(h.Armor)) _errors.Add($"{w}: unknown armor '{h.Armor}'");
+                if (h.Shield != null && !_shields.ContainsKey(h.Shield)) _errors.Add($"{w}: unknown shield '{h.Shield}'");
+                foreach (var p in h.Powers.Where(p => !_powers.ContainsKey(p))) _errors.Add($"{w}: unknown power '{p}'");
+                if (h.BaseSpeed <= 0) _errors.Add($"{w}: no base speed");
+                if (string.IsNullOrWhiteSpace(h.Design)) _errors.Add($"{w}: needs a design note");
+            }
+            foreach (var e in Encounters)
+            {
+                string w = $"encounter {e.Id}";
+                if (!_maps.TryGetValue(e.Map ?? "", out var map))
+                {
+                    _errors.Add($"{w}: unknown map '{e.Map}'");
+                    continue;
+                }
+                foreach (var p in e.Heroes.Where(p => !_heroes.ContainsKey(p.Id))) _errors.Add($"{w}: unknown hero '{p.Id}'");
+                foreach (var p in e.Monsters.Where(p => !_monsters.ContainsKey(p.Id))) _errors.Add($"{w}: unknown monster '{p.Id}'");
+                var used = new HashSet<(int, int)>();
+                foreach (var p in e.Heroes.Concat(e.Monsters))
+                {
+                    bool inside = p.Y >= 0 && p.Y < map.Height && p.X >= 0 && p.X < map.Rows[p.Y].Length;
+                    if (!inside || MapDefinition.Cell(map.Rows[p.Y][p.X]).Blocking)
+                        _errors.Add($"{w}: {p.Id} at ({p.X},{p.Y}) is off the map or in a wall");
+                    else if (!used.Add((p.X, p.Y)))
+                        _errors.Add($"{w}: two creatures at ({p.X},{p.Y})");
+                }
+                if (string.IsNullOrWhiteSpace(e.Design)) _errors.Add($"{w}: needs a design note");
+            }
+        }
 
         /// <summary>Every entry with a source citation, for the citation check.</summary>
         public IEnumerable<(string what, SourceRef source)> Citations()
@@ -46,6 +98,7 @@ namespace DnD4e.Core.Content
             foreach (var s in Shields) yield return ($"shield {s.Id}", s.Source);
             foreach (var i in Implements) yield return ($"implement {i.Id}", i.Source);
             foreach (var p in Powers) yield return ($"power {p.Id}", p.Source);
+            foreach (var c in Classes) yield return ($"class {c.Id}", c.Source);
             foreach (var m in Monsters)
             {
                 yield return ($"monster {m.Id}", m.Source);
@@ -74,6 +127,20 @@ namespace DnD4e.Core.Content
                 if (Put(_powers, p.Id, p, where, "power")) CheckPower(p, $"power {p.Id}", where, requireSource: true);
             foreach (var m in file.Monsters ?? new List<MonsterDefinition>())
                 if (Put(_monsters, m.Id, m, where, "monster")) CheckMonster(m, where);
+            foreach (var c in file.Classes ?? new List<ClassDefinition>())
+                if (Put(_classes, c.Id, c, where, "class")) RequireSource(c.Source, $"class {c.Id}", where);
+            foreach (var h in file.Heroes ?? new List<HeroDefinition>())
+                Put(_heroes, h.Id, h, where, "hero");
+            foreach (var m in file.Maps ?? new List<MapDefinition>())
+            {
+                if (!Put(_maps, m.Id, m, where, "map")) continue;
+                if (m.Rows.Count == 0) _errors.Add($"{where}: map {m.Id} has no rows");
+                foreach (var ch in m.Rows.SelectMany(r => r).Distinct().Where(ch => !MapDefinition.KnownSymbol(ch)))
+                    _errors.Add($"{where}: map {m.Id} uses unknown symbol '{ch}'");
+                if (string.IsNullOrWhiteSpace(m.Design)) _errors.Add($"{where}: map {m.Id} needs a design note");
+            }
+            foreach (var e in file.Encounters ?? new List<EncounterDefinition>())
+                Put(_encounters, e.Id, e, where, "encounter");
         }
 
         private bool Put<T>(Dictionary<string, T> map, string id, T value, string where, string kind)

@@ -50,6 +50,7 @@ namespace DnD4e.Data
                     library.AddError($"{name}: {e.Message}");
                 }
             }
+            library.CheckReferences();
             return library;
         }
     }

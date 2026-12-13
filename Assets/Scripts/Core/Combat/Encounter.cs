@@ -134,6 +134,10 @@ namespace DnD4e.Core.Combat
             return true;
         }
 
+        public bool CanUseOpportunityAction(Combatant c) =>
+            c != null && c != Active && !c.OpportunityActionUsedThisTurn && !c.HitPoints.IsDead
+            && c.Conditions.CanTakeImmediateOrOpportunityActions;
+
         /// <summary>Opportunity actions: only on another creature's turn, once per turn (02 §2).</summary>
         public bool UseOpportunityAction(Combatant c)
         {
@@ -251,7 +255,16 @@ namespace DnD4e.Core.Combat
         /// even then. Ref: 02 §3; 02 §9; 10_runtime/01 Each Turn step 2a.
         /// </summary>
         public MoveResult Move(IReadOnlyList<GridPos> path, MoveMode mode, Combatant chargeTarget = null,
-            bool doubleMove = false, Func<ProvokedAttack, bool> opportunityAttack = null)
+            bool doubleMove = false, Func<ProvokedAttack, bool> opportunityAttack = null) =>
+            MoveAsking(path, mode, chargeTarget, doubleMove,
+                opportunityAttack == null ? (Func<ProvokedAttack, bool?>)null : oa => opportunityAttack(oa));
+
+        /// <summary>
+        /// As <see cref="Move"/>, but <paramref name="opportunityAttack"/> may decline: it returns null if the enemy
+        /// doesn't take the attack (its opportunity action stays unused), true if the attack stops the move, false otherwise.
+        /// </summary>
+        public MoveResult MoveAsking(IReadOnlyList<GridPos> path, MoveMode mode, Combatant chargeTarget,
+            bool doubleMove, Func<ProvokedAttack, bool?> opportunityAttack)
         {
             RequireTurn();
             RequireGrid();
@@ -275,8 +288,13 @@ namespace DnD4e.Core.Combat
             int stepsTaken = path.Count;
             foreach (var oa in result.Provoked)
             {
-                if (opportunityAttack == null || !UseOpportunityAction(oa.Attacker)) continue;
-                if (!opportunityAttack(oa)) continue;
+                if (opportunityAttack == null || !CanUseOpportunityAction(oa.Attacker)) continue;
+                // The attack happens before the mover leaves the square it reached (10_runtime/01 step 2a).
+                Grid.Place(c, oa.StepIndex == 0 ? start : path[oa.StepIndex - 1]);
+                var answer = opportunityAttack(oa);
+                if (answer == null) continue;
+                UseOpportunityAction(oa.Attacker);
+                if (answer == false) continue;
                 result.Stopped = true;
                 stepsTaken = oa.StepIndex;
                 result.End = oa.StepIndex == 0 ? start : path[oa.StepIndex - 1];
@@ -338,7 +356,8 @@ namespace DnD4e.Core.Combat
         /// The active creature uses a power from its <see cref="Combatant.PowerDefinitions"/>: checks targets and range,
         /// spends the action and the use, then resolves it. Triggered powers go through <see cref="UseTriggeredPower(TriggerOffer, IReadOnlyList{Combatant}, IPowerChoices)"/>.
         /// </summary>
-        public PowerOutcome UsePower(PowerDefinition power, IReadOnlyList<Combatant> targets, IPowerChoices choices = null)
+        public PowerOutcome UsePower(PowerDefinition power, IReadOnlyList<Combatant> targets, IPowerChoices choices = null,
+            ResolveOptions options = null)
         {
             RequireTurn();
             RequireGrid();
@@ -357,11 +376,12 @@ namespace DnD4e.Core.Combat
                 : Budget.TryTake(action);
             if (!paid) return Refused($"no {action.ToString().ToLowerInvariant()} action left");
             c.Powers.TryUse(power.Id);
-            return PowerResolver.Resolve(Grid, c, power, targets, _random, choices, c.Id);
+            return PowerResolver.Resolve(Grid, c, power, targets, _random, choices, c.Id, options);
         }
 
         /// <summary>Uses an offered triggered power: spends the immediate or opportunity action and the use, then resolves it.</summary>
-        public PowerOutcome UseTriggeredPower(TriggerOffer offer, IReadOnlyList<Combatant> targets, IPowerChoices choices = null)
+        public PowerOutcome UseTriggeredPower(TriggerOffer offer, IReadOnlyList<Combatant> targets, IPowerChoices choices = null,
+            ResolveOptions options = null)
         {
             RequireGrid();
             if (offer == null) throw new ArgumentNullException(nameof(offer));
@@ -371,7 +391,7 @@ namespace DnD4e.Core.Combat
             var why = PowerResolver.CheckUse(Grid, offer.Owner, power, targets);
             if (why != null) return Refused(why);
             if (!UseTriggeredPower(offer.Owner, power.Id, action)) return Refused("no triggered action available");
-            return PowerResolver.Resolve(Grid, offer.Owner, power, targets, _random, choices, Active?.Id);
+            return PowerResolver.Resolve(Grid, offer.Owner, power, targets, _random, choices, Active?.Id, options);
         }
 
         private static PowerOutcome Refused(string reason)
@@ -379,7 +399,8 @@ namespace DnD4e.Core.Combat
             return PowerOutcome.Fail(reason);
         }
 
-        private static ActionType ToActionType(PowerAction a)
+        /// <summary>The action type a power's action takes from the budget.</summary>
+        public static ActionType ToActionType(PowerAction a)
         {
             switch (a)
             {
