@@ -1,0 +1,117 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace DnD4e.Core.Combat
+{
+    /// <summary>
+    /// Ref: Docs/RulesCorpus/02_combat_and_conditions.md §7 "Durations (RC pp. 226–227)".
+    /// Turn-based kinds name the creature whose turn ends them, which need not be the target.
+    /// "End of encounter" ends when the encounter ends; the 5-minute limits come later (Brief 02 §4 D7).
+    /// </summary>
+    public enum DurationKind
+    {
+        /// <summary>Lasts until removed by another rule.</summary>
+        UntilRemoved,
+        /// <summary>Until the start of the named creature's next turn.</summary>
+        StartOfNextTurn,
+        /// <summary>Until the end of the named creature's next turn.</summary>
+        EndOfNextTurn,
+        /// <summary>Until the end of the named creature's current turn.</summary>
+        EndOfTurn,
+        EndOfEncounter,
+        SaveEnds,
+        /// <summary>Sustained by the creator: lasts to the end of the creator's next turn, then must be sustained each turn.</summary>
+        Sustain,
+    }
+
+    /// <summary>Ongoing damage. Taken at the start of the target's turn.</summary>
+    public readonly struct OngoingDamage
+    {
+        public int Amount { get; }
+        public DamageTypes Types { get; }
+
+        public OngoingDamage(int amount, DamageTypes types = DamageTypes.None)
+        {
+            Amount = amount;
+            Types = types;
+        }
+    }
+
+    /// <summary>
+    /// A "Failed Saving Throw" line of a save-ends effect (corpus convention R1,
+    /// Docs/RulesCorpus/10_runtime/01_gm_procedure.md §9).
+    /// </summary>
+    public sealed class FailedSaveStage
+    {
+        /// <summary>Conditions this line names. They replace the effect's conditions unless <see cref="AddsToExisting"/>.</summary>
+        public List<Condition> Conditions { get; } = new List<Condition>();
+        /// <summary>The line says "also", "and remains" or similar.</summary>
+        public bool AddsToExisting { get; set; }
+        /// <summary>Ongoing damage this line names; replaces the effect's ongoing damage of the same type.</summary>
+        public List<OngoingDamage> Ongoing { get; } = new List<OngoingDamage>();
+        /// <summary>Damage the line deals once, at that failed save.</summary>
+        public DamageInstance ImmediateDamage { get; set; }
+        /// <summary>An "Each Failed Saving Throw" line: applies on every failure and never advances.</summary>
+        public bool Repeats { get; set; }
+    }
+
+    /// <summary>
+    /// An effect on a creature: conditions, ongoing damage and other states, with a duration.
+    /// <see cref="Name"/> identifies the effect for the "identical effects" rules.
+    /// </summary>
+    public sealed class Effect
+    {
+        private static int _nextId;
+
+        public int Id { get; } = ++_nextId;
+        public string Name { get; }
+        /// <summary>The creature that created the effect.</summary>
+        public string SourceId { get; }
+        public DurationKind Duration { get; }
+        /// <summary>For turn-based and sustain durations: the creature whose turn ends the effect.</summary>
+        public string DurationCreatureId { get; }
+
+        public List<Condition> Conditions { get; } = new List<Condition>();
+        public List<OngoingDamage> Ongoing { get; } = new List<OngoingDamage>();
+        /// <summary>For a mark: the marking creature.</summary>
+        public string MarkerId { get; set; }
+        public bool Insubstantial { get; set; }
+        public int Regeneration { get; set; }
+
+        public List<FailedSaveStage> FailedSaveStages { get; } = new List<FailedSaveStage>();
+        /// <summary>Starts when the target saves against this effect.</summary>
+        public Effect Aftereffect { get; set; }
+        /// <summary>Added to the next saving throw against this effect, then reset.</summary>
+        public int NextSaveModifier { get; set; }
+
+        internal int StageIndex;
+        internal int BoundariesToSkip;
+        internal bool CreatedThisTurnOfCreator;
+        internal bool SustainedThisTurn;
+
+        public Effect(string name, string sourceId, DurationKind duration, string durationCreatureId = null)
+        {
+            Name = name ?? throw new ArgumentNullException(nameof(name));
+            SourceId = sourceId;
+            Duration = duration;
+            DurationCreatureId = durationCreatureId ?? sourceId;
+            bool needsCreature = duration == DurationKind.StartOfNextTurn || duration == DurationKind.EndOfNextTurn
+                                 || duration == DurationKind.EndOfTurn || duration == DurationKind.Sustain;
+            if (needsCreature && DurationCreatureId == null)
+                throw new ArgumentException("This duration needs the creature whose turn ends it.", nameof(durationCreatureId));
+        }
+
+        public Effect With(params Condition[] conditions)
+        {
+            Conditions.AddRange(conditions);
+            return this;
+        }
+
+        public Effect WithOngoing(int amount, DamageTypes types = DamageTypes.None)
+        {
+            Ongoing.Add(new OngoingDamage(amount, types));
+            return this;
+        }
+    }
+}
