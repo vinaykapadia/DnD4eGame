@@ -43,6 +43,8 @@ namespace DnD4e.Core.Grid
         public GridPos End { get; internal set; }
         /// <summary>An opportunity attack stopped the move early; <see cref="End"/> is where it stopped.</summary>
         public bool Stopped { get; internal set; }
+        /// <summary>Triggered powers others could use in response to this move (Brief 05 §4 D7).</summary>
+        public List<Content.TriggerOffer> Triggers { get; } = new List<Content.TriggerOffer>();
         /// <summary>Opportunity attacks the move provokes, in order; each enemy at most once.</summary>
         public IReadOnlyList<ProvokedAttack> Provoked { get; internal set; } = Array.Empty<ProvokedAttack>();
 

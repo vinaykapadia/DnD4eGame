@@ -1,0 +1,483 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using DnD4e.Core.Combat;
+using DnD4e.Core.Grid;
+using DnD4e.Core.Rules;
+
+namespace DnD4e.Core.Content
+{
+    /// <summary>
+    /// The choices a power leaves to its user (where to push, where to shift, which secondary target). The game's
+    /// input layer or monster AI implements this; tests script it.
+    /// </summary>
+    public interface IPowerChoices
+    {
+        /// <summary>The target's origin after each square of a push, pull or slide of up to <paramref name="distance"/>.
+        /// Return an empty list for no movement.</summary>
+        IReadOnlyList<GridPos> ForcedMovePath(Combatant user, Combatant target, ForcedMoveKind kind, int distance);
+
+        /// <summary>The user's origin after each square of a shift of up to <paramref name="distance"/>.</summary>
+        IReadOnlyList<GridPos> ShiftPath(Combatant mover, int distance);
+
+        /// <summary>Picks one creature from <paramref name="candidates"/>, or null for none.</summary>
+        Combatant ChooseCreature(Combatant user, IReadOnlyList<Combatant> candidates);
+
+        /// <summary>Whether to take an optional step ("you can shift into the space the target occupied").</summary>
+        bool TakeOptional(Combatant user, EffectStep step);
+    }
+
+    /// <summary>A triggered power a creature could use now (Brief 05 §4 D7).</summary>
+    public sealed class TriggerOffer
+    {
+        public Combatant Owner { get; }
+        public PowerDefinition Power { get; }
+        public Combatant TriggeringCreature { get; }
+
+        public TriggerOffer(Combatant owner, PowerDefinition power, Combatant triggeringCreature)
+        {
+            Owner = owner;
+            Power = power;
+            TriggeringCreature = triggeringCreature;
+        }
+
+        public override string ToString() => $"{Owner.Id}: {Power.Name} (triggered by {TriggeringCreature?.Id})";
+    }
+
+    public sealed class TargetResult
+    {
+        public Combatant Target { get; internal set; }
+        public AttackRollResult? Roll { get; internal set; }
+        public int AttackBonus { get; internal set; }
+        public int Defense { get; internal set; }
+        public bool Hit => Roll?.IsHit ?? false;
+        public List<DamageResult> Damage { get; } = new List<DamageResult>();
+    }
+
+    public sealed class PowerOutcome
+    {
+        public bool Used { get; internal set; }
+        public string Reason { get; internal set; }
+        public List<TargetResult> Targets { get; } = new List<TargetResult>();
+        public TurnLog Log { get; } = new TurnLog();
+        /// <summary>Triggered powers others could use in response (shifts next to them, close or area attacks).</summary>
+        public List<TriggerOffer> Triggers { get; } = new List<TriggerOffer>();
+        /// <summary>Enemies that may make an opportunity attack because a ranged or area power was used next to them.</summary>
+        public List<Combatant> ProvokedOpportunityAttacks { get; } = new List<Combatant>();
+
+        internal static PowerOutcome Fail(string reason) => new PowerOutcome { Used = false, Reason = reason };
+        public override string ToString() => Used ? Log.ToString() : $"not used: {Reason}";
+    }
+
+    /// <summary>
+    /// Carries out a power defined as data: range and target checks, attack rolls with positional modifiers, and the
+    /// Hit, Miss and Effect steps. It doesn't spend actions or uses; <see cref="Encounter"/> does that first.
+    /// Ref: 02 §5 Understanding Powers; 02 §6 Making Attacks; 10_runtime/01 "Resolving an Attack"; Brief 01 D1 (critical
+    /// hits maximize damage dice); Brief 05 §3.3.
+    /// </summary>
+    public static class PowerResolver
+    {
+        public static PowerOutcome Resolve(BattleGrid grid, Combatant user, PowerDefinition power,
+            IReadOnlyList<Combatant> targets, IRandomProvider random, IPowerChoices choices, string currentTurnId)
+        {
+            if (grid == null) throw new ArgumentNullException(nameof(grid));
+            if (user == null) throw new ArgumentNullException(nameof(user));
+            if (power == null) throw new ArgumentNullException(nameof(power));
+            if (random == null) throw new ArgumentNullException(nameof(random));
+            targets = targets ?? Array.Empty<Combatant>();
+
+            var reason = CheckUse(grid, user, power, targets);
+            if (reason != null) return PowerOutcome.Fail(reason);
+
+            var outcome = new PowerOutcome { Used = true };
+            outcome.Log.Add($"{user.Id} uses {power.Name}" + (targets.Count > 0 ? $" on {string.Join(", ", targets.Select(t => t.Id))}." : "."));
+            var kind = power.Range.AttackKind;
+            if (!power.Range.IsPersonal && (kind == AttackKind.Ranged || kind == AttackKind.Area) && power.Attack != null)
+                outcome.ProvokedOpportunityAttacks.AddRange(Movement.ProvokedByRangedOrArea(grid, user));
+
+            var ctx = new Context(grid, user, power, random, choices, currentTurnId, outcome);
+            if (targets.Count == 0)
+            {
+                ctx.Apply(power.Effect, null, crit: false, fromMiss: false);
+                return outcome;
+            }
+
+            foreach (var target in targets)
+            {
+                var tr = new TargetResult { Target = target };
+                outcome.Targets.Add(tr);
+                if (power.Attack != null)
+                {
+                    bool longRange = power.Range.Kind == RangeKind.RangedWeapon && user.MainWeapon?.NormalRange != null
+                        && Targeting.Range(grid, grid.SpaceOf(user), grid.SpaceOf(target)) > user.MainWeapon.NormalRange.Value;
+                    var mods = AttackContext.Build(grid, user, target, kind, longRange: longRange,
+                        attackIncludesMarker: user.MarkedBy != null && user.MarkedBy == target.Id);
+                    tr.AttackBonus = AttackBonus(user, power) + mods.Total;
+                    bool adjacent = GridGeometry.Adjacent(grid.SpaceOf(user), grid.SpaceOf(target));
+                    tr.Defense = target.Defense(power.Attack.Defense, rangedFromNonadjacent: kind == AttackKind.Ranged && !adjacent);
+                    var roll = AttackRolls.Roll(random, tr.AttackBonus, tr.Defense);
+                    tr.Roll = roll;
+                    outcome.Log.Add($"{user.Id} attacks {target.Id}: {roll}.");
+                    bool crit = roll.Outcome == AttackOutcome.CriticalHit;
+                    if (roll.IsHit) ctx.Apply(power.Hit, target, crit, fromMiss: false, result: tr);
+                    else ctx.Apply(power.Miss, target, crit: false, fromMiss: true, result: tr);
+
+                    if (kind == AttackKind.Close || kind == AttackKind.Area)
+                        foreach (var p in target.PowerDefinitions.Where(p => p.Trigger == TriggerKind.HitOrMissedByCloseOrAreaAttack))
+                            if (CanOffer(target, p)) outcome.Triggers.Add(new TriggerOffer(target, p, user));
+                }
+                ctx.Apply(power.Effect, target, crit: false, fromMiss: false, result: tr);
+            }
+            return outcome;
+        }
+
+        /// <summary>Null if the power can be used on these targets, otherwise why not.</summary>
+        public static string CheckUse(BattleGrid grid, Combatant user, PowerDefinition power, IReadOnlyList<Combatant> targets)
+        {
+            if (power.Requirement == RequirementKind.UsingShield && user.Shield == null) return "requires a shield";
+            if (power.Range.IsPersonal || power.Target.Kind == TargetKind.Self)
+                return targets.Count == 0 || (targets.Count == 1 && targets[0] == user) ? null : "a personal power has no other targets";
+            if (targets.Count == 0) return "no target";
+            bool each = power.Target.Kind == TargetKind.EachCreature || power.Target.Kind == TargetKind.EachEnemy
+                        || power.Target.Kind == TargetKind.EachAlly;
+            if (!each && targets.Count > power.Target.Count) return $"at most {power.Target.Count} target(s)";
+            if (targets.Distinct().Count() != targets.Count) return "the same creature twice";
+            foreach (var t in targets)
+            {
+                if (power.Target.Kind == TargetKind.Enemy && t.IsAllyOf(user)) return $"{t.Id} isn't an enemy";
+                if (power.Target.Kind == TargetKind.Ally && !t.IsAllyOf(user)) return $"{t.Id} isn't an ally";
+                if (power.Target.Kind == TargetKind.Creature && t == user) return "can't target itself";
+                var why = InRange(grid, user, power, t);
+                if (why != null) return why;
+            }
+            return null;
+        }
+
+        private static string InRange(BattleGrid grid, Combatant user, PowerDefinition power, Combatant target)
+        {
+            var from = grid.SpaceOf(user);
+            var to = grid.SpaceOf(target);
+            int distance = Targeting.Range(grid, from, to);
+            int max;
+            switch (power.Range.Kind)
+            {
+                case RangeKind.Melee:
+                    max = power.Range.Distance;
+                    break;
+                case RangeKind.MeleeTouch:
+                    max = Math.Max(1, user.Reach);
+                    break;
+                case RangeKind.MeleeWeapon:
+                    max = Targeting.MeleeWeaponReach(user, user.MainWeapon?.HasProperty("Reach") ?? false);
+                    break;
+                case RangeKind.Ranged:
+                    max = power.Range.Distance;
+                    break;
+                case RangeKind.RangedWeapon:
+                    if (user.MainWeapon?.LongRange == null) return "no ranged weapon";
+                    max = user.MainWeapon.LongRange.Value;
+                    break;
+                case RangeKind.RangedSight:
+                    if (!user.Conditions.CanSee || !GridGeometry.LineOfSight(grid, from, to)) return $"can't see {target.Id}";
+                    return GridGeometry.LineOfEffect(grid, from, to) ? null : $"no line of effect to {target.Id}";
+                case RangeKind.CloseBurst:
+                    if (!Targeting.CloseBurst(grid, user, power.Range.Size).Overlaps(to)) return $"{target.Id} isn't in the burst";
+                    return GridGeometry.LineOfEffect(grid, from, to) ? null : $"no line of effect to {target.Id}";
+                default:
+                    return $"{power.Range.Kind} targeting isn't supported yet";
+            }
+            if (distance > max) return $"{target.Id} is out of range ({distance} > {max})";
+            return GridGeometry.LineOfEffect(grid, from, to) ? null : $"no line of effect to {target.Id}";
+        }
+
+        /// <summary>
+        /// The attack bonus before situational modifiers: a monster's printed bonus; or ability modifier + half level +
+        /// the power's own bonus + weapon proficiency for weapon powers. Ref: Brief 01 (AttackRolls.AdventurerAttackModifier); Brief 05 D6.
+        /// </summary>
+        public static int AttackBonus(Combatant user, PowerDefinition power)
+        {
+            var a = power.Attack;
+            if (a.Bonus != null) return a.Bonus.Value + a.PowerBonus;
+            var others = new ModifierSet();
+            if (a.PowerBonus != 0) others.Add(a.PowerBonus, BonusType.Untyped, power.Id); // "Strength + 2 vs. AC": part of the power's attack
+            if (power.HasKeyword("Weapon") && user.MainWeapon != null && user.MainWeapon.ProficiencyBonus != 0)
+                others.Add(user.MainWeapon.ProficiencyBonus, BonusType.Proficiency, user.MainWeapon.Id);
+            return AttackRolls.AdventurerAttackModifier(user.Level, user.AbilityModifier(a.Ability.Value), others);
+        }
+
+        internal static bool CanOffer(Combatant owner, PowerDefinition p)
+        {
+            if (owner.HitPoints.State == LifeState.Dead || !owner.Conditions.CanTakeImmediateOrOpportunityActions) return false;
+            bool immediate = p.Action == PowerAction.ImmediateInterrupt || p.Action == PowerAction.ImmediateReaction;
+            if (immediate && !owner.ImmediateActionAvailable) return false;
+            if (p.Action == PowerAction.Opportunity && owner.OpportunityActionUsedThisTurn) return false;
+            return !owner.Powers.IsRegistered(p.Id) || owner.Powers.IsAvailable(p.Id);
+        }
+
+        /// <summary>
+        /// Triggers from a creature's movement: enemies with "an adjacent enemy shifts or an enemy moves adjacent"
+        /// (Brief 05 D7). <paramref name="positions"/> are the mover's origins after each step taken.
+        /// </summary>
+        public static IEnumerable<TriggerOffer> MovementTriggers(BattleGrid grid, Combatant mover, GridPos start,
+            IReadOnlyList<GridPos> positions, bool shifted)
+        {
+            if (positions.Count == 0) yield break;
+            var startSpace = BattleGrid.SpaceAt(mover, start);
+            foreach (var owner in grid.Combatants.ToList())
+            {
+                if (owner == mover || owner.IsAllyOf(mover)) continue;
+                var ownerSpace = grid.SpaceOf(owner);
+                bool fires = (shifted && GridGeometry.Adjacent(startSpace, ownerSpace))
+                             || positions.Any(p => GridGeometry.Adjacent(BattleGrid.SpaceAt(mover, p), ownerSpace));
+                if (!fires) continue;
+                foreach (var p in owner.PowerDefinitions.Where(x => x.Trigger == TriggerKind.AdjacentEnemyShiftsOrEnemyMovesAdjacent))
+                    if (CanOffer(owner, p)) yield return new TriggerOffer(owner, p, mover);
+            }
+        }
+
+        private sealed class Context
+        {
+            private readonly BattleGrid _grid;
+            private readonly Combatant _user;
+            private readonly PowerDefinition _power;
+            private readonly IRandomProvider _random;
+            private readonly IPowerChoices _choices;
+            private readonly string _turnId;
+            private readonly PowerOutcome _outcome;
+
+            public Context(BattleGrid grid, Combatant user, PowerDefinition power, IRandomProvider random,
+                IPowerChoices choices, string turnId, PowerOutcome outcome)
+            {
+                _grid = grid;
+                _user = user;
+                _power = power;
+                _random = random;
+                _choices = choices;
+                _turnId = turnId;
+                _outcome = outcome;
+            }
+
+            private TurnLog Log => _outcome.Log;
+
+            public void Apply(List<EffectStep> steps, Combatant target, bool crit, bool fromMiss, TargetResult result = null)
+            {
+                if (steps == null || steps.Count == 0) return;
+                // Damage steps aimed at the same creature are one damage roll (02 §7).
+                var damage = new Dictionary<Combatant, (int amount, DamageTypes types, bool half)>();
+                var later = new List<(EffectStep step, Combatant who)>();
+                Collect(steps, target, crit, fromMiss, damage, later);
+
+                foreach (var kv in damage)
+                {
+                    var inst = new DamageInstance(kv.Value.amount, kv.Value.types)
+                    {
+                        FromMiss = fromMiss,
+                        HalfDamage = kv.Value.half,
+                        AttackerWeakened = _user.Conditions.IsWeakened && _power.Attack != null,
+                    };
+                    var dr = kv.Key.TakeDamage(inst);
+                    if (kv.Key == target) result?.Damage.Add(dr);
+                    Log.Add($"{kv.Key.Id} takes {dr.Final} damage (rolled {dr.Rolled}).");
+                }
+                foreach (var (step, who) in later) ApplyOther(step, who, target);
+            }
+
+            private void Collect(List<EffectStep> steps, Combatant target, bool crit, bool fromMiss,
+                Dictionary<Combatant, (int, DamageTypes, bool)> damage, List<(EffectStep, Combatant)> later)
+            {
+                foreach (var step in steps)
+                {
+                    var who = Recipient(step, target);
+                    switch (step.Kind)
+                    {
+                        case StepKind.Damage:
+                            if (who == null) break;
+                            AddDamage(damage, who, RollDamage(step, crit), step.Types, half: false);
+                            break;
+                        case StepKind.HalfDamage:
+                            if (target == null) break;
+                            foreach (var hit in _power.Hit.Where(s => s.Kind == StepKind.Damage && s.Applies == StepTarget.Target))
+                                AddDamage(damage, target, RollDamage(hit, false), hit.Types, half: true);
+                            break;
+                        case StepKind.RollTable:
+                        {
+                            int r = _random.NextInclusive(1, step.Die);
+                            var entry = step.Entries.First(e => r >= e.Min && r <= e.Max);
+                            Log.Add($"{_power.Name}: rolled {r} on a d{step.Die}" + (entry.Name != null ? $" ({entry.Name})." : "."));
+                            Collect(entry.Steps, target, crit, fromMiss, damage, later);
+                            break;
+                        }
+                        case StepKind.Conditional:
+                            Collect(Holds(step.When.Value, target) ? step.Steps : step.Otherwise, target, crit, fromMiss, damage, later);
+                            break;
+                        default:
+                            if (who != null || step.Applies == StepTarget.User) later.Add((step, who));
+                            break;
+                    }
+                }
+            }
+
+            private static void AddDamage(Dictionary<Combatant, (int amount, DamageTypes types, bool half)> damage,
+                Combatant who, int amount, DamageTypes types, bool half)
+            {
+                damage.TryGetValue(who, out var cur);
+                damage[who] = (cur.amount + amount, cur.types | types, cur.half || half);
+            }
+
+            private Combatant Recipient(EffectStep step, Combatant target)
+            {
+                switch (step.Applies)
+                {
+                    case StepTarget.User: return _user;
+                    case StepTarget.AdjacentEnemyOtherThanTarget:
+                    {
+                        var userSpace = _grid.SpaceOf(_user);
+                        var candidates = _grid.Combatants
+                            .Where(c => c != _user && c != target && !c.IsAllyOf(_user)
+                                        && c.HitPoints.State != LifeState.Dead
+                                        && GridGeometry.Adjacent(userSpace, _grid.SpaceOf(c)))
+                            .ToList();
+                        return candidates.Count == 0 ? null : _choices?.ChooseCreature(_user, candidates);
+                    }
+                    default: return target;
+                }
+            }
+
+            private bool Holds(StepCondition when, Combatant target)
+            {
+                switch (when)
+                {
+                    case StepCondition.WieldingTwoHandedWeapon:
+                        return _user.WieldingTwoHanded;
+                    case StepCondition.TargetAtMostOneSizeLarger:
+                        return target != null && target.Size.Category() <= _user.Size.Category() + 1;
+                    default:
+                        return false;
+                }
+            }
+
+            private int RollDamage(EffectStep step, bool crit)
+            {
+                int total = step.Flat;
+                if (!string.IsNullOrEmpty(step.Dice))
+                {
+                    var e = DiceExpression.Parse(step.Dice);
+                    total += crit ? e.Maximum : e.Roll(_random).Total;
+                }
+                int weaponDice = step.WeaponDice;
+                var firstDamage = _power.Hit.FirstOrDefault(s => s.Kind == StepKind.Damage);
+                if (weaponDice > 0 && step == firstDamage)
+                    foreach (var sc in _power.Scaling.Where(s => _user.Level >= s.Level).OrderBy(s => s.Level))
+                        weaponDice = sc.WeaponDice;
+                if (weaponDice > 0)
+                {
+                    var w = DiceExpression.Parse(_user.MainWeapon?.Damage ?? "1d4");
+                    for (int i = 0; i < weaponDice; i++) total += crit ? w.Maximum : w.Roll(_random).Total;
+                    if (_user.MainWeapon != null && _user.MainWeapon.HasProperty("Versatile") && _user.WieldingTwoHanded
+                        && _user.Size != CreatureSize.Small)
+                        total += 1;
+                }
+                if (step.Ability != null)
+                {
+                    int mod = _user.AbilityModifier(step.Ability.Value);
+                    total += step.HalfAbility ? RulesMath.FloorDiv(mod, 2) : mod;
+                }
+                total += step.PerSquareShifted * _user.SquaresShiftedThisTurn;
+                return Math.Max(0, total);
+            }
+
+            private string EffectName(string what) => $"{_power.Name} ({what})";
+
+            private void ApplyOther(EffectStep step, Combatant who, Combatant target)
+            {
+                switch (step.Kind)
+                {
+                    case StepKind.OngoingDamage:
+                        who.AddEffect(new Effect(EffectName("ongoing"), _user.Id, step.Duration, _user.Id)
+                            .WithOngoing(step.Amount, step.Types), _turnId);
+                        Log.Add($"{who.Id} takes ongoing {step.Amount} damage ({step.Duration}).");
+                        break;
+                    case StepKind.Condition:
+                        who.AddEffect(new Effect(EffectName(string.Join(", ", step.Conditions)), _user.Id, step.Duration, _user.Id)
+                            .With(step.Conditions.ToArray()), _turnId);
+                        Log.Add($"{who.Id} is {string.Join(", ", step.Conditions).ToLowerInvariant()} ({step.Duration}).");
+                        break;
+                    case StepKind.AttackModifier:
+                        who.AddEffect(new Effect(EffectName("attack"), _user.Id, step.Duration, _user.Id) { AttackModifier = step.Amount }, _turnId);
+                        Log.Add($"{who.Id} takes {step.Amount:+0;-0} to attack rolls ({step.Duration}).");
+                        break;
+                    case StepKind.DefenseModifier:
+                        who.AddEffect(new Effect(EffectName("defenses"), _user.Id, step.Duration, _user.Id) { DefenseModifier = step.Amount }, _turnId);
+                        break;
+                    case StepKind.Mark:
+                        who.AddEffect(new Effect(EffectName("mark"), _user.Id, step.Duration, _user.Id)
+                            { MarkerId = _user.Id }.With(Condition.Marked), _turnId);
+                        Log.Add($"{_user.Id} marks {who.Id}.");
+                        break;
+                    case StepKind.TemporaryHitPoints:
+                        who.HitPoints.GainTemporary(step.Amount);
+                        break;
+                    case StepKind.Push:
+                    case StepKind.Pull:
+                    case StepKind.Slide:
+                        ForcedMove(step, who);
+                        break;
+                    case StepKind.Shift:
+                        Shift(step, target);
+                        break;
+                }
+            }
+
+            private void ForcedMove(EffectStep step, Combatant who)
+            {
+                if (_choices == null) return;
+                var kind = step.Kind == StepKind.Push ? ForcedMoveKind.Push
+                    : step.Kind == StepKind.Pull ? ForcedMoveKind.Pull : ForcedMoveKind.Slide;
+                var start = _grid.PositionOf(who);
+                var path = _choices.ForcedMovePath(_user, who, kind, step.Distance) ?? Array.Empty<GridPos>();
+                var check = ForcedMovement.Validate(_grid, who, kind, _grid.SpaceOf(_user), step.Distance, path);
+                if (!check.Legal)
+                {
+                    Log.Add($"{_power.Name}: {kind.ToString().ToLowerInvariant()} not made ({check.Reason}).");
+                    return;
+                }
+                var end = ForcedMovement.Apply(_grid, who, check, path, _random);
+                _lastVacated = start;
+                if (end != start) Log.Add($"{who.Id} is {(kind == ForcedMoveKind.Push ? "pushed" : kind == ForcedMoveKind.Pull ? "pulled" : "slid")} to {end}.");
+            }
+
+            private GridPos? _lastVacated;
+
+            private void Shift(EffectStep step, Combatant target)
+            {
+                if (_choices == null) return;
+                if (step.Optional && !_choices.TakeOptional(_user, step)) return;
+                IReadOnlyList<GridPos> path;
+                int allowance;
+                if (step.IntoVacatedSquare)
+                {
+                    if (_lastVacated == null || (target != null && _grid.PositionOf(target) == _lastVacated)) return;
+                    path = new[] { _lastVacated.Value };
+                    allowance = 1;
+                }
+                else
+                {
+                    path = _choices.ShiftPath(_user, step.Distance) ?? Array.Empty<GridPos>();
+                    allowance = step.Distance;
+                }
+                if (path.Count == 0) return;
+                var start = _grid.PositionOf(_user);
+                var check = Movement.Validate(_grid, _user, path, MoveMode.Shift, extraAllowance: allowance - 1);
+                if (!check.Legal)
+                {
+                    Log.Add($"{_power.Name}: shift not made ({check.Reason}).");
+                    return;
+                }
+                _grid.Place(_user, check.End);
+                _user.SquaresShiftedThisTurn += path.Count;
+                Log.Add($"{_user.Id} shifts to {check.End}.");
+                _outcome.Triggers.AddRange(MovementTriggers(_grid, _user, start, path, shifted: true));
+            }
+        }
+    }
+}

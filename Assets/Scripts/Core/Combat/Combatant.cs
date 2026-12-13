@@ -57,6 +57,34 @@ namespace DnD4e.Core.Combat
         /// <summary>Phasing: ignore difficult terrain; can enter blocking terrain and enemy spaces.</summary>
         public bool Phasing { get; set; }
 
+        // Statistics from content (Brief 05).
+        /// <summary>The content entry this creature was built from, if any.</summary>
+        public string DefinitionId { get; set; }
+        public int Level { get; set; } = 1;
+        public Dictionary<Content.Ability, int> AbilityScores { get; } = new Dictionary<Content.Ability, int>();
+        /// <summary>Defenses before conditions and effects (a monster's printed defenses, or an adventurer's computed ones).</summary>
+        public Content.DefenseValues BaseDefenses { get; set; } = new Content.DefenseValues { AC = 10, Fortitude = 10, Reflex = 10, Will = 10 };
+        public Content.WeaponDefinition MainWeapon { get; set; }
+        /// <summary>Wielding the main weapon two-handed (two-handed weapons, or a versatile one held in both hands).</summary>
+        public bool WieldingTwoHanded { get; set; }
+        public Content.ShieldDefinition Shield { get; set; }
+        /// <summary>The creature's powers as data (monster powers, or an adventurer's chosen powers).</summary>
+        public List<Content.PowerDefinition> PowerDefinitions { get; } = new List<Content.PowerDefinition>();
+        /// <summary>Squares shifted since the start of this creature's current turn.</summary>
+        public int SquaresShiftedThisTurn { get; internal set; }
+
+        /// <summary>Ability modifier for the given ability (score 10 if unknown). Ref: 01 §2 Ability Scores.</summary>
+        public int AbilityModifier(Content.Ability ability) =>
+            Rules.RulesMath.AbilityModifier(AbilityScores.TryGetValue(ability, out var v) ? v : 10);
+
+        /// <summary>A defense after conditions and effects.</summary>
+        public int Defense(Content.DefenseKind kind, bool rangedFromNonadjacent = false) =>
+            BaseDefenses.Get(kind) + DefenseModifier(rangedFromNonadjacent);
+
+        public Content.PowerDefinition PowerDefinition(string id) =>
+            PowerDefinitions.FirstOrDefault(p => p.Id == id)
+            ?? throw new KeyNotFoundException($"{Id} has no power '{id}'.");
+
         public Combatant(string id, HitPoints hitPoints, bool isMinion = false)
         {
             Id = id ?? throw new ArgumentNullException(nameof(id));

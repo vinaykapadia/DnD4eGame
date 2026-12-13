@@ -1,0 +1,1222 @@
+{
+  "weapons": [
+    {
+      "id": "club",
+      "name": "Club",
+      "category": "Simple",
+      "twoHanded": false,
+      "ranged": false,
+      "proficiencyBonus": 2,
+      "damage": "1d6",
+      "priceGp": 1.0,
+      "weightLb": 3.0,
+      "groups": [
+        "Mace"
+      ],
+      "properties": [],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "dagger",
+      "name": "Dagger",
+      "category": "Simple",
+      "twoHanded": false,
+      "ranged": false,
+      "proficiencyBonus": 3,
+      "damage": "1d4",
+      "normalRange": 5,
+      "longRange": 10,
+      "priceGp": 1.0,
+      "weightLb": 1.0,
+      "groups": [
+        "Light blade"
+      ],
+      "properties": [
+        "Off-hand",
+        "Light thrown"
+      ],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "javelin",
+      "name": "Javelin",
+      "category": "Simple",
+      "twoHanded": false,
+      "ranged": false,
+      "proficiencyBonus": 2,
+      "damage": "1d6",
+      "normalRange": 10,
+      "longRange": 20,
+      "priceGp": 5.0,
+      "weightLb": 2.0,
+      "groups": [
+        "Spear"
+      ],
+      "properties": [
+        "Heavy thrown"
+      ],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "mace",
+      "name": "Mace",
+      "category": "Simple",
+      "twoHanded": false,
+      "ranged": false,
+      "proficiencyBonus": 2,
+      "damage": "1d8",
+      "priceGp": 5.0,
+      "weightLb": 6.0,
+      "groups": [
+        "Mace"
+      ],
+      "properties": [
+        "Versatile"
+      ],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "sickle",
+      "name": "Sickle",
+      "category": "Simple",
+      "twoHanded": false,
+      "ranged": false,
+      "proficiencyBonus": 2,
+      "damage": "1d6",
+      "priceGp": 2.0,
+      "weightLb": 2.0,
+      "groups": [
+        "Light blade"
+      ],
+      "properties": [
+        "Off-hand"
+      ],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "spear",
+      "name": "Spear",
+      "category": "Simple",
+      "twoHanded": false,
+      "ranged": false,
+      "proficiencyBonus": 2,
+      "damage": "1d8",
+      "priceGp": 5.0,
+      "weightLb": 6.0,
+      "groups": [
+        "Spear"
+      ],
+      "properties": [
+        "Versatile"
+      ],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "greatclub",
+      "name": "Greatclub",
+      "category": "Simple",
+      "twoHanded": true,
+      "ranged": false,
+      "proficiencyBonus": 2,
+      "damage": "2d4",
+      "priceGp": 1.0,
+      "weightLb": 10.0,
+      "groups": [
+        "Mace"
+      ],
+      "properties": [],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "morningstar",
+      "name": "Morningstar",
+      "category": "Simple",
+      "twoHanded": true,
+      "ranged": false,
+      "proficiencyBonus": 2,
+      "damage": "1d10",
+      "priceGp": 10.0,
+      "weightLb": 8.0,
+      "groups": [
+        "Mace"
+      ],
+      "properties": [],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "quarterstaff",
+      "name": "Quarterstaff",
+      "category": "Simple",
+      "twoHanded": true,
+      "ranged": false,
+      "proficiencyBonus": 2,
+      "damage": "1d8",
+      "priceGp": 5.0,
+      "weightLb": 4.0,
+      "groups": [
+        "Staff"
+      ],
+      "properties": [],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "scythe",
+      "name": "Scythe",
+      "category": "Simple",
+      "twoHanded": true,
+      "ranged": false,
+      "proficiencyBonus": 2,
+      "damage": "2d4",
+      "priceGp": 5.0,
+      "weightLb": 10.0,
+      "groups": [
+        "Heavy blade"
+      ],
+      "properties": [],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "battleaxe",
+      "name": "Battleaxe",
+      "category": "Military",
+      "twoHanded": false,
+      "ranged": false,
+      "proficiencyBonus": 2,
+      "damage": "1d10",
+      "priceGp": 15.0,
+      "weightLb": 6.0,
+      "groups": [
+        "Axe"
+      ],
+      "properties": [
+        "Versatile"
+      ],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "flail",
+      "name": "Flail",
+      "category": "Military",
+      "twoHanded": false,
+      "ranged": false,
+      "proficiencyBonus": 2,
+      "damage": "1d10",
+      "priceGp": 10.0,
+      "weightLb": 5.0,
+      "groups": [
+        "Flail"
+      ],
+      "properties": [
+        "Versatile"
+      ],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "handaxe",
+      "name": "Handaxe",
+      "category": "Military",
+      "twoHanded": false,
+      "ranged": false,
+      "proficiencyBonus": 2,
+      "damage": "1d6",
+      "normalRange": 5,
+      "longRange": 10,
+      "priceGp": 5.0,
+      "weightLb": 3.0,
+      "groups": [
+        "Axe"
+      ],
+      "properties": [
+        "Off-hand",
+        "Heavy thrown"
+      ],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "longsword",
+      "name": "Longsword",
+      "category": "Military",
+      "twoHanded": false,
+      "ranged": false,
+      "proficiencyBonus": 3,
+      "damage": "1d8",
+      "priceGp": 15.0,
+      "weightLb": 4.0,
+      "groups": [
+        "Heavy blade"
+      ],
+      "properties": [
+        "Versatile"
+      ],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "scimitar",
+      "name": "Scimitar",
+      "category": "Military",
+      "twoHanded": false,
+      "ranged": false,
+      "proficiencyBonus": 2,
+      "damage": "1d8",
+      "priceGp": 10.0,
+      "weightLb": 4.0,
+      "groups": [
+        "Heavy blade"
+      ],
+      "properties": [
+        "High crit"
+      ],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "short-sword",
+      "name": "Short sword",
+      "category": "Military",
+      "twoHanded": false,
+      "ranged": false,
+      "proficiencyBonus": 3,
+      "damage": "1d6",
+      "priceGp": 10.0,
+      "weightLb": 2.0,
+      "groups": [
+        "Light blade"
+      ],
+      "properties": [
+        "Off-hand"
+      ],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "throwing-hammer",
+      "name": "Throwing hammer",
+      "category": "Military",
+      "twoHanded": false,
+      "ranged": false,
+      "proficiencyBonus": 2,
+      "damage": "1d6",
+      "normalRange": 5,
+      "longRange": 10,
+      "priceGp": 5.0,
+      "weightLb": 2.0,
+      "groups": [
+        "Hammer"
+      ],
+      "properties": [
+        "Off-hand",
+        "Heavy thrown"
+      ],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "warhammer",
+      "name": "Warhammer",
+      "category": "Military",
+      "twoHanded": false,
+      "ranged": false,
+      "proficiencyBonus": 2,
+      "damage": "1d10",
+      "priceGp": 15.0,
+      "weightLb": 5.0,
+      "groups": [
+        "Hammer"
+      ],
+      "properties": [
+        "Versatile"
+      ],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "war-pick",
+      "name": "War pick",
+      "category": "Military",
+      "twoHanded": false,
+      "ranged": false,
+      "proficiencyBonus": 2,
+      "damage": "1d8",
+      "priceGp": 15.0,
+      "weightLb": 6.0,
+      "groups": [
+        "Pick"
+      ],
+      "properties": [
+        "High crit",
+        "Versatile"
+      ],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "falchion",
+      "name": "Falchion",
+      "category": "Military",
+      "twoHanded": true,
+      "ranged": false,
+      "proficiencyBonus": 3,
+      "damage": "2d4",
+      "priceGp": 25.0,
+      "weightLb": 7.0,
+      "groups": [
+        "Heavy blade"
+      ],
+      "properties": [
+        "High crit"
+      ],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "glaive",
+      "name": "Glaive",
+      "category": "Military",
+      "twoHanded": true,
+      "ranged": false,
+      "proficiencyBonus": 2,
+      "damage": "2d4",
+      "priceGp": 25.0,
+      "weightLb": 10.0,
+      "groups": [
+        "Heavy blade",
+        "polearm"
+      ],
+      "properties": [
+        "Reach"
+      ],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "greataxe",
+      "name": "Greataxe",
+      "category": "Military",
+      "twoHanded": true,
+      "ranged": false,
+      "proficiencyBonus": 2,
+      "damage": "1d12",
+      "priceGp": 30.0,
+      "weightLb": 12.0,
+      "groups": [
+        "Axe"
+      ],
+      "properties": [
+        "High crit"
+      ],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "greatsword",
+      "name": "Greatsword",
+      "category": "Military",
+      "twoHanded": true,
+      "ranged": false,
+      "proficiencyBonus": 3,
+      "damage": "1d10",
+      "priceGp": 30.0,
+      "weightLb": 8.0,
+      "groups": [
+        "Heavy blade"
+      ],
+      "properties": [],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "halberd",
+      "name": "Halberd",
+      "category": "Military",
+      "twoHanded": true,
+      "ranged": false,
+      "proficiencyBonus": 2,
+      "damage": "1d10",
+      "priceGp": 25.0,
+      "weightLb": 12.0,
+      "groups": [
+        "Axe",
+        "polearm"
+      ],
+      "properties": [
+        "Reach"
+      ],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "heavy-flail",
+      "name": "Heavy flail",
+      "category": "Military",
+      "twoHanded": true,
+      "ranged": false,
+      "proficiencyBonus": 2,
+      "damage": "2d6",
+      "priceGp": 25.0,
+      "weightLb": 10.0,
+      "groups": [
+        "Flail"
+      ],
+      "properties": [],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "longspear",
+      "name": "Longspear",
+      "category": "Military",
+      "twoHanded": true,
+      "ranged": false,
+      "proficiencyBonus": 2,
+      "damage": "1d10",
+      "priceGp": 10.0,
+      "weightLb": 9.0,
+      "groups": [
+        "Polearm",
+        "spear"
+      ],
+      "properties": [
+        "Reach"
+      ],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "maul",
+      "name": "Maul",
+      "category": "Military",
+      "twoHanded": true,
+      "ranged": false,
+      "proficiencyBonus": 2,
+      "damage": "2d6",
+      "priceGp": 30.0,
+      "weightLb": 12.0,
+      "groups": [
+        "Hammer"
+      ],
+      "properties": [],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "bastard-sword",
+      "name": "Bastard sword",
+      "category": "Superior",
+      "twoHanded": false,
+      "ranged": false,
+      "proficiencyBonus": 3,
+      "damage": "1d10",
+      "priceGp": 30.0,
+      "weightLb": 6.0,
+      "groups": [
+        "Heavy blade"
+      ],
+      "properties": [
+        "Versatile"
+      ],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "katar",
+      "name": "Katar",
+      "category": "Superior",
+      "twoHanded": false,
+      "ranged": false,
+      "proficiencyBonus": 3,
+      "damage": "1d6",
+      "priceGp": 3.0,
+      "weightLb": 1.0,
+      "groups": [
+        "Light blade"
+      ],
+      "properties": [
+        "Off-hand",
+        "High crit"
+      ],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "rapier",
+      "name": "Rapier",
+      "category": "Military",
+      "twoHanded": false,
+      "ranged": false,
+      "proficiencyBonus": 3,
+      "damage": "1d8",
+      "priceGp": 25.0,
+      "weightLb": 2.0,
+      "groups": [
+        "Light blade"
+      ],
+      "properties": [],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "spiked-chain",
+      "name": "Spiked chain",
+      "category": "Superior",
+      "twoHanded": true,
+      "ranged": false,
+      "proficiencyBonus": 3,
+      "damage": "2d4",
+      "priceGp": 30.0,
+      "weightLb": 10.0,
+      "groups": [
+        "Flail"
+      ],
+      "properties": [
+        "Reach"
+      ],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "improvised-one-handed",
+      "name": "Improvised one-handed",
+      "category": "Improvised",
+      "twoHanded": false,
+      "ranged": false,
+      "proficiencyBonus": 0,
+      "damage": "1d4",
+      "groups": [],
+      "properties": [],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "unarmed-attack",
+      "name": "Unarmed attack",
+      "category": "Improvised",
+      "twoHanded": false,
+      "ranged": false,
+      "proficiencyBonus": 0,
+      "damage": "1d4",
+      "groups": [
+        "Unarmed"
+      ],
+      "properties": [],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "improvised-two-handed",
+      "name": "Improvised two-handed",
+      "category": "Improvised",
+      "twoHanded": true,
+      "ranged": false,
+      "proficiencyBonus": 0,
+      "damage": "1d8",
+      "groups": [],
+      "properties": [],
+      "source": {
+        "heading": "Melee Weapons Table (PHB p. 218–219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "hand-crossbow",
+      "name": "Hand crossbow",
+      "category": "Simple",
+      "twoHanded": false,
+      "ranged": true,
+      "proficiencyBonus": 2,
+      "damage": "1d6",
+      "normalRange": 10,
+      "longRange": 20,
+      "priceGp": 25.0,
+      "weightLb": 2.0,
+      "groups": [
+        "Crossbow"
+      ],
+      "properties": [
+        "Load free"
+      ],
+      "source": {
+        "heading": "Ranged Weapons Table (PHB p. 219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "sling",
+      "name": "Sling",
+      "category": "Simple",
+      "twoHanded": false,
+      "ranged": true,
+      "proficiencyBonus": 2,
+      "damage": "1d6",
+      "normalRange": 10,
+      "longRange": 20,
+      "priceGp": 1.0,
+      "weightLb": 0.0,
+      "groups": [
+        "Sling"
+      ],
+      "properties": [
+        "Load free"
+      ],
+      "source": {
+        "heading": "Ranged Weapons Table (PHB p. 219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "crossbow",
+      "name": "Crossbow",
+      "category": "Simple",
+      "twoHanded": true,
+      "ranged": true,
+      "proficiencyBonus": 2,
+      "damage": "1d8",
+      "normalRange": 15,
+      "longRange": 30,
+      "priceGp": 25.0,
+      "weightLb": 4.0,
+      "groups": [
+        "Crossbow"
+      ],
+      "properties": [
+        "Load minor"
+      ],
+      "source": {
+        "heading": "Ranged Weapons Table (PHB p. 219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "longbow",
+      "name": "Longbow",
+      "category": "Military",
+      "twoHanded": true,
+      "ranged": true,
+      "proficiencyBonus": 2,
+      "damage": "1d10",
+      "normalRange": 20,
+      "longRange": 40,
+      "priceGp": 30.0,
+      "weightLb": 3.0,
+      "groups": [
+        "Bow"
+      ],
+      "properties": [
+        "Load free"
+      ],
+      "source": {
+        "heading": "Ranged Weapons Table (PHB p. 219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "shortbow",
+      "name": "Shortbow",
+      "category": "Military",
+      "twoHanded": true,
+      "ranged": true,
+      "proficiencyBonus": 2,
+      "damage": "1d8",
+      "normalRange": 15,
+      "longRange": 30,
+      "priceGp": 25.0,
+      "weightLb": 2.0,
+      "groups": [
+        "Bow"
+      ],
+      "properties": [
+        "Load free",
+        "Small"
+      ],
+      "source": {
+        "heading": "Ranged Weapons Table (PHB p. 219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "shuriken",
+      "name": "Shuriken (5)",
+      "category": "Superior",
+      "twoHanded": false,
+      "ranged": true,
+      "proficiencyBonus": 3,
+      "damage": "1d4",
+      "normalRange": 6,
+      "longRange": 12,
+      "priceGp": 1.0,
+      "weightLb": 0.5,
+      "groups": [
+        "Light blade"
+      ],
+      "properties": [
+        "Light thrown"
+      ],
+      "source": {
+        "heading": "Ranged Weapons Table (PHB p. 219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "improvised-ranged",
+      "name": "Improvised ranged",
+      "category": "Improvised",
+      "twoHanded": false,
+      "ranged": true,
+      "proficiencyBonus": 0,
+      "damage": "1d4",
+      "normalRange": 5,
+      "longRange": 10,
+      "weightLb": 1.0,
+      "groups": [],
+      "properties": [],
+      "source": {
+        "heading": "Ranged Weapons Table (PHB p. 219)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    }
+  ],
+  "armor": [
+    {
+      "id": "cloth-armor",
+      "name": "Cloth armor",
+      "heavy": false,
+      "kind": "cloth",
+      "bonus": 0,
+      "minimumEnhancement": 0,
+      "checkPenalty": 0,
+      "speedPenalty": 0,
+      "priceGp": 1.0,
+      "weightLb": 4.0,
+      "source": {
+        "heading": "Armor Table (PHB p. 214)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "feyweave-armor",
+      "name": "Feyweave armor",
+      "heavy": false,
+      "kind": "cloth",
+      "bonus": 1,
+      "minimumEnhancement": 4,
+      "checkPenalty": 0,
+      "speedPenalty": 0,
+      "weightLb": 5.0,
+      "source": {
+        "heading": "Armor Table (PHB p. 214)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "starweave-armor",
+      "name": "Starweave armor",
+      "heavy": false,
+      "kind": "cloth",
+      "bonus": 2,
+      "minimumEnhancement": 6,
+      "checkPenalty": 0,
+      "speedPenalty": 0,
+      "weightLb": 3.0,
+      "source": {
+        "heading": "Armor Table (PHB p. 214)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "leather-armor",
+      "name": "Leather armor",
+      "heavy": false,
+      "kind": "leather",
+      "bonus": 2,
+      "minimumEnhancement": 0,
+      "checkPenalty": 0,
+      "speedPenalty": 0,
+      "priceGp": 25.0,
+      "weightLb": 15.0,
+      "source": {
+        "heading": "Armor Table (PHB p. 214)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "feyleather-armor",
+      "name": "Feyleather armor",
+      "heavy": false,
+      "kind": "leather",
+      "bonus": 3,
+      "minimumEnhancement": 4,
+      "checkPenalty": 0,
+      "speedPenalty": 0,
+      "weightLb": 15.0,
+      "source": {
+        "heading": "Armor Table (PHB p. 214)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "starleather-armor",
+      "name": "Starleather armor",
+      "heavy": false,
+      "kind": "leather",
+      "bonus": 4,
+      "minimumEnhancement": 6,
+      "checkPenalty": 0,
+      "speedPenalty": 0,
+      "weightLb": 15.0,
+      "source": {
+        "heading": "Armor Table (PHB p. 214)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "hide-armor",
+      "name": "Hide armor",
+      "heavy": false,
+      "kind": "hide",
+      "bonus": 3,
+      "minimumEnhancement": 0,
+      "checkPenalty": -1,
+      "speedPenalty": 0,
+      "priceGp": 30.0,
+      "weightLb": 25.0,
+      "source": {
+        "heading": "Armor Table (PHB p. 214)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "darkhide-armor",
+      "name": "Darkhide armor",
+      "heavy": false,
+      "kind": "hide",
+      "bonus": 4,
+      "minimumEnhancement": 4,
+      "checkPenalty": -1,
+      "speedPenalty": 0,
+      "weightLb": 25.0,
+      "source": {
+        "heading": "Armor Table (PHB p. 214)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "elderhide-armor",
+      "name": "Elderhide armor",
+      "heavy": false,
+      "kind": "hide",
+      "bonus": 5,
+      "minimumEnhancement": 6,
+      "checkPenalty": -1,
+      "speedPenalty": 0,
+      "weightLb": 25.0,
+      "source": {
+        "heading": "Armor Table (PHB p. 214)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "chainmail",
+      "name": "Chainmail",
+      "heavy": true,
+      "kind": "chain",
+      "bonus": 6,
+      "minimumEnhancement": 0,
+      "checkPenalty": -1,
+      "speedPenalty": -1,
+      "priceGp": 40.0,
+      "weightLb": 40.0,
+      "source": {
+        "heading": "Armor Table (PHB p. 214)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "forgemail",
+      "name": "Forgemail",
+      "heavy": true,
+      "kind": "chain",
+      "bonus": 9,
+      "minimumEnhancement": 4,
+      "checkPenalty": -1,
+      "speedPenalty": -1,
+      "weightLb": 40.0,
+      "source": {
+        "heading": "Armor Table (PHB p. 214)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "spiritmail",
+      "name": "Spiritmail",
+      "heavy": true,
+      "kind": "chain",
+      "bonus": 12,
+      "minimumEnhancement": 6,
+      "checkPenalty": -1,
+      "speedPenalty": -1,
+      "weightLb": 40.0,
+      "source": {
+        "heading": "Armor Table (PHB p. 214)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "scale-armor",
+      "name": "Scale armor",
+      "heavy": true,
+      "kind": "scale",
+      "bonus": 7,
+      "minimumEnhancement": 0,
+      "checkPenalty": 0,
+      "speedPenalty": -1,
+      "priceGp": 45.0,
+      "weightLb": 45.0,
+      "source": {
+        "heading": "Armor Table (PHB p. 214)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "wyrmscale-armor",
+      "name": "Wyrmscale armor",
+      "heavy": true,
+      "kind": "scale",
+      "bonus": 10,
+      "minimumEnhancement": 4,
+      "checkPenalty": 0,
+      "speedPenalty": -1,
+      "weightLb": 45.0,
+      "source": {
+        "heading": "Armor Table (PHB p. 214)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "elderscale-armor",
+      "name": "Elderscale armor",
+      "heavy": true,
+      "kind": "scale",
+      "bonus": 13,
+      "minimumEnhancement": 6,
+      "checkPenalty": 0,
+      "speedPenalty": -1,
+      "weightLb": 45.0,
+      "source": {
+        "heading": "Armor Table (PHB p. 214)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "plate-armor",
+      "name": "Plate armor",
+      "heavy": true,
+      "kind": "plate",
+      "bonus": 8,
+      "minimumEnhancement": 0,
+      "checkPenalty": -2,
+      "speedPenalty": -1,
+      "priceGp": 50.0,
+      "weightLb": 50.0,
+      "source": {
+        "heading": "Armor Table (PHB p. 214)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "warplate-armor",
+      "name": "Warplate armor",
+      "heavy": true,
+      "kind": "plate",
+      "bonus": 11,
+      "minimumEnhancement": 4,
+      "checkPenalty": -2,
+      "speedPenalty": -1,
+      "weightLb": 50.0,
+      "source": {
+        "heading": "Armor Table (PHB p. 214)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "godplate-armor",
+      "name": "Godplate armor",
+      "heavy": true,
+      "kind": "plate",
+      "bonus": 14,
+      "minimumEnhancement": 6,
+      "checkPenalty": -2,
+      "speedPenalty": -1,
+      "weightLb": 50.0,
+      "source": {
+        "heading": "Armor Table (PHB p. 214)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    }
+  ],
+  "shields": [
+    {
+      "id": "light-shield",
+      "name": "Light shield",
+      "bonus": 1,
+      "heavy": false,
+      "checkPenalty": 0,
+      "priceGp": 5.0,
+      "weightLb": 6.0,
+      "source": {
+        "heading": "Armor Table (PHB p. 214)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "heavy-shield",
+      "name": "Heavy shield",
+      "bonus": 2,
+      "heavy": true,
+      "checkPenalty": -2,
+      "priceGp": 10.0,
+      "weightLb": 15.0,
+      "source": {
+        "heading": "Armor Table (PHB p. 214)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    }
+  ],
+  "implements": [
+    {
+      "id": "holy-symbol",
+      "name": "Holy symbol",
+      "powerSource": "Divine",
+      "notes": "Works held or worn; with more than one worn or held, none function",
+      "source": {
+        "heading": "Implements (RC pp. 274–275)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "orb",
+      "name": "Orb",
+      "notes": "Palm-sized heavy sphere, usually glass or crystal",
+      "source": {
+        "heading": "Implements (RC pp. 274–275)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "rod",
+      "name": "Rod",
+      "notes": "Short heavy cylinder",
+      "source": {
+        "heading": "Implements (RC pp. 274–275)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "staff",
+      "name": "Staff",
+      "notes": "Also a quarterstaff, even without implement proficiency; a nonproficient wielder of a magic staff gets only its enhancement bonus and critical effect",
+      "source": {
+        "heading": "Implements (RC pp. 274–275)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "totem",
+      "name": "Totem",
+      "powerSource": "Primal",
+      "notes": "Carved wood or bone",
+      "source": {
+        "heading": "Implements (RC pp. 274–275)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    },
+    {
+      "id": "wand",
+      "name": "Wand",
+      "powerSource": "Arcane",
+      "notes": "Slender tapered wood",
+      "source": {
+        "heading": "Implements (RC pp. 274–275)",
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md"
+      }
+    }
+  ]
+}

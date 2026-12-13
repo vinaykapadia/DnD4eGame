@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using DnD4e.Core.Content;
 using DnD4e.Core.Grid;
 using DnD4e.Core.Rules;
 
@@ -83,6 +84,7 @@ namespace DnD4e.Core.Combat
             {
                 c.ImmediateActionAvailable = true;
                 c.HasReadiedAction = false; // an unused readied action lapses
+                c.SquaresShiftedThisTurn = 0;
                 foreach (var line in TurnBoundaries.StartOfTurn(c, _combatants).Lines) log.Add(line);
                 foreach (var p in c.Powers.RollRecharges(_random)) log.Add($"{c.Id} recharges {p}.");
             }
@@ -270,15 +272,20 @@ namespace DnD4e.Core.Combat
 
             if (mode == MoveMode.Squeeze) c.Squeezing = true;
             var start = Grid.PositionOf(c);
+            int stepsTaken = path.Count;
             foreach (var oa in result.Provoked)
             {
                 if (opportunityAttack == null || !UseOpportunityAction(oa.Attacker)) continue;
                 if (!opportunityAttack(oa)) continue;
                 result.Stopped = true;
+                stepsTaken = oa.StepIndex;
                 result.End = oa.StepIndex == 0 ? start : path[oa.StepIndex - 1];
                 break;
             }
             Grid.Place(c, result.End);
+            var taken = path.Take(stepsTaken).ToList();
+            if (mode == MoveMode.Shift) c.SquaresShiftedThisTurn += taken.Count;
+            result.Triggers.AddRange(PowerResolver.MovementTriggers(Grid, c, start, taken, mode == MoveMode.Shift));
 
             if (mode == MoveMode.Run)
                 c.AddEffect(new Effect(RunningEffectName, c.Id, DurationKind.StartOfNextTurn)
@@ -323,6 +330,67 @@ namespace DnD4e.Core.Combat
             }
             Grid.Place(c, origin);
             return true;
+        }
+
+        // ---- Powers defined as data (Brief 05) ----
+
+        /// <summary>
+        /// The active creature uses a power from its <see cref="Combatant.PowerDefinitions"/>: checks targets and range,
+        /// spends the action and the use, then resolves it. Triggered powers go through <see cref="UseTriggeredPower(TriggerOffer, IReadOnlyList{Combatant}, IPowerChoices)"/>.
+        /// </summary>
+        public PowerOutcome UsePower(PowerDefinition power, IReadOnlyList<Combatant> targets, IPowerChoices choices = null)
+        {
+            RequireTurn();
+            RequireGrid();
+            var c = Active;
+            if (power == null) throw new ArgumentNullException(nameof(power));
+            if (power.IsTriggered) throw new ArgumentException("Use UseTriggeredPower for triggered powers.", nameof(power));
+            targets = targets ?? Array.Empty<Combatant>();
+            if (!c.Powers.IsRegistered(power.Id)) c.Powers.Register(power.Id, power.Usage, power.RechargeOn.ToArray());
+            if (!c.Powers.IsAvailable(power.Id)) return Refused("the power is expended");
+            var why = PowerResolver.CheckUse(Grid, c, power, targets);
+            if (why != null) return Refused(why);
+
+            var action = ToActionType(power.Action);
+            bool paid = action == ActionType.Free && power.Attack != null
+                ? Budget.CanAct && Budget.TryFreeActionAttack()
+                : Budget.TryTake(action);
+            if (!paid) return Refused($"no {action.ToString().ToLowerInvariant()} action left");
+            c.Powers.TryUse(power.Id);
+            return PowerResolver.Resolve(Grid, c, power, targets, _random, choices, c.Id);
+        }
+
+        /// <summary>Uses an offered triggered power: spends the immediate or opportunity action and the use, then resolves it.</summary>
+        public PowerOutcome UseTriggeredPower(TriggerOffer offer, IReadOnlyList<Combatant> targets, IPowerChoices choices = null)
+        {
+            RequireGrid();
+            if (offer == null) throw new ArgumentNullException(nameof(offer));
+            var power = offer.Power;
+            var action = power.Action == PowerAction.Opportunity ? ActionType.Opportunity : ActionType.Immediate;
+            targets = targets ?? Array.Empty<Combatant>();
+            var why = PowerResolver.CheckUse(Grid, offer.Owner, power, targets);
+            if (why != null) return Refused(why);
+            if (!UseTriggeredPower(offer.Owner, power.Id, action)) return Refused("no triggered action available");
+            return PowerResolver.Resolve(Grid, offer.Owner, power, targets, _random, choices, Active?.Id);
+        }
+
+        private static PowerOutcome Refused(string reason)
+        {
+            return PowerOutcome.Fail(reason);
+        }
+
+        private static ActionType ToActionType(PowerAction a)
+        {
+            switch (a)
+            {
+                case PowerAction.Standard: return ActionType.Standard;
+                case PowerAction.Move: return ActionType.Move;
+                case PowerAction.Minor: return ActionType.Minor;
+                case PowerAction.Free:
+                case PowerAction.NoAction: return ActionType.Free;
+                case PowerAction.Opportunity: return ActionType.Opportunity;
+                default: return ActionType.Immediate;
+            }
         }
 
         private void RequireGrid()

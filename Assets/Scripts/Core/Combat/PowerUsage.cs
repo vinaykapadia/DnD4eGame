@@ -25,6 +25,8 @@ namespace DnD4e.Core.Combat
             public PowerUsage Usage;
             public int[] RechargeOn;
             public bool Expended;
+            public int UsesPerEncounter;
+            public int UsedThisEncounter;
         }
 
         private readonly Dictionary<string, State> _powers = new Dictionary<string, State>();
@@ -39,14 +41,37 @@ namespace DnD4e.Core.Combat
             _powers[powerId] = new State { Usage = usage, RechargeOn = rechargeOn ?? new int[0] };
         }
 
-        public bool IsAvailable(string powerId) => Get(powerId).Expended == false;
+        /// <summary>
+        /// Limits a power to N uses per encounter ("At-Will (3/encounter)" in a stat block, Brief 05). The count
+        /// returns after a short or extended rest.
+        /// </summary>
+        public void SetUsesPerEncounter(string powerId, int uses)
+        {
+            if (uses < 0) throw new ArgumentOutOfRangeException(nameof(uses));
+            Get(powerId).UsesPerEncounter = uses;
+        }
 
-        /// <summary>Marks the power used. At-will powers are never expended.</summary>
+        public bool IsRegistered(string powerId) => _powers.ContainsKey(powerId);
+
+        public bool IsAvailable(string powerId)
+        {
+            var s = Get(powerId);
+            return !s.Expended && (s.UsesPerEncounter == 0 || s.UsedThisEncounter < s.UsesPerEncounter);
+        }
+
+        public int UsesLeftThisEncounter(string powerId)
+        {
+            var s = Get(powerId);
+            return s.UsesPerEncounter == 0 ? int.MaxValue : Math.Max(0, s.UsesPerEncounter - s.UsedThisEncounter);
+        }
+
+        /// <summary>Marks the power used. At-will powers are never expended (but count against a per-encounter limit).</summary>
         public bool TryUse(string powerId)
         {
             var s = Get(powerId);
-            if (s.Expended) return false;
+            if (!IsAvailable(powerId)) return false;
             if (s.Usage != PowerUsage.AtWill) s.Expended = true;
+            s.UsedThisEncounter++;
             return true;
         }
 
@@ -77,13 +102,20 @@ namespace DnD4e.Core.Combat
         public void ShortRest()
         {
             foreach (var s in _powers.Values)
+            {
                 if (s.Usage != PowerUsage.Daily) s.Expended = false;
+                s.UsedThisEncounter = 0;
+            }
         }
 
         /// <summary>Everything returns after an extended rest.</summary>
         public void ExtendedRest()
         {
-            foreach (var s in _powers.Values) s.Expended = false;
+            foreach (var s in _powers.Values)
+            {
+                s.Expended = false;
+                s.UsedThisEncounter = 0;
+            }
         }
 
         private State Get(string powerId)

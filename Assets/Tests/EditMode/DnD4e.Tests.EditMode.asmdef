@@ -3,6 +3,7 @@
     "rootNamespace": "DnD4e.Tests.EditMode",
     "references": [
         "DnD4e.Core",
+        "DnD4e.Data",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

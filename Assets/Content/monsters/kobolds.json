@@ -1,0 +1,298 @@
+{
+  "monsters": [
+    {
+      "id": "kobold-tunneler",
+      "name": "Kobold Tunneler",
+      "level": 1,
+      "role": "Minion Skirmisher",
+      "minion": true,
+      "size": "Small",
+      "origin": "natural",
+      "type": "humanoid",
+      "keywords": ["reptile"],
+      "xp": 25,
+      "hitPoints": 1,
+      "initiative": 5,
+      "defenses": { "ac": 15, "fortitude": 12, "reflex": 14, "will": 12 },
+      "perception": 1,
+      "speed": 6,
+      "senses": ["darkvision"],
+      "abilityScores": { "Strength": 8, "Dexterity": 16, "Wisdom": 12, "Constitution": 12, "Intelligence": 9, "Charisma": 10 },
+      "alignment": "evil",
+      "languages": ["Common", "Draconic"],
+      "equipment": ["leather armor", "3 javelins"],
+      "mathEra": "MM3/MV",
+      "source": {
+        "file": "07_monsters_and_traps/10_heroic_part6of10.md",
+        "heading": "Kobold Tunneler — Level 1 Minion Skirmisher (MV p. 179) [MM3/MV Updated Math]"
+      },
+      "powers": [
+        {
+          "id": "javelin-melee",
+          "name": "Javelin",
+          "usage": "AtWill",
+          "keywords": ["weapon"],
+          "action": "Standard",
+          "basicAttack": true,
+          "range": { "kind": "Melee", "distance": 1 },
+          "target": { "kind": "Creature", "count": 1 },
+          "attack": { "bonus": 6, "defense": "AC" },
+          "hit": [ { "kind": "Damage", "flat": 4 } ]
+        },
+        {
+          "id": "javelin-ranged",
+          "name": "Javelin",
+          "usage": "AtWill",
+          "keywords": ["weapon"],
+          "action": "Standard",
+          "basicAttack": true,
+          "range": { "kind": "Ranged", "distance": 10 },
+          "target": { "kind": "Creature", "count": 1 },
+          "attack": { "bonus": 6, "defense": "AC" },
+          "hit": [ { "kind": "Damage", "flat": 4 } ]
+        },
+        {
+          "id": "shifty",
+          "name": "Shifty",
+          "usage": "AtWill",
+          "action": "Minor",
+          "range": { "kind": "Personal" },
+          "target": { "kind": "Self" },
+          "effect": [ { "kind": "Shift", "applies": "User", "distance": 1 } ]
+        },
+        {
+          "id": "narrow-escape",
+          "name": "Narrow Escape",
+          "usage": "Encounter",
+          "action": "ImmediateInterrupt",
+          "trigger": "HitOrMissedByCloseOrAreaAttack",
+          "range": { "kind": "Personal" },
+          "target": { "kind": "Self" },
+          "effect": [ { "kind": "Shift", "applies": "User", "distance": 3 } ]
+        }
+      ]
+    },
+    {
+      "id": "kobold-quickblade",
+      "name": "Kobold Quickblade",
+      "level": 1,
+      "role": "Skirmisher",
+      "size": "Small",
+      "origin": "natural",
+      "type": "humanoid",
+      "keywords": ["reptile"],
+      "xp": 100,
+      "hitPoints": 29,
+      "initiative": 5,
+      "defenses": { "ac": 15, "fortitude": 12, "reflex": 14, "will": 12 },
+      "perception": 1,
+      "speed": 6,
+      "senses": ["darkvision"],
+      "abilityScores": { "Strength": 8, "Dexterity": 17, "Wisdom": 13, "Constitution": 13, "Intelligence": 9, "Charisma": 10 },
+      "skills": { "Athletics": 4, "Stealth": 8, "Thievery": 8 },
+      "alignment": "evil",
+      "languages": ["Common", "Draconic"],
+      "equipment": ["leather armor", "light shield", "short sword"],
+      "mathEra": "MM3/MV",
+      "source": {
+        "file": "07_monsters_and_traps/10_heroic_part6of10.md",
+        "heading": "Kobold Quickblade — Level 1 Skirmisher (MV p. 180) [MM3/MV Updated Math]"
+      },
+      "powers": [
+        {
+          "id": "short-sword",
+          "name": "Short Sword",
+          "usage": "AtWill",
+          "keywords": ["weapon"],
+          "action": "Standard",
+          "basicAttack": true,
+          "range": { "kind": "Melee", "distance": 1 },
+          "target": { "kind": "Creature", "count": 1 },
+          "attack": { "bonus": 6, "defense": "AC" },
+          "hit": [ { "kind": "Damage", "dice": "1d6", "flat": 3, "perSquareShifted": 2 } ]
+        },
+        {
+          "id": "fleet-feet",
+          "name": "Fleet Feet",
+          "usage": "AtWill",
+          "action": "Move",
+          "range": { "kind": "Personal" },
+          "target": { "kind": "Self" },
+          "effect": [ { "kind": "Shift", "applies": "User", "distance": 3 } ]
+        },
+        {
+          "id": "shifty",
+          "name": "Shifty",
+          "usage": "AtWill",
+          "action": "Minor",
+          "range": { "kind": "Personal" },
+          "target": { "kind": "Self" },
+          "effect": [ { "kind": "Shift", "applies": "User", "distance": 1 } ]
+        }
+      ]
+    },
+    {
+      "id": "kobold-slinger",
+      "name": "Kobold Slinger",
+      "level": 1,
+      "role": "Artillery",
+      "size": "Small",
+      "origin": "natural",
+      "type": "humanoid",
+      "keywords": ["reptile"],
+      "xp": 100,
+      "hitPoints": 24,
+      "initiative": 3,
+      "defenses": { "ac": 13, "fortitude": 12, "reflex": 14, "will": 12 },
+      "perception": 1,
+      "speed": 6,
+      "senses": ["darkvision"],
+      "abilityScores": { "Strength": 9, "Dexterity": 17, "Wisdom": 12, "Constitution": 12, "Intelligence": 9, "Charisma": 10 },
+      "skills": { "Stealth": 8 },
+      "alignment": "evil",
+      "languages": ["Common", "Draconic"],
+      "equipment": ["leather armor", "dagger", "sling", "20 sling bullets", "3 rounds of special shot"],
+      "mathEra": "MM3/MV",
+      "source": {
+        "file": "07_monsters_and_traps/10_heroic_part6of10.md",
+        "heading": "Kobold Slinger — Level 1 Artillery (MV p. 180) [MM3/MV Updated Math]"
+      },
+      "powers": [
+        {
+          "id": "dagger",
+          "name": "Dagger",
+          "usage": "AtWill",
+          "keywords": ["weapon"],
+          "action": "Standard",
+          "basicAttack": true,
+          "range": { "kind": "Melee", "distance": 1 },
+          "target": { "kind": "Creature", "count": 1 },
+          "attack": { "bonus": 8, "defense": "AC" },
+          "hit": [ { "kind": "Damage", "dice": "1d4", "flat": 3 } ]
+        },
+        {
+          "id": "sling",
+          "name": "Sling",
+          "usage": "AtWill",
+          "keywords": ["weapon"],
+          "action": "Standard",
+          "basicAttack": true,
+          "range": { "kind": "Ranged", "distance": 20 },
+          "target": { "kind": "Creature", "count": 1 },
+          "attack": { "bonus": 8, "defense": "AC" },
+          "hit": [ { "kind": "Damage", "dice": "1d6", "flat": 5 } ]
+        },
+        {
+          "id": "special-shot",
+          "name": "Special Shot",
+          "usage": "AtWill",
+          "usesPerEncounter": 3,
+          "keywords": ["weapon"],
+          "action": "Standard",
+          "range": { "kind": "Ranged", "distance": 20 },
+          "target": { "kind": "Creature", "count": 1 },
+          "attack": { "bonus": 8, "defense": "AC" },
+          "hit": [
+            { "kind": "Damage", "dice": "1d6", "flat": 5 },
+            {
+              "kind": "RollTable",
+              "die": 6,
+              "entries": [
+                { "min": 1, "max": 2, "name": "Stinkpot", "steps": [ { "kind": "AttackModifier", "amount": -2, "duration": "SaveEnds" } ] },
+                { "min": 3, "max": 4, "name": "Firepot", "steps": [ { "kind": "OngoingDamage", "amount": 2, "types": "Fire", "duration": "SaveEnds" } ] },
+                { "min": 5, "max": 6, "name": "Gluepot", "steps": [ { "kind": "Condition", "conditions": ["Immobilized"], "duration": "SaveEnds" } ] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "shifty",
+          "name": "Shifty",
+          "usage": "AtWill",
+          "action": "Minor",
+          "range": { "kind": "Personal" },
+          "target": { "kind": "Self" },
+          "effect": [ { "kind": "Shift", "applies": "User", "distance": 1 } ]
+        }
+      ]
+    },
+    {
+      "id": "kobold-dragonshield",
+      "name": "Kobold Dragonshield",
+      "level": 2,
+      "role": "Soldier",
+      "size": "Small",
+      "origin": "natural",
+      "type": "humanoid",
+      "keywords": ["reptile"],
+      "xp": 125,
+      "hitPoints": 36,
+      "initiative": 4,
+      "defenses": { "ac": 18, "fortitude": 14, "reflex": 13, "will": 13 },
+      "perception": 2,
+      "speed": 5,
+      "senses": ["darkvision"],
+      "abilityScores": { "Strength": 14, "Dexterity": 13, "Wisdom": 12, "Constitution": 12, "Intelligence": 9, "Charisma": 10 },
+      "skills": { "Athletics": 8, "Stealth": 7, "Thievery": 7 },
+      "alignment": "evil",
+      "languages": ["Common", "Draconic"],
+      "mathEra": "MM3/MV",
+      "source": {
+        "file": "07_monsters_and_traps/10_heroic_part6of10.md",
+        "heading": "Kobold Dragonshield — Level 2 Soldier (MV p. 181) [MM3/MV Updated Math]"
+      },
+      "powers": [
+        {
+          "id": "short-sword",
+          "name": "Short Sword",
+          "usage": "AtWill",
+          "keywords": ["weapon"],
+          "action": "Standard",
+          "basicAttack": true,
+          "range": { "kind": "Melee", "distance": 1 },
+          "target": { "kind": "Creature", "count": 1 },
+          "attack": { "bonus": 7, "defense": "AC" },
+          "hit": [ { "kind": "Damage", "dice": "1d6", "flat": 6 } ],
+          "effect": [ { "kind": "Mark", "duration": "EndOfNextTurn" } ]
+        },
+        {
+          "id": "dirty-tactics",
+          "name": "Dirty Tactics",
+          "usage": "Encounter",
+          "keywords": ["weapon"],
+          "action": "Standard",
+          "range": { "kind": "Melee", "distance": 1 },
+          "target": { "kind": "Creature", "count": 1 },
+          "attack": { "bonus": 5, "defense": "Reflex" },
+          "hit": [
+            { "kind": "Damage", "dice": "2d6", "flat": 7 },
+            { "kind": "Condition", "conditions": ["Immobilized"], "duration": "EndOfNextTurn" }
+          ],
+          "miss": [
+            { "kind": "HalfDamage" },
+            { "kind": "Condition", "conditions": ["Slowed"], "duration": "EndOfNextTurn" }
+          ]
+        },
+        {
+          "id": "shifty",
+          "name": "Shifty",
+          "usage": "AtWill",
+          "action": "Minor",
+          "range": { "kind": "Personal" },
+          "target": { "kind": "Self" },
+          "effect": [ { "kind": "Shift", "applies": "User", "distance": 1 } ]
+        },
+        {
+          "id": "dragonshield-tactics",
+          "name": "Dragonshield Tactics",
+          "usage": "AtWill",
+          "action": "ImmediateReaction",
+          "trigger": "AdjacentEnemyShiftsOrEnemyMovesAdjacent",
+          "range": { "kind": "Personal" },
+          "target": { "kind": "Self" },
+          "effect": [ { "kind": "Shift", "applies": "User", "distance": 1 } ]
+        }
+      ]
+    }
+  ]
+}

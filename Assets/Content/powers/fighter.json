@@ -1,0 +1,90 @@
+{
+  "powers": [
+    {
+      "id": "fighter-cleave",
+      "name": "Cleave",
+      "usage": "AtWill",
+      "keywords": ["Martial", "Weapon"],
+      "action": "Standard",
+      "range": { "kind": "MeleeWeapon" },
+      "target": { "kind": "Creature", "count": 1 },
+      "attack": { "ability": "Strength", "defense": "AC" },
+      "hit": [
+        { "kind": "Damage", "weaponDice": 1, "ability": "Strength" },
+        { "kind": "Damage", "applies": "AdjacentEnemyOtherThanTarget", "ability": "Strength" }
+      ],
+      "scaling": [ { "level": 21, "weaponDice": 2 } ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Cleave — Fighter Attack 1 (PHB p. 77)"
+      }
+    },
+    {
+      "id": "fighter-reaping-strike",
+      "name": "Reaping Strike",
+      "usage": "AtWill",
+      "keywords": ["Martial", "Weapon"],
+      "action": "Standard",
+      "range": { "kind": "MeleeWeapon" },
+      "target": { "kind": "Creature", "count": 1 },
+      "attack": { "ability": "Strength", "defense": "AC" },
+      "hit": [ { "kind": "Damage", "weaponDice": 1, "ability": "Strength" } ],
+      "miss": [
+        {
+          "kind": "Conditional",
+          "when": "WieldingTwoHandedWeapon",
+          "steps": [ { "kind": "Damage", "ability": "Strength" } ],
+          "otherwise": [ { "kind": "Damage", "ability": "Strength", "halfAbility": true } ]
+        }
+      ],
+      "scaling": [ { "level": 21, "weaponDice": 2 } ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Reaping Strike — Fighter Attack 1 (PHB p. 77)"
+      }
+    },
+    {
+      "id": "fighter-sure-strike",
+      "name": "Sure Strike",
+      "usage": "AtWill",
+      "keywords": ["Martial", "Weapon"],
+      "action": "Standard",
+      "range": { "kind": "MeleeWeapon" },
+      "target": { "kind": "Creature", "count": 1 },
+      "attack": { "ability": "Strength", "powerBonus": 2, "defense": "AC" },
+      "hit": [ { "kind": "Damage", "weaponDice": 1 } ],
+      "scaling": [ { "level": 21, "weaponDice": 2 } ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Sure Strike — Fighter Attack 1 (PHB p. 77)"
+      }
+    },
+    {
+      "id": "fighter-tide-of-iron",
+      "name": "Tide of Iron",
+      "usage": "AtWill",
+      "keywords": ["Martial", "Weapon"],
+      "action": "Standard",
+      "requirement": "UsingShield",
+      "range": { "kind": "MeleeWeapon" },
+      "target": { "kind": "Creature", "count": 1 },
+      "attack": { "ability": "Strength", "defense": "AC" },
+      "hit": [
+        { "kind": "Damage", "weaponDice": 1, "ability": "Strength" },
+        {
+          "kind": "Conditional",
+          "when": "TargetAtMostOneSizeLarger",
+          "steps": [
+            { "kind": "Push", "distance": 1 },
+            { "kind": "Shift", "applies": "User", "intoVacatedSquare": true, "optional": true }
+          ]
+        }
+      ],
+      "scaling": [ { "level": 21, "weaponDice": 2 } ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Tide of Iron — Fighter Attack 1 (PHB p. 77)"
+      }
+    }
+  ]
+}
