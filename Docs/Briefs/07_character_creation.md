@@ -88,6 +88,35 @@ The sandbox lets you pick which saved hero (or example hero) fights. A full part
 | D6–D9 | As suggested: skills chosen and computed now; a suggested kit per class, editable, combat gear only; rituals, non-combat cantrips, languages, backgrounds, themes, hybrid and multiclass left out; one hero per fight, party next. |
 | Tooling | Powers are imported from the corpus Markdown into JSON by an editor tool, then checked by tests, instead of being typed by hand. |
 
-## 6. Added classes and races (to be filled in as read)
+## 6. Added classes and races
 
-Rules and gaps for paladin, ranger, warlock, warlord and for dragonborn, half-elf, halfling, tiefling are added here before their code is written.
+### 6.1 Classes (PHB traits tables; level 1 powers PHB pp. 62–160)
+
+| Class | File, section | Role | HP 1st / surges | Defenses | Features that matter in combat |
+|---|---|---|---|---|---|
+| Paladin | `04_classes_divine/paladin.md` "Paladin Class Traits (PHB p. 89)", "Class Features (PHB p. 91)" | Defender | 15 + Con / 10 + Con mod | +1 Fort, Ref, Will | *divine challenge* (mark, radiant damage when the target attacks someone else), *lay on hands* (Wis mod uses per day), Channel Divinity (*divine mettle*, *divine strength*); deity alignment must match the paladin's |
+| Ranger | `02_classes_martial/ranger.md` "Ranger Class Traits (PHB p. 103)", "Class Features (PHB p. 104)" | Striker | 12 + Con / 6 + Con mod | +1 Fort, Ref | Fighting Style (archer: Defensive Mobility; two-blade: off-hand one-handed weapon and Toughness), Hunter's Quarry (+1d6 once per turn, minor action, nearest enemy you can see), Prime Shot (+1 ranged when no ally is nearer) |
+| Warlock | `03_classes_arcane/warlock.md` "Warlock Class Traits (PHB p. 129)", "Class Features (PHB pp. 130–131)" | Striker | 12 + Con / 6 + Con mod | +1 Ref, Will | *eldritch blast*, Eldritch Pact (fey, infernal or star: one at-will and a pact boon when a cursed enemy drops), Prime Shot, Shadow Walk (move 3+ squares: concealment), Warlock's Curse (+1d6 once per turn, minor action, nearest enemy you can see); rod and wand implements |
+| Warlord | `02_classes_martial/warlord.md` "Warlord Class Traits (PHB p. 143)", "Class Features (PHB p. 144)" | Leader | 12 + Con / 7 + Con mod | +1 Fort, Will | Combat Leader (+2 initiative to you and allies within 10 who can see and hear you), Commanding Presence (inspiring or tactical: action point bonuses), *inspiring word* |
+
+### 6.2 Races (current printings; the PHB text is marked superseded in `01a_races.md`)
+
+| Race | Printing | Abilities | Speed, size, vision | Combat traits and power |
+|---|---|---|---|---|
+| Dragonborn | HOFK p. 240 | Cha +2; Str or Con +2 | 6, Medium, normal | Dragonborn Fury (+1 attack while bloodied), Draconic Heritage (surge value ¼ max HP + Con mod), *dragon breath* (close blast 3, ability and damage type chosen at creation) |
+| Half-elf | HOFK p. 252 | Con +2; Wis or Cha +2 | 6, Medium, low-light | Dual Heritage (elf and human feats), Group Diplomacy, *knack for success*; see G1 |
+| Halfling | HOFL p. 266 | Dex +2; Con or Cha +2 | 6, Small, normal | Bold (+5 saves vs fear), Nimble Reaction (+2 AC vs opportunity attacks), Small (no two-handed weapons unless small; versatile weapons two-handed without the +1), *second chance* |
+| Tiefling | HOFK p. 270 | Cha +2; Con or Int +2 | 6, Medium, low-light | Bloodhunt (+1 attack vs bloodied), fire resistance 5 + ½ level, *infernal wrath* |
+
+### 6.3 Engine work the PHB powers need
+Most powers fit the existing step model. New pieces: area and blast targeting, zones (*cloud of daggers*, *icy terrain*, *freezing cloud*), conjurations (*guardian of faith*, *flaming sphere*), two-weapon and "two attacks" powers, powers that let an ally attack or shift (warlord), effects that wait for a trigger (*hellish rebuke*, *riposte strike*, *on pain of death*), vulnerability, invisibility to one creature, and "fails its first save" (*sleep*). These are engine features, not rule gaps; each gets tests.
+
+### 6.4 Gaps and defaults (for approval)
+
+| # | Gap | Suggested default |
+|---|---|---|
+| G1 | Half-elf: the HOFK printing gives every half-elf *knack for success*; the PHB with the 08/2012 update lets a half-elf choose Dilettante (another class's 1st-level at-will, used as an encounter power) or *knack for success*. | Offer the PHB choice, the same way as humans (D4). |
+| G2 | Hunter's Quarry and Warlock's Curse pick "the nearest enemy you can see". The rules don't say what happens when two enemies are equally near. | The player picks among the equally near ones. |
+| G3 | Per-day limits (daily powers, healing surges, *lay on hands*, the wizard's prepared daily) need rests, which come with exploration. | Each sandbox fight starts a fresh day until rests exist. |
+| G4 | Wizard spellbook: knows two 1st-level dailies, prepares one per day. | Choose both at creation; pick the prepared one before each fight. |
+| G5 | With one hero per fight (D9), powers that help or command allies (*commander's strike*, *inspiring word*, *healing word* on others) have no one to help yet. | Build and test them now; they become useful when the party arrives. |
