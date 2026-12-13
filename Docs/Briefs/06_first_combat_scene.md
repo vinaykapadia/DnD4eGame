@@ -1,6 +1,6 @@
 # Brief 06: The First Combat Scene (Presentation)
 
-Status: **draft, awaiting approval**.
+Status: **approved 2026-12-13**. The user accepted D2–D7 as suggested and answered D1, D8 and D9; the decisions are recorded in §5.
 
 Scope: the first playable scene. It is one tactical fight on a small map: a fighter against a few of the Brief 05 kobolds. It covers drawing the grid and the creatures, a camera, mouse input for moving and using powers, the prompts the rules need answered (opportunity attacks, triggered powers, push and shift squares), a combat log, and turns for the monsters. Everything it does goes through the existing `Core` rules; the scene adds no rules of its own.
 
@@ -83,3 +83,10 @@ The corpus has no rules for cameras, controls or screen layout, so those parts o
 | D7 | How much of the monsters' numbers to show? The corpus says to tell players about bloodied, conditions and healing, and says nothing about exact hit points or defenses. | Show monster names, bloodied state, conditions and marks, but not exact HP or defenses; the hero's own numbers are all shown. A debug toggle reveals everything. |
 | D8 | Monster turns: the simple role-based routine in §3.6, with a manual toggle? | Yes. It is a design choice guided by DMG pp. 54–55, not a corpus rule. |
 | D9 | Opportunity attacks and triggered powers for the hero: always ask, or decide automatically? | Always ask, with a setting to auto-take opportunity attacks. |
+
+## 5. Decisions (2026-12-13)
+
+- **D1:** Exploration and combat share one 3D view and camera, in the style of party-based 3D RPGs: the same world, with a square grid drawn over the ground and turn-based play once combat starts. This scene builds that combat half, so the board is a 3D floor with a grid overlay that can be switched off, not a separate board view, and the camera is the free camera exploration will use later.
+- **D2–D7:** as suggested (URP; Input System and UI Toolkit; generated scenes plus the CLAUDE.md line; the stand-in fighter; Quickblade and 2 Tunnelers, with a harder setup available; monsters show bloodied state and conditions, not HP or defenses).
+- **D8:** role-based monster turns. The manual monster control is a test and debug toggle only; in the game, monsters are always run by the computer.
+- **D9:** always ask for now. Later, a setting will let the player choose which interrupting powers and opportunity attacks they handle themselves.

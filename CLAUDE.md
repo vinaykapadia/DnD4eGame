@@ -30,6 +30,7 @@ Because the corpus totals ~3.1 million words across 131 files, **never attempt t
 - **Deterministic Rules Engine:** Core combat math (attack rolls, defenses, damage, area templates, line-of-sight/effect, status durations) must be deterministic and injectable with an RNG interface (`IRandomProvider`) so edge cases can be unit-tested cleanly.
 - **Unity File Hygiene:**
   - Never hand-edit `.meta`, `.unity`, or `.prefab` YAML files unless explicitly instructed.
+  - Scenes are built by editor scripts in `Assets/Editor/` (runnable in batch mode), holding only a camera, lights and a bootstrap object; boards, creatures and UI are spawned at runtime from content data.
   - Place new scripts in this layout under `Assets/Scripts/`:
     - `Core/` (pure C#, own assembly definition with no `UnityEngine` references): `Rules/`, `Combat/`, `Grid/`, `Exploration/`, plus shared stats and state machines. All game logic lives here.
     - `Data/` (Unity assembly): `ScriptableObject` definitions and JSON/YAML loaders that convert content into the plain C# types `Core` uses.
