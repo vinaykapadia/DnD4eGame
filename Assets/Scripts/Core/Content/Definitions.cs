@@ -111,7 +111,11 @@ namespace DnD4e.Core.Content
         /// <summary>The power source the implement group is tied to, if any.</summary>
         public string PowerSource { get; set; }
         public string Notes { get; set; }
+        public double? PriceGp { get; set; }
+        public double? WeightLb { get; set; }
         public SourceRef Source { get; set; }
+        /// <summary>Where the price comes from (the PHB adventuring gear table).</summary>
+        public SourceRef PriceSource { get; set; }
     }
 
     // ---------------------------------------------------------------- Powers
@@ -147,6 +151,8 @@ namespace DnD4e.Core.Content
         CloseBlast,
         AreaBurst,
         AreaWall,
+        /// <summary>"Melee or Ranged weapon": the user picks per use (Brief 07 §6.3).</summary>
+        MeleeOrRangedWeapon,
     }
 
     public sealed class RangeDefinition
@@ -191,6 +197,8 @@ namespace DnD4e.Core.Content
         EachCreature,
         EachEnemy,
         EachAlly,
+        /// <summary>"You or one ally".</summary>
+        SelfOrAlly,
     }
 
     public sealed class TargetDefinition
@@ -205,6 +213,11 @@ namespace DnD4e.Core.Content
         public int? Bonus { get; set; }
         /// <summary>The attack ability for adventurer powers ("Strength vs. AC").</summary>
         public Ability? Ability { get; set; }
+        /// <summary>
+        /// "Charisma or Constitution vs. Reflex": the abilities the attack may use. With <see cref="PowerDefinition.ChooseAtCreation"/>
+        /// the character picks one when created (eldritch blast, dragon breath); otherwise the better one is used.
+        /// </summary>
+        public List<Ability> AbilityOptions { get; set; } = new List<Ability>();
         /// <summary>A bonus written into the power ("Strength + 2 vs. AC").</summary>
         public int PowerBonus { get; set; }
         public DefenseKind Defense { get; set; }
@@ -216,6 +229,8 @@ namespace DnD4e.Core.Content
         public int Level { get; set; }
         /// <summary>The new [W] multiple for the power's first damage step.</summary>
         public int WeaponDice { get; set; }
+        /// <summary>The new dice for the power's first damage step ("2d10 at 21st level").</summary>
+        public string Dice { get; set; }
     }
 
     /// <summary>Kinds of effect step (Brief 05 §3.3).</summary>
@@ -285,6 +300,15 @@ namespace DnD4e.Core.Content
         public int Flat { get; set; }
         /// <summary>Add this ability's modifier.</summary>
         public Ability? Ability { get; set; }
+        /// <summary>A second ability modifier to add ("1[W] + Dexterity modifier + Charisma modifier").</summary>
+        public Ability? ExtraAbility { get; set; }
+        /// <summary>
+        /// "Charisma or Constitution modifier": add one of these modifiers. When the power's attack offers the same
+        /// choice, the ability the attack used (or chose at creation) applies; otherwise the better modifier.
+        /// </summary>
+        public List<Ability> AbilityOptions { get; set; } = new List<Ability>();
+        /// <summary>The damage type is the one chosen at creation (dragon breath).</summary>
+        public bool ChosenType { get; set; }
         /// <summary>Use half the ability modifier (rounded down).</summary>
         public bool HalfAbility { get; set; }
         public DamageTypes Types { get; set; }
@@ -300,6 +324,10 @@ namespace DnD4e.Core.Content
 
         // Forced movement and shift
         public int Distance { get; set; }
+        /// <summary>"A number of squares equal to your Wisdom modifier": this modifier is added to <see cref="Distance"/>.</summary>
+        public Ability? DistanceAbility { get; set; }
+        /// <summary>For a defense modifier: the one defense it changes, or null for all defenses.</summary>
+        public DefenseKind? Defense { get; set; }
         /// <summary>A shift into the square the target left ("you can shift into the space the target occupied").</summary>
         public bool IntoVacatedSquare { get; set; }
         /// <summary>The step is optional for the user ("you can shift").</summary>
@@ -334,10 +362,34 @@ namespace DnD4e.Core.Content
         UsingShield,
     }
 
+    /// <summary>What kind of power a power is, for choosing powers at creation.</summary>
+    public enum PowerKind
+    {
+        Attack,
+        Utility,
+        /// <summary>Granted by a class feature (healing word, divine challenge...).</summary>
+        Feature,
+        /// <summary>Granted by a race.</summary>
+        Racial,
+        /// <summary>A basic attack every creature has.</summary>
+        Basic,
+        /// <summary>Granted by a feat (Channel Divinity feats).</summary>
+        Feat,
+    }
+
     public sealed class PowerDefinition
     {
         public string Id { get; set; }
         public string Name { get; set; }
+        /// <summary>The class or race whose power this is (class id or race id); empty for basic attacks and monster powers.</summary>
+        public string Owner { get; set; }
+        public PowerKind Kind { get; set; }
+        /// <summary>The power's level ("Fighter Attack 1").</summary>
+        public int Level { get; set; }
+        /// <summary>The character picks the attack ability and damage type when created (eldritch blast, dragon breath).</summary>
+        public bool ChooseAtCreation { get; set; }
+        /// <summary>Damage types the character may pick from at creation.</summary>
+        public List<DamageTypes> DamageTypeOptions { get; set; } = new List<DamageTypes>();
         public PowerUsage Usage { get; set; }
         /// <summary>Recharge die results, for <see cref="PowerUsage.RechargeDice"/>.</summary>
         public List<int> RechargeOn { get; set; } = new List<int>();
@@ -357,6 +409,18 @@ namespace DnD4e.Core.Content
         public List<EffectStep> Miss { get; set; } = new List<EffectStep>();
         public List<EffectStep> Effect { get; set; } = new List<EffectStep>();
         public List<ScalingDefinition> Scaling { get; set; } = new List<ScalingDefinition>();
+        /// <summary>
+        /// The Hit, Miss and Effect steps were written by hand rather than by the power importer, which then keeps them
+        /// (the importer still refreshes the header fields from the corpus).
+        /// </summary>
+        public bool HandAuthored { get; set; }
+        /// <summary>The power's lines as printed (for the creation screen and tooltips), without the flavor text.</summary>
+        public List<string> Text { get; set; } = new List<string>();
+        /// <summary>
+        /// What the engine can't do yet for this power (Brief 07 §6.3), or null when the power is fully modeled. Such a
+        /// power can be chosen at creation but not used in a fight until the engine supports it.
+        /// </summary>
+        public string Unsupported { get; set; }
         public SourceRef Source { get; set; }
 
         public bool HasKeyword(string keyword) =>
@@ -429,7 +493,12 @@ namespace DnD4e.Core.Content
         public List<PowerDefinition> Powers { get; set; } = new List<PowerDefinition>();
         public List<MonsterDefinition> Monsters { get; set; } = new List<MonsterDefinition>();
         public List<ClassDefinition> Classes { get; set; } = new List<ClassDefinition>();
-        public List<HeroDefinition> Heroes { get; set; } = new List<HeroDefinition>();
+        public List<RaceDefinition> Races { get; set; } = new List<RaceDefinition>();
+        public List<FeatDefinition> Feats { get; set; } = new List<FeatDefinition>();
+        public List<SkillDefinition> Skills { get; set; } = new List<SkillDefinition>();
+        public List<DeityDefinition> Deities { get; set; } = new List<DeityDefinition>();
+        /// <summary>Example heroes (Brief 07 §3.2).</summary>
+        public List<CharacterBuild> Heroes { get; set; } = new List<CharacterBuild>();
         public List<MapDefinition> Maps { get; set; } = new List<MapDefinition>();
         public List<EncounterDefinition> Encounters { get; set; } = new List<EncounterDefinition>();
     }

@@ -1,0 +1,93 @@
+{
+  "classes": [
+    {
+      "id": "rogue",
+      "name": "Rogue",
+      "role": "Striker",
+      "powerSource": "Martial",
+      "keyAbilities": [
+        "Dexterity",
+        "Strength",
+        "Charisma"
+      ],
+      "hitPointsAtFirstLevel": 12,
+      "hitPointsPerLevel": 5,
+      "healingSurgesPerDay": 6,
+      "defenseBonuses": {
+        "Reflex": 2
+      },
+      "armorProficiencies": [
+        "cloth",
+        "leather"
+      ],
+      "shieldProficiencies": [],
+      "weaponProficiencies": [
+        "dagger",
+        "hand-crossbow",
+        "shuriken",
+        "sling",
+        "short-sword"
+      ],
+      "implements": [],
+      "fixedSkills": [
+        "stealth",
+        "thievery"
+      ],
+      "skillChoiceGroups": [],
+      "extraSkills": 4,
+      "classSkills": [
+        "acrobatics",
+        "athletics",
+        "bluff",
+        "dungeoneering",
+        "insight",
+        "intimidate",
+        "perception",
+        "stealth",
+        "streetwise",
+        "thievery"
+      ],
+      "features": [
+        "FirstStrike",
+        "RogueWeaponTalent",
+        "SneakAttack"
+      ],
+      "featureChoices": [
+        {
+          "id": "rogue-tactics",
+          "name": "Rogue Tactics",
+          "options": [
+            {
+              "id": "artful-dodger",
+              "name": "Artful Dodger",
+              "features": [
+                "ArtfulDodger"
+              ],
+              "powers": [],
+              "bonusFeats": []
+            },
+            {
+              "id": "brutal-scoundrel",
+              "name": "Brutal Scoundrel",
+              "features": [
+                "BrutalScoundrel"
+              ],
+              "powers": [],
+              "bonusFeats": []
+            }
+          ]
+        }
+      ],
+      "featurePowers": [],
+      "bonusFeats": [],
+      "atWillPicks": 2,
+      "encounterPicks": 1,
+      "dailyPicks": 1,
+      "deityRule": "None",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Rogue Class Traits (PHB p. 116)"
+      }
+    }
+  ]
+}

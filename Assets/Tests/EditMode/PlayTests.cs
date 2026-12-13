@@ -42,17 +42,17 @@ namespace DnD4e.Tests.EditMode
         private static ContentLibrary Lib => ContentLoadingTests.Library;
 
         [Test]
-        public void StandInFighter_NumbersFollowTheCreationRules_D5()
+        public void ExampleFighter_NumbersFollowTheCreationRules()
         {
-            var f = HeroFactory.Create(Lib.Hero("stand-in-fighter"), Lib);
-            Assert.AreEqual(29, f.HitPoints.Maximum, "15 + Con 14");
+            var f = HeroFactory.Create(Lib.Hero("example-fighter"), Lib);
+            Assert.AreEqual(34, f.HitPoints.Maximum, "15 + Con 14 + Toughness 5");
             Assert.AreEqual(11, f.HitPoints.SurgesRemaining, "9 + Con mod 2");
             Assert.AreEqual(18, f.Defense(DefenseKind.AC), "10 + chainmail 6 + heavy shield 2");
-            Assert.AreEqual(15, f.Defense(DefenseKind.Fortitude), "10 + Str 3 + fighter 2");
-            Assert.AreEqual(12, f.Defense(DefenseKind.Reflex), "10 + Dex/Int 0 + shield 2");
-            Assert.AreEqual(12, f.Defense(DefenseKind.Will), "10 + Wis 2");
+            Assert.AreEqual(16, f.Defense(DefenseKind.Fortitude), "10 + Str 3 + fighter 2 + human 1");
+            Assert.AreEqual(14, f.Defense(DefenseKind.Reflex), "10 + Int 1 + shield 2 + human 1");
+            Assert.AreEqual(13, f.Defense(DefenseKind.Will), "10 + Wis 2 + human 1");
             Assert.AreEqual(0, f.InitiativeModifier);
-            Assert.AreEqual(5, f.Speed, "base 6, chainmail −1");
+            Assert.AreEqual(5, f.Speed, "human 6, chainmail −1");
             Assert.AreEqual(11, f.DexterityScore);
             Assert.AreEqual(7, PowerResolver.AttackBonus(f, f.MeleeBasicAttack), "Str 3 + longsword 3 + Weapon Talent 1");
             Assert.AreEqual("melee-basic-attack", f.MeleeBasicAttack.Id);
@@ -80,7 +80,7 @@ namespace DnD4e.Tests.EditMode
         public void Pathfinder_PathsAreLegal_AndAvoidOpportunityAttacks()
         {
             var g = new BattleGrid(8, 8);
-            var f = HeroFactory.Create(Lib.Hero("stand-in-fighter"), Lib);
+            var f = HeroFactory.Create(Lib.Hero("example-fighter"), Lib);
             var k = MonsterFactory.Create(Lib.Monster("kobold-tunneler"), "T");
             g.Place(f, new GridPos(3, 3));
             g.Place(k, new GridPos(4, 3));
@@ -99,7 +99,7 @@ namespace DnD4e.Tests.EditMode
         public void Pathfinder_PrefersStraightPaths()
         {
             var g = new BattleGrid(10, 10);
-            var f = HeroFactory.Create(Lib.Hero("stand-in-fighter"), Lib);
+            var f = HeroFactory.Create(Lib.Hero("example-fighter"), Lib);
             g.Place(f, new GridPos(1, 5));
             var reach = Pathfinder.Reachable(g, f, MoveMode.Walk);
             CollectionAssert.AreEqual(new[] { new GridPos(2, 5), new GridPos(3, 5), new GridPos(4, 5), new GridPos(5, 5) },
@@ -115,7 +115,7 @@ namespace DnD4e.Tests.EditMode
             Duel(string monster, GridPos fighterAt, GridPos monsterAt, params int[] rolls)
         {
             var g = new BattleGrid(10, 10);
-            var f = HeroFactory.Create(Lib.Hero("stand-in-fighter"), Lib);
+            var f = HeroFactory.Create(Lib.Hero("example-fighter"), Lib);
             var k = MonsterFactory.Create(Lib.Monster(monster), "K");
             g.Place(f, fighterAt);
             g.Place(k, monsterAt);
@@ -157,7 +157,7 @@ namespace DnD4e.Tests.EditMode
         public void CombatChallenge_InterruptsAnAttackOnSomeoneElse()
         {
             var g = new BattleGrid(10, 10);
-            var f = HeroFactory.Create(Lib.Hero("stand-in-fighter"), Lib);
+            var f = HeroFactory.Create(Lib.Hero("example-fighter"), Lib);
             var ally = new Combatant("Ally", new HitPoints(30, true, 5)) { Side = Scenario.PartySide };
             var k = MonsterFactory.Create(Lib.Monster("kobold-quickblade"), "K");
             g.Place(f, new GridPos(3, 3));

@@ -1,0 +1,131 @@
+{
+  "races": [
+    {
+      "id": "dragonborn",
+      "name": "Dragonborn",
+      "size": "Medium",
+      "speed": 6,
+      "vision": "Normal",
+      "fixedAbility": "Charisma",
+      "abilityOptions": ["Strength", "Constitution"],
+      "skillBonuses": { "history": 2, "intimidate": 2 },
+      "powers": ["dragonborn-dragon-breath"],
+      "traits": ["DragonbornFury", "DraconicHeritage"],
+      "languages": ["Common", "Draconic"],
+      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Dragonborn (HOFK p. 240)" }
+    },
+    {
+      "id": "dwarf",
+      "name": "Dwarf",
+      "size": "Medium",
+      "speed": 5,
+      "vision": "LowLight",
+      "fixedAbility": "Constitution",
+      "abilityOptions": ["Strength", "Wisdom"],
+      "skillBonuses": { "dungeoneering": 2, "endurance": 2 },
+      "weaponProficiencies": ["throwing-hammer", "warhammer"],
+      "powers": ["dwarf-dwarven-resilience"],
+      "traits": ["CastIronStomach", "EncumberedSpeed", "StandYourGround"],
+      "languages": ["Common", "Dwarven"],
+      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Dwarf (HOFL p. 248)" }
+    },
+    {
+      "id": "eladrin",
+      "name": "Eladrin",
+      "size": "Medium",
+      "speed": 6,
+      "vision": "LowLight",
+      "fixedAbility": "Intelligence",
+      "abilityOptions": ["Dexterity", "Charisma"],
+      "skillBonuses": { "arcana": 2, "history": 2 },
+      "defenseBonuses": { "Will": 1 },
+      "weaponProficiencies": ["longsword"],
+      "powers": ["eladrin-fey-step"],
+      "bonusAnySkills": 1,
+      "traits": ["EladrinWill", "FeyOrigin"],
+      "languages": ["Common", "Elven"],
+      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Eladrin (HOFL p. 254)" }
+    },
+    {
+      "id": "elf",
+      "name": "Elf",
+      "size": "Medium",
+      "speed": 7,
+      "vision": "LowLight",
+      "fixedAbility": "Dexterity",
+      "abilityOptions": ["Intelligence", "Wisdom"],
+      "skillBonuses": { "nature": 2, "perception": 2 },
+      "weaponProficiencies": ["longbow", "shortbow"],
+      "powers": ["elf-elven-accuracy"],
+      "traits": ["FeyOrigin", "GroupAwareness", "WildStep"],
+      "languages": ["Common", "Elven"],
+      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Elf (HOFL p. 260)" }
+    },
+    {
+      "id": "half-elf",
+      "name": "Half-Elf",
+      "size": "Medium",
+      "speed": 6,
+      "vision": "LowLight",
+      "fixedAbility": "Constitution",
+      "abilityOptions": ["Wisdom", "Charisma"],
+      "skillBonuses": { "diplomacy": 2, "insight": 2 },
+      "options": [
+        { "id": "knack-for-success", "name": "Knack for Success", "power": "half-elf-knack-for-success" },
+        { "id": "dilettante", "name": "Dilettante", "grant": "OtherClassAtWillAsEncounter" }
+      ],
+      "traits": ["DualHeritage", "GroupDiplomacy"],
+      "languages": ["Common", "Elven"],
+      "languageChoices": 1,
+      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Half-Elf (HOFK p. 252)" }
+    },
+    {
+      "id": "halfling",
+      "name": "Halfling",
+      "size": "Small",
+      "speed": 6,
+      "vision": "Normal",
+      "fixedAbility": "Dexterity",
+      "abilityOptions": ["Constitution", "Charisma"],
+      "skillBonuses": { "acrobatics": 2, "thievery": 2 },
+      "powers": ["halfling-second-chance"],
+      "traits": ["Bold", "NimbleReaction", "Small"],
+      "languages": ["Common"],
+      "languageChoices": 1,
+      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Halfling (HOFL p. 266)" }
+    },
+    {
+      "id": "human",
+      "name": "Human",
+      "size": "Medium",
+      "speed": 6,
+      "vision": "Normal",
+      "abilityOptions": ["Strength", "Constitution", "Dexterity", "Intelligence", "Wisdom", "Charisma"],
+      "defenseBonuses": { "Fortitude": 1, "Reflex": 1, "Will": 1 },
+      "options": [
+        { "id": "heroic-effort", "name": "Heroic Effort", "power": "human-heroic-effort" },
+        { "id": "bonus-at-will", "name": "Bonus At-Will Power", "grant": "BonusClassAtWill" }
+      ],
+      "bonusFeats": 1,
+      "bonusClassSkills": 1,
+      "languages": ["Common"],
+      "languageChoices": 1,
+      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Human (HOFL p. 272)" }
+    },
+    {
+      "id": "tiefling",
+      "name": "Tiefling",
+      "size": "Medium",
+      "speed": 6,
+      "vision": "LowLight",
+      "fixedAbility": "Charisma",
+      "abilityOptions": ["Constitution", "Intelligence"],
+      "skillBonuses": { "bluff": 2, "stealth": 2 },
+      "powers": ["tiefling-infernal-wrath"],
+      "traits": ["Bloodhunt", "FireResistance"],
+      "languages": ["Common"],
+      "languageChoices": 1,
+      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Tiefling (HOFK p. 270)" }
+    }
+  ]
+}

@@ -4,7 +4,7 @@
       "id": "sandbox-skirmish",
       "name": "Skirmish (Quickblade and two Tunnelers)",
       "map": "sandbox-room",
-      "heroes": [ { "id": "stand-in-fighter", "x": 2, "y": 8 } ],
+      "heroes": [ { "id": "example-fighter", "x": 2, "y": 8 } ],
       "monsters": [
         { "id": "kobold-quickblade", "x": 10, "y": 1 },
         { "id": "kobold-tunneler", "x": 9, "y": 5 },
@@ -16,7 +16,7 @@
       "id": "sandbox-hard",
       "name": "Hard (Dragonshield, Slinger and two Tunnelers)",
       "map": "sandbox-room",
-      "heroes": [ { "id": "stand-in-fighter", "x": 2, "y": 8 } ],
+      "heroes": [ { "id": "example-fighter", "x": 2, "y": 8 } ],
       "monsters": [
         { "id": "kobold-dragonshield", "x": 8, "y": 3 },
         { "id": "kobold-slinger", "x": 10, "y": 1 },

@@ -1,124 +1,77 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using DnD4e.Core.Combat;
-using DnD4e.Core.Grid;
 
 namespace DnD4e.Core.Content
 {
-    /// <summary>Class features that rules code implements (Brief 06 §4 D5). Ref: fighter.md "Fighter Class Features (PHB p. 76)".</summary>
-    public enum ClassFeature
-    {
-        /// <summary>Mark every enemy you attack; interrupt with a melee basic attack when a marked, adjacent enemy shifts or attacks someone else.</summary>
-        CombatChallenge,
-        /// <summary>+Wisdom modifier to opportunity attacks; an enemy you hit with one stops moving.</summary>
-        CombatSuperiority,
-        /// <summary>+1 to weapon attack rolls with a one-handed weapon.</summary>
-        FighterWeaponTalentOneHanded,
-        /// <summary>+1 to weapon attack rolls with a two-handed weapon.</summary>
-        FighterWeaponTalentTwoHanded,
-    }
-
-    /// <summary>A class's fixed numbers from its traits table.</summary>
-    public sealed class ClassDefinition
-    {
-        public string Id { get; set; }
-        public string Name { get; set; }
-        public string Role { get; set; }
-        public string PowerSource { get; set; }
-        public int HitPointsAtFirstLevel { get; set; }
-        public int HitPointsPerLevel { get; set; }
-        public int HealingSurgesPerDay { get; set; }
-        public Dictionary<DefenseKind, int> DefenseBonuses { get; set; } = new Dictionary<DefenseKind, int>();
-        public SourceRef Source { get; set; }
-    }
-
     /// <summary>
-    /// A ready-made adventurer. Its numbers are derived from its class, ability scores and equipment by
-    /// <see cref="HeroFactory"/>, not written down, so they can't disagree with the rules.
-    /// </summary>
-    public sealed class HeroDefinition
-    {
-        public string Id { get; set; }
-        public string Name { get; set; }
-        public string Class { get; set; }
-        public int Level { get; set; } = 1;
-        public Dictionary<Ability, int> AbilityScores { get; set; } = new Dictionary<Ability, int>();
-        /// <summary>Base speed before armor. Normally from the race.</summary>
-        public int BaseSpeed { get; set; }
-        public CreatureSize Size { get; set; } = CreatureSize.Medium;
-        public string Weapon { get; set; }
-        public bool WieldTwoHanded { get; set; }
-        public string Armor { get; set; }
-        public string Shield { get; set; }
-        /// <summary>Power ids from the content library (class powers and basic attacks).</summary>
-        public List<string> Powers { get; set; } = new List<string>();
-        public List<ClassFeature> Features { get; set; } = new List<ClassFeature>();
-        /// <summary>Why this hero looks the way it does (it is a design choice, not a corpus entry).</summary>
-        public string Design { get; set; }
-    }
-
-    /// <summary>
-    /// Builds an adventurer's numbers. Ref: 00_creation_powers_hybrid_multiclass.md "Filling in the Numbers (RC pp. 79–80)";
-    /// fighter.md class traits table (PHB p. 75).
+    /// Turns a <see cref="CharacterBuild"/> into a combatant, using the numbers <see cref="CharacterSheet"/> derives.
+    /// Ref: 00_creation_powers_hybrid_multiclass.md "Filling in the Numbers (RC pp. 79–80)"; each class's traits table.
     /// </summary>
     public static class HeroFactory
     {
-        public static Combatant Create(HeroDefinition hero, ContentLibrary library, string side = "party", string instanceId = null)
-        {
-            if (hero == null) throw new ArgumentNullException(nameof(hero));
-            if (library == null) throw new ArgumentNullException(nameof(library));
-            var cls = library.Class(hero.Class);
-            int con = Score(hero, Ability.Constitution);
-            int conMod = Rules.RulesMath.AbilityModifier(con);
-            int halfLevel = Rules.RulesMath.FloorDiv(hero.Level, 2);
+        public const string MeleeBasicAttack = "melee-basic-attack";
+        public const string RangedBasicAttack = "ranged-basic-attack";
 
-            int hp = cls.HitPointsAtFirstLevel + con + cls.HitPointsPerLevel * (hero.Level - 1);
-            int surges = cls.HealingSurgesPerDay + conMod;
-            var c = new Combatant(instanceId ?? hero.Id, new HitPoints(hp, isAdventurer: true, surges))
+        public static Combatant Create(CharacterBuild build, ContentLibrary library, string side = "party", string instanceId = null)
+        {
+            if (build == null) throw new ArgumentNullException(nameof(build));
+            if (library == null) throw new ArgumentNullException(nameof(library));
+            var sheet = CharacterSheet.Compute(build, library);
+            if (sheet.Class == null) throw new ArgumentException($"hero {build.Id}: unknown class '{build.Class}'");
+            if (sheet.Race == null) throw new ArgumentException($"hero {build.Id}: unknown race '{build.Race}'");
+
+            var hp = new HitPoints(sheet.HitPoints.Total, isAdventurer: true, sheet.HealingSurges.Total)
+            {
+                SurgeValueBonus = sheet.SurgeValueBonus,
+            };
+            var c = new Combatant(instanceId ?? build.Id, hp)
             {
                 Side = side,
-                DefinitionId = hero.Id,
-                Level = hero.Level,
-                Role = cls.Role ?? "",
-                Size = hero.Size,
-                DexterityScore = Score(hero, Ability.Dexterity),
+                DefinitionId = build.Id,
+                Level = build.Level,
+                Role = sheet.Class.Role ?? "",
+                Size = sheet.Race.Size,
+                DexterityScore = sheet.Scores[Ability.Dexterity],
+                MainWeapon = sheet.MainWeapon,
+                Shield = sheet.Shield,
+                InitiativeModifier = sheet.Initiative.Total,
+                Speed = Math.Max(1, sheet.Speed.Total),
+                SaveBonus = sheet.SaveBonus,
             };
-            foreach (var kv in hero.AbilityScores) c.AbilityScores[kv.Key] = kv.Value;
-
-            var armor = hero.Armor != null ? library.ArmorById(hero.Armor) : null;
-            var shield = hero.Shield != null ? library.Shield(hero.Shield) : null;
-            c.MainWeapon = hero.Weapon != null ? library.Weapon(hero.Weapon) : null;
-            c.WieldingTwoHanded = hero.WieldTwoHanded || (c.MainWeapon?.TwoHanded ?? false);
-            c.Shield = shield;
-
-            int Mod(Ability a) => c.AbilityModifier(a);
-            int Bonus(DefenseKind k) => cls.DefenseBonuses.TryGetValue(k, out var b) ? b : 0;
-            bool lightOrNone = armor == null || !armor.Heavy;
-            int shieldBonus = shield?.Bonus ?? 0;
+            c.WieldingTwoHanded = build.WieldTwoHanded || (c.MainWeapon?.TwoHanded ?? false);
+            foreach (var kv in sheet.Scores) c.AbilityScores[kv.Key] = kv.Value;
             c.BaseDefenses = new DefenseValues
             {
-                AC = 10 + halfLevel + (armor?.Bonus ?? 0) + shieldBonus
-                     + (lightOrNone ? Math.Max(Mod(Ability.Dexterity), Mod(Ability.Intelligence)) : 0) + Bonus(DefenseKind.AC),
-                Fortitude = 10 + halfLevel + Math.Max(Mod(Ability.Strength), Mod(Ability.Constitution)) + Bonus(DefenseKind.Fortitude),
-                Reflex = 10 + halfLevel + Math.Max(Mod(Ability.Dexterity), Mod(Ability.Intelligence)) + shieldBonus + Bonus(DefenseKind.Reflex),
-                Will = 10 + halfLevel + Math.Max(Mod(Ability.Wisdom), Mod(Ability.Charisma)) + Bonus(DefenseKind.Will),
+                AC = sheet.Defenses[DefenseKind.AC].Total,
+                Fortitude = sheet.Defenses[DefenseKind.Fortitude].Total,
+                Reflex = sheet.Defenses[DefenseKind.Reflex].Total,
+                Will = sheet.Defenses[DefenseKind.Will].Total,
             };
-            c.InitiativeModifier = halfLevel + Mod(Ability.Dexterity);
-            // Armor speed penalties are negative numbers in the table (PHB p. 214).
-            c.Speed = Math.Max(1, hero.BaseSpeed + (armor?.SpeedPenalty ?? 0));
+            foreach (var f in sheet.Features) c.Features.Add(f);
 
-            foreach (var f in hero.Features) c.Features.Add(f);
-            foreach (var id in hero.Powers)
+            // Every creature has the basic attacks (02_combat "Basic Attacks (RC pp. 238–239)"). A wizard brings only the
+            // prepared daily spell (Brief 07 G4). Dilettante's power is used as an encounter power (half-elf, PHB p. 41).
+            var ids = new[] { MeleeBasicAttack, RangedBasicAttack }
+                .Concat(sheet.Powers)
+                .Where(id => !(sheet.Features.Contains(ClassFeature.Spellbook) && IsUnpreparedDaily(id, build, library)))
+                .Distinct();
+            foreach (var id in ids)
             {
-                var p = library.Power(id);
+                var p = library.TryPower(id);
+                if (p == null || p.Unsupported != null) continue; // powers the engine can't run yet stay off the power bar (Brief 07 §6.3)
+                var usage = id == build.DilettantePower ? PowerUsage.Encounter : p.Usage;
                 c.PowerDefinitions.Add(p);
-                c.Powers.Register(p.Id, p.Usage, p.RechargeOn.ToArray());
+                c.Powers.Register(p.Id, usage, p.RechargeOn.ToArray());
                 if (p.UsesPerEncounter > 0) c.Powers.SetUsesPerEncounter(p.Id, p.UsesPerEncounter);
             }
             return c;
         }
 
-        private static int Score(HeroDefinition h, Ability a) => h.AbilityScores.TryGetValue(a, out var v) ? v : 10;
+        private static bool IsUnpreparedDaily(string id, CharacterBuild build, ContentLibrary library)
+        {
+            var p = library.TryPower(id);
+            return p != null && p.Owner == build.Class && p.Kind == PowerKind.Attack && p.Usage == PowerUsage.Daily && id != build.PreparedDaily;
+        }
     }
 }

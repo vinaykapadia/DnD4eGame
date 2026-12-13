@@ -1,0 +1,291 @@
+{
+  "powers": [
+    {
+      "id": "dragonborn-dragon-breath",
+      "name": "Dragon Breath",
+      "owner": "dragonborn",
+      "kind": "Racial",
+      "chooseAtCreation": true,
+      "damageTypeOptions": [
+        "Acid",
+        "Cold",
+        "Fire",
+        "Lightning",
+        "Poison"
+      ],
+      "usage": "Encounter",
+      "action": "Minor",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "abilityOptions": [
+          "Strength",
+          "Constitution",
+          "Dexterity"
+        ],
+        "powerBonus": 2,
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d6",
+          "ability": "Constitution",
+          "chosenType": true,
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Varies · Minor Action · Close blast 3",
+        "Target: Each creature in the blast",
+        "Attack: Strength, Constitution, or Dexterity vs. Reflex. You gain a +2 bonus to the attack roll.",
+        "Level 11: The bonus increases to +4.",
+        "Level 21: The bonus increases to +6.",
+        "Hit: 1d6 + Constitution modifier damage.",
+        "Level 11: 2d6 + Constitution modifier damage.",
+        "Level 21: 3d6 + Constitution modifier damage.",
+        "Special: When you create your character, choose Strength, Constitution, or Dexterity as the ability score you use when making attack rolls with this power. You also choose the power's damage type: acid, cold, fire, lightning, or poison. These two choices remain throughout your character's life and do not change the power's other effects."
+      ],
+      "unsupported": "special: 'You also choose the power's damage type: acid, cold, fire, lightning, or poison'; close blasts; a choice of attack ability; choices made at character creation; a damage type chosen at creation",
+      "source": {
+        "file": "04_character_creation_and_classes/01a_races.md",
+        "heading": "Dragon Breath — Dragonborn Racial Attack (HOFK p. 240)"
+      }
+    },
+    {
+      "id": "dwarf-dwarven-resilience",
+      "name": "Dwarven Resilience",
+      "owner": "dwarf",
+      "kind": "Racial",
+      "usage": "Encounter",
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter · Minor Action · Personal",
+        "Effect: You use your second wind."
+      ],
+      "unsupported": "effect: 'You use your second wind'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/01a_races.md",
+        "heading": "Dwarven Resilience — Dwarf Racial Utility (HOFL p. 248)"
+      }
+    },
+    {
+      "id": "eladrin-fey-step",
+      "name": "Fey Step",
+      "owner": "eladrin",
+      "kind": "Racial",
+      "usage": "Encounter",
+      "keywords": [
+        "Teleportation"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Teleportation · Move Action · Personal",
+        "Effect: You teleport up to 5 squares."
+      ],
+      "unsupported": "effect: 'You teleport up to 5 squares'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/01a_races.md",
+        "heading": "Fey Step — Eladrin Racial Utility (HOFL p. 254)"
+      }
+    },
+    {
+      "id": "elf-elven-accuracy",
+      "name": "Elven Accuracy",
+      "owner": "elf",
+      "kind": "Racial",
+      "usage": "Encounter",
+      "action": "Free",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter · Free Action · Personal",
+        "Trigger: You make an attack roll and dislike the result.",
+        "Effect: Reroll the attack roll. Use the second roll, even if it's lower."
+      ],
+      "unsupported": "trigger: 'You make an attack roll and dislike the result.'; effect: 'Reroll the attack roll'; effect: 'Use the second roll, even if it's lower'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/01a_races.md",
+        "heading": "Elven Accuracy — Elf Racial Utility (HOFL p. 260)"
+      }
+    },
+    {
+      "id": "half-elf-knack-for-success",
+      "name": "Knack for Success",
+      "owner": "half-elf",
+      "kind": "Racial",
+      "usage": "Encounter",
+      "action": "Minor",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "SelfOrAlly",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter · Minor Action · Close burst 5",
+        "Target: You or one ally in the burst",
+        "Effect: Choose one of the following. The target makes a saving throw. The target shifts up to 2 squares as a free action. The target gains a +2 power bonus to his or her next attack roll made before the end of his or her next turn. The target gains a +4 power bonus to his or her next skill check made before the end of his or her next turn."
+      ],
+      "unsupported": "effect: 'Choose one of the following'; effect: 'The target makes a saving throw'; effect: 'The target shifts up to 2 squares as a free action'; effect: 'The target gains a +2 power bonus to his or her next attack roll made before the end of his or her next turn'; effect: 'The target gains a +4 power bonus to his or her next skill check made before the end of his or her next turn'; no attack or effect read; targeting you or an ally",
+      "source": {
+        "file": "04_character_creation_and_classes/01a_races.md",
+        "heading": "Knack for Success — Half-Elf Racial Utility (HOFK p. 252)"
+      }
+    },
+    {
+      "id": "halfling-second-chance",
+      "name": "Second Chance",
+      "owner": "halfling",
+      "kind": "Racial",
+      "usage": "Encounter",
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter · Immediate Interrupt · Personal",
+        "Trigger: You are hit by an attack.",
+        "Effect: The attacker must reroll the attack and use the second roll, even if it is lower."
+      ],
+      "unsupported": "trigger: 'You are hit by an attack.'; effect: 'The attacker must reroll the attack and use the second roll, even if it is lower'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/01a_races.md",
+        "heading": "Second Chance — Halfling Racial Utility (HOFL p. 266)"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "human-heroic-effort",
+      "name": "Heroic Effort",
+      "owner": "human",
+      "kind": "Racial",
+      "usage": "Encounter",
+      "action": "NoAction",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter · No Action · Personal",
+        "Trigger: You miss with an attack or fail a saving throw.",
+        "Effect: You gain a +4 racial bonus to the attack roll or the saving throw."
+      ],
+      "unsupported": "trigger: 'You miss with an attack or fail a saving throw.'; effect: 'You gain a +4 racial bonus to the attack roll or the saving throw'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/01a_races.md",
+        "heading": "Heroic Effort — Human Racial Utility (HOFL p. 272)"
+      }
+    },
+    {
+      "id": "tiefling-infernal-wrath",
+      "name": "Infernal Wrath",
+      "owner": "tiefling",
+      "kind": "Racial",
+      "usage": "Encounter",
+      "keywords": [
+        "Fire"
+      ],
+      "action": "Free",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 10,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d6",
+          "abilityOptions": [
+            "Intelligence",
+            "Charisma"
+          ],
+          "types": "Fire",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Fire · Free Action · Close burst 10",
+        "Trigger: An enemy within 10 squares of you hits you.",
+        "Target: The triggering enemy in the burst",
+        "Effect: The target takes 1d6 + Intelligence or Charisma modifier fire damage.",
+        "Level 11: 2d6 + Intelligence or Charisma modifier fire damage.",
+        "Level 21: 3d6 + Intelligence or Charisma modifier fire damage."
+      ],
+      "unsupported": "trigger: 'An enemy within 10 squares of you hits you.'; target: 'The triggering enemy in the burst'; damage with a choice of ability",
+      "source": {
+        "file": "04_character_creation_and_classes/01a_races.md",
+        "heading": "Infernal Wrath — Tiefling Racial Attack (HOFK p. 270)"
+      }
+    }
+  ]
+}

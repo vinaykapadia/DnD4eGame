@@ -1,0 +1,781 @@
+{
+  "powers": [
+    {
+      "id": "cleric-divine-fortune",
+      "name": "Channel Divinity: Divine Fortune",
+      "owner": "cleric",
+      "kind": "Feature",
+      "usage": "Encounter",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Free",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Divine · Free Action · Personal",
+        "Effect: You gain a +1 bonus to your next attack roll or saving throw before the end of your next turn."
+      ],
+      "unsupported": "effect: 'You gain a +1 bonus to your next attack roll or saving throw before the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Channel Divinity: Divine Fortune — Cleric Feature (PHB p. 62)"
+      }
+    },
+    {
+      "id": "cleric-turn-undead",
+      "name": "Channel Divinity: Turn Undead",
+      "owner": "cleric",
+      "kind": "Feature",
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 2,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d10",
+          "ability": "Wisdom",
+          "types": "Radiant",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 3,
+          "distanceAbility": "Charisma"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "types": "None",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 11,
+          "dice": "2d10"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement, Radiant · Standard Action · Close burst 2 (3 at 11th level, 5 at 21st level)",
+        "Target: Each undead creature in burst",
+        "Attack: Wisdom vs. Will",
+        "Hit: 1d10 + Wisdom modifier radiant damage, and you push the target a number of squares equal to 3 + your Charisma modifier. The target is immobilized until the end of your next turn.",
+        "Scaling: Level 11: 2d10 + Wisdom modifier radiant damage. Level 21: 3d10 + Wisdom modifier radiant damage.",
+        "Miss: Half damage, and the target is not pushed or immobilized."
+      ],
+      "unsupported": "target: 'Each undead creature in burst'; miss: 'the target is not pushed or immobilized'; dice scaling; forced movement by ability modifier",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Channel Divinity: Turn Undead — Cleric Feature (PHB p. 62)"
+      }
+    },
+    {
+      "id": "cleric-healing-word",
+      "name": "Healing Word",
+      "owner": "cleric",
+      "kind": "Feature",
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Healing"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "SelfOrAlly",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter (Special) ✦ Divine, Healing · Minor Action · Close burst 5 (10 at 11th level, 15 at 21st level)",
+        "Special: Usable **twice per encounter, but only once per round**. At 16th level, usable **three times per encounter**.",
+        "Target: You or one ally",
+        "Effect: The target can spend a healing surge and regain an additional 1d6 hit points.",
+        "Scaling: additional hit points rise to 2d6 at 6th level, 3d6 at 11th, 4d6 at 16th, 5d6 at 21st, 6d6 at 26th."
+      ],
+      "unsupported": "special usage limits; special: 'Usable **twice per encounter, but only once per round**'; special: 'At 16th level, usable **three times per encounter**'; effect: 'The target can spend a healing surge and regain an additional 1d6 hit points'; targeting you or an ally",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Healing Word — Cleric Feature (PHB p. 62)"
+      }
+    },
+    {
+      "id": "cleric-lance-of-faith",
+      "name": "Lance of Faith",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d8",
+          "ability": "Wisdom",
+          "types": "Radiant",
+          "duration": "SaveEnds"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "dice": "2d8"
+        }
+      ],
+      "text": [
+        "At-Will ✦ Divine, Implement, Radiant · Standard Action · Ranged 5",
+        "Target: One creature",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 1d8 + Wisdom modifier radiant damage, and one ally you can see gains a +2 power bonus to his or her next attack roll against the target.",
+        "Scaling: 2d8 + Wisdom modifier at 21st level."
+      ],
+      "unsupported": "hit: 'one ally you can see gains a +2 power bonus to his or her next attack roll against the target'; dice scaling",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Lance of Faith — Cleric Attack 1 (PHB p. 63)"
+      }
+    },
+    {
+      "id": "cleric-priests-shield",
+      "name": "Priest's Shield",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "weaponDice": 2
+        }
+      ],
+      "text": [
+        "At-Will ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage, and you and one adjacent ally gain a +1 power bonus to AC until the end of your next turn.",
+        "Scaling: 2[W] + Strength modifier at 21st level."
+      ],
+      "unsupported": "hit: 'you and one adjacent ally gain a +1 power bonus to AC until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Priest's Shield — Cleric Attack 1 (PHB p. 63)"
+      }
+    },
+    {
+      "id": "cleric-righteous-brand",
+      "name": "Righteous Brand",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "weaponDice": 2
+        }
+      ],
+      "text": [
+        "At-Will ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage, and one ally within 5 squares of you gains a +3 power bonus to melee attack rolls against the target until the end of your next turn.",
+        "Scaling: 2[W] + Strength modifier at 21st level."
+      ],
+      "unsupported": "hit: 'one ally within 5 squares of you gains a +3 power bonus to melee attack rolls against the target until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Righteous Brand — Cleric Attack 1 (PHB p. 63)"
+      }
+    },
+    {
+      "id": "cleric-sacred-flame",
+      "name": "Sacred Flame",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d6",
+          "ability": "Wisdom",
+          "types": "Radiant",
+          "duration": "SaveEnds"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "dice": "2d6"
+        }
+      ],
+      "text": [
+        "At-Will ✦ Divine, Implement, Radiant · Standard Action · Ranged 5",
+        "Target: One creature",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 1d6 + Wisdom modifier radiant damage, and one ally you can see chooses either to gain temporary hit points equal to your Charisma modifier + one-half your level or to make a saving throw.",
+        "Scaling: 2d6 + Wisdom modifier at 21st level."
+      ],
+      "unsupported": "hit: 'one ally you can see chooses either to gain temporary hit points equal to your Charisma modifier + one-half your level or to make a saving throw'; dice scaling",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Sacred Flame — Cleric Attack 1 (PHB p. 63)"
+      }
+    },
+    {
+      "id": "cleric-cause-fear",
+      "name": "Cause Fear",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Fear",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "text": [
+        "Encounter ✦ Divine, Fear, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Wisdom vs. Will",
+        "Hit: The target moves its speed + your Charisma modifier away from you. The fleeing target avoids unsafe squares and difficult terrain if it can. This movement provokes opportunity attacks."
+      ],
+      "unsupported": "hit: 'The target moves its speed + your Charisma modifier away from you'; hit: 'The fleeing target avoids unsafe squares and difficult terrain if it can'; hit: 'This movement provokes opportunity attacks'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Cause Fear — Cleric Attack 1 (PHB p. 63)"
+      }
+    },
+    {
+      "id": "cleric-divine-glow",
+      "name": "Divine Glow",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d8",
+          "ability": "Wisdom",
+          "types": "Radiant",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement, Radiant · Standard Action · Close blast 3",
+        "Target: Each enemy in blast",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 1d8 + Wisdom modifier radiant damage.",
+        "Effect: Allies in the blast gain a +2 power bonus to attack rolls until the end of your next turn."
+      ],
+      "unsupported": "effect: 'Allies in the blast gain a +2 power bonus to attack rolls until the end of your next turn'; close blasts",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Divine Glow — Cleric Attack 1 (PHB p. 63)"
+      }
+    },
+    {
+      "id": "cleric-healing-strike",
+      "name": "Healing Strike",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Healing",
+        "Radiant",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "types": "Radiant",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Mark",
+          "applies": "Target",
+          "types": "None",
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Healing, Radiant, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier radiant damage, and the target is marked until the end of your next turn. In addition, you or one ally within 5 squares of you can spend a healing surge."
+      ],
+      "unsupported": "hit: 'you or one ally within 5 squares of you can spend a healing surge'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Healing Strike — Cleric Attack 1 (PHB p. 63)"
+      }
+    },
+    {
+      "id": "cleric-wrathful-thunder",
+      "name": "Wrathful Thunder",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Thunder",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "types": "Thunder",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "types": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Thunder, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier thunder damage, and the target is dazed until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Wrathful Thunder — Cleric Attack 1 (PHB p. 63)"
+      }
+    },
+    {
+      "id": "cleric-avenging-flame",
+      "name": "Avenging Flame",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Fire",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "types": "Fire",
+          "amount": 5,
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Fire, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and ongoing 5 fire damage (save ends).",
+        "Miss: Half damage, and no ongoing fire damage.",
+        "Special: If the target attacks on its turn, it can't attempt a saving throw against the ongoing damage."
+      ],
+      "unsupported": "miss: 'no ongoing fire damage'; special: 'If the target attacks on its turn, it can't attempt a saving throw against the ongoing damage'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Avenging Flame — Cleric Attack 1 (PHB p. 64)"
+      }
+    },
+    {
+      "id": "cleric-beacon-of-hope",
+      "name": "Beacon of Hope",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Healing",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "text": [
+        "Daily ✦ Divine, Healing, Implement · Standard Action · Close burst 3",
+        "Target: Each enemy in burst",
+        "Attack: Wisdom vs. Will",
+        "Hit: The target is weakened until the end of its next turn.",
+        "Effect: You and all your allies in the burst regain 5 hit points, and your healing powers restore +5 hit points until the end of the encounter."
+      ],
+      "unsupported": "hit: 'The target is weakened until the end of its next turn'; effect: 'You and all your allies in the burst regain 5 hit points'; effect: 'your healing powers restore +5 hit points until the end of the encounter'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Beacon of Hope — Cleric Attack 1 (PHB p. 64)"
+      }
+    },
+    {
+      "id": "cleric-cascade-of-light",
+      "name": "Cascade of Light",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d8",
+          "ability": "Wisdom",
+          "types": "Radiant",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement, Radiant · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Wisdom vs. Will",
+        "Hit: 3d8 + Wisdom modifier radiant damage, and the target gains vulnerability 5 to all your attacks (save ends).",
+        "Miss: Half damage, and the target gains no vulnerability."
+      ],
+      "unsupported": "hit: 'the target gains vulnerability 5 to all your attacks (save ends)'; miss: 'the target gains no vulnerability'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Cascade of Light — Cleric Attack 1 (PHB p. 64)"
+      }
+    },
+    {
+      "id": "cleric-guardian-of-faith",
+      "name": "Guardian of Faith",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Conjuration",
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Conjuration, Divine, Implement, Radiant · Standard Action · Ranged 5",
+        "Effect: You conjure a guardian that occupies 1 square within range. Every round, you can move the guardian 3 squares as a move action. The guardian lasts until the end of the encounter. Creatures can move through the space occupied by the guardian. Any enemy that ends its turn next to the conjured guardian is subject to a Wisdom vs. Fortitude attack. On a hit, the attack deals 1d8 + Wisdom modifier radiant damage."
+      ],
+      "unsupported": "effect: 'You conjure a guardian that occupies 1 square within range'; effect: 'Every round, you can move the guardian 3 squares as a move action'; effect: 'The guardian lasts until the end of the encounter'; effect: 'Creatures can move through the space occupied by the guardian'; effect: 'Any enemy that ends its turn next to the conjured guardian is subject to a Wisdom vs. Fortitude attack'; effect: 'On a hit, the attack deals 1d8 + Wisdom modifier radiant damage'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Guardian of Faith — Cleric Attack 1 (PHB p. 64)"
+      }
+    }
+  ]
+}

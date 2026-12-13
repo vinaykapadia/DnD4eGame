@@ -1,0 +1,660 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using DnD4e.Core.Grid;
+using DnD4e.Core.Rules;
+
+namespace DnD4e.Core.Content
+{
+    /// <summary>
+    /// Point buy (Brief 07 D3). Ref: 00_creation_powers_hybrid_multiclass.md "Generating Ability Scores (RC pp. 77–78)",
+    /// Method 2: start with 8, 10, 10, 10, 10, 10 and spend 22 points; an 8 costs 1 to raise to 9 or 2 to raise to 10 and
+    /// must reach 10 before improving further. Every sample array in that section costs exactly 22 by this reading.
+    /// </summary>
+    public static class PointBuy
+    {
+        public const int Budget = 22;
+        public const int Maximum = 18;
+
+        private static readonly int[] CostFrom10 = { 0, 1, 2, 3, 5, 7, 9, 12, 16 }; // 10..18
+
+        /// <summary>Cost of raising a starting 10 to <paramref name="score"/> (10–18).</summary>
+        public static int Cost(int score)
+        {
+            if (score < 10 || score > Maximum) throw new ArgumentOutOfRangeException(nameof(score));
+            return CostFrom10[score - 10];
+        }
+
+        /// <summary>
+        /// Points spent on these six scores, or null if no point-buy start can reach them. At most one score may be
+        /// below 10 (the starting 8, left at 8 or raised to 9). With none below 10, the 8 was raised to 10 or higher,
+        /// which costs 2 more than a starting 10 would.
+        /// </summary>
+        public static int? Spent(IReadOnlyCollection<int> scores)
+        {
+            if (scores == null || scores.Count != 6) return null;
+            if (scores.Any(s => s < 8 || s > Maximum)) return null;
+            var low = scores.Where(s => s < 10).ToList();
+            if (low.Count > 1) return null;
+            int sum = scores.Where(s => s >= 10).Sum(Cost);
+            return low.Count == 1 ? sum + (low[0] - 8) : sum + 2;
+        }
+
+        public static int? Spent(Dictionary<Ability, int> scores) =>
+            scores == null || scores.Count != 6 || Enum.GetValues(typeof(Ability)).Cast<Ability>().Any(a => !scores.ContainsKey(a))
+                ? null
+                : Spent(scores.Values.ToList());
+
+        public static Dictionary<Ability, int> Start() => new Dictionary<Ability, int>
+        {
+            [Ability.Strength] = 10, [Ability.Constitution] = 10, [Ability.Dexterity] = 10,
+            [Ability.Intelligence] = 10, [Ability.Wisdom] = 10, [Ability.Charisma] = 8,
+        };
+    }
+
+    /// <summary>A number with the pieces it is made of, for the character sheet ("where it comes from", Brief 07 §3.3).</summary>
+    public sealed class SheetValue
+    {
+        public int Base { get; }
+        public string BaseLabel { get; }
+        public ModifierSet Modifiers { get; } = new ModifierSet();
+        public int Total => Base + Modifiers.Total;
+
+        public SheetValue(int @base, string baseLabel)
+        {
+            Base = @base;
+            BaseLabel = baseLabel;
+        }
+
+        public SheetValue Add(int value, BonusType type, string source)
+        {
+            if (value != 0) Modifiers.Add(value, type, source);
+            return this;
+        }
+
+        public override string ToString() =>
+            $"{Total} = {Base} ({BaseLabel})" + string.Concat(Modifiers.All.Select(m => " " + m));
+    }
+
+    public sealed class SkillLine
+    {
+        public SkillDefinition Skill { get; set; }
+        public bool Trained { get; set; }
+        public SheetValue Value { get; set; }
+    }
+
+    /// <summary>
+    /// A character's numbers, derived from its <see cref="CharacterBuild"/>. Ref: 00_creation "Filling in the Numbers (RC pp. 79–80)";
+    /// 01 §3 "Skill Check Modifier (RC pp. 123–125)"; each class's traits table; each race's traits table.
+    /// Missing references are skipped here; <see cref="CharacterRules.Validate"/> reports them.
+    /// </summary>
+    public sealed class CharacterSheet
+    {
+        public CharacterBuild Build { get; private set; }
+        public RaceDefinition Race { get; private set; }
+        public ClassDefinition Class { get; private set; }
+        public int Level => Build.Level;
+        public int HalfLevel => RulesMath.FloorDiv(Build.Level, 2);
+
+        public Dictionary<Ability, int> Scores { get; } = new Dictionary<Ability, int>();
+        public int Modifier(Ability a) => RulesMath.AbilityModifier(Scores.TryGetValue(a, out var v) ? v : 10);
+
+        public HashSet<ClassFeature> Features { get; } = new HashSet<ClassFeature>();
+        /// <summary>Every feat the character has: chosen ones and bonus feats from race options and class features.</summary>
+        public List<FeatPick> Feats { get; } = new List<FeatPick>();
+        public List<FeatDefinition> FeatDefinitions { get; } = new List<FeatDefinition>();
+        /// <summary>Every power id the character has, granted and chosen.</summary>
+        public List<string> Powers { get; } = new List<string>();
+        public HashSet<string> TrainedSkills { get; } = new HashSet<string>(StringComparer.Ordinal);
+        public HashSet<string> ArmorProficiencies { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        public HashSet<string> ShieldProficiencies { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        public ArmorDefinition Armor { get; private set; }
+        public ShieldDefinition Shield { get; private set; }
+        public WeaponDefinition MainWeapon { get; private set; }
+        public WeaponDefinition OffHandWeapon { get; private set; }
+        public WeaponDefinition RangedWeapon { get; private set; }
+        public ImplementDefinition Implement { get; private set; }
+
+        public SheetValue HitPoints { get; private set; }
+        public SheetValue HealingSurges { get; private set; }
+        public int SurgeValueBonus { get; private set; }
+        public Dictionary<DefenseKind, SheetValue> Defenses { get; } = new Dictionary<DefenseKind, SheetValue>();
+        public SheetValue Initiative { get; private set; }
+        public SheetValue Speed { get; private set; }
+        public int SaveBonus { get; private set; }
+        public List<SkillLine> Skills { get; } = new List<SkillLine>();
+        public Vision Vision { get; private set; }
+        public double GoldSpent { get; private set; }
+
+        private readonly ContentLibrary _lib;
+
+        private CharacterSheet(ContentLibrary lib) => _lib = lib;
+
+        public bool IsProficientWith(WeaponDefinition w)
+        {
+            if (w == null) return false;
+            if (w.Category == WeaponCategory.Improvised) return true;
+            if (_weaponIds.Contains(w.Id)) return true;
+            string cat = w.Category == WeaponCategory.Simple ? "simple" : w.Category == WeaponCategory.Military ? "military" : "superior";
+            return _weaponCategories.Contains($"{cat}-{(w.Ranged ? "ranged" : "melee")}")
+                   || w.Groups.Any(g => _weaponGroups.Contains(g));
+        }
+
+        private readonly HashSet<string> _weaponIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> _weaponCategories = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> _weaponGroups = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        public bool HasFeat(string id) => Feats.Any(f => f.Id == id);
+        public int FeatAmount(FeatEffectKind kind) =>
+            EffectsOf(kind).Select(x => x.effect.AmountAt(Level)).DefaultIfEmpty(0).Max();
+
+        /// <summary>Every effect of the given kind from the character's feats, with the pick it came from.</summary>
+        public IEnumerable<(FeatEffect effect, FeatPick pick, FeatDefinition feat)> EffectsOf(FeatEffectKind kind)
+        {
+            for (int i = 0; i < Feats.Count && i < FeatDefinitions.Count; i++)
+            {
+                var def = FeatDefinitions[i];
+                if (def == null) continue;
+                foreach (var e in def.Effects.Where(e => e.Kind == kind)) yield return (e, Feats[i], def);
+            }
+        }
+
+        public static CharacterSheet Compute(CharacterBuild build, ContentLibrary lib)
+        {
+            if (build == null) throw new ArgumentNullException(nameof(build));
+            if (lib == null) throw new ArgumentNullException(nameof(lib));
+            var s = new CharacterSheet(lib) { Build = build };
+            s.Race = lib.TryRace(build.Race);
+            s.Class = lib.TryClass(build.Class);
+            s.ComputeScores();
+            s.ComputeFeaturesFeatsPowers();
+            s.ComputeProficiencies();
+            s.ComputeGear();
+            s.ComputeSkills();
+            s.ComputeNumbers();
+            return s;
+        }
+
+        private void ComputeScores()
+        {
+            foreach (Ability a in Enum.GetValues(typeof(Ability)))
+                Scores[a] = Build.AbilityScores.TryGetValue(a, out var v) ? v : 10;
+            if (Race == null) return;
+            // Racial ability bonuses: +2 to the fixed ability and +2 to the chosen one (01a_races.md "Race Summary Table", 08/2012 errata).
+            if (Race.FixedAbility != null) Scores[Race.FixedAbility.Value] += 2;
+            if (Build.RacialAbility != null && Race.AbilityOptions.Contains(Build.RacialAbility.Value)
+                && Build.RacialAbility != Race.FixedAbility)
+                Scores[Build.RacialAbility.Value] += 2;
+            Vision = Race.Vision;
+        }
+
+        private void ComputeFeaturesFeatsPowers()
+        {
+            if (Class != null)
+            {
+                foreach (var f in Class.Features) Features.Add(f);
+                Powers.AddRange(Class.FeaturePowers);
+                foreach (var id in Class.BonusFeats) Feats.Add(new FeatPick { Id = id });
+                foreach (var choice in Class.FeatureChoices)
+                {
+                    if (!Build.ClassOptions.TryGetValue(choice.Id, out var optId)) continue;
+                    var opt = choice.Options.FirstOrDefault(o => o.Id == optId);
+                    if (opt == null) continue;
+                    foreach (var f in opt.Features) Features.Add(f);
+                    Powers.AddRange(opt.Powers);
+                    foreach (var id in opt.BonusFeats) Feats.Add(new FeatPick { Id = id });
+                }
+            }
+            if (Race != null)
+            {
+                Powers.AddRange(Race.Powers);
+                var opt = Race.Options.FirstOrDefault(o => o.Id == Build.RaceOption);
+                if (opt?.Power != null) Powers.Add(opt.Power);
+            }
+            foreach (var f in Build.Feats) Feats.Add(f);
+            foreach (var f in Feats) FeatDefinitions.Add(_lib.TryFeat(f.Id));
+            foreach (var p in Build.Powers)
+                if (!Powers.Contains(p)) Powers.Add(p);
+        }
+
+        private void ComputeProficiencies()
+        {
+            if (Class != null)
+            {
+                foreach (var a in Class.ArmorProficiencies) ArmorProficiencies.Add(a);
+                foreach (var a in Class.ShieldProficiencies) ShieldProficiencies.Add(a);
+                foreach (var w in Class.WeaponProficiencies)
+                {
+                    if (w.EndsWith("-melee", StringComparison.Ordinal) || w.EndsWith("-ranged", StringComparison.Ordinal)) _weaponCategories.Add(w);
+                    else _weaponIds.Add(w);
+                }
+            }
+            if (Race != null) foreach (var w in Race.WeaponProficiencies) _weaponIds.Add(w);
+            foreach (var (e, pick, _) in EffectsOf(FeatEffectKind.ArmorProficiency)) ArmorProficiencies.Add(e.Proficiency);
+            foreach (var (e, pick, _) in EffectsOf(FeatEffectKind.ShieldProficiency)) ShieldProficiencies.Add(e.Proficiency);
+            foreach (var (e, pick, _) in EffectsOf(FeatEffectKind.WeaponProficiency))
+            {
+                if (e.UsesChoice && pick.Choice != null) _weaponIds.Add(pick.Choice);
+                foreach (var g in e.WeaponGroups) _weaponGroups.Add(g);
+                foreach (var w in e.Weapons) _weaponIds.Add(w);
+            }
+        }
+
+        private void ComputeGear()
+        {
+            Armor = _lib.TryArmor(Build.Armor);
+            Shield = _lib.TryShield(Build.Shield);
+            MainWeapon = _lib.TryWeapon(Build.MainWeapon);
+            OffHandWeapon = _lib.TryWeapon(Build.OffHandWeapon);
+            RangedWeapon = _lib.TryWeapon(Build.RangedWeapon);
+            Implement = _lib.TryImplement(Build.Implement);
+            GoldSpent = (Armor?.PriceGp ?? 0) + (Shield?.PriceGp ?? 0) + (MainWeapon?.PriceGp ?? 0)
+                        + (OffHandWeapon?.PriceGp ?? 0) + (RangedWeapon?.PriceGp ?? 0) + (Implement?.PriceGp ?? 0);
+        }
+
+        /// <summary>The armor check penalty of the armor and shield worn (RC p. 123; both are negative numbers).</summary>
+        public int ArmorCheckPenalty => (Armor?.CheckPenalty ?? 0) + (Shield?.CheckPenalty ?? 0);
+
+        private void ComputeSkills()
+        {
+            if (Class != null) foreach (var k in Class.FixedSkills) TrainedSkills.Add(k);
+            foreach (var k in Build.Skills) TrainedSkills.Add(k);
+            foreach (var (e, pick, _) in EffectsOf(FeatEffectKind.SkillTraining))
+                if (pick.Choice != null) TrainedSkills.Add(pick.Choice);
+
+            int untrainedFeat = FeatAmount(FeatEffectKind.UntrainedSkillBonus);
+            foreach (var skill in _lib.Skills.OrderBy(k => k.Name, StringComparer.Ordinal))
+            {
+                bool trained = TrainedSkills.Contains(skill.Id);
+                var v = new SheetValue(HalfLevel, "½ level");
+                v.Add(Modifier(skill.Ability), BonusType.Untyped, $"{skill.Ability} modifier");
+                if (trained) v.Add(5, BonusType.Untyped, "trained");
+                if (skill.ArmorCheckPenalty) v.Add(ArmorCheckPenalty, BonusType.Untyped, "armor check penalty");
+                if (Race != null && Race.SkillBonuses.TryGetValue(skill.Id, out var rb)) v.Add(rb, BonusType.Racial, Race.Name);
+                foreach (var (e, pick, def) in EffectsOf(FeatEffectKind.SkillBonus))
+                    if ((e.UsesChoice && pick.Choice == skill.Id) || e.Skills.Contains(skill.Id))
+                        v.Add(e.AmountAt(Level), BonusType.Feat, def.Name);
+                if (!trained && untrainedFeat > 0) v.Add(untrainedFeat, BonusType.Feat, "untrained skills");
+                Skills.Add(new SkillLine { Skill = skill, Trained = trained, Value = v });
+            }
+        }
+
+        private void ComputeNumbers()
+        {
+            // Hit points and surges (class traits table; RC p. 79).
+            int con = Scores[Ability.Constitution];
+            int conMod = Modifier(Ability.Constitution);
+            HitPoints = new SheetValue(Class?.HitPointsAtFirstLevel ?? 0, $"{Class?.Name} at 1st level")
+                .Add(con, BonusType.Untyped, "Constitution score")
+                .Add((Class?.HitPointsPerLevel ?? 0) * (Level - 1), BonusType.Untyped, "levels after 1st");
+            foreach (var (e, _, def) in EffectsOf(FeatEffectKind.HitPoints)) HitPoints.Add(e.AmountAt(Level), BonusType.Untyped, def.Name);
+            HealingSurges = new SheetValue(Class?.HealingSurgesPerDay ?? 0, $"{Class?.Name}")
+                .Add(conMod, BonusType.Untyped, "Constitution modifier");
+            foreach (var (e, _, def) in EffectsOf(FeatEffectKind.HealingSurges)) HealingSurges.Add(e.AmountAt(Level), BonusType.Untyped, def.Name);
+            if (Race != null && Race.Has(RaceTrait.DraconicHeritage)) SurgeValueBonus = conMod;
+
+            // Defenses (RC p. 79): 10 + ½ level + the better ability of each pair + armor, shield, class, racial, feat.
+            bool lightOrNone = Armor == null || !Armor.Heavy;
+            int shieldBonus = Shield?.Bonus ?? 0;
+            int Better(Ability a, Ability b) => Math.Max(Modifier(a), Modifier(b));
+            var ac = new SheetValue(10 + HalfLevel, "10 + ½ level")
+                .Add(Armor?.Bonus ?? 0, BonusType.Armor, Armor?.Name)
+                .Add(shieldBonus, BonusType.Shield, Shield?.Name);
+            if (lightOrNone)
+                ac.Add(Better(Ability.Dexterity, Ability.Intelligence), BonusType.Untyped, "Dexterity or Intelligence");
+            // Staff of Defense: +1 AC while wielding a staff (wizard_part1of2.md "Wizard Class Features (PHB p. 157–158)").
+            if (Features.Contains(ClassFeature.StaffOfDefense) && Implement?.Id == "staff")
+                ac.Add(1, BonusType.Untyped, "Staff of Defense");
+            Defenses[DefenseKind.AC] = ac;
+            Defenses[DefenseKind.Fortitude] = new SheetValue(10 + HalfLevel, "10 + ½ level")
+                .Add(Better(Ability.Strength, Ability.Constitution), BonusType.Untyped, "Strength or Constitution");
+            Defenses[DefenseKind.Reflex] = new SheetValue(10 + HalfLevel, "10 + ½ level")
+                .Add(Better(Ability.Dexterity, Ability.Intelligence), BonusType.Untyped, "Dexterity or Intelligence")
+                .Add(shieldBonus, BonusType.Shield, Shield?.Name);
+            Defenses[DefenseKind.Will] = new SheetValue(10 + HalfLevel, "10 + ½ level")
+                .Add(Better(Ability.Wisdom, Ability.Charisma), BonusType.Untyped, "Wisdom or Charisma");
+            foreach (var kv in Defenses)
+            {
+                if (Class != null && Class.DefenseBonuses.TryGetValue(kv.Key, out var cb)) kv.Value.Add(cb, BonusType.Untyped, Class.Name);
+                if (Race != null && Race.DefenseBonuses.TryGetValue(kv.Key, out var rb)) kv.Value.Add(rb, BonusType.Racial, Race.Name);
+            }
+
+            // Initiative (RC p. 80): ½ level + Dexterity modifier + other modifiers.
+            Initiative = new SheetValue(HalfLevel, "½ level").Add(Modifier(Ability.Dexterity), BonusType.Untyped, "Dexterity modifier");
+            foreach (var (e, _, def) in EffectsOf(FeatEffectKind.Initiative)) Initiative.Add(e.AmountAt(Level), BonusType.Feat, def.Name);
+
+            // Speed: the race's speed, minus the armor's speed penalty (dwarves ignore it: Encumbered Speed).
+            Speed = new SheetValue(Race?.Speed ?? 6, Race?.Name ?? "no race");
+            if (Armor != null && Armor.SpeedPenalty != 0 && !(Race?.Has(RaceTrait.EncumberedSpeed) ?? false))
+                Speed.Add(Armor.SpeedPenalty, BonusType.Untyped, Armor.Name);
+
+            SaveBonus = FeatAmount(FeatEffectKind.SaveBonus);
+            if (EffectsOf(FeatEffectKind.LowLightVision).Any() && Vision == Vision.Normal) Vision = Vision.LowLight;
+        }
+    }
+
+    /// <summary>
+    /// Checks a <see cref="CharacterBuild"/> against the creation rules (Brief 07 §3.1). Returns every problem, so the
+    /// creation screen can show what is still missing. An empty list means the character is legal.
+    /// </summary>
+    public static class CharacterRules
+    {
+        public const double StartingGold = 100; // 00_creation "Starting Skills, Feats, Powers, Equipment (PHB p. 18)"
+
+        public static List<string> Validate(CharacterBuild b, ContentLibrary lib)
+        {
+            var problems = new List<string>();
+            if (b == null) throw new ArgumentNullException(nameof(b));
+            var sheet = CharacterSheet.Compute(b, lib);
+            var race = sheet.Race;
+            var cls = sheet.Class;
+            if (string.IsNullOrWhiteSpace(b.Name)) problems.Add("Give the character a name.");
+            if (b.Level != 1) problems.Add("Only 1st-level characters can be created for now.");
+            if (race == null) problems.Add(b.Race == null ? "Choose a race." : $"Unknown race '{b.Race}'.");
+            if (cls == null) problems.Add(b.Class == null ? "Choose a class." : $"Unknown class '{b.Class}'.");
+
+            CheckAbilities(b, race, problems);
+            if (race != null) CheckRaceOption(b, race, lib, problems);
+            if (cls != null) CheckClassOptions(b, cls, problems);
+            if (cls != null && race != null) CheckSkills(b, sheet, problems);
+            if (cls != null && race != null) CheckFeats(b, sheet, lib, problems);
+            if (cls != null && race != null) CheckPowers(b, sheet, lib, problems);
+            if (cls != null) CheckGear(b, sheet, problems);
+            if (cls != null) CheckDeity(b, cls, lib, problems);
+            return problems;
+        }
+
+        private static void CheckAbilities(CharacterBuild b, RaceDefinition race, List<string> problems)
+        {
+            var spent = PointBuy.Spent(b.AbilityScores);
+            if (spent == null)
+                problems.Add("Ability scores must come from point buy: six scores of 8–18, starting from 8, 10, 10, 10, 10, 10 (only the 8 may stay below 10).");
+            else if (spent != PointBuy.Budget)
+                problems.Add($"Point buy: {spent} of {PointBuy.Budget} points spent.");
+            if (race == null) return;
+            if (b.RacialAbility == null) problems.Add($"Choose where the {race.Name}'s +2 goes.");
+            else if (!race.AbilityOptions.Contains(b.RacialAbility.Value) || b.RacialAbility == race.FixedAbility)
+                problems.Add($"A {race.Name} can't put the +2 in {b.RacialAbility}.");
+        }
+
+        private static void CheckRaceOption(CharacterBuild b, RaceDefinition race, ContentLibrary lib, List<string> problems)
+        {
+            if (race.Options.Count == 0)
+            {
+                if (b.RaceOption != null) problems.Add($"A {race.Name} has no racial options.");
+                return;
+            }
+            var opt = race.Options.FirstOrDefault(o => o.Id == b.RaceOption);
+            if (opt == null)
+            {
+                problems.Add($"Choose a {race.Name} trait: {string.Join(" or ", race.Options.Select(o => o.Name))}.");
+                return;
+            }
+            if (opt.Grant == RaceOptionGrant.OtherClassAtWillAsEncounter)
+            {
+                var p = lib.TryPower(b.DilettantePower);
+                if (p == null) problems.Add("Dilettante: choose a 1st-level at-will attack power from another class.");
+                else if (p.Kind != PowerKind.Attack || p.Level != 1 || p.Usage != Combat.PowerUsage.AtWill || p.Owner == b.Class
+                         || lib.TryClass(p.Owner) == null)
+                    problems.Add($"Dilettante: {p.Name} isn't a 1st-level at-will attack power of another class.");
+            }
+            else if (b.DilettantePower != null)
+            {
+                problems.Add("Only a half-elf with Dilettante takes another class's power.");
+            }
+        }
+
+        private static void CheckClassOptions(CharacterBuild b, ClassDefinition cls, List<string> problems)
+        {
+            foreach (var choice in cls.FeatureChoices)
+            {
+                if (!b.ClassOptions.TryGetValue(choice.Id, out var opt) || choice.Options.All(o => o.Id != opt))
+                    problems.Add($"Choose {choice.Name}: {string.Join(" or ", choice.Options.Select(o => o.Name))}.");
+            }
+            foreach (var key in b.ClassOptions.Keys.Where(k => cls.FeatureChoices.All(c => c.Id != k)))
+                problems.Add($"{cls.Name} has no choice '{key}'.");
+        }
+
+        private static void CheckSkills(CharacterBuild b, CharacterSheet sheet, List<string> problems)
+        {
+            var cls = sheet.Class;
+            var race = sheet.Race;
+            if (b.Skills.Distinct().Count() != b.Skills.Count) problems.Add("A skill is listed twice.");
+            foreach (var k in b.Skills.Where(k => cls.FixedSkills.Contains(k)))
+                problems.Add($"{k} is already trained by the class.");
+            int want = cls.SkillChoiceGroups.Count + cls.ExtraSkills + race.BonusClassSkills + race.BonusAnySkills;
+            var chosen = b.Skills.Distinct().Where(k => !cls.FixedSkills.Contains(k)).ToList();
+            if (chosen.Count != want) problems.Add($"Choose {want} trained skills ({chosen.Count} chosen).");
+            int outside = chosen.Count(k => !cls.ClassSkills.Contains(k));
+            if (outside > race.BonusAnySkills)
+                problems.Add(race.BonusAnySkills > 0
+                    ? $"Only {race.BonusAnySkills} trained skill can come from outside the {cls.Name} skill list."
+                    : $"Trained skills must come from the {cls.Name} skill list.");
+            foreach (var group in cls.SkillChoiceGroups)
+                if (!group.Any(k => chosen.Contains(k)))
+                    problems.Add($"Train {string.Join(" or ", group)}.");
+        }
+
+        private static void CheckFeats(CharacterBuild b, CharacterSheet sheet, ContentLibrary lib, List<string> problems)
+        {
+            int want = 1 + sheet.Race.BonusFeats; // PHB p. 18: one feat, humans two
+            if (b.Feats.Count != want) problems.Add($"Choose {want} feat{(want > 1 ? "s" : "")} ({b.Feats.Count} chosen).");
+            var seen = new HashSet<string>();
+            foreach (var pick in b.Feats)
+            {
+                var feat = lib.TryFeat(pick.Id);
+                if (feat == null)
+                {
+                    problems.Add($"Unknown feat '{pick.Id}'.");
+                    continue;
+                }
+                bool duplicate = sheet.Feats.Count(f => f.Id == pick.Id && f.Choice == pick.Choice) > 1
+                                 || (!feat.Repeatable && sheet.Feats.Count(f => f.Id == pick.Id) > 1);
+                if (duplicate && seen.Add(pick.Id)) problems.Add($"{feat.Name} can't be taken twice{(feat.Repeatable ? " for the same choice" : "")}.");
+                if (!FeatRules.Supported(feat))
+                {
+                    problems.Add($"{feat.Name} isn't available yet ({feat.Unsupported}).");
+                    continue;
+                }
+                var why = FeatRules.Unmet(feat, pick, sheet, lib);
+                if (why != null) problems.Add($"{feat.Name}: {why}");
+            }
+        }
+
+        private static void CheckPowers(CharacterBuild b, CharacterSheet sheet, ContentLibrary lib, List<string> problems)
+        {
+            var cls = sheet.Class;
+            var race = sheet.Race;
+            var raceOpt = race.Options.FirstOrDefault(o => o.Id == b.RaceOption);
+            int atWills = cls.AtWillPicks + (raceOpt?.Grant == RaceOptionGrant.BonusClassAtWill ? 1 : 0);
+            int dailies = cls.DailyPicks + (cls.Features.Contains(ClassFeature.Spellbook) && sheet.HasFeat("expanded-spellbook") ? 1 : 0);
+            var granted = new HashSet<string>(sheet.Powers.Except(b.Powers));
+            var chosen = new List<PowerDefinition>();
+            foreach (var id in b.Powers.Distinct())
+            {
+                if (id == b.DilettantePower) continue;
+                var p = lib.TryPower(id);
+                if (p == null) problems.Add($"Unknown power '{id}'.");
+                else if (granted.Contains(id)) problems.Add($"{p.Name} is already granted.");
+                else if (p.Owner != cls.Id || p.Kind != PowerKind.Attack || p.Level != 1)
+                    problems.Add($"{p.Name} isn't a 1st-level {cls.Name} attack power.");
+                else chosen.Add(p);
+            }
+            if (b.Powers.Distinct().Count() != b.Powers.Count) problems.Add("A power is listed twice.");
+            if (b.DilettantePower != null && !b.Powers.Contains(b.DilettantePower)) problems.Add("List the Dilettante power with the other powers.");
+            void Count(Combat.PowerUsage usage, int want, string what)
+            {
+                int n = chosen.Count(p => p.Usage == usage);
+                if (n != want) problems.Add($"Choose {want} {what} ({n} chosen).");
+            }
+            Count(Combat.PowerUsage.AtWill, atWills, atWills == 1 ? "at-will attack power" : "at-will attack powers");
+            Count(Combat.PowerUsage.Encounter, cls.EncounterPicks, "encounter attack power");
+            Count(Combat.PowerUsage.Daily, dailies, dailies == 1 ? "daily attack power" : "daily attack powers");
+            if (cls.Features.Contains(ClassFeature.Spellbook))
+            {
+                if (b.PreparedDaily == null || !chosen.Any(p => p.Id == b.PreparedDaily && p.Usage == Combat.PowerUsage.Daily))
+                    problems.Add("Prepare one of the daily spells in your spellbook.");
+            }
+            else if (b.PreparedDaily != null)
+            {
+                problems.Add("Only wizards prepare daily spells.");
+            }
+
+            foreach (var id in sheet.Powers)
+            {
+                var p = lib.TryPower(id);
+                if (p == null || !p.ChooseAtCreation) continue;
+                b.PowerChoices.TryGetValue(id, out var c);
+                if (p.Attack != null && p.Attack.AbilityOptions.Count > 0
+                    && (c?.Ability == null || !p.Attack.AbilityOptions.Contains(c.Ability.Value)))
+                    problems.Add($"{p.Name}: choose {string.Join(", ", p.Attack.AbilityOptions)} for its attacks.");
+                if (p.DamageTypeOptions.Count > 0 && (c?.DamageType == null || !p.DamageTypeOptions.Contains(c.DamageType.Value)))
+                    problems.Add($"{p.Name}: choose its damage type ({string.Join(", ", p.DamageTypeOptions)}).");
+            }
+        }
+
+        private static void CheckGear(CharacterBuild b, CharacterSheet sheet, List<string> problems)
+        {
+            bool small = sheet.Race?.Has(RaceTrait.Small) ?? false;
+            if (b.Armor != null && sheet.Armor == null) problems.Add($"Unknown armor '{b.Armor}'.");
+            if (sheet.Armor != null)
+            {
+                if (sheet.Armor.PriceGp == null) problems.Add($"{sheet.Armor.Name} can't be bought at 1st level.");
+                if (!sheet.ArmorProficiencies.Contains(sheet.Armor.Kind)) problems.Add($"Not proficient with {sheet.Armor.Name}.");
+            }
+            if (b.Shield != null && sheet.Shield == null) problems.Add($"Unknown shield '{b.Shield}'.");
+            if (sheet.Shield != null && !sheet.ShieldProficiencies.Contains(sheet.Shield.Heavy ? "heavy" : "light"))
+                problems.Add($"Not proficient with a {sheet.Shield.Name.ToLowerInvariant()}.");
+            if (b.MainWeapon != null && sheet.MainWeapon == null) problems.Add($"Unknown weapon '{b.MainWeapon}'.");
+            if (b.OffHandWeapon != null && sheet.OffHandWeapon == null) problems.Add($"Unknown weapon '{b.OffHandWeapon}'.");
+            if (b.RangedWeapon != null && sheet.RangedWeapon == null) problems.Add($"Unknown weapon '{b.RangedWeapon}'.");
+            if (b.Implement != null && sheet.Implement == null) problems.Add($"Unknown implement '{b.Implement}'.");
+
+            var main = sheet.MainWeapon;
+            bool twoHands = main != null && (main.TwoHanded || b.WieldTwoHanded);
+            if (main != null && main.Ranged) problems.Add("Put ranged weapons in the ranged slot; the main weapon is for melee.");
+            if (b.WieldTwoHanded && (main == null || !main.HasProperty("Versatile")))
+                problems.Add("Only a versatile weapon can be held in two hands by choice.");
+            // Small creatures: no two-handed weapons unless they have the small property (01a_races.md "Halfling (HOFL p. 266)").
+            foreach (var w in new[] { main, sheet.RangedWeapon }.Where(w => w != null))
+                if (small && w.TwoHanded && !w.HasProperty("Small"))
+                    problems.Add($"A Small creature can't use a {w.Name.ToLowerInvariant()}.");
+            if (sheet.Shield != null && (twoHands || sheet.OffHandWeapon != null))
+                problems.Add("A shield needs a free hand.");
+            if (sheet.OffHandWeapon != null)
+            {
+                if (main == null || twoHands) problems.Add("An off-hand weapon needs a one-handed main weapon.");
+                bool twoBlade = sheet.Features.Contains(ClassFeature.TwoBladeFightingStyle);
+                // Ranger Two-Blade Fighting Style: a one-handed weapon in the off hand (ranger.md PHB p. 104).
+                if (!sheet.OffHandWeapon.HasProperty("Off-hand") && !(twoBlade && !sheet.OffHandWeapon.TwoHanded && !sheet.OffHandWeapon.Ranged))
+                    problems.Add($"A {sheet.OffHandWeapon.Name.ToLowerInvariant()} isn't an off-hand weapon.");
+            }
+            if (sheet.RangedWeapon != null && !sheet.RangedWeapon.Ranged && sheet.RangedWeapon.NormalRange == null)
+                problems.Add($"A {sheet.RangedWeapon.Name.ToLowerInvariant()} isn't a ranged or thrown weapon.");
+            if (sheet.Implement != null && !sheet.Class.Implements.Contains(sheet.Implement.Id))
+                problems.Add($"A {sheet.Class.Name} can't use a {sheet.Implement.Name.ToLowerInvariant()} as an implement.");
+            foreach (var w in new[] { main, sheet.OffHandWeapon, sheet.RangedWeapon })
+                if (w != null && w.PriceGp == null) problems.Add($"A {w.Name.ToLowerInvariant()} can't be bought.");
+            if (sheet.GoldSpent > StartingGold + 1e-9) problems.Add($"The gear costs {sheet.GoldSpent} gp; the budget is {StartingGold} gp.");
+        }
+
+        private static void CheckDeity(CharacterBuild b, ClassDefinition cls, ContentLibrary lib, List<string> problems)
+        {
+            var deity = lib.TryDeity(b.Deity);
+            if (b.Deity != null && deity == null) problems.Add($"Unknown deity '{b.Deity}'.");
+            switch (cls.DeityRule)
+            {
+                case DeityRule.Compatible:
+                    // cleric.md "Clerics and Deities (PHB p. 61–62)".
+                    if (deity == null) problems.Add($"A {cls.Name.ToLowerInvariant()} must choose a deity.");
+                    else if (!Compatible(b.Alignment, deity.Alignment))
+                        problems.Add($"A {Name(b.Alignment)} {cls.Name.ToLowerInvariant()} can't serve {deity.Name} ({Name(deity.Alignment)}).");
+                    break;
+                case DeityRule.Identical:
+                    // paladin.md "Paladins and Deities (PHB p. 90–91)".
+                    if (b.Alignment == Alignment.Evil || b.Alignment == Alignment.ChaoticEvil)
+                        problems.Add($"Evil and chaotic evil {cls.Name.ToLowerInvariant()}s are villains, not player characters.");
+                    if (deity == null) problems.Add($"A {cls.Name.ToLowerInvariant()} must choose a deity.");
+                    else if (deity.Alignment != b.Alignment)
+                        problems.Add($"A {cls.Name.ToLowerInvariant()}'s alignment must match {deity.Name}'s ({Name(deity.Alignment)}).");
+                    break;
+            }
+        }
+
+        /// <summary>Good serves good, lawful good serves lawful good; unaligned deities accept anyone and an unaligned
+        /// cleric can serve any deity. The PHB example rules out good clerics of lawful good deities and the reverse.</summary>
+        public static bool Compatible(Alignment character, Alignment deity) =>
+            deity == Alignment.Unaligned || character == Alignment.Unaligned || character == deity;
+
+        public static string Name(Alignment a) => a switch
+        {
+            Alignment.LawfulGood => "lawful good",
+            Alignment.ChaoticEvil => "chaotic evil",
+            _ => a.ToString().ToLowerInvariant(),
+        };
+    }
+
+    /// <summary>Feat prerequisites (PHB p. 193: "you must meet a feat's prerequisites when you choose it").</summary>
+    public static class FeatRules
+    {
+        /// <summary>Null if the character qualifies for the feat with this pick, otherwise what is missing.</summary>
+        public static string Unmet(FeatDefinition feat, FeatPick pick, CharacterSheet sheet, ContentLibrary lib)
+        {
+            var pre = feat.Prerequisites ?? new FeatPrerequisites();
+            if (pre.Races.Count > 0)
+            {
+                var race = sheet.Build.Race;
+                // Half-elf Dual Heritage: elf and human feats too (01a_races.md "Half-Elf (HOFK p. 252)").
+                bool dual = sheet.Race?.Has(RaceTrait.DualHeritage) ?? false;
+                if (!pre.Races.Contains(race) && !(dual && pre.Races.Any(r => r == "elf" || r == "human")))
+                    return $"needs {string.Join(" or ", pre.Races)}";
+            }
+            if (pre.Classes.Count > 0 && !pre.Classes.Contains(sheet.Build.Class)) return $"needs {string.Join(" or ", pre.Classes)}";
+            foreach (var f in pre.Features)
+                if (!sheet.Features.Contains(f)) return $"needs {f}";
+            foreach (var kv in pre.Abilities)
+                if (sheet.Scores[kv.Key] < kv.Value) return $"needs {kv.Key} {kv.Value}";
+            if (pre.AnyAbility.Count > 0 && !pre.AnyAbility.Any(kv => sheet.Scores[kv.Key] >= kv.Value))
+                return $"needs {string.Join(" or ", pre.AnyAbility.Select(kv => $"{kv.Key} {kv.Value}"))}";
+            if (pre.TrainedSkills.Count > 0)
+            {
+                var skills = pre.TrainedSkills.Select(k => k == "chosen" ? pick.Choice : k).ToList();
+                if (!skills.Any(k => k != null && sheet.TrainedSkills.Contains(k))) return $"needs training in {string.Join(" or ", skills)}";
+            }
+            foreach (var p in pre.Powers)
+                if (!sheet.Powers.Contains(p)) return $"needs the {lib.TryPower(p)?.Name ?? p} power";
+            foreach (var f in pre.Feats)
+                if (!sheet.HasFeat(f)) return $"needs the {lib.TryFeat(f)?.Name ?? f} feat";
+            if (pre.ArmorProficiencies.Count > 0 && !pre.ArmorProficiencies.Any(a => sheet.ArmorProficiencies.Contains(a)))
+                return $"needs proficiency with {string.Join(" or ", pre.ArmorProficiencies)} armor";
+            if (pre.ShieldProficiencies.Count > 0 && !pre.ShieldProficiencies.Any(a => sheet.ShieldProficiencies.Contains(a)))
+                return $"needs proficiency with {string.Join(" or ", pre.ShieldProficiencies)} shields";
+            if (pre.Deity != null && sheet.Build.Deity != pre.Deity) return $"must worship {lib.TryDeity(pre.Deity)?.Name ?? pre.Deity}";
+
+            switch (feat.Choice)
+            {
+                case FeatChoiceKind.None:
+                    if (pick.Choice != null) return "takes no choice";
+                    break;
+                case FeatChoiceKind.Skill:
+                    if (lib.Skills.All(k => k.Id != pick.Choice)) return "choose a skill";
+                    break;
+                case FeatChoiceKind.TrainedSkill:
+                    if (pick.Choice == null || !sheet.TrainedSkills.Contains(pick.Choice)) return "choose a skill you are trained in";
+                    break;
+                case FeatChoiceKind.Weapon:
+                    if (lib.Weapons.All(w => w.Id != pick.Choice)) return "choose a weapon";
+                    break;
+                case FeatChoiceKind.WeaponGroup:
+                    if (pick.Choice == null || !lib.Weapons.Any(w => w.Groups.Any(g => string.Equals(g, pick.Choice, StringComparison.OrdinalIgnoreCase))))
+                        return "choose a weapon group";
+                    break;
+            }
+            return null;
+        }
+
+        /// <summary>Whether every effect of the feat is one the engine implements (Brief 07 D5).</summary>
+        public static bool Supported(FeatDefinition feat) => feat.Unsupported == null;
+    }
+}

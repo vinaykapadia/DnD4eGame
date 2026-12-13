@@ -1,0 +1,441 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Text.RegularExpressions;
+using DnD4e.Core.Combat;
+
+namespace DnD4e.Core.Content
+{
+    /// <summary>One power as printed in the corpus: its heading, its header line and its labelled lines.</summary>
+    public sealed class CorpusPower
+    {
+        public string Heading { get; set; }
+        public string Name { get; set; }
+        /// <summary>"Fighter", "Warlock", "Dragonborn"...</summary>
+        public string Owner { get; set; }
+        /// <summary>The warlock pact in "Warlock (Star) Attack 1", if any.</summary>
+        public string Subtype { get; set; }
+        /// <summary>Attack, Utility, Feature, Cantrip, Racial Attack, Racial Utility.</summary>
+        public string KindLabel { get; set; }
+        public int Level { get; set; }
+        public string HeaderLine { get; set; }
+        public List<KeyValuePair<string, string>> Entries { get; } = new List<KeyValuePair<string, string>>();
+
+        public string OwnerId => PowerImport.Slug(Owner);
+    }
+
+    /// <summary>
+    /// Reads powers from the corpus Markdown and turns them into <see cref="PowerDefinition"/>s (Brief 07 Tooling).
+    /// The header (usage, keywords, action, range, target, attack) is always read from the corpus; Hit, Miss and Effect
+    /// lines are turned into steps when every clause matches a known pattern. Anything else is reported as a gap and
+    /// lands in <see cref="PowerDefinition.Unsupported"/>, so a power is never half-modelled without saying so.
+    /// The rules for reading the format: 00_SYSTEM_INDEX.md (power block layout used throughout the corpus).
+    /// </summary>
+    public static class PowerImport
+    {
+        private const RegexOptions I = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
+
+        private static readonly Regex HeadingPattern = new Regex(
+            @"^#{4,6} (?<name>.+?) — (?<owner>.+?)(?: \((?<sub>\w+)\))? (?<kind>Racial Attack|Racial Utility|Attack|Utility|Feature|Cantrip)(?: (?<level>\d+))? \((?<src>[^)]+)\)$",
+            RegexOptions.CultureInvariant);
+
+        private static readonly Regex EntryPattern = new Regex(@"^- \*\*(?<label>[^*]+?):\*\* ?(?<text>.*)$", RegexOptions.CultureInvariant);
+
+        /// <summary>Every power block in a corpus file.</summary>
+        public static List<CorpusPower> ReadBlocks(IEnumerable<string> lines)
+        {
+            var result = new List<CorpusPower>();
+            CorpusPower current = null;
+            foreach (var raw in lines)
+            {
+                var line = raw.TrimEnd();
+                var h = HeadingPattern.Match(line);
+                if (h.Success)
+                {
+                    current = new CorpusPower
+                    {
+                        Heading = line.TrimStart('#').Trim(),
+                        Name = h.Groups["name"].Value,
+                        Owner = h.Groups["owner"].Value,
+                        Subtype = h.Groups["sub"].Success ? h.Groups["sub"].Value : null,
+                        KindLabel = h.Groups["kind"].Value,
+                        Level = h.Groups["level"].Success ? int.Parse(h.Groups["level"].Value, CultureInfo.InvariantCulture) : 0,
+                    };
+                    result.Add(current);
+                    continue;
+                }
+                if (current == null) continue;
+                if (line.StartsWith("#", StringComparison.Ordinal)) { current = null; continue; }
+                if (line.Length == 0 || line.StartsWith("_Flavor", StringComparison.Ordinal) || line.StartsWith(">", StringComparison.Ordinal)) continue;
+                if (current.HeaderLine == null && line.StartsWith("`", StringComparison.Ordinal)) { current.HeaderLine = line; continue; }
+                var e = EntryPattern.Match(line);
+                if (e.Success)
+                    current.Entries.Add(new KeyValuePair<string, string>(e.Groups["label"].Value.Trim(), e.Groups["text"].Value.Trim()));
+                else if (current.Entries.Count > 0 && char.IsWhiteSpace(raw[0]))
+                {
+                    var last = current.Entries[current.Entries.Count - 1];
+                    current.Entries[current.Entries.Count - 1] = new KeyValuePair<string, string>(last.Key, last.Value + " " + line.Trim().TrimStart('-').Trim());
+                }
+                else if (current.HeaderLine != null && current.Entries.Count == 0 && !line.StartsWith("-", StringComparison.Ordinal))
+                {
+                    current.HeaderLine += " " + line;
+                }
+            }
+            return result;
+        }
+
+        public static string Slug(string s) =>
+            Regex.Replace(s.ToLowerInvariant().Replace("'", "").Replace(":", ""), "[^a-z0-9]+", "-").Trim('-');
+
+        /// <summary>The content id for a corpus power: owner-name, without a "Channel Divinity:" prefix.</summary>
+        public static string IdFor(CorpusPower p)
+        {
+            string name = p.Name.StartsWith("Channel Divinity: ", StringComparison.Ordinal) ? p.Name.Substring("Channel Divinity: ".Length) : p.Name;
+            return $"{p.OwnerId}-{Slug(name)}";
+        }
+
+        public static PowerKind KindOf(CorpusPower p)
+        {
+            switch (p.KindLabel)
+            {
+                case "Attack": return PowerKind.Attack;
+                case "Utility": return PowerKind.Utility;
+                case "Feature": return PowerKind.Feature;
+                default: return p.KindLabel.StartsWith("Racial", StringComparison.Ordinal) ? PowerKind.Racial : PowerKind.Utility;
+            }
+        }
+
+        /// <summary>Converts a corpus power. Gaps (what couldn't be read into steps) go into <c>gaps</c>.</summary>
+        public static PowerDefinition Convert(CorpusPower p, string file, List<string> gaps)
+        {
+            var def = new PowerDefinition
+            {
+                Id = IdFor(p),
+                Name = p.Name,
+                Owner = p.OwnerId,
+                Kind = KindOf(p),
+                Level = p.Level,
+                Source = new SourceRef { File = file, Heading = p.Heading },
+            };
+            def.Text.Add(Clean(p.HeaderLine ?? ""));
+            foreach (var e in p.Entries) def.Text.Add($"{e.Key}: {e.Value}");
+            ReadHeader(p.HeaderLine ?? "", def, gaps);
+            ReadEntries(p, def, gaps);
+            return def;
+        }
+
+        private static string Clean(string s) => s.Replace("`", "").Trim();
+
+        // ------------------------------------------------------------------ header
+
+        private static void ReadHeader(string header, PowerDefinition def, List<string> gaps)
+        {
+            var parts = Clean(header).Split('·').Select(x => x.Trim()).ToArray();
+            if (parts.Length < 3)
+            {
+                gaps.Add($"header: '{header}'");
+                return;
+            }
+            var usage = Regex.Match(parts[0], @"^(?<u>At-Will|Encounter|Daily)(?<special> \(Special\))?(?: ✦ (?<k>.+))?$", I);
+            if (!usage.Success) gaps.Add($"usage: '{parts[0]}'");
+            else
+            {
+                def.Usage = usage.Groups["u"].Value.Equals("At-Will", StringComparison.OrdinalIgnoreCase) ? PowerUsage.AtWill
+                    : usage.Groups["u"].Value.Equals("Encounter", StringComparison.OrdinalIgnoreCase) ? PowerUsage.Encounter : PowerUsage.Daily;
+                if (usage.Groups["special"].Success) gaps.Add("special usage limits");
+                if (usage.Groups["k"].Success)
+                    foreach (var k in usage.Groups["k"].Value.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0))
+                    {
+                        if (k == "Varies") def.ChooseAtCreation = true;
+                        else def.Keywords.Add(k);
+                    }
+            }
+            if (!Actions.TryGetValue(parts[1], out var action)) gaps.Add($"action: '{parts[1]}'");
+            else def.Action = action;
+            def.Range = ReadRange(string.Join(" ", parts.Skip(2)), gaps);
+            if (def.Range.Kind == RangeKind.Personal) def.Target = new TargetDefinition { Kind = TargetKind.Self };
+        }
+
+        private static readonly Dictionary<string, PowerAction> Actions = new Dictionary<string, PowerAction>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Standard Action"] = PowerAction.Standard,
+            ["Move Action"] = PowerAction.Move,
+            ["Minor Action"] = PowerAction.Minor,
+            ["Free Action"] = PowerAction.Free,
+            ["Immediate Interrupt"] = PowerAction.ImmediateInterrupt,
+            ["Immediate Reaction"] = PowerAction.ImmediateReaction,
+            ["Opportunity Action"] = PowerAction.Opportunity,
+            ["No Action"] = PowerAction.NoAction,
+        };
+
+        private static RangeDefinition ReadRange(string text, List<string> gaps)
+        {
+            Match m;
+            string t = text.Trim();
+            if (t.Equals("Personal", StringComparison.OrdinalIgnoreCase)) return new RangeDefinition { Kind = RangeKind.Personal };
+            if (t.Equals("Melee weapon", StringComparison.OrdinalIgnoreCase)) return new RangeDefinition { Kind = RangeKind.MeleeWeapon };
+            if (t.Equals("Ranged weapon", StringComparison.OrdinalIgnoreCase)) return new RangeDefinition { Kind = RangeKind.RangedWeapon };
+            if (t.Equals("Melee or Ranged weapon", StringComparison.OrdinalIgnoreCase)) return new RangeDefinition { Kind = RangeKind.MeleeOrRangedWeapon };
+            if (t.Equals("Melee touch", StringComparison.OrdinalIgnoreCase)) return new RangeDefinition { Kind = RangeKind.MeleeTouch };
+            if (t.Equals("Ranged sight", StringComparison.OrdinalIgnoreCase)) return new RangeDefinition { Kind = RangeKind.RangedSight };
+            if ((m = Regex.Match(t, @"^Melee (\d+)$", I)).Success) return new RangeDefinition { Kind = RangeKind.Melee, Distance = Int(m.Groups[1]) };
+            if ((m = Regex.Match(t, @"^Ranged (\d+)$", I)).Success) return new RangeDefinition { Kind = RangeKind.Ranged, Distance = Int(m.Groups[1]) };
+            // Sizes that grow at 11th and 21st level are printed in parentheses; heroes are 1st level for now (Brief 07 D1).
+            if ((m = Regex.Match(t, @"^Close (burst|blast) (\d+)(?: \([^)]*\))?$", I)).Success)
+                return new RangeDefinition { Kind = m.Groups[1].Value.Equals("burst", StringComparison.OrdinalIgnoreCase) ? RangeKind.CloseBurst : RangeKind.CloseBlast, Size = Int(m.Groups[2]) };
+            if ((m = Regex.Match(t, @"^Area burst (\d+) within (\d+)(?: squares)?$", I)).Success)
+                return new RangeDefinition { Kind = RangeKind.AreaBurst, Size = Int(m.Groups[1]), Distance = Int(m.Groups[2]) };
+            if ((m = Regex.Match(t, @"^Area 1 square within (\d+)(?: squares)?$", I)).Success)
+                return new RangeDefinition { Kind = RangeKind.AreaBurst, Size = 0, Distance = Int(m.Groups[1]) };
+            if ((m = Regex.Match(t, @"^Area wall (\d+) within (\d+)(?: squares)?$", I)).Success)
+                return new RangeDefinition { Kind = RangeKind.AreaWall, Size = Int(m.Groups[1]), Distance = Int(m.Groups[2]) };
+            gaps.Add($"range: '{text}'");
+            return new RangeDefinition();
+        }
+
+        private static int Int(Group g) => int.Parse(g.Value, CultureInfo.InvariantCulture);
+
+        // ------------------------------------------------------------------ entries
+
+        private static void ReadEntries(CorpusPower p, PowerDefinition def, List<string> gaps)
+        {
+            bool secondary = false;
+            foreach (var kv in p.Entries)
+            {
+                string label = kv.Key, text = kv.Value;
+                if (secondary) continue; // the secondary attack is reported once below
+                switch (label)
+                {
+                    case "Target":
+                    case "Targets":
+                    case "Primary Target":
+                        def.Target = ReadTarget(text, gaps);
+                        break;
+                    case "Attack":
+                    case "Primary Attack":
+                        def.Attack = ReadAttack(text, gaps);
+                        break;
+                    case "Hit":
+                        def.Hit.AddRange(ReadSteps("hit", text, def, gaps));
+                        break;
+                    case "Miss":
+                        def.Miss.AddRange(ReadSteps("miss", text, def, gaps));
+                        break;
+                    case "Effect":
+                        def.Effect.AddRange(ReadSteps("effect", text, def, gaps));
+                        break;
+                    case "Requirement":
+                        if (Regex.IsMatch(text, @"^You must be using a shield\.?$", I)) def.Requirement = RequirementKind.UsingShield;
+                        else gaps.Add($"requirement: '{text}'");
+                        break;
+                    case "Scaling":
+                        ReadScaling(text, def);
+                        break;
+                    case "Level 11":
+                    case "Level 21":
+                        break; // later-tier improvements: heroes are 1st level for now (Brief 07 D1)
+                    case "Special":
+                        ReadSpecial(text, def, gaps);
+                        break;
+                    case "Trigger":
+                        gaps.Add($"trigger: '{text}'");
+                        break;
+                    default:
+                        if (label.StartsWith("Secondary", StringComparison.Ordinal))
+                        {
+                            gaps.Add("secondary attack");
+                            secondary = true;
+                        }
+                        else if (label.StartsWith("Sustain", StringComparison.Ordinal)) gaps.Add("sustain");
+                        else gaps.Add($"{label.ToLowerInvariant()} rider");
+                        break;
+                }
+            }
+            // The chosen damage type of dragon breath ("Varies") goes on its damage steps.
+            if (def.ChooseAtCreation && def.DamageTypeOptions.Count > 0)
+                foreach (var s in def.Hit.Concat(def.Miss).Concat(def.Effect).Where(s => s.Kind == StepKind.Damage)) s.ChosenType = true;
+            if (def.Attack == null && def.Kind != PowerKind.Feature && def.Effect.Count == 0 && def.Hit.Count == 0)
+                gaps.Add("no attack or effect read");
+        }
+
+        private static TargetDefinition ReadTarget(string text, List<string> gaps)
+        {
+            string t = text.TrimEnd('.').Trim();
+            if (Regex.IsMatch(t, @"^One creature(?: in (?:the )?burst)?$", I)) return new TargetDefinition { Kind = TargetKind.Creature, Count = 1 };
+            if (Regex.IsMatch(t, @"^One or two creatures$", I)) return new TargetDefinition { Kind = TargetKind.Creature, Count = 2 };
+            if (Regex.IsMatch(t, @"^Each creature in (?:the )?(?:burst|blast|area of effect)$", I)) return new TargetDefinition { Kind = TargetKind.EachCreature };
+            if (Regex.IsMatch(t, @"^Each enemy in (?:the )?(?:burst|blast)(?: you can see)?$", I)) return new TargetDefinition { Kind = TargetKind.EachEnemy };
+            if (Regex.IsMatch(t, @"^You or one ally(?: in (?:the )?burst)?$", I)) return new TargetDefinition { Kind = TargetKind.SelfOrAlly };
+            gaps.Add($"target: '{text}'");
+            return new TargetDefinition();
+        }
+
+        private static readonly string AbilityWord = "(?:Strength|Constitution|Dexterity|Intelligence|Wisdom|Charisma)";
+
+        private static Ability ParseAbility(string s) => (Ability)Enum.Parse(typeof(Ability), s, ignoreCase: true);
+
+        private static AttackDefinition ReadAttack(string text, List<string> gaps)
+        {
+            string t = text.Trim();
+            var m = Regex.Match(t, $@"^(?<a>{AbilityWord})(?: or (?<b>{AbilityWord}))?(?: \+ (?<bonus>\d+))? vs\. (?<d>AC|Fortitude|Reflex|Will)\.?$", I);
+            if (m.Success)
+            {
+                var a = new AttackDefinition { PowerBonus = m.Groups["bonus"].Success ? Int(m.Groups["bonus"]) : 0, Defense = ParseDefense(m.Groups["d"].Value) };
+                if (m.Groups["b"].Success) a.AbilityOptions.AddRange(new[] { ParseAbility(m.Groups["a"].Value), ParseAbility(m.Groups["b"].Value) });
+                else a.Ability = ParseAbility(m.Groups["a"].Value);
+                return a;
+            }
+            // Racial attacks: "Strength, Constitution, or Dexterity vs. Reflex. You gain a +2 bonus to the attack roll."
+            m = Regex.Match(t, $@"^(?<a>{AbilityWord}), (?<b>{AbilityWord}), or (?<c>{AbilityWord}) vs\. (?<d>AC|Fortitude|Reflex|Will)\. You gain a \+(?<bonus>\d+) bonus to the attack roll\.?$", I);
+            if (m.Success)
+            {
+                var a = new AttackDefinition { PowerBonus = Int(m.Groups["bonus"]), Defense = ParseDefense(m.Groups["d"].Value) };
+                a.AbilityOptions.AddRange(new[] { "a", "b", "c" }.Select(g => ParseAbility(m.Groups[g].Value)));
+                return a;
+            }
+            gaps.Add($"attack: '{text}'");
+            return new AttackDefinition();
+        }
+
+        private static DefenseKind ParseDefense(string s) => (DefenseKind)Enum.Parse(typeof(DefenseKind), s, ignoreCase: true);
+
+        private static void ReadScaling(string text, PowerDefinition def)
+        {
+            var m = Regex.Match(text, @"(?:Increase damage to )?(?<n>\d)\[W\].* at (?<lvl>\d+)(?:st|th) level", I);
+            if (m.Success) { def.Scaling.Add(new ScalingDefinition { Level = Int(m.Groups["lvl"]), WeaponDice = Int(m.Groups["n"]) }); return; }
+            m = Regex.Match(text, @"^(?:Increase damage to )?(?<d>\d+d\d+)\b.* at (?<lvl>\d+)(?:st|th) level\.?$", I);
+            if (m.Success) { def.Scaling.Add(new ScalingDefinition { Level = Int(m.Groups["lvl"]), Dice = m.Groups["d"].Value }); return; }
+            m = Regex.Match(text, @"^Level (?<lvl>\d+): (?<d>\d+d\d+)\b", I);
+            if (m.Success) def.Scaling.Add(new ScalingDefinition { Level = Int(m.Groups["lvl"]), Dice = m.Groups["d"].Value });
+            // Other scaling lines only matter past 1st level (Brief 07 D1); they stay in the power's text.
+        }
+
+        private static void ReadSpecial(string text, PowerDefinition def, List<string> gaps)
+        {
+            foreach (var sentence in Sentences(text))
+            {
+                if (Regex.IsMatch(sentence, @"^(?:When you create your character|At 1st level), (?:choose|you determine whether you use) ", I))
+                {
+                    def.ChooseAtCreation = true;
+                    var types = Regex.Match(sentence, @"damage type: (?<list>[a-z, ]+?)\.?$", I);
+                    if (!types.Success) types = Regex.Match(text, @"damage type: (?<list>[a-z, ]+?)\.", I);
+                    if (types.Success)
+                        foreach (var w in Regex.Split(types.Groups["list"].Value, @",\s*(?:or\s+)?|\s+or\s+").Where(x => x.Length > 0))
+                            if (Enum.TryParse<DamageTypes>(w.Trim(), true, out var dt)) def.DamageTypeOptions.Add(dt);
+                    continue;
+                }
+                if (Regex.IsMatch(sentence, @"^(?:Once you make that choice, you can't change it later|These two choices remain throughout your character's life|This choice remains throughout)", I)) continue;
+                gaps.Add($"special: '{sentence}'");
+            }
+        }
+
+        private static IEnumerable<string> Sentences(string text) =>
+            Regex.Split(text.Trim(), @"(?<=[.!])(?<!\bvs\.)\s+(?=[A-Z])").Select(s => s.Trim().TrimEnd('.').Trim()).Where(s => s.Length > 0);
+
+        // ------------------------------------------------------------------ Hit / Miss / Effect clauses
+
+        private static readonly string TypeWord = "(?:acid|cold|fire|force|lightning|necrotic|poison|psychic|radiant|thunder)";
+        private static readonly string Duration = @"(?<dur>until the end of your next turn|until end of your next turn|\(save ends\)|until the end of the encounter)";
+
+        private static List<EffectStep> ReadSteps(string what, string text, PowerDefinition def, List<string> gaps)
+        {
+            var steps = new List<EffectStep>();
+            foreach (var sentence in Sentences(text))
+            {
+                foreach (var raw in Regex.Split(sentence, @",\s+and\s+|;\s+"))
+                {
+                    string clause = Regex.Replace(raw.Trim(), @"^(?:and|in addition,)\s+", "", I).Trim();
+                    var step = ReadClause(clause);
+                    if (step != null) steps.Add(step);
+                    else gaps.Add($"{what}: '{clause}'");
+                }
+            }
+            return steps;
+        }
+
+        private static EffectStep ReadClause(string c)
+        {
+            Match m;
+            // Damage: "2[W] + Strength modifier damage", "1d6 + Charisma or Constitution modifier radiant damage",
+            // "2 + Intelligence modifier force damage", "the target takes 1d6 + ... fire damage".
+            m = Regex.Match(c, $@"^(?:the target takes )?(?:(?<w>\d)\[W\]|(?<d>\d+d\d+)|(?<f>\d+))(?: \+ (?<a>{AbilityWord})(?: or (?<b>{AbilityWord}))? modifier)?(?: \+ (?<x>{AbilityWord}) modifier)?(?: (?<t>{TypeWord}))? damage$", I);
+            if (m.Success) return Damage(m);
+            // "Dexterity modifier damage", "Half Strength modifier damage", "Deal damage equal to your Strength modifier".
+            m = Regex.Match(c, $@"^(?<half>half )?(?<a>{AbilityWord}) modifier(?: (?<t>{TypeWord}))? damage$", I);
+            if (!m.Success) m = Regex.Match(c, $@"^deal damage equal to your (?<a>{AbilityWord}) modifier$", I);
+            if (m.Success) return Damage(m);
+            if (Regex.IsMatch(c, "^half damage$", I)) return new EffectStep { Kind = StepKind.HalfDamage };
+
+            m = Regex.Match(c, $@"^(?:the target is |the target is knocked )?(?<c1>slowed|dazed|immobilized|weakened|blinded|stunned|prone)(?: and (?<c2>slowed|dazed|immobilized|weakened|blinded|stunned))? {Duration}$", I);
+            if (m.Success)
+            {
+                var s = new EffectStep { Kind = StepKind.Condition, Duration = ParseDuration(m.Groups["dur"].Value) };
+                s.Conditions.Add(ParseCondition(m.Groups["c1"].Value));
+                if (m.Groups["c2"].Success) s.Conditions.Add(ParseCondition(m.Groups["c2"].Value));
+                return s;
+            }
+            if (Regex.IsMatch(c, "^(?:you knock the target prone|the target is knocked prone)$", I))
+                return new EffectStep { Kind = StepKind.Condition, Conditions = { Condition.Prone }, Duration = DurationKind.UntilRemoved };
+            m = Regex.Match(c, $@"^the target is marked {Duration}$", I);
+            if (m.Success) return new EffectStep { Kind = StepKind.Mark, Duration = ParseDuration(m.Groups["dur"].Value) };
+
+            m = Regex.Match(c, $@"^(?:the target takes )?ongoing (?<n>\d+)(?: (?<t>{TypeWord}))? damage \(save ends\)$", I);
+            if (m.Success)
+                return new EffectStep { Kind = StepKind.OngoingDamage, Amount = Int(m.Groups["n"]), Types = Types(m.Groups["t"]), Duration = DurationKind.SaveEnds };
+
+            m = Regex.Match(c, $@"^you (?<k>push|pull|slide) the target (?:(?<n>\d+) squares?|a number of squares equal to (?:(?<base>\d+) \+ )?your (?<a>{AbilityWord}) modifier)$", I);
+            if (m.Success)
+            {
+                var kind = m.Groups["k"].Value.ToLowerInvariant();
+                return new EffectStep
+                {
+                    Kind = kind == "push" ? StepKind.Push : kind == "pull" ? StepKind.Pull : StepKind.Slide,
+                    Distance = m.Groups["n"].Success ? Int(m.Groups["n"]) : m.Groups["base"].Success ? Int(m.Groups["base"]) : 0,
+                    DistanceAbility = m.Groups["a"].Success ? ParseAbility(m.Groups["a"].Value) : (Ability?)null,
+                };
+            }
+            m = Regex.Match(c, @"^you can shift (?<n>\d+) squares?$", I);
+            if (m.Success) return new EffectStep { Kind = StepKind.Shift, Applies = StepTarget.User, Distance = Int(m.Groups["n"]), Optional = true };
+
+            m = Regex.Match(c, @"^you gain (?<n>\d+) temporary hit points$", I);
+            if (m.Success) return new EffectStep { Kind = StepKind.TemporaryHitPoints, Applies = StepTarget.User, Amount = Int(m.Groups["n"]) };
+            m = Regex.Match(c, $@"^you gain temporary hit points equal to (?:(?<n>\d+) \+ )?your (?<a>{AbilityWord}) modifier$", I);
+            if (m.Success)
+                return new EffectStep { Kind = StepKind.TemporaryHitPoints, Applies = StepTarget.User, Amount = m.Groups["n"].Success ? Int(m.Groups["n"]) : 0, Ability = ParseAbility(m.Groups["a"].Value) };
+
+            m = Regex.Match(c, $@"^the target takes a [–-](?<n>\d+) penalty to attack rolls {Duration}$", I);
+            if (m.Success) return new EffectStep { Kind = StepKind.AttackModifier, Amount = -Int(m.Groups["n"]), Duration = ParseDuration(m.Groups["dur"].Value) };
+            m = Regex.Match(c, $@"^the target takes a [–-](?<n>\d+) penalty to (?<d>AC|Fortitude|Reflex|Will)(?: defense)? {Duration}$", I);
+            if (m.Success)
+                return new EffectStep { Kind = StepKind.DefenseModifier, Amount = -Int(m.Groups["n"]), Defense = ParseDefense(m.Groups["d"].Value), Duration = ParseDuration(m.Groups["dur"].Value) };
+            return null;
+        }
+
+        private static EffectStep Damage(Match m)
+        {
+            var s = new EffectStep { Kind = StepKind.Damage, Types = Types(m.Groups["t"]) };
+            if (m.Groups["w"].Success) s.WeaponDice = Int(m.Groups["w"]);
+            if (m.Groups["d"].Success) s.Dice = m.Groups["d"].Value;
+            if (m.Groups["f"].Success) s.Flat = Int(m.Groups["f"]);
+            if (m.Groups["b"].Success) s.AbilityOptions.AddRange(new[] { ParseAbility(m.Groups["a"].Value), ParseAbility(m.Groups["b"].Value) });
+            else if (m.Groups["a"].Success) s.Ability = ParseAbility(m.Groups["a"].Value);
+            if (m.Groups["x"].Success) s.ExtraAbility = ParseAbility(m.Groups["x"].Value);
+            if (m.Groups["half"].Success) s.HalfAbility = true;
+            return s;
+        }
+
+        private static DamageTypes Types(Group g) =>
+            g.Success && Enum.TryParse<DamageTypes>(g.Value, true, out var t) ? t : DamageTypes.None;
+
+        private static Condition ParseCondition(string s) => (Condition)Enum.Parse(typeof(Condition), s, ignoreCase: true);
+
+        private static DurationKind ParseDuration(string s)
+        {
+            s = s.ToLowerInvariant();
+            if (s.Contains("save ends")) return DurationKind.SaveEnds;
+            if (s.Contains("encounter")) return DurationKind.EndOfEncounter;
+            return DurationKind.EndOfNextTurn;
+        }
+    }
+}

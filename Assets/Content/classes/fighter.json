@@ -5,11 +5,86 @@
       "name": "Fighter",
       "role": "Defender",
       "powerSource": "Martial",
+      "keyAbilities": [
+        "Strength",
+        "Dexterity",
+        "Wisdom",
+        "Constitution"
+      ],
       "hitPointsAtFirstLevel": 15,
       "hitPointsPerLevel": 6,
       "healingSurgesPerDay": 9,
-      "defenseBonuses": { "Fortitude": 2 },
-      "source": { "file": "04_character_creation_and_classes/02_classes_martial/fighter.md", "heading": "Fighter Class Traits (PHB p. 75)" }
+      "defenseBonuses": {
+        "Fortitude": 2
+      },
+      "armorProficiencies": [
+        "cloth",
+        "leather",
+        "hide",
+        "chain",
+        "scale"
+      ],
+      "shieldProficiencies": [
+        "light",
+        "heavy"
+      ],
+      "weaponProficiencies": [
+        "simple-melee",
+        "military-melee",
+        "simple-ranged",
+        "military-ranged"
+      ],
+      "implements": [],
+      "fixedSkills": [],
+      "skillChoiceGroups": [],
+      "extraSkills": 3,
+      "classSkills": [
+        "athletics",
+        "endurance",
+        "heal",
+        "intimidate",
+        "streetwise"
+      ],
+      "features": [
+        "CombatChallenge",
+        "CombatSuperiority"
+      ],
+      "featureChoices": [
+        {
+          "id": "weapon-talent",
+          "name": "Fighter Weapon Talent",
+          "options": [
+            {
+              "id": "one-handed",
+              "name": "One-handed weapons",
+              "features": [
+                "FighterWeaponTalentOneHanded"
+              ],
+              "powers": [],
+              "bonusFeats": []
+            },
+            {
+              "id": "two-handed",
+              "name": "Two-handed weapons",
+              "features": [
+                "FighterWeaponTalentTwoHanded"
+              ],
+              "powers": [],
+              "bonusFeats": []
+            }
+          ]
+        }
+      ],
+      "featurePowers": [],
+      "bonusFeats": [],
+      "atWillPicks": 2,
+      "encounterPicks": 1,
+      "dailyPicks": 1,
+      "deityRule": "None",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Fighter Class Traits (PHB p. 75)"
+      }
     }
   ]
 }

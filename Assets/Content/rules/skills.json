@@ -1,0 +1,157 @@
+{
+  "skills": [
+    {
+      "id": "acrobatics",
+      "name": "Acrobatics",
+      "ability": "Dexterity",
+      "source": {
+        "file": "01_core_mechanics_and_skills.md",
+        "heading": "Acrobatics (Dexterity; armor check penalty) (RC pp. 131–133)"
+      }
+    },
+    {
+      "id": "arcana",
+      "name": "Arcana",
+      "ability": "Intelligence",
+      "source": {
+        "file": "01_core_mechanics_and_skills.md",
+        "heading": "Arcana (Intelligence) (RC pp. 133–136)"
+      }
+    },
+    {
+      "id": "athletics",
+      "name": "Athletics",
+      "ability": "Strength",
+      "source": {
+        "file": "01_core_mechanics_and_skills.md",
+        "heading": "Athletics (Strength; armor check penalty) (RC pp. 136–141)"
+      }
+    },
+    {
+      "id": "bluff",
+      "name": "Bluff",
+      "ability": "Charisma",
+      "source": {
+        "file": "01_core_mechanics_and_skills.md",
+        "heading": "Bluff (Charisma) (RC pp. 141–142)"
+      }
+    },
+    {
+      "id": "diplomacy",
+      "name": "Diplomacy",
+      "ability": "Charisma",
+      "source": {
+        "file": "01_core_mechanics_and_skills.md",
+        "heading": "Diplomacy (Charisma) (RC pp. 142–143)"
+      }
+    },
+    {
+      "id": "dungeoneering",
+      "name": "Dungeoneering",
+      "ability": "Wisdom",
+      "source": {
+        "file": "01_core_mechanics_and_skills.md",
+        "heading": "Dungeoneering (Wisdom) (RC pp. 143–144)"
+      }
+    },
+    {
+      "id": "endurance",
+      "name": "Endurance",
+      "ability": "Constitution",
+      "source": {
+        "file": "01_core_mechanics_and_skills.md",
+        "heading": "Endurance (Constitution; armor check penalty) (RC pp. 144–145)"
+      }
+    },
+    {
+      "id": "heal",
+      "name": "Heal",
+      "ability": "Wisdom",
+      "source": {
+        "file": "01_core_mechanics_and_skills.md",
+        "heading": "Heal (Wisdom) (RC pp. 145–146)"
+      }
+    },
+    {
+      "id": "history",
+      "name": "History",
+      "ability": "Intelligence",
+      "source": {
+        "file": "01_core_mechanics_and_skills.md",
+        "heading": "History (Intelligence) (RC p. 146)"
+      }
+    },
+    {
+      "id": "insight",
+      "name": "Insight",
+      "ability": "Wisdom",
+      "source": {
+        "file": "01_core_mechanics_and_skills.md",
+        "heading": "Insight (Wisdom) (RC p. 147)"
+      }
+    },
+    {
+      "id": "intimidate",
+      "name": "Intimidate",
+      "ability": "Charisma",
+      "source": {
+        "file": "01_core_mechanics_and_skills.md",
+        "heading": "Intimidate (Charisma) (RC pp. 147–148)"
+      }
+    },
+    {
+      "id": "nature",
+      "name": "Nature",
+      "ability": "Wisdom",
+      "source": {
+        "file": "01_core_mechanics_and_skills.md",
+        "heading": "Nature (Wisdom) (RC pp. 148–149)"
+      }
+    },
+    {
+      "id": "perception",
+      "name": "Perception",
+      "ability": "Wisdom",
+      "source": {
+        "file": "01_core_mechanics_and_skills.md",
+        "heading": "Perception (Wisdom) (RC pp. 150–151)"
+      }
+    },
+    {
+      "id": "religion",
+      "name": "Religion",
+      "ability": "Intelligence",
+      "source": {
+        "file": "01_core_mechanics_and_skills.md",
+        "heading": "Religion (Intelligence) (RC pp. 151–152)"
+      }
+    },
+    {
+      "id": "stealth",
+      "name": "Stealth",
+      "ability": "Dexterity",
+      "source": {
+        "file": "01_core_mechanics_and_skills.md",
+        "heading": "Stealth (Dexterity; armor check penalty) (RC pp. 152–154)"
+      }
+    },
+    {
+      "id": "streetwise",
+      "name": "Streetwise",
+      "ability": "Charisma",
+      "source": {
+        "file": "01_core_mechanics_and_skills.md",
+        "heading": "Streetwise (Charisma) (RC pp. 154–155)"
+      }
+    },
+    {
+      "id": "thievery",
+      "name": "Thievery",
+      "ability": "Dexterity",
+      "source": {
+        "file": "01_core_mechanics_and_skills.md",
+        "heading": "Thievery (Dexterity; armor check penalty) (RC pp. 155–156)"
+      }
+    }
+  ]
+}

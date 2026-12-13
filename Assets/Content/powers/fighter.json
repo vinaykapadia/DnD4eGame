@@ -3,17 +3,60 @@
     {
       "id": "fighter-cleave",
       "name": "Cleave",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 1,
       "usage": "AtWill",
-      "keywords": ["Martial", "Weapon"],
-      "action": "Standard",
-      "range": { "kind": "MeleeWeapon" },
-      "target": { "kind": "Creature", "count": 1 },
-      "attack": { "ability": "Strength", "defense": "AC" },
-      "hit": [
-        { "kind": "Damage", "weaponDice": 1, "ability": "Strength" },
-        { "kind": "Damage", "applies": "AdjacentEnemyOtherThanTarget", "ability": "Strength" }
+      "keywords": [
+        "Martial",
+        "Weapon"
       ],
-      "scaling": [ { "level": 21, "weaponDice": 2 } ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Damage",
+          "applies": "AdjacentEnemyOtherThanTarget",
+          "ability": "Strength",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "weaponDice": 2
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "At-Will ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage, and an enemy adjacent to you other than the target takes damage equal to your Strength modifier.",
+        "Scaling: Increase damage to 2[W] + Strength modifier at 21st level."
+      ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Cleave — Fighter Attack 1 (PHB p. 77)"
@@ -22,22 +65,82 @@
     {
       "id": "fighter-reaping-strike",
       "name": "Reaping Strike",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 1,
       "usage": "AtWill",
-      "keywords": ["Martial", "Weapon"],
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
       "action": "Standard",
-      "range": { "kind": "MeleeWeapon" },
-      "target": { "kind": "Creature", "count": 1 },
-      "attack": { "ability": "Strength", "defense": "AC" },
-      "hit": [ { "kind": "Damage", "weaponDice": 1, "ability": "Strength" } ],
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "miss": [
         {
           "kind": "Conditional",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds",
           "when": "WieldingTwoHandedWeapon",
-          "steps": [ { "kind": "Damage", "ability": "Strength" } ],
-          "otherwise": [ { "kind": "Damage", "ability": "Strength", "halfAbility": true } ]
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "ability": "Strength",
+              "types": "None",
+              "duration": "SaveEnds"
+            }
+          ],
+          "otherwise": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "ability": "Strength",
+              "halfAbility": true,
+              "types": "None",
+              "duration": "SaveEnds"
+            }
+          ]
         }
       ],
-      "scaling": [ { "level": 21, "weaponDice": 2 } ],
+      "scaling": [
+        {
+          "level": 21,
+          "weaponDice": 2
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "At-Will ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage.",
+        "Scaling: Increase damage to 2[W] + Strength modifier at 21st level.",
+        "Miss: Half Strength modifier damage. If you're wielding a two-handed weapon, you deal damage equal to your Strength modifier."
+      ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Reaping Strike — Fighter Attack 1 (PHB p. 77)"
@@ -46,14 +149,53 @@
     {
       "id": "fighter-sure-strike",
       "name": "Sure Strike",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 1,
       "usage": "AtWill",
-      "keywords": ["Martial", "Weapon"],
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
       "action": "Standard",
-      "range": { "kind": "MeleeWeapon" },
-      "target": { "kind": "Creature", "count": 1 },
-      "attack": { "ability": "Strength", "powerBonus": 2, "defense": "AC" },
-      "hit": [ { "kind": "Damage", "weaponDice": 1 } ],
-      "scaling": [ { "level": 21, "weaponDice": 2 } ],
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "powerBonus": 2,
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "weaponDice": 2
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "At-Will ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength + 2 vs. AC",
+        "Hit: 1[W] damage.",
+        "Scaling: Increase damage to 2[W] at 21st level."
+      ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Sure Strike — Fighter Attack 1 (PHB p. 77)"
@@ -62,28 +204,440 @@
     {
       "id": "fighter-tide-of-iron",
       "name": "Tide of Iron",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 1,
       "usage": "AtWill",
-      "keywords": ["Martial", "Weapon"],
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
       "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
       "requirement": "UsingShield",
-      "range": { "kind": "MeleeWeapon" },
-      "target": { "kind": "Creature", "count": 1 },
-      "attack": { "ability": "Strength", "defense": "AC" },
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
       "hit": [
-        { "kind": "Damage", "weaponDice": 1, "ability": "Strength" },
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
         {
           "kind": "Conditional",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds",
           "when": "TargetAtMostOneSizeLarger",
           "steps": [
-            { "kind": "Push", "distance": 1 },
-            { "kind": "Shift", "applies": "User", "intoVacatedSquare": true, "optional": true }
+            {
+              "kind": "Push",
+              "applies": "Target",
+              "types": "None",
+              "duration": "SaveEnds",
+              "distance": 1
+            },
+            {
+              "kind": "Shift",
+              "applies": "User",
+              "types": "None",
+              "duration": "SaveEnds",
+              "intoVacatedSquare": true,
+              "optional": true
+            }
           ]
         }
       ],
-      "scaling": [ { "level": 21, "weaponDice": 2 } ],
+      "scaling": [
+        {
+          "level": 21,
+          "weaponDice": 2
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "At-Will ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be using a shield.",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage, and you push the target 1 square if it is your size, smaller than you, or one size category larger. You can shift into the space that the target occupied.",
+        "Scaling: Increase damage to 2[W] + Strength modifier at 21st level."
+      ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Tide of Iron — Fighter Attack 1 (PHB p. 77)"
+      }
+    },
+    {
+      "id": "fighter-covering-attack",
+      "name": "Covering Attack",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and an ally adjacent to the target can shift 2 squares."
+      ],
+      "unsupported": "hit: 'an ally adjacent to the target can shift 2 squares'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Covering Attack — Fighter Attack 1 (PHB p. 78)"
+      }
+    },
+    {
+      "id": "fighter-passing-attack",
+      "name": "Passing Attack",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "optional": true
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Primary Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage, and you can shift 1 square. Make a secondary attack.",
+        "Secondary Target: One creature other than the primary target",
+        "Secondary Attack: Strength + 2 vs. AC",
+        "Hit: 1[W] + Strength modifier damage."
+      ],
+      "unsupported": "hit: 'Make a secondary attack'; secondary attack",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Passing Attack — Fighter Attack 1 (PHB p. 78)"
+      }
+    },
+    {
+      "id": "fighter-spinning-sweep",
+      "name": "Spinning Sweep",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "types": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage, and you knock the target prone."
+      ],
+      "unsupported": "knocking prone",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Spinning Sweep — Fighter Attack 1 (PHB p. 78)"
+      }
+    },
+    {
+      "id": "fighter-steel-serpent-strike",
+      "name": "Steel Serpent Strike",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and the target is slowed and cannot shift until end of your next turn."
+      ],
+      "unsupported": "hit: 'the target is slowed and cannot shift until end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Steel Serpent Strike — Fighter Attack 1 (PHB p. 78)"
+      }
+    },
+    {
+      "id": "fighter-brute-strike",
+      "name": "Brute Strike",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Reliable",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Reliable, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Brute Strike — Fighter Attack 1 (PHB p. 78)"
+      }
+    },
+    {
+      "id": "fighter-comeback-strike",
+      "name": "Comeback Strike",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Healing",
+        "Martial",
+        "Reliable",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Healing, Martial, Reliable, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and you can spend a healing surge."
+      ],
+      "unsupported": "hit: 'you can spend a healing surge'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Comeback Strike — Fighter Attack 1 (PHB p. 78)"
+      }
+    },
+    {
+      "id": "fighter-villains-menace",
+      "name": "Villain's Menace",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and you gain a +2 power bonus to attack rolls and a +4 power bonus to damage rolls against the target until the end of the encounter.",
+        "Miss: Gain a +1 power bonus to attack rolls and a +2 power bonus to damage rolls against the target until the end of the encounter."
+      ],
+      "unsupported": "hit: 'you gain a +2 power bonus to attack rolls and a +4 power bonus to damage rolls against the target until the end of the encounter'; miss: 'Gain a +1 power bonus to attack rolls and a +2 power bonus to damage rolls against the target until the end of the encounter'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Villain's Menace — Fighter Attack 1 (PHB p. 78)"
       }
     }
   ]

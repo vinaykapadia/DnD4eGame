@@ -1,0 +1,752 @@
+{
+  "powers": [
+    {
+      "id": "paladin-divine-mettle",
+      "name": "Channel Divinity: Divine Mettle",
+      "owner": "paladin",
+      "kind": "Feature",
+      "usage": "Encounter",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 10,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Divine · Minor Action · Close burst 10",
+        "Target: One creature in burst",
+        "Effect: The target makes a saving throw with a bonus equal to your Charisma modifier."
+      ],
+      "unsupported": "effect: 'The target makes a saving throw with a bonus equal to your Charisma modifier'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Channel Divinity: Divine Mettle — Paladin Feature (PHB p. 91)"
+      }
+    },
+    {
+      "id": "paladin-divine-strength",
+      "name": "Channel Divinity: Divine Strength",
+      "owner": "paladin",
+      "kind": "Feature",
+      "usage": "Encounter",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Divine · Minor Action · Personal",
+        "Effect: Apply your Strength modifier as extra damage on your next attack this turn."
+      ],
+      "unsupported": "effect: 'Apply your Strength modifier as extra damage on your next attack this turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Channel Divinity: Divine Strength — Paladin Feature (PHB p. 91)"
+      }
+    },
+    {
+      "id": "paladin-divine-challenge",
+      "name": "Divine Challenge",
+      "owner": "paladin",
+      "kind": "Feature",
+      "usage": "AtWill",
+      "keywords": [
+        "Divine",
+        "Radiant"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "At-Will (Special) ✦ Divine, Radiant · Minor Action · Close burst 5",
+        "Target: One creature in the burst",
+        "Effect: You mark the target. The mark lasts until you use this power again. The mark also ends at the end of your turn if you didn't engage the target, meaning you neither attacked it during your turn nor are adjacent to it at the end of your turn. Until the mark ends, the target takes radiant damage the first time each round when it targets any of your allies with an attack power that doesn't include you as a target. The damage equals 3 + your Charisma modifier.",
+        "Level 11: 6 + your Charisma modifier radiant damage.",
+        "Level 21: 9 + your Charisma modifier radiant damage.",
+        "Special: You can use this power only once per turn."
+      ],
+      "unsupported": "special usage limits; effect: 'You mark the target'; effect: 'The mark lasts until you use this power again'; effect: 'The mark also ends at the end of your turn if you didn't engage the target, meaning you neither attacked it during your turn nor are adjacent to it at the end of your turn'; effect: 'Until the mark ends, the target takes radiant damage the first time each round when it targets any of your allies with an attack power that doesn't include you as a target'; effect: 'The damage equals 3 + your Charisma modifier'; special: 'You can use this power only once per turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Divine Challenge — Paladin Feature (PHB p. 91)"
+      }
+    },
+    {
+      "id": "paladin-lay-on-hands",
+      "name": "Lay on Hands",
+      "owner": "paladin",
+      "kind": "Feature",
+      "usage": "AtWill",
+      "keywords": [
+        "Divine",
+        "Healing"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "MeleeTouch",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "At-Will (Special) ✦ Divine, Healing · Minor Action · Melee touch",
+        "Special: You can use this power a number of times per day equal to your Wisdom modifier (minimum 1), but only once per round.",
+        "Target: One creature",
+        "Effect: You spend a healing surge but regain no hit points. Instead, the target regains hit points as if it had spent a healing surge. You must have at least one healing surge remaining to use this power."
+      ],
+      "unsupported": "special usage limits; special: 'You can use this power a number of times per day equal to your Wisdom modifier (minimum 1), but only once per round'; effect: 'You spend a healing surge but regain no hit points'; effect: 'Instead, the target regains hit points as if it had spent a healing surge'; effect: 'You must have at least one healing surge remaining to use this power'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Lay on Hands — Paladin Feature (PHB p. 91)"
+      }
+    },
+    {
+      "id": "paladin-bolstering-strike",
+      "name": "Bolstering Strike",
+      "owner": "paladin",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Charisma",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "TemporaryHitPoints",
+          "applies": "User",
+          "ability": "Wisdom",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "weaponDice": 2
+        }
+      ],
+      "text": [
+        "At-Will ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Charisma vs. AC",
+        "Hit: 1[W] + Charisma modifier damage, and you gain temporary hit points equal to your Wisdom modifier.",
+        "Scaling: Increase damage to 2[W] + Charisma modifier at 21st level."
+      ],
+      "unsupported": "temporary hit points from an ability",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Bolstering Strike — Paladin Attack 1 (PHB p. 92)"
+      }
+    },
+    {
+      "id": "paladin-enfeebling-strike",
+      "name": "Enfeebling Strike",
+      "owner": "paladin",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Charisma",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "weaponDice": 2
+        }
+      ],
+      "text": [
+        "At-Will ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Charisma vs. AC",
+        "Hit: 1[W] + Charisma modifier damage. If you marked the target, it takes a –2 penalty to attack rolls until the end of your next turn.",
+        "Scaling: Increase damage to 2[W] + Charisma modifier at 21st level."
+      ],
+      "unsupported": "hit: 'If you marked the target, it takes a –2 penalty to attack rolls until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Enfeebling Strike — Paladin Attack 1 (PHB p. 92)"
+      }
+    },
+    {
+      "id": "paladin-holy-strike",
+      "name": "Holy Strike",
+      "owner": "paladin",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Divine",
+        "Radiant",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "types": "Radiant",
+          "duration": "SaveEnds"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "weaponDice": 2
+        }
+      ],
+      "text": [
+        "At-Will ✦ Divine, Radiant, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier radiant damage. If you marked the target, you gain a bonus to the damage roll equal to your Wisdom modifier.",
+        "Scaling: Increase damage to 2[W] + Strength modifier at 21st level."
+      ],
+      "unsupported": "hit: 'If you marked the target, you gain a bonus to the damage roll equal to your Wisdom modifier'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Holy Strike — Paladin Attack 1 (PHB p. 92)"
+      }
+    },
+    {
+      "id": "paladin-valiant-strike",
+      "name": "Valiant Strike",
+      "owner": "paladin",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "weaponDice": 2
+        }
+      ],
+      "text": [
+        "At-Will ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength + 1 per enemy adjacent to you vs. AC",
+        "Hit: 1[W] + Strength modifier damage.",
+        "Scaling: Increase damage to 2[W] + Strength modifier at 21st level."
+      ],
+      "unsupported": "attack: 'Strength + 1 per enemy adjacent to you vs. AC'; a choice of attack ability",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Valiant Strike — Paladin Attack 1 (PHB p. 92)"
+      }
+    },
+    {
+      "id": "paladin-fearsome-smite",
+      "name": "Fearsome Smite",
+      "owner": "paladin",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Fear",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Charisma",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Fear, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Charisma vs. AC",
+        "Hit: 2[W] + Charisma modifier damage. Until the end of your next turn, the target takes a penalty to attack rolls equal to your Wisdom modifier."
+      ],
+      "unsupported": "hit: 'Until the end of your next turn, the target takes a penalty to attack rolls equal to your Wisdom modifier'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Fearsome Smite — Paladin Attack 1 (PHB p. 92)"
+      }
+    },
+    {
+      "id": "paladin-piercing-smite",
+      "name": "Piercing Smite",
+      "owner": "paladin",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. Reflex",
+        "Hit: 2[W] + Strength modifier damage, and the target and a number of enemies adjacent to you equal to your Wisdom modifier are marked until the end of your next turn."
+      ],
+      "unsupported": "hit: 'the target and a number of enemies adjacent to you equal to your Wisdom modifier are marked until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Piercing Smite — Paladin Attack 1 (PHB p. 92)"
+      }
+    },
+    {
+      "id": "paladin-radiant-smite",
+      "name": "Radiant Smite",
+      "owner": "paladin",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Radiant",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "extraAbility": "Wisdom",
+          "types": "Radiant",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Radiant, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier + Wisdom modifier radiant damage."
+      ],
+      "unsupported": "damage with two ability modifiers",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Radiant Smite — Paladin Attack 1 (PHB p. 92)"
+      }
+    },
+    {
+      "id": "paladin-shielding-smite",
+      "name": "Shielding Smite",
+      "owner": "paladin",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Charisma",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Charisma vs. AC",
+        "Hit: 2[W] + Charisma modifier damage.",
+        "Effect: Until the end of your next turn, one ally within 5 squares of you gains a power bonus to AC equal to your Wisdom modifier."
+      ],
+      "unsupported": "effect: 'Until the end of your next turn, one ally within 5 squares of you gains a power bonus to AC equal to your Wisdom modifier'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Shielding Smite — Paladin Attack 1 (PHB p. 92)"
+      }
+    },
+    {
+      "id": "paladin-on-pain-of-death",
+      "name": "On Pain of Death",
+      "owner": "paladin",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d8",
+          "ability": "Charisma",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement · Standard Action · Ranged 5",
+        "Target: One creature",
+        "Attack: Charisma vs. Will",
+        "Hit: 3d8 + Charisma modifier damage. Once per round, the target takes 1d8 damage after making any attacks on its turn (save ends).",
+        "Miss: Half damage. Once per round, the target takes 1d4 damage after making any attacks on its turn (save ends)."
+      ],
+      "unsupported": "hit: 'Once per round, the target takes 1d8 damage after making any attacks on its turn (save ends)'; miss: 'Once per round, the target takes 1d4 damage after making any attacks on its turn (save ends)'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "On Pain of Death — Paladin Attack 1 (PHB p. 92)"
+      }
+    },
+    {
+      "id": "paladin-paladins-judgment",
+      "name": "Paladin's Judgment",
+      "owner": "paladin",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Healing",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Healing, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and one ally within 5 squares of you can spend a healing surge.",
+        "Miss: One ally within 5 squares of you can spend a healing surge."
+      ],
+      "unsupported": "hit: 'one ally within 5 squares of you can spend a healing surge'; miss: 'One ally within 5 squares of you can spend a healing surge'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Paladin's Judgment — Paladin Attack 1 (PHB p. 92)"
+      }
+    },
+    {
+      "id": "paladin-radiant-delirium",
+      "name": "Radiant Delirium",
+      "owner": "paladin",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d8",
+          "ability": "Charisma",
+          "types": "Radiant",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "types": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "Target",
+          "types": "None",
+          "amount": -2,
+          "duration": "SaveEnds",
+          "defense": "AC"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "types": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement, Radiant · Standard Action · Ranged 5",
+        "Target: One creature",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 3d8 + Charisma modifier radiant damage, and the target is dazed until the end of your next turn. In addition, the target takes a –2 penalty to AC (save ends).",
+        "Miss: Half damage, and the target is dazed until the end of your next turn."
+      ],
+      "unsupported": "a modifier to one defense",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Radiant Delirium — Paladin Attack 1 (PHB p. 93)"
+      }
+    }
+  ]
+}

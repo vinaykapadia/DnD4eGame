@@ -53,7 +53,10 @@ namespace DnD4e.Core.Combat
         public int BloodiedValue => Maximum / 2;
 
         /// <summary>One-quarter maximum, rounded down.</summary>
-        public int SurgeValue => Maximum / 4;
+        public int SurgeValue => Maximum / 4 + SurgeValueBonus;
+
+        /// <summary>Added to the surge value (dragonborn Draconic Heritage adds the Constitution modifier; 01a_races.md "Dragonborn (HOFK p. 240)").</summary>
+        public int SurgeValueBonus { get; set; }
 
         /// <summary>At or below the bloodied value (and still alive).</summary>
         public bool IsBloodied => State != LifeState.Dead && Current <= BloodiedValue;

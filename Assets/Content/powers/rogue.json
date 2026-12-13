@@ -1,0 +1,628 @@
+{
+  "powers": [
+    {
+      "id": "rogue-deft-strike",
+      "name": "Deft Strike",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Dexterity",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "weaponDice": 2
+        }
+      ],
+      "text": [
+        "At-Will ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
+        "Target: One creature",
+        "Special: You can move 2 squares before the attack.",
+        "Attack: Dexterity vs. AC",
+        "Hit: 1[W] + Dexterity modifier damage.",
+        "Scaling: Increase damage to 2[W] + Dexterity modifier at 21st level."
+      ],
+      "unsupported": "requirement: 'You must be wielding a crossbow, a light blade, or a sling.'; special: 'You can move 2 squares before the attack'; melee-or-ranged weapon powers",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Deft Strike — Rogue Attack 1 (PHB p. 118)"
+      }
+    },
+    {
+      "id": "rogue-piercing-strike",
+      "name": "Piercing Strike",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Dexterity",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "weaponDice": 2
+        }
+      ],
+      "text": [
+        "At-Will ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be wielding a light blade.",
+        "Target: One creature",
+        "Attack: Dexterity vs. Reflex",
+        "Hit: 1[W] + Dexterity modifier damage.",
+        "Scaling: Increase damage to 2[W] + Dexterity modifier at 21st level."
+      ],
+      "unsupported": "requirement: 'You must be wielding a light blade.'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Piercing Strike — Rogue Attack 1 (PHB p. 118)"
+      }
+    },
+    {
+      "id": "rogue-riposte-strike",
+      "name": "Riposte Strike",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Dexterity",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "weaponDice": 2
+        }
+      ],
+      "text": [
+        "At-Will ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be wielding a light blade.",
+        "Target: One creature",
+        "Attack: Dexterity vs. AC",
+        "Hit: 1[W] + Dexterity modifier damage. If the target attacks you before the start of your next turn, you make your riposte against the target as an immediate interrupt: a Strength vs. AC attack that deals 1[W] + Strength modifier damage.",
+        "Scaling: Increase damage to 2[W] + Dexterity modifier and riposte to 2[W] + Strength modifier at 21st level."
+      ],
+      "unsupported": "requirement: 'You must be wielding a light blade.'; hit: 'If the target attacks you before the start of your next turn, you make your riposte against the target as an immediate interrupt: a Strength vs. AC attack that deals 1[W] + Strength modifier damage'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Riposte Strike — Rogue Attack 1 (PHB p. 118)"
+      }
+    },
+    {
+      "id": "rogue-sly-flourish",
+      "name": "Sly Flourish",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Dexterity",
+          "extraAbility": "Charisma",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "weaponDice": 2
+        }
+      ],
+      "text": [
+        "At-Will ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
+        "Target: One creature",
+        "Attack: Dexterity vs. AC",
+        "Hit: 1[W] + Dexterity modifier + Charisma modifier damage.",
+        "Scaling: Increase damage to 2[W] + Dexterity modifier + Charisma modifier at 21st level."
+      ],
+      "unsupported": "requirement: 'You must be wielding a crossbow, a light blade, or a sling.'; melee-or-ranged weapon powers; damage with two ability modifiers",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Sly Flourish — Rogue Attack 1 (PHB p. 118)"
+      }
+    },
+    {
+      "id": "rogue-dazing-strike",
+      "name": "Dazing Strike",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Dexterity",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "types": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be wielding a light blade.",
+        "Target: One creature",
+        "Attack: Dexterity vs. AC",
+        "Hit: 1[W] + Dexterity modifier damage, and the target is dazed until the end of your next turn."
+      ],
+      "unsupported": "requirement: 'You must be wielding a light blade.'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Dazing Strike — Rogue Attack 1 (PHB p. 118)"
+      }
+    },
+    {
+      "id": "rogue-kings-castle",
+      "name": "King's Castle",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Dexterity",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
+        "Target: One creature",
+        "Attack: Dexterity vs. Reflex",
+        "Hit: 2[W] + Dexterity modifier damage.",
+        "Effect: Switch places with a willing adjacent ally."
+      ],
+      "unsupported": "requirement: 'You must be wielding a crossbow, a light blade, or a sling.'; effect: 'Switch places with a willing adjacent ally'; melee-or-ranged weapon powers",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "King's Castle — Rogue Attack 1 (PHB p. 118)"
+      }
+    },
+    {
+      "id": "rogue-positioning-strike",
+      "name": "Positioning Strike",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Dexterity",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Slide",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be wielding a light blade.",
+        "Target: One creature",
+        "Attack: Dexterity vs. Will",
+        "Hit: 1[W] + Dexterity modifier damage, and you slide the target 1 square.",
+        "Artful Dodger: You slide the target a number of squares equal to your Charisma modifier."
+      ],
+      "unsupported": "requirement: 'You must be wielding a light blade.'; artful dodger rider",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Positioning Strike — Rogue Attack 1 (PHB p. 118)"
+      }
+    },
+    {
+      "id": "rogue-torturous-strike",
+      "name": "Torturous Strike",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Dexterity",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be wielding a light blade.",
+        "Target: One creature",
+        "Attack: Dexterity vs. AC",
+        "Hit: 2[W] + Dexterity modifier damage.",
+        "Brutal Scoundrel: You gain a bonus to the damage roll equal to your Strength modifier."
+      ],
+      "unsupported": "requirement: 'You must be wielding a light blade.'; brutal scoundrel rider",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Torturous Strike — Rogue Attack 1 (PHB p. 118)"
+      }
+    },
+    {
+      "id": "rogue-blinding-barrage",
+      "name": "Blinding Barrage",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "ability": "Dexterity",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "types": "None",
+          "conditions": [
+            "Blinded"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "ability": "Dexterity",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Close blast 3",
+        "Requirement: You must be wielding a crossbow, a light thrown weapon, or a sling.",
+        "Target: Each enemy in blast you can see",
+        "Attack: Dexterity vs. AC",
+        "Hit: Dexterity modifier damage, and the target is blinded until the end of your next turn.",
+        "Miss: Dexterity modifier damage, and the target is not blinded."
+      ],
+      "unsupported": "requirement: 'You must be wielding a crossbow, a light thrown weapon, or a sling.'; miss: 'the target is not blinded'; close blasts",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Blinding Barrage — Rogue Attack 1 (PHB p. 119)"
+      }
+    },
+    {
+      "id": "rogue-easy-target",
+      "name": "Easy Target",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Dexterity",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
+        "Target: One creature",
+        "Attack: Dexterity vs. AC",
+        "Hit: 2[W] + Dexterity modifier damage, and the target is slowed and grants combat advantage to you (save ends both).",
+        "Miss: Half damage, and the target grants combat advantage to you until the end of your next turn."
+      ],
+      "unsupported": "requirement: 'You must be wielding a crossbow, a light blade, or a sling.'; hit: 'the target is slowed and grants combat advantage to you (save ends both)'; miss: 'the target grants combat advantage to you until the end of your next turn'; melee-or-ranged weapon powers",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Easy Target — Rogue Attack 1 (PHB p. 119)"
+      }
+    },
+    {
+      "id": "rogue-trick-strike",
+      "name": "Trick Strike",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Dexterity",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Slide",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
+        "Target: One creature",
+        "Attack: Dexterity vs. AC",
+        "Hit: 3[W] + Dexterity modifier damage, and you slide the target 1 square.",
+        "Effect: Until the end of the encounter, each time you hit the target you slide it 1 square."
+      ],
+      "unsupported": "requirement: 'You must be wielding a crossbow, a light blade, or a sling.'; effect: 'Until the end of the encounter, each time you hit the target you slide it 1 square'; melee-or-ranged weapon powers",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Trick Strike — Rogue Attack 1 (PHB p. 119)"
+      }
+    }
+  ]
+}

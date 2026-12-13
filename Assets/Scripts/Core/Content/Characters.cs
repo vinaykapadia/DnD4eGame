@@ -1,0 +1,446 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using DnD4e.Core.Combat;
+using DnD4e.Core.Grid;
+
+namespace DnD4e.Core.Content
+{
+    // Content types for character creation (Brief 07). Races, classes, feats, skills and deities are rules content
+    // (JSON under Assets/Content, each entry citing the corpus); a CharacterBuild is a player's choices and is either
+    // an example hero in content or player save data.
+
+    // ---------------------------------------------------------------- Skills and deities
+
+    /// <summary>Ref: 01_core_mechanics_and_skills.md §3 "Skill Check Modifier (RC pp. 123–125)".</summary>
+    public sealed class SkillDefinition
+    {
+        public string Id { get; set; }
+        public string Name { get; set; }
+        public Ability Ability { get; set; }
+        public SourceRef Source { get; set; }
+
+        /// <summary>The armor check penalty applies to Strength, Dexterity and Constitution skills (RC p. 123).</summary>
+        public bool ArmorCheckPenalty =>
+            Ability == Ability.Strength || Ability == Ability.Dexterity || Ability == Ability.Constitution;
+    }
+
+    /// <summary>The PHB alignments (PHB p. 19–20).</summary>
+    public enum Alignment
+    {
+        Good,
+        LawfulGood,
+        Unaligned,
+        Evil,
+        ChaoticEvil,
+    }
+
+    /// <summary>Ref: 00_creation_powers_hybrid_multiclass.md "Deities (PHB p. 20–22)".</summary>
+    public sealed class DeityDefinition
+    {
+        public string Id { get; set; }
+        public string Name { get; set; }
+        public Alignment Alignment { get; set; }
+        public SourceRef Source { get; set; }
+    }
+
+    // ---------------------------------------------------------------- Races
+
+    public enum Vision
+    {
+        Normal,
+        LowLight,
+        Darkvision,
+    }
+
+    /// <summary>Racial traits that rules code implements (Brief 07 §6.2). Numbers such as skill and defense bonuses
+    /// are fields of <see cref="RaceDefinition"/> instead.</summary>
+    public enum RaceTrait
+    {
+        /// <summary>Dwarf: +5 racial bonus to saving throws against poison.</summary>
+        CastIronStomach,
+        /// <summary>Dwarf: speed isn't reduced by armor or a heavy load.</summary>
+        EncumberedSpeed,
+        /// <summary>Dwarf: forced movement 1 square shorter; a save to avoid being knocked prone.</summary>
+        StandYourGround,
+        /// <summary>Eladrin: +5 racial bonus to saving throws against charm effects.</summary>
+        EladrinWill,
+        /// <summary>Eladrin, elf: fey origin.</summary>
+        FeyOrigin,
+        /// <summary>Elf: non-elf allies within 5 squares get +1 racial bonus to Perception.</summary>
+        GroupAwareness,
+        /// <summary>Elf: ignore difficult terrain when shifting.</summary>
+        WildStep,
+        /// <summary>Dragonborn: +1 racial bonus to attack rolls while bloodied.</summary>
+        DragonbornFury,
+        /// <summary>Dragonborn: healing surge value is one-quarter maximum hit points + Constitution modifier.</summary>
+        DraconicHeritage,
+        /// <summary>Half-elf: can take elf and human feats.</summary>
+        DualHeritage,
+        /// <summary>Half-elf: allies within 10 squares get +1 racial bonus to Diplomacy.</summary>
+        GroupDiplomacy,
+        /// <summary>Halfling: +5 racial bonus to saving throws against fear.</summary>
+        Bold,
+        /// <summary>Halfling: +2 racial bonus to AC against opportunity attacks.</summary>
+        NimbleReaction,
+        /// <summary>Halfling: no two-handed weapons unless they have the small property; versatile weapons are used
+        /// two-handed without the +1 damage.</summary>
+        Small,
+        /// <summary>Tiefling: +1 racial bonus to attack rolls against bloodied enemies.</summary>
+        Bloodhunt,
+        /// <summary>Tiefling: fire resistance 5 + one-half level.</summary>
+        FireResistance,
+    }
+
+    /// <summary>What a racial option grants besides its power.</summary>
+    public enum RaceOptionGrant
+    {
+        None,
+        /// <summary>Human (PHB): one extra 1st-level at-will attack power from your class.</summary>
+        BonusClassAtWill,
+        /// <summary>Half-elf Dilettante (PHB): a 1st-level at-will attack power from another class, used as an encounter power.</summary>
+        OtherClassAtWillAsEncounter,
+    }
+
+    /// <summary>One of a race's alternative traits (the PHB "classic option kept" choices; Brief 07 D4, G1).</summary>
+    public sealed class RaceOption
+    {
+        public string Id { get; set; }
+        public string Name { get; set; }
+        /// <summary>The racial power this option grants, if any.</summary>
+        public string Power { get; set; }
+        public RaceOptionGrant Grant { get; set; }
+    }
+
+    /// <summary>Ref: 04_character_creation_and_classes/01a_races.md (the current printing of each race).</summary>
+    public sealed class RaceDefinition
+    {
+        public string Id { get; set; }
+        public string Name { get; set; }
+        public CreatureSize Size { get; set; } = CreatureSize.Medium;
+        public int Speed { get; set; }
+        public Vision Vision { get; set; }
+        /// <summary>The ability that always gets +2. Null for humans.</summary>
+        public Ability? FixedAbility { get; set; }
+        /// <summary>The abilities the second +2 can go to (all six for humans, whose only +2 is a free choice).</summary>
+        public List<Ability> AbilityOptions { get; set; } = new List<Ability>();
+        /// <summary>Racial bonuses to skills, by skill id.</summary>
+        public Dictionary<string, int> SkillBonuses { get; set; } = new Dictionary<string, int>();
+        /// <summary>Racial bonuses to defenses.</summary>
+        public Dictionary<DefenseKind, int> DefenseBonuses { get; set; } = new Dictionary<DefenseKind, int>();
+        /// <summary>Weapon ids the race is proficient with.</summary>
+        public List<string> WeaponProficiencies { get; set; } = new List<string>();
+        /// <summary>Racial powers every member of the race has.</summary>
+        public List<string> Powers { get; set; } = new List<string>();
+        /// <summary>Choose exactly one, if any are listed.</summary>
+        public List<RaceOption> Options { get; set; } = new List<RaceOption>();
+        public int BonusFeats { get; set; }
+        /// <summary>Extra trained skills from the class skill list (human Bonus Skill).</summary>
+        public int BonusClassSkills { get; set; }
+        /// <summary>Extra trained skills from any skill (eladrin Eladrin Education).</summary>
+        public int BonusAnySkills { get; set; }
+        public List<RaceTrait> Traits { get; set; } = new List<RaceTrait>();
+        public List<string> Languages { get; set; } = new List<string>();
+        public int LanguageChoices { get; set; }
+        public SourceRef Source { get; set; }
+
+        public bool Has(RaceTrait t) => Traits.Contains(t);
+    }
+
+    // ---------------------------------------------------------------- Classes
+
+    /// <summary>Class features that rules code implements (Brief 06 §4 D5, Brief 07 §6.1).</summary>
+    public enum ClassFeature
+    {
+        // Fighter (fighter.md "Fighter Class Features (PHB p. 76)")
+        /// <summary>Mark every enemy you attack; interrupt with a melee basic attack when a marked, adjacent enemy shifts or attacks someone else.</summary>
+        CombatChallenge,
+        /// <summary>+Wisdom modifier to opportunity attacks; an enemy you hit with one stops moving.</summary>
+        CombatSuperiority,
+        /// <summary>+1 to weapon attack rolls with a one-handed weapon.</summary>
+        FighterWeaponTalentOneHanded,
+        /// <summary>+1 to weapon attack rolls with a two-handed weapon.</summary>
+        FighterWeaponTalentTwoHanded,
+
+        // Cleric and paladin (cleric.md PHB pp. 61–62; paladin.md PHB p. 91)
+        /// <summary>Only one Channel Divinity power per encounter.</summary>
+        ChannelDivinity,
+        /// <summary>Cleric healing powers that spend a surge add the cleric's Wisdom modifier.</summary>
+        HealersLore,
+        /// <summary>Cleric and wizard bonus feat; rituals are out of scope (Brief 07 D8).</summary>
+        RitualCasting,
+
+        // Ranger (ranger.md PHB p. 104)
+        ArcherFightingStyle,
+        TwoBladeFightingStyle,
+        HuntersQuarry,
+        PrimeShot,
+
+        // Rogue (rogue.md PHB p. 117)
+        FirstStrike,
+        ArtfulDodger,
+        BrutalScoundrel,
+        RogueWeaponTalent,
+        SneakAttack,
+
+        // Warlock (warlock.md PHB pp. 130–131)
+        FeyPact,
+        InfernalPact,
+        StarPact,
+        ShadowWalk,
+        WarlocksCurse,
+
+        // Warlord (warlord.md PHB p. 144)
+        CombatLeader,
+        InspiringPresence,
+        TacticalPresence,
+
+        // Wizard (wizard_part1of2.md PHB pp. 157–158)
+        OrbOfImposition,
+        StaffOfDefense,
+        WandOfAccuracy,
+        Spellbook,
+    }
+
+    /// <summary>One choice inside a class feature (Fighter Weapon Talent, Rogue Tactics, Eldritch Pact...).</summary>
+    public sealed class FeatureOption
+    {
+        public string Id { get; set; }
+        public string Name { get; set; }
+        public List<ClassFeature> Features { get; set; } = new List<ClassFeature>();
+        /// <summary>Powers the option grants (a warlock pact's at-will spell).</summary>
+        public List<string> Powers { get; set; } = new List<string>();
+        /// <summary>Feats the option grants (the ranger fighting styles).</summary>
+        public List<string> BonusFeats { get; set; } = new List<string>();
+    }
+
+    public sealed class FeatureChoice
+    {
+        public string Id { get; set; }
+        public string Name { get; set; }
+        public List<FeatureOption> Options { get; set; } = new List<FeatureOption>();
+    }
+
+    /// <summary>A class's traits table and class features. Ref: each class file's "Class Traits" and "Class Features" sections.</summary>
+    public sealed class ClassDefinition
+    {
+        public string Id { get; set; }
+        public string Name { get; set; }
+        public string Role { get; set; }
+        public string PowerSource { get; set; }
+        public List<Ability> KeyAbilities { get; set; } = new List<Ability>();
+        public int HitPointsAtFirstLevel { get; set; }
+        public int HitPointsPerLevel { get; set; }
+        public int HealingSurgesPerDay { get; set; }
+        public Dictionary<DefenseKind, int> DefenseBonuses { get; set; } = new Dictionary<DefenseKind, int>();
+        /// <summary>Armor kinds: cloth, leather, hide, chain, scale, plate.</summary>
+        public List<string> ArmorProficiencies { get; set; } = new List<string>();
+        /// <summary>light, heavy.</summary>
+        public List<string> ShieldProficiencies { get; set; } = new List<string>();
+        /// <summary>simple-melee, military-melee, simple-ranged, military-ranged, or weapon ids.</summary>
+        public List<string> WeaponProficiencies { get; set; } = new List<string>();
+        /// <summary>Implement ids the class can use.</summary>
+        public List<string> Implements { get; set; } = new List<string>();
+        /// <summary>Skills every member of the class is trained in.</summary>
+        public List<string> FixedSkills { get; set; } = new List<string>();
+        /// <summary>Pick one skill from each group (the ranger's Dungeoneering or Nature).</summary>
+        public List<List<string>> SkillChoiceGroups { get; set; } = new List<List<string>>();
+        /// <summary>How many more skills to choose from <see cref="ClassSkills"/>.</summary>
+        public int ExtraSkills { get; set; }
+        public List<string> ClassSkills { get; set; } = new List<string>();
+        public List<ClassFeature> Features { get; set; } = new List<ClassFeature>();
+        public List<FeatureChoice> FeatureChoices { get; set; } = new List<FeatureChoice>();
+        /// <summary>Powers every member of the class has (healing word, divine challenge, eldritch blast...).</summary>
+        public List<string> FeaturePowers { get; set; } = new List<string>();
+        public List<string> BonusFeats { get; set; } = new List<string>();
+        /// <summary>1st-level at-will attack powers to choose (the Character Advancement Table's 2; the warlock's are set by its features).</summary>
+        public int AtWillPicks { get; set; } = 2;
+        public int EncounterPicks { get; set; } = 1;
+        /// <summary>Daily attack powers known at 1st level (the wizard's spellbook holds two).</summary>
+        public int DailyPicks { get; set; } = 1;
+        /// <summary>Deity rule: none, compatible (cleric) or identical alignment (paladin).</summary>
+        public DeityRule DeityRule { get; set; }
+        public SourceRef Source { get; set; }
+    }
+
+    public enum DeityRule
+    {
+        None,
+        /// <summary>Cleric: good serves good, lawful good serves lawful good; unaligned deities and unaligned clerics match anything.</summary>
+        Compatible,
+        /// <summary>Paladin: must choose a deity with the same alignment; evil and chaotic evil paladins aren't for players.</summary>
+        Identical,
+    }
+
+    // ---------------------------------------------------------------- Feats
+
+    /// <summary>What a feat needs. All listed requirements must hold; lists marked "any" need one of their entries.</summary>
+    public sealed class FeatPrerequisites
+    {
+        /// <summary>Any of these races (half-elves count as elves and humans: Dual Heritage).</summary>
+        public List<string> Races { get; set; } = new List<string>();
+        /// <summary>Any of these classes.</summary>
+        public List<string> Classes { get; set; } = new List<string>();
+        /// <summary>All of these class features.</summary>
+        public List<ClassFeature> Features { get; set; } = new List<ClassFeature>();
+        /// <summary>All of these minimum ability scores (after racial bonuses).</summary>
+        public Dictionary<Ability, int> Abilities { get; set; } = new Dictionary<Ability, int>();
+        /// <summary>Any one of these minimum ability scores ("Con 13 or Cha 13").</summary>
+        public Dictionary<Ability, int> AnyAbility { get; set; } = new Dictionary<Ability, int>();
+        /// <summary>Trained in any of these skills. "chosen" means the skill the feat is taken for.</summary>
+        public List<string> TrainedSkills { get; set; } = new List<string>();
+        /// <summary>All of these powers.</summary>
+        public List<string> Powers { get; set; } = new List<string>();
+        /// <summary>All of these feats.</summary>
+        public List<string> Feats { get; set; } = new List<string>();
+        /// <summary>Proficient with any of these armor kinds.</summary>
+        public List<string> ArmorProficiencies { get; set; } = new List<string>();
+        /// <summary>Proficient with any of these shield kinds.</summary>
+        public List<string> ShieldProficiencies { get; set; } = new List<string>();
+        /// <summary>Worships this deity.</summary>
+        public string Deity { get; set; }
+    }
+
+    /// <summary>The kinds of feat benefit the engine implements. A feat is offered only if all of its effects are known.</summary>
+    public enum FeatEffectKind
+    {
+        /// <summary>+<see cref="FeatEffect.Amount"/> hit points (5/10/15 by tier for Toughness).</summary>
+        HitPoints,
+        HealingSurges,
+        /// <summary>Feat bonus to initiative.</summary>
+        Initiative,
+        /// <summary>Feat bonus to <see cref="FeatEffect.Skills"/>, or to the chosen skill.</summary>
+        SkillBonus,
+        /// <summary>Training in the chosen skill (any skill).</summary>
+        SkillTraining,
+        /// <summary>Feat bonus to untrained skill checks.</summary>
+        UntrainedSkillBonus,
+        /// <summary>Feat bonus to saving throws.</summary>
+        SaveBonus,
+        ArmorProficiency,
+        ShieldProficiency,
+        /// <summary>Proficiency with the chosen weapon, or with every weapon in <see cref="FeatEffect.WeaponGroups"/>.</summary>
+        WeaponProficiency,
+        /// <summary>Feat bonus to damage rolls of weapon attacks with the chosen group, or with listed groups or weapons.</summary>
+        WeaponDamage,
+        /// <summary>Gain a sense (Dragonborn Senses: low-light vision).</summary>
+        LowLightVision,
+        /// <summary>The feat changes nothing the game models yet (Ritual Caster, Linguist): it is listed for completeness.</summary>
+        NoCombatEffect,
+    }
+
+    public sealed class FeatEffect
+    {
+        public FeatEffectKind Kind { get; set; }
+        /// <summary>The amount at heroic tier.</summary>
+        public int Amount { get; set; }
+        /// <summary>Amounts at paragon and epic tier, when the feat scales ("increases to +2 at 11th level").</summary>
+        public int ParagonAmount { get; set; }
+        public int EpicAmount { get; set; }
+        public List<string> Skills { get; set; } = new List<string>();
+        /// <summary>Armor or shield kind for proficiency feats.</summary>
+        public string Proficiency { get; set; }
+        public List<string> WeaponGroups { get; set; } = new List<string>();
+        public List<string> Weapons { get; set; } = new List<string>();
+        /// <summary>The benefit applies to the choice the player made for the feat.</summary>
+        public bool UsesChoice { get; set; }
+
+        public int AmountAt(int level) =>
+            level >= 21 && EpicAmount != 0 ? EpicAmount : level >= 11 && ParagonAmount != 0 ? ParagonAmount : Amount;
+    }
+
+    public enum FeatChoiceKind
+    {
+        None,
+        WeaponGroup,
+        Weapon,
+        /// <summary>Any skill.</summary>
+        Skill,
+        /// <summary>A skill the character is trained in.</summary>
+        TrainedSkill,
+    }
+
+    /// <summary>Ref: 05_feats_and_rituals/02_feats_heroic_part*.md (the current printing of each feat).</summary>
+    public sealed class FeatDefinition
+    {
+        public string Id { get; set; }
+        public string Name { get; set; }
+        /// <summary>The bracketed type: a race, a class, "Divinity", or empty for general feats.</summary>
+        public string Type { get; set; }
+        public FeatPrerequisites Prerequisites { get; set; } = new FeatPrerequisites();
+        public FeatChoiceKind Choice { get; set; }
+        public bool Repeatable { get; set; }
+        public List<FeatEffect> Effects { get; set; } = new List<FeatEffect>();
+        /// <summary>The benefit as printed, for the creation screen.</summary>
+        public string Benefit { get; set; }
+        /// <summary>What the engine can't do yet for this feat, or null. Unsupported feats are listed but can't be chosen (Brief 07 D5).</summary>
+        public string Unsupported { get; set; }
+        /// <summary>Parts of the benefit that touch things the game doesn't have yet (surprise, jumping, travel, rituals...).</summary>
+        public string Note { get; set; }
+        public SourceRef Source { get; set; }
+    }
+
+    // ---------------------------------------------------------------- A character's choices
+
+    public sealed class FeatPick
+    {
+        public string Id { get; set; }
+        /// <summary>The weapon group, weapon or skill the feat was taken for, if it asks for one.</summary>
+        public string Choice { get; set; }
+    }
+
+    /// <summary>Choices a power asks for when the character is created ("choose Strength, Constitution, or Dexterity...").</summary>
+    public sealed class PowerChoice
+    {
+        public Ability? Ability { get; set; }
+        public DamageTypes? DamageType { get; set; }
+    }
+
+    /// <summary>
+    /// A player's character: every choice made during creation (Brief 07 §3.1). The numbers are derived from it by
+    /// <see cref="CharacterSheet"/>, never stored, so they can't disagree with the rules.
+    /// </summary>
+    public sealed class CharacterBuild
+    {
+        public string Id { get; set; }
+        public string Name { get; set; }
+        public int Level { get; set; } = 1;
+        public string Race { get; set; }
+        public string Class { get; set; }
+        /// <summary>Scores bought with point buy, before racial bonuses (Brief 07 D3).</summary>
+        public Dictionary<Ability, int> AbilityScores { get; set; } = new Dictionary<Ability, int>();
+        /// <summary>Where the race's choosable +2 goes.</summary>
+        public Ability? RacialAbility { get; set; }
+        /// <summary>The chosen <see cref="RaceOption"/>, for races that have options.</summary>
+        public string RaceOption { get; set; }
+        /// <summary>Feature choice id → option id.</summary>
+        public Dictionary<string, string> ClassOptions { get; set; } = new Dictionary<string, string>();
+        /// <summary>Chosen trained skills (class choices, racial bonus skills); fixed class skills are added automatically.</summary>
+        public List<string> Skills { get; set; } = new List<string>();
+        public List<FeatPick> Feats { get; set; } = new List<FeatPick>();
+        /// <summary>Chosen attack powers: class at-wills, encounter, dailies, and racial picks (bonus at-will, Dilettante).</summary>
+        public List<string> Powers { get; set; } = new List<string>();
+        /// <summary>The power a half-elf took with Dilettante (also listed in <see cref="Powers"/>).</summary>
+        public string DilettantePower { get; set; }
+        /// <summary>Wizard: which known daily is prepared today (Brief 07 G4).</summary>
+        public string PreparedDaily { get; set; }
+        /// <summary>Power id → creation-time choices (dragon breath's ability and damage type, eldritch blast's ability).</summary>
+        public Dictionary<string, PowerChoice> PowerChoices { get; set; } = new Dictionary<string, PowerChoice>();
+        public string Armor { get; set; }
+        public string Shield { get; set; }
+        public string MainWeapon { get; set; }
+        /// <summary>A second melee weapon held in the off hand.</summary>
+        public string OffHandWeapon { get; set; }
+        /// <summary>A ranged weapon carried besides the melee weapon (a ranger's bow, a rogue's sling).</summary>
+        public string RangedWeapon { get; set; }
+        public string Implement { get; set; }
+        /// <summary>Hold a versatile main weapon in both hands.</summary>
+        public bool WieldTwoHanded { get; set; }
+        public Alignment Alignment { get; set; } = Alignment.Unaligned;
+        public string Deity { get; set; }
+        /// <summary>For example heroes in content: why the hero looks the way it does.</summary>
+        public string Design { get; set; }
+
+        public IEnumerable<string> FeatIds => Feats.Select(f => f.Id);
+    }
+}

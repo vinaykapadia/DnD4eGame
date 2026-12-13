@@ -1,0 +1,99 @@
+{
+  "classes": [
+    {
+      "id": "wizard",
+      "name": "Wizard",
+      "role": "Controller",
+      "powerSource": "Arcane",
+      "keyAbilities": [
+        "Intelligence",
+        "Wisdom",
+        "Dexterity"
+      ],
+      "hitPointsAtFirstLevel": 10,
+      "hitPointsPerLevel": 4,
+      "healingSurgesPerDay": 6,
+      "defenseBonuses": {
+        "Will": 2
+      },
+      "armorProficiencies": [
+        "cloth"
+      ],
+      "shieldProficiencies": [],
+      "weaponProficiencies": [
+        "dagger",
+        "quarterstaff"
+      ],
+      "implements": [
+        "orb",
+        "staff",
+        "wand"
+      ],
+      "fixedSkills": [
+        "arcana"
+      ],
+      "skillChoiceGroups": [],
+      "extraSkills": 3,
+      "classSkills": [
+        "arcana",
+        "diplomacy",
+        "dungeoneering",
+        "history",
+        "insight",
+        "nature",
+        "religion"
+      ],
+      "features": [
+        "RitualCasting",
+        "Spellbook"
+      ],
+      "featureChoices": [
+        {
+          "id": "implement-mastery",
+          "name": "Arcane Implement Mastery",
+          "options": [
+            {
+              "id": "orb",
+              "name": "Orb of Imposition",
+              "features": [
+                "OrbOfImposition"
+              ],
+              "powers": [],
+              "bonusFeats": []
+            },
+            {
+              "id": "staff",
+              "name": "Staff of Defense",
+              "features": [
+                "StaffOfDefense"
+              ],
+              "powers": [],
+              "bonusFeats": []
+            },
+            {
+              "id": "wand",
+              "name": "Wand of Accuracy",
+              "features": [
+                "WandOfAccuracy"
+              ],
+              "powers": [],
+              "bonusFeats": []
+            }
+          ]
+        }
+      ],
+      "featurePowers": [],
+      "bonusFeats": [
+        "ritual-caster"
+      ],
+      "atWillPicks": 2,
+      "encounterPicks": 1,
+      "dailyPicks": 2,
+      "deityRule": "None",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Wizard Class Traits (PHB p. 156)"
+      }
+    }
+  ]
+}

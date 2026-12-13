@@ -1,0 +1,106 @@
+{
+  "classes": [
+    {
+      "id": "warlock",
+      "name": "Warlock",
+      "role": "Striker",
+      "powerSource": "Arcane",
+      "keyAbilities": [
+        "Charisma",
+        "Constitution",
+        "Intelligence"
+      ],
+      "hitPointsAtFirstLevel": 12,
+      "hitPointsPerLevel": 5,
+      "healingSurgesPerDay": 6,
+      "defenseBonuses": {
+        "Reflex": 1,
+        "Will": 1
+      },
+      "armorProficiencies": [
+        "cloth",
+        "leather"
+      ],
+      "shieldProficiencies": [],
+      "weaponProficiencies": [
+        "simple-melee",
+        "simple-ranged"
+      ],
+      "implements": [
+        "rod",
+        "wand"
+      ],
+      "fixedSkills": [],
+      "skillChoiceGroups": [],
+      "extraSkills": 4,
+      "classSkills": [
+        "arcana",
+        "bluff",
+        "history",
+        "insight",
+        "intimidate",
+        "religion",
+        "streetwise",
+        "thievery"
+      ],
+      "features": [
+        "PrimeShot",
+        "ShadowWalk",
+        "WarlocksCurse"
+      ],
+      "featureChoices": [
+        {
+          "id": "eldritch-pact",
+          "name": "Eldritch Pact",
+          "options": [
+            {
+              "id": "fey",
+              "name": "Fey Pact",
+              "features": [
+                "FeyPact"
+              ],
+              "powers": [
+                "warlock-eyebite"
+              ],
+              "bonusFeats": []
+            },
+            {
+              "id": "infernal",
+              "name": "Infernal Pact",
+              "features": [
+                "InfernalPact"
+              ],
+              "powers": [
+                "warlock-hellish-rebuke"
+              ],
+              "bonusFeats": []
+            },
+            {
+              "id": "star",
+              "name": "Star Pact",
+              "features": [
+                "StarPact"
+              ],
+              "powers": [
+                "warlock-dire-radiance"
+              ],
+              "bonusFeats": []
+            }
+          ]
+        }
+      ],
+      "featurePowers": [
+        "warlock-eldritch-blast"
+      ],
+      "bonusFeats": [],
+      "atWillPicks": 0,
+      "encounterPicks": 1,
+      "dailyPicks": 1,
+      "deityRule": "None",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Warlock Class Traits (PHB p. 129)"
+      }
+    }
+  ]
+}

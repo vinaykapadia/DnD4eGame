@@ -1,0 +1,76 @@
+{
+  "classes": [
+    {
+      "id": "paladin",
+      "name": "Paladin",
+      "role": "Defender",
+      "powerSource": "Divine",
+      "keyAbilities": [
+        "Strength",
+        "Charisma",
+        "Wisdom"
+      ],
+      "hitPointsAtFirstLevel": 15,
+      "hitPointsPerLevel": 6,
+      "healingSurgesPerDay": 10,
+      "defenseBonuses": {
+        "Fortitude": 1,
+        "Reflex": 1,
+        "Will": 1
+      },
+      "armorProficiencies": [
+        "cloth",
+        "leather",
+        "hide",
+        "chain",
+        "scale",
+        "plate"
+      ],
+      "shieldProficiencies": [
+        "light",
+        "heavy"
+      ],
+      "weaponProficiencies": [
+        "simple-melee",
+        "military-melee",
+        "simple-ranged"
+      ],
+      "implements": [
+        "holy-symbol"
+      ],
+      "fixedSkills": [
+        "religion"
+      ],
+      "skillChoiceGroups": [],
+      "extraSkills": 3,
+      "classSkills": [
+        "diplomacy",
+        "endurance",
+        "heal",
+        "history",
+        "insight",
+        "intimidate",
+        "religion"
+      ],
+      "features": [
+        "ChannelDivinity"
+      ],
+      "featureChoices": [],
+      "featurePowers": [
+        "paladin-divine-mettle",
+        "paladin-divine-strength",
+        "paladin-divine-challenge",
+        "paladin-lay-on-hands"
+      ],
+      "bonusFeats": [],
+      "atWillPicks": 2,
+      "encounterPicks": 1,
+      "dailyPicks": 1,
+      "deityRule": "Identical",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Paladin Class Traits (PHB p. 89)"
+      }
+    }
+  ]
+}

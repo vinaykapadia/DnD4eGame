@@ -1,0 +1,97 @@
+{
+  "classes": [
+    {
+      "id": "ranger",
+      "name": "Ranger",
+      "role": "Striker",
+      "powerSource": "Martial",
+      "keyAbilities": [
+        "Strength",
+        "Dexterity",
+        "Wisdom"
+      ],
+      "hitPointsAtFirstLevel": 12,
+      "hitPointsPerLevel": 5,
+      "healingSurgesPerDay": 6,
+      "defenseBonuses": {
+        "Fortitude": 1,
+        "Reflex": 1
+      },
+      "armorProficiencies": [
+        "cloth",
+        "leather",
+        "hide"
+      ],
+      "shieldProficiencies": [],
+      "weaponProficiencies": [
+        "simple-melee",
+        "military-melee",
+        "simple-ranged",
+        "military-ranged"
+      ],
+      "implements": [],
+      "fixedSkills": [],
+      "skillChoiceGroups": [
+        [
+          "dungeoneering",
+          "nature"
+        ]
+      ],
+      "extraSkills": 4,
+      "classSkills": [
+        "acrobatics",
+        "athletics",
+        "dungeoneering",
+        "endurance",
+        "heal",
+        "nature",
+        "perception",
+        "stealth"
+      ],
+      "features": [
+        "HuntersQuarry",
+        "PrimeShot"
+      ],
+      "featureChoices": [
+        {
+          "id": "fighting-style",
+          "name": "Fighting Style",
+          "options": [
+            {
+              "id": "archer",
+              "name": "Archer Fighting Style",
+              "features": [
+                "ArcherFightingStyle"
+              ],
+              "powers": [],
+              "bonusFeats": [
+                "defensive-mobility"
+              ]
+            },
+            {
+              "id": "two-blade",
+              "name": "Two-Blade Fighting Style",
+              "features": [
+                "TwoBladeFightingStyle"
+              ],
+              "powers": [],
+              "bonusFeats": [
+                "toughness"
+              ]
+            }
+          ]
+        }
+      ],
+      "featurePowers": [],
+      "bonusFeats": [],
+      "atWillPicks": 2,
+      "encounterPicks": 1,
+      "dailyPicks": 1,
+      "deityRule": "None",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Ranger Class Traits (PHB p. 103)"
+      }
+    }
+  ]
+}

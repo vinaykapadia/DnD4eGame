@@ -1,0 +1,175 @@
+{
+  "deities": [
+    {
+      "id": "avandra",
+      "name": "Avandra",
+      "alignment": "Good",
+      "source": {
+        "file": "04_character_creation_and_classes/00_creation_powers_hybrid_multiclass.md",
+        "heading": "Deities (PHB p. 20–22)"
+      }
+    },
+    {
+      "id": "bahamut",
+      "name": "Bahamut",
+      "alignment": "LawfulGood",
+      "source": {
+        "file": "04_character_creation_and_classes/00_creation_powers_hybrid_multiclass.md",
+        "heading": "Deities (PHB p. 20–22)"
+      }
+    },
+    {
+      "id": "corellon",
+      "name": "Corellon",
+      "alignment": "Unaligned",
+      "source": {
+        "file": "04_character_creation_and_classes/00_creation_powers_hybrid_multiclass.md",
+        "heading": "Deities (PHB p. 20–22)"
+      }
+    },
+    {
+      "id": "erathis",
+      "name": "Erathis",
+      "alignment": "Unaligned",
+      "source": {
+        "file": "04_character_creation_and_classes/00_creation_powers_hybrid_multiclass.md",
+        "heading": "Deities (PHB p. 20–22)"
+      }
+    },
+    {
+      "id": "ioun",
+      "name": "Ioun",
+      "alignment": "Unaligned",
+      "source": {
+        "file": "04_character_creation_and_classes/00_creation_powers_hybrid_multiclass.md",
+        "heading": "Deities (PHB p. 20–22)"
+      }
+    },
+    {
+      "id": "kord",
+      "name": "Kord",
+      "alignment": "Unaligned",
+      "source": {
+        "file": "04_character_creation_and_classes/00_creation_powers_hybrid_multiclass.md",
+        "heading": "Deities (PHB p. 20–22)"
+      }
+    },
+    {
+      "id": "melora",
+      "name": "Melora",
+      "alignment": "Unaligned",
+      "source": {
+        "file": "04_character_creation_and_classes/00_creation_powers_hybrid_multiclass.md",
+        "heading": "Deities (PHB p. 20–22)"
+      }
+    },
+    {
+      "id": "moradin",
+      "name": "Moradin",
+      "alignment": "LawfulGood",
+      "source": {
+        "file": "04_character_creation_and_classes/00_creation_powers_hybrid_multiclass.md",
+        "heading": "Deities (PHB p. 20–22)"
+      }
+    },
+    {
+      "id": "pelor",
+      "name": "Pelor",
+      "alignment": "Good",
+      "source": {
+        "file": "04_character_creation_and_classes/00_creation_powers_hybrid_multiclass.md",
+        "heading": "Deities (PHB p. 20–22)"
+      }
+    },
+    {
+      "id": "raven-queen",
+      "name": "The Raven Queen",
+      "alignment": "Unaligned",
+      "source": {
+        "file": "04_character_creation_and_classes/00_creation_powers_hybrid_multiclass.md",
+        "heading": "Deities (PHB p. 20–22)"
+      }
+    },
+    {
+      "id": "sehanine",
+      "name": "Sehanine",
+      "alignment": "Unaligned",
+      "source": {
+        "file": "04_character_creation_and_classes/00_creation_powers_hybrid_multiclass.md",
+        "heading": "Deities (PHB p. 20–22)"
+      }
+    },
+    {
+      "id": "asmodeus",
+      "name": "Asmodeus",
+      "alignment": "Evil",
+      "source": {
+        "file": "04_character_creation_and_classes/00_creation_powers_hybrid_multiclass.md",
+        "heading": "Deities (PHB p. 20–22)"
+      }
+    },
+    {
+      "id": "bane",
+      "name": "Bane",
+      "alignment": "Evil",
+      "source": {
+        "file": "04_character_creation_and_classes/00_creation_powers_hybrid_multiclass.md",
+        "heading": "Deities (PHB p. 20–22)"
+      }
+    },
+    {
+      "id": "gruumsh",
+      "name": "Gruumsh",
+      "alignment": "ChaoticEvil",
+      "source": {
+        "file": "04_character_creation_and_classes/00_creation_powers_hybrid_multiclass.md",
+        "heading": "Deities (PHB p. 20–22)"
+      }
+    },
+    {
+      "id": "lolth",
+      "name": "Lolth",
+      "alignment": "ChaoticEvil",
+      "source": {
+        "file": "04_character_creation_and_classes/00_creation_powers_hybrid_multiclass.md",
+        "heading": "Deities (PHB p. 20–22)"
+      }
+    },
+    {
+      "id": "tiamat",
+      "name": "Tiamat",
+      "alignment": "Evil",
+      "source": {
+        "file": "04_character_creation_and_classes/00_creation_powers_hybrid_multiclass.md",
+        "heading": "Deities (PHB p. 20–22)"
+      }
+    },
+    {
+      "id": "torog",
+      "name": "Torog",
+      "alignment": "Evil",
+      "source": {
+        "file": "04_character_creation_and_classes/00_creation_powers_hybrid_multiclass.md",
+        "heading": "Deities (PHB p. 20–22)"
+      }
+    },
+    {
+      "id": "vecna",
+      "name": "Vecna",
+      "alignment": "Evil",
+      "source": {
+        "file": "04_character_creation_and_classes/00_creation_powers_hybrid_multiclass.md",
+        "heading": "Deities (PHB p. 20–22)"
+      }
+    },
+    {
+      "id": "zehir",
+      "name": "Zehir",
+      "alignment": "Evil",
+      "source": {
+        "file": "04_character_creation_and_classes/00_creation_powers_hybrid_multiclass.md",
+        "heading": "Deities (PHB p. 20–22)"
+      }
+    }
+  ]
+}

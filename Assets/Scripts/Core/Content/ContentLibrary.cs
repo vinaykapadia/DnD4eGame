@@ -21,7 +21,11 @@ namespace DnD4e.Core.Content
         private readonly Dictionary<string, PowerDefinition> _powers = new Dictionary<string, PowerDefinition>();
         private readonly Dictionary<string, MonsterDefinition> _monsters = new Dictionary<string, MonsterDefinition>();
         private readonly Dictionary<string, ClassDefinition> _classes = new Dictionary<string, ClassDefinition>();
-        private readonly Dictionary<string, HeroDefinition> _heroes = new Dictionary<string, HeroDefinition>();
+        private readonly Dictionary<string, CharacterBuild> _heroes = new Dictionary<string, CharacterBuild>();
+        private readonly Dictionary<string, RaceDefinition> _races = new Dictionary<string, RaceDefinition>();
+        private readonly Dictionary<string, FeatDefinition> _feats = new Dictionary<string, FeatDefinition>();
+        private readonly Dictionary<string, SkillDefinition> _skills = new Dictionary<string, SkillDefinition>();
+        private readonly Dictionary<string, DeityDefinition> _deities = new Dictionary<string, DeityDefinition>();
         private readonly Dictionary<string, MapDefinition> _maps = new Dictionary<string, MapDefinition>();
         private readonly Dictionary<string, EncounterDefinition> _encounters = new Dictionary<string, EncounterDefinition>();
         private readonly List<string> _errors = new List<string>();
@@ -42,11 +46,32 @@ namespace DnD4e.Core.Content
         public PowerDefinition Power(string id) => Get(_powers, id, "power");
         public MonsterDefinition Monster(string id) => Get(_monsters, id, "monster");
         public ClassDefinition Class(string id) => Get(_classes, id, "class");
-        public HeroDefinition Hero(string id) => Get(_heroes, id, "hero");
+        public CharacterBuild Hero(string id) => Get(_heroes, id, "hero");
+        public RaceDefinition Race(string id) => Get(_races, id, "race");
+        public FeatDefinition Feat(string id) => Get(_feats, id, "feat");
+        public IEnumerable<RaceDefinition> Races => _races.Values;
+        public IEnumerable<FeatDefinition> Feats => _feats.Values;
+        public IEnumerable<SkillDefinition> Skills => _skills.Values;
+        public IEnumerable<DeityDefinition> Deities => _deities.Values;
+
+        // Lookups that return null for a missing or null id (character creation checks report those).
+        public RaceDefinition TryRace(string id) => Find(_races, id);
+        public ClassDefinition TryClass(string id) => Find(_classes, id);
+        public FeatDefinition TryFeat(string id) => Find(_feats, id);
+        public PowerDefinition TryPower(string id) => Find(_powers, id);
+        public ArmorDefinition TryArmor(string id) => Find(_armor, id);
+        public ShieldDefinition TryShield(string id) => Find(_shields, id);
+        public WeaponDefinition TryWeapon(string id) => Find(_weapons, id);
+        public ImplementDefinition TryImplement(string id) => Find(_implements, id);
+        public DeityDefinition TryDeity(string id) => Find(_deities, id);
+        public SkillDefinition TrySkill(string id) => Find(_skills, id);
+
+        private static T Find<T>(Dictionary<string, T> map, string id) where T : class =>
+            id != null && map.TryGetValue(id, out var v) ? v : null;
         public MapDefinition Map(string id) => Get(_maps, id, "map");
         public EncounterDefinition Encounter(string id) => Get(_encounters, id, "encounter");
         public IEnumerable<ClassDefinition> Classes => _classes.Values;
-        public IEnumerable<HeroDefinition> Heroes => _heroes.Values;
+        public IEnumerable<CharacterBuild> Heroes => _heroes.Values;
         public IEnumerable<MapDefinition> Maps => _maps.Values;
         public IEnumerable<EncounterDefinition> Encounters => _encounters.Values;
 
@@ -56,16 +81,42 @@ namespace DnD4e.Core.Content
         /// </summary>
         public void CheckReferences()
         {
+            foreach (var r in Races)
+            {
+                string w = $"race {r.Id}";
+                foreach (var p in r.Powers.Concat(r.Options.Where(o => o.Power != null).Select(o => o.Power)).Where(p => !_powers.ContainsKey(p)))
+                    _errors.Add($"{w}: unknown power '{p}'");
+                foreach (var k in r.SkillBonuses.Keys.Where(k => !_skills.ContainsKey(k))) _errors.Add($"{w}: unknown skill '{k}'");
+                foreach (var x in r.WeaponProficiencies.Where(x => !_weapons.ContainsKey(x))) _errors.Add($"{w}: unknown weapon '{x}'");
+            }
+            foreach (var c in Classes)
+            {
+                string w = $"class {c.Id}";
+                var powers = c.FeaturePowers.Concat(c.FeatureChoices.SelectMany(fc => fc.Options).SelectMany(o => o.Powers));
+                foreach (var p in powers.Where(p => !_powers.ContainsKey(p))) _errors.Add($"{w}: unknown power '{p}'");
+                var feats = c.BonusFeats.Concat(c.FeatureChoices.SelectMany(fc => fc.Options).SelectMany(o => o.BonusFeats));
+                foreach (var f in feats.Where(f => !_feats.ContainsKey(f))) _errors.Add($"{w}: unknown feat '{f}'");
+                var skills = c.ClassSkills.Concat(c.FixedSkills).Concat(c.SkillChoiceGroups.SelectMany(g => g));
+                foreach (var k in skills.Where(k => !_skills.ContainsKey(k))) _errors.Add($"{w}: unknown skill '{k}'");
+                foreach (var i in c.Implements.Where(i => !_implements.ContainsKey(i))) _errors.Add($"{w}: unknown implement '{i}'");
+            }
+            foreach (var f in Feats)
+            {
+                string w = $"feat {f.Id}";
+                foreach (var p in f.Prerequisites.Powers.Where(p => !_powers.ContainsKey(p))) _errors.Add($"{w}: unknown power '{p}'");
+                foreach (var x in f.Prerequisites.Feats.Where(x => !_feats.ContainsKey(x))) _errors.Add($"{w}: unknown feat '{x}'");
+                foreach (var x in f.Prerequisites.Races.Where(x => !_races.ContainsKey(x))) _errors.Add($"{w}: unknown race '{x}'");
+                foreach (var x in f.Prerequisites.Classes.Where(x => !_classes.ContainsKey(x))) _errors.Add($"{w}: unknown class '{x}'");
+                if (FeatRules.Supported(f) && f.Effects.Count == 0) _errors.Add($"{w}: a supported feat needs effects");
+            }
+            foreach (var p in Powers.Where(p => !string.IsNullOrEmpty(p.Owner)))
+                if (!_classes.ContainsKey(p.Owner) && !_races.ContainsKey(p.Owner))
+                    _errors.Add($"power {p.Id}: unknown owner '{p.Owner}'");
             foreach (var h in Heroes)
             {
-                string w = $"hero {h.Id}";
-                if (!_classes.ContainsKey(h.Class ?? "")) _errors.Add($"{w}: unknown class '{h.Class}'");
-                if (h.Weapon != null && !_weapons.ContainsKey(h.Weapon)) _errors.Add($"{w}: unknown weapon '{h.Weapon}'");
-                if (h.Armor != null && !_armor.ContainsKey(h.Armor)) _errors.Add($"{w}: unknown armor '{h.Armor}'");
-                if (h.Shield != null && !_shields.ContainsKey(h.Shield)) _errors.Add($"{w}: unknown shield '{h.Shield}'");
-                foreach (var p in h.Powers.Where(p => !_powers.ContainsKey(p))) _errors.Add($"{w}: unknown power '{p}'");
-                if (h.BaseSpeed <= 0) _errors.Add($"{w}: no base speed");
-                if (string.IsNullOrWhiteSpace(h.Design)) _errors.Add($"{w}: needs a design note");
+                // Example heroes must be legal characters (Brief 07 §3.2).
+                foreach (var problem in CharacterRules.Validate(h, this)) _errors.Add($"hero {h.Id}: {problem}");
+                if (string.IsNullOrWhiteSpace(h.Design)) _errors.Add($"hero {h.Id}: needs a design note");
             }
             foreach (var e in Encounters)
             {
@@ -99,6 +150,11 @@ namespace DnD4e.Core.Content
             foreach (var i in Implements) yield return ($"implement {i.Id}", i.Source);
             foreach (var p in Powers) yield return ($"power {p.Id}", p.Source);
             foreach (var c in Classes) yield return ($"class {c.Id}", c.Source);
+            foreach (var r in Races) yield return ($"race {r.Id}", r.Source);
+            foreach (var f in Feats) yield return ($"feat {f.Id}", f.Source);
+            foreach (var k in Skills) yield return ($"skill {k.Id}", k.Source);
+            foreach (var d in Deities) yield return ($"deity {d.Id}", d.Source);
+            foreach (var i in Implements.Where(i => i.PriceSource != null)) yield return ($"implement {i.Id} price", i.PriceSource);
             foreach (var m in Monsters)
             {
                 yield return ($"monster {m.Id}", m.Source);
@@ -129,8 +185,16 @@ namespace DnD4e.Core.Content
                 if (Put(_monsters, m.Id, m, where, "monster")) CheckMonster(m, where);
             foreach (var c in file.Classes ?? new List<ClassDefinition>())
                 if (Put(_classes, c.Id, c, where, "class")) RequireSource(c.Source, $"class {c.Id}", where);
-            foreach (var h in file.Heroes ?? new List<HeroDefinition>())
+            foreach (var h in file.Heroes ?? new List<CharacterBuild>())
                 Put(_heroes, h.Id, h, where, "hero");
+            foreach (var r in file.Races ?? new List<RaceDefinition>())
+                if (Put(_races, r.Id, r, where, "race")) RequireSource(r.Source, $"race {r.Id}", where);
+            foreach (var f in file.Feats ?? new List<FeatDefinition>())
+                if (Put(_feats, f.Id, f, where, "feat")) RequireSource(f.Source, $"feat {f.Id}", where);
+            foreach (var k in file.Skills ?? new List<SkillDefinition>())
+                if (Put(_skills, k.Id, k, where, "skill")) RequireSource(k.Source, $"skill {k.Id}", where);
+            foreach (var d in file.Deities ?? new List<DeityDefinition>())
+                if (Put(_deities, d.Id, d, where, "deity")) RequireSource(d.Source, $"deity {d.Id}", where);
             foreach (var m in file.Maps ?? new List<MapDefinition>())
             {
                 if (!Put(_maps, m.Id, m, where, "map")) continue;
@@ -204,14 +268,14 @@ namespace DnD4e.Core.Content
             if (requireSource) RequireSource(p.Source, what, where);
             if (p.Usage == PowerUsage.RechargeDice && (p.RechargeOn == null || p.RechargeOn.Count == 0))
                 _errors.Add($"{where}: {what} is a recharge power without die results");
-            if (p.IsTriggered && p.Trigger == TriggerKind.None)
+            if (p.IsTriggered && p.Trigger == TriggerKind.None && p.Unsupported == null)
                 _errors.Add($"{where}: {what} is a triggered power without a trigger");
             if (p.Range == null) _errors.Add($"{where}: {what} has no range");
-            if (p.Attack != null && p.Attack.Bonus == null && p.Attack.Ability == null)
+            if (p.Attack != null && p.Attack.Bonus == null && p.Attack.Ability == null && p.Attack.AbilityOptions.Count == 0 && p.Unsupported == null)
                 _errors.Add($"{where}: {what} attack needs a bonus or an ability");
             if (p.Attack == null && (p.Hit.Count > 0 || p.Miss.Count > 0))
                 _errors.Add($"{where}: {what} has Hit or Miss lines but no attack");
-            if (p.Attack == null && p.Effect.Count == 0)
+            if (p.Attack == null && p.Effect.Count == 0 && p.Unsupported == null)
                 _errors.Add($"{where}: {what} does nothing");
             foreach (var s in p.Hit) CheckStep(s, what + " hit", where, inMiss: false);
             foreach (var s in p.Miss) CheckStep(s, what + " miss", where, inMiss: true);
@@ -228,7 +292,7 @@ namespace DnD4e.Core.Content
             switch (s.Kind)
             {
                 case StepKind.Damage:
-                    if (string.IsNullOrEmpty(s.Dice) && s.WeaponDice == 0 && s.Flat == 0 && s.Ability == null)
+                    if (string.IsNullOrEmpty(s.Dice) && s.WeaponDice == 0 && s.Flat == 0 && s.Ability == null && s.AbilityOptions.Count == 0)
                         _errors.Add($"{where}: {what} damage step deals nothing");
                     if (!string.IsNullOrEmpty(s.Dice) && !Rules.DiceExpression.TryParse(s.Dice, out _))
                         _errors.Add($"{where}: {what} dice '{s.Dice}' isn't a dice expression");
@@ -245,13 +309,13 @@ namespace DnD4e.Core.Content
                 case StepKind.AttackModifier:
                 case StepKind.DefenseModifier:
                 case StepKind.TemporaryHitPoints:
-                    if (s.Amount == 0) _errors.Add($"{where}: {what} needs an amount");
+                    if (s.Amount == 0 && s.Ability == null) _errors.Add($"{where}: {what} needs an amount");
                     break;
                 case StepKind.Push:
                 case StepKind.Pull:
                 case StepKind.Slide:
                 case StepKind.Shift:
-                    if (s.Distance < 1 && !s.IntoVacatedSquare) _errors.Add($"{where}: {what} needs a distance");
+                    if (s.Distance < 1 && !s.IntoVacatedSquare && s.DistanceAbility == null) _errors.Add($"{where}: {what} needs a distance");
                     break;
                 case StepKind.RollTable:
                     if (s.Die < 2 || s.Entries == null || s.Entries.Count == 0)

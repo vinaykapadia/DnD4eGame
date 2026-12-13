@@ -1,0 +1,70 @@
+{
+  "classes": [
+    {
+      "id": "cleric",
+      "name": "Cleric",
+      "role": "Leader",
+      "powerSource": "Divine",
+      "keyAbilities": [
+        "Wisdom",
+        "Strength",
+        "Charisma"
+      ],
+      "hitPointsAtFirstLevel": 12,
+      "hitPointsPerLevel": 5,
+      "healingSurgesPerDay": 7,
+      "defenseBonuses": {
+        "Will": 2
+      },
+      "armorProficiencies": [
+        "cloth",
+        "leather",
+        "hide",
+        "chain"
+      ],
+      "shieldProficiencies": [],
+      "weaponProficiencies": [
+        "simple-melee",
+        "simple-ranged"
+      ],
+      "implements": [
+        "holy-symbol"
+      ],
+      "fixedSkills": [
+        "religion"
+      ],
+      "skillChoiceGroups": [],
+      "extraSkills": 3,
+      "classSkills": [
+        "arcana",
+        "diplomacy",
+        "heal",
+        "history",
+        "insight",
+        "religion"
+      ],
+      "features": [
+        "ChannelDivinity",
+        "HealersLore",
+        "RitualCasting"
+      ],
+      "featureChoices": [],
+      "featurePowers": [
+        "cleric-healing-word",
+        "cleric-divine-fortune",
+        "cleric-turn-undead"
+      ],
+      "bonusFeats": [
+        "ritual-caster"
+      ],
+      "atWillPicks": 2,
+      "encounterPicks": 1,
+      "dailyPicks": 1,
+      "deityRule": "Compatible",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Cleric Class Traits (PHB p. 60)"
+      }
+    }
+  ]
+}

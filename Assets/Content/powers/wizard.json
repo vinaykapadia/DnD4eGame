@@ -1,0 +1,868 @@
+{
+  "powers": [
+    {
+      "id": "wizard-cloud-of-daggers",
+      "name": "Cloud of Daggers",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Arcane",
+        "Evocation",
+        "Force",
+        "Implement",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d6",
+          "ability": "Intelligence",
+          "types": "Force",
+          "duration": "SaveEnds"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "dice": "2d6"
+        }
+      ],
+      "text": [
+        "At-Will ✦ Arcane, Evocation, Force, Implement, Zone · Standard Action · Area 1 square within 10 squares",
+        "Target: Each creature in the area of effect",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: 1d6 + Intelligence modifier force damage.",
+        "Scaling: Level 21: 2d6 + Intelligence modifier force damage.",
+        "Effect: The power's area becomes a zone that lasts until the end of your next turn or until you end it as a minor action. Any creature that enters the zone or starts its turn there takes force damage equal to your Wisdom modifier (minimum 1). A creature can take this damage only once per turn."
+      ],
+      "unsupported": "effect: 'The power's area becomes a zone that lasts until the end of your next turn or until you end it as a minor action'; effect: 'Any creature that enters the zone or starts its turn there takes force damage equal to your Wisdom modifier (minimum 1)'; effect: 'A creature can take this damage only once per turn'; area bursts; dice scaling",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Cloud of Daggers — Wizard Attack 1 (PHB p. 159)"
+      }
+    },
+    {
+      "id": "wizard-magic-missile",
+      "name": "Magic Missile",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Arcane",
+        "Force",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 20,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "flat": 2,
+          "ability": "Intelligence",
+          "types": "Force",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "At-Will ✦ Arcane, Force, Implement · Standard Action · Ranged 20",
+        "Target: One creature",
+        "Effect: 2 + Intelligence modifier force damage.",
+        "Level 11: 3 + Intelligence modifier force damage.",
+        "Level 21: 5 + Intelligence modifier force damage.",
+        "Special: If the implement used with this power has an enhancement bonus, add that bonus to the damage. In addition, you can use this power as a ranged basic attack."
+      ],
+      "unsupported": "special: 'If the implement used with this power has an enhancement bonus, add that bonus to the damage'; special: 'In addition, you can use this power as a ranged basic attack'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Magic Missile — Wizard Attack 1 (PHB p. 159)"
+      }
+    },
+    {
+      "id": "wizard-ray-of-frost",
+      "name": "Ray of Frost",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Arcane",
+        "Cold",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d6",
+          "ability": "Intelligence",
+          "types": "Cold",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "types": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "dice": "2d6"
+        }
+      ],
+      "text": [
+        "At-Will ✦ Arcane, Cold, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Intelligence vs. Fortitude",
+        "Hit: 1d6 + Intelligence modifier cold damage, and the target is slowed until the end of your next turn.",
+        "Scaling: Increase damage to 2d6 + Intelligence modifier at 21st level."
+      ],
+      "unsupported": "dice scaling",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Ray of Frost — Wizard Attack 1 (PHB p. 159)"
+      }
+    },
+    {
+      "id": "wizard-scorching-burst",
+      "name": "Scorching Burst",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Arcane",
+        "Fire",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d6",
+          "ability": "Intelligence",
+          "types": "Fire",
+          "duration": "SaveEnds"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "dice": "2d6"
+        }
+      ],
+      "text": [
+        "At-Will ✦ Arcane, Fire, Implement · Standard Action · Area burst 1 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: 1d6 + Intelligence modifier fire damage.",
+        "Scaling: Increase damage to 2d6 + Intelligence modifier at 21st level."
+      ],
+      "unsupported": "area bursts; dice scaling",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Scorching Burst — Wizard Attack 1 (PHB p. 159)"
+      }
+    },
+    {
+      "id": "wizard-thunderwave",
+      "name": "Thunderwave",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Thunder"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d6",
+          "ability": "Intelligence",
+          "types": "Thunder",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distanceAbility": "Wisdom"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "dice": "2d6"
+        }
+      ],
+      "text": [
+        "At-Will ✦ Arcane, Implement, Thunder · Standard Action · Close blast 3",
+        "Target: Each creature in blast",
+        "Attack: Intelligence vs. Fortitude",
+        "Hit: 1d6 + Intelligence modifier thunder damage, and you push the target a number of squares equal to your Wisdom modifier.",
+        "Scaling: Increase damage to 2d6 + Intelligence modifier at 21st level."
+      ],
+      "unsupported": "close blasts; dice scaling; forced movement by ability modifier",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Thunderwave — Wizard Attack 1 (PHB p. 159)"
+      }
+    },
+    {
+      "id": "wizard-burning-hands",
+      "name": "Burning Hands",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Fire",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d6",
+          "ability": "Intelligence",
+          "types": "Fire",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Fire, Implement · Standard Action · Close blast 5",
+        "Target: Each creature in blast",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: 2d6 + Intelligence modifier fire damage.",
+        "Miss: Half damage."
+      ],
+      "unsupported": "close blasts",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Burning Hands — Wizard Attack 1 (PHB p. 159)"
+      }
+    },
+    {
+      "id": "wizard-chill-strike",
+      "name": "Chill Strike",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Cold",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Intelligence",
+          "types": "Cold",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "types": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "types": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Cold, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Intelligence vs. Fortitude",
+        "Hit: 2d8 + Intelligence modifier cold damage, and the target is dazed until the end of your next turn.",
+        "Miss: The target is slowed until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Chill Strike — Wizard Attack 1 (PHB p. 159)"
+      }
+    },
+    {
+      "id": "wizard-force-orb",
+      "name": "Force Orb",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Force",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 20,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Intelligence",
+          "types": "Force",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Force, Implement · Standard Action · Ranged 20",
+        "Primary Target: One creature or object",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: 2d8 + Intelligence modifier force damage. Make a secondary attack.",
+        "Secondary Target: Each enemy in the burst other than the primary target",
+        "Secondary Attack: Area burst 1 centered on the primary target; Intelligence vs. Reflex",
+        "Hit: 1d10 + Intelligence modifier force damage."
+      ],
+      "unsupported": "target: 'One creature or object'; hit: 'Make a secondary attack'; secondary attack",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Force Orb — Wizard Attack 1 (PHB p. 160)"
+      }
+    },
+    {
+      "id": "wizard-icy-terrain",
+      "name": "Icy Terrain",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Cold",
+        "Implement",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d6",
+          "ability": "Intelligence",
+          "types": "Cold",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "types": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Cold, Implement, Zone · Standard Action · Area burst 1 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: 1d6 + Intelligence modifier cold damage, and the target is knocked prone.",
+        "Effect: The burst creates a zone that lasts until the end of your next turn or until you end it as a minor action. The ground of the zone is difficult terrain."
+      ],
+      "unsupported": "effect: 'The burst creates a zone that lasts until the end of your next turn or until you end it as a minor action'; effect: 'The ground of the zone is difficult terrain'; area bursts; knocking prone",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Icy Terrain — Wizard Attack 1 (PHB p. 160)"
+      }
+    },
+    {
+      "id": "wizard-ray-of-enfeeblement",
+      "name": "Ray of Enfeeblement",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Necrotic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d10",
+          "ability": "Intelligence",
+          "types": "Necrotic",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "types": "None",
+          "conditions": [
+            "Weakened"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement, Necrotic · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Intelligence vs. Fortitude",
+        "Hit: 1d10 + Intelligence modifier necrotic damage, and the target is weakened until the end of your next turn.",
+        "Miss: Half damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Ray of Enfeeblement — Wizard Attack 1 (PHB p. 160)"
+      }
+    },
+    {
+      "id": "wizard-acid-arrow",
+      "name": "Acid Arrow",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Acid",
+        "Arcane",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 20,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Intelligence",
+          "types": "Acid",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "types": "Acid",
+          "amount": 5,
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "types": "Acid",
+          "amount": 2,
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Acid, Arcane, Implement · Standard Action · Ranged 20",
+        "Primary Target: One creature",
+        "Primary Attack: Intelligence vs. Reflex",
+        "Hit: 2d8 + Intelligence modifier acid damage, and ongoing 5 acid damage (save ends).",
+        "Miss: Half damage, and ongoing 2 acid damage (save ends).",
+        "Effect: Make the secondary attack.",
+        "Secondary Attack: Area burst 1 centered on the primary target",
+        "Secondary Target: Each creature in the burst other than the primary target",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: 1d8 + Intelligence modifier acid damage, and ongoing 5 acid damage (save ends)."
+      ],
+      "unsupported": "effect: 'Make the secondary attack'; secondary attack",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Acid Arrow — Wizard Attack 1 (PHB p. 160)"
+      }
+    },
+    {
+      "id": "wizard-flaming-sphere",
+      "name": "Flaming Sphere",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Conjuration",
+        "Fire",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d6",
+          "ability": "Intelligence",
+          "types": "Fire",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Conjuration, Fire, Implement · Standard Action · Ranged 10",
+        "Effect: You conjure a Medium flaming sphere that occupies a square within range, and the sphere attacks. Any creature that starts its turn adjacent to the sphere takes 1d4 + Intelligence modifier fire damage. As a move action, you can move the sphere 6 squares.",
+        "Target: One creature adjacent to the flaming sphere",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: 2d6 + Intelligence modifier fire damage.",
+        "Sustain Minor: You can sustain this power until the end of the encounter. As a standard action, you can make another attack with the sphere."
+      ],
+      "unsupported": "effect: 'You conjure a Medium flaming sphere that occupies a square within range'; effect: 'the sphere attacks'; effect: 'Any creature that starts its turn adjacent to the sphere takes 1d4 + Intelligence modifier fire damage'; effect: 'As a move action, you can move the sphere 6 squares'; target: 'One creature adjacent to the flaming sphere'; sustain",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Flaming Sphere — Wizard Attack 1 (PHB p. 160)"
+      }
+    },
+    {
+      "id": "wizard-freezing-cloud",
+      "name": "Freezing Cloud",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Cold",
+        "Implement",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 2,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Intelligence",
+          "types": "Cold",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Cold, Implement, Zone · Standard Action · Area burst 2 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Intelligence vs. Fortitude",
+        "Hit: 2d8 + Intelligence modifier cold damage.",
+        "Miss: Half damage.",
+        "Effect: The burst creates a zone that lasts until the end of your next turn or until you dismiss it as a minor action. Any creature that enters the zone or starts its turn there takes 5 cold damage (a creature can take this damage only once per turn)."
+      ],
+      "unsupported": "effect: 'The burst creates a zone that lasts until the end of your next turn or until you dismiss it as a minor action'; effect: 'Any creature that enters the zone or starts its turn there takes 5 cold damage (a creature can take this damage only once per turn)'; area bursts",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Freezing Cloud — Wizard Attack 1 (PHB p. 160)"
+      }
+    },
+    {
+      "id": "wizard-sleep",
+      "name": "Sleep",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Charm",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 20,
+        "size": 2,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "types": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "types": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Charm, Implement · Standard Action · Area burst 2 within 20 squares",
+        "Target: Each creature in burst",
+        "Attack: Intelligence vs. Will",
+        "Hit: The target is slowed (save ends). If the target fails its first saving throw against this power, the target becomes unconscious (save ends).",
+        "Miss: The target is slowed (save ends)."
+      ],
+      "unsupported": "hit: 'If the target fails its first saving throw against this power, the target becomes unconscious (save ends)'; area bursts",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Sleep — Wizard Attack 1 (PHB p. 160)"
+      }
+    }
+  ]
+}

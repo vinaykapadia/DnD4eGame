@@ -1,0 +1,89 @@
+{
+  "classes": [
+    {
+      "id": "warlord",
+      "name": "Warlord",
+      "role": "Leader",
+      "powerSource": "Martial",
+      "keyAbilities": [
+        "Strength",
+        "Intelligence",
+        "Charisma"
+      ],
+      "hitPointsAtFirstLevel": 12,
+      "hitPointsPerLevel": 5,
+      "healingSurgesPerDay": 7,
+      "defenseBonuses": {
+        "Fortitude": 1,
+        "Will": 1
+      },
+      "armorProficiencies": [
+        "cloth",
+        "leather",
+        "hide",
+        "chain"
+      ],
+      "shieldProficiencies": [
+        "light"
+      ],
+      "weaponProficiencies": [
+        "simple-melee",
+        "military-melee",
+        "simple-ranged"
+      ],
+      "implements": [],
+      "fixedSkills": [],
+      "skillChoiceGroups": [],
+      "extraSkills": 4,
+      "classSkills": [
+        "athletics",
+        "diplomacy",
+        "endurance",
+        "heal",
+        "history",
+        "intimidate"
+      ],
+      "features": [
+        "CombatLeader"
+      ],
+      "featureChoices": [
+        {
+          "id": "commanding-presence",
+          "name": "Commanding Presence",
+          "options": [
+            {
+              "id": "inspiring",
+              "name": "Inspiring Presence",
+              "features": [
+                "InspiringPresence"
+              ],
+              "powers": [],
+              "bonusFeats": []
+            },
+            {
+              "id": "tactical",
+              "name": "Tactical Presence",
+              "features": [
+                "TacticalPresence"
+              ],
+              "powers": [],
+              "bonusFeats": []
+            }
+          ]
+        }
+      ],
+      "featurePowers": [
+        "warlord-inspiring-word"
+      ],
+      "bonusFeats": [],
+      "atWillPicks": 2,
+      "encounterPicks": 1,
+      "dailyPicks": 1,
+      "deityRule": "None",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "Warlord Class Traits (PHB p. 143)"
+      }
+    }
+  ]
+}

@@ -1164,6 +1164,9 @@
     {
       "id": "holy-symbol",
       "name": "Holy symbol",
+      "priceGp": 10,
+      "weightLb": 1,
+      "priceSource": { "file": "06_equipment_and_magic_items/01_mundane_equipment.md", "heading": "Adventuring Gear (PHB p. 221–222)" },
       "powerSource": "Divine",
       "notes": "Works held or worn; with more than one worn or held, none function",
       "source": {
@@ -1174,6 +1177,9 @@
     {
       "id": "orb",
       "name": "Orb",
+      "priceGp": 15,
+      "weightLb": 2,
+      "priceSource": { "file": "06_equipment_and_magic_items/01_mundane_equipment.md", "heading": "Adventuring Gear (PHB p. 221–222)" },
       "notes": "Palm-sized heavy sphere, usually glass or crystal",
       "source": {
         "heading": "Implements (RC pp. 274–275)",
@@ -1183,6 +1189,9 @@
     {
       "id": "rod",
       "name": "Rod",
+      "priceGp": 12,
+      "weightLb": 2,
+      "priceSource": { "file": "06_equipment_and_magic_items/01_mundane_equipment.md", "heading": "Adventuring Gear (PHB p. 221–222)" },
       "notes": "Short heavy cylinder",
       "source": {
         "heading": "Implements (RC pp. 274–275)",
@@ -1192,6 +1201,9 @@
     {
       "id": "staff",
       "name": "Staff",
+      "priceGp": 5,
+      "weightLb": 4,
+      "priceSource": { "file": "06_equipment_and_magic_items/01_mundane_equipment.md", "heading": "Adventuring Gear (PHB p. 221–222)" },
       "notes": "Also a quarterstaff, even without implement proficiency; a nonproficient wielder of a magic staff gets only its enhancement bonus and critical effect",
       "source": {
         "heading": "Implements (RC pp. 274–275)",
@@ -1201,6 +1213,9 @@
     {
       "id": "totem",
       "name": "Totem",
+      "priceGp": 5,
+      "weightLb": 2,
+      "priceSource": { "file": "06_equipment_and_magic_items/01_mundane_equipment.md", "heading": "Adventuring Gear (HOFK pp. 336-337)" },
       "powerSource": "Primal",
       "notes": "Carved wood or bone",
       "source": {
@@ -1211,6 +1226,9 @@
     {
       "id": "wand",
       "name": "Wand",
+      "priceGp": 7,
+      "weightLb": null,
+      "priceSource": { "file": "06_equipment_and_magic_items/01_mundane_equipment.md", "heading": "Adventuring Gear (PHB p. 221–222)" },
       "powerSource": "Arcane",
       "notes": "Slender tapered wood",
       "source": {

@@ -120,3 +120,10 @@ Most powers fit the existing step model. New pieces: area and blast targeting, z
 | G3 | Per-day limits (daily powers, healing surges, *lay on hands*, the wizard's prepared daily) need rests, which come with exploration. | Each sandbox fight starts a fresh day until rests exist. |
 | G4 | Wizard spellbook: knows two 1st-level dailies, prepares one per day. | Choose both at creation; pick the prepared one before each fight. |
 | G5 | With one hero per fight (D9), powers that help or command allies (*commander's strike*, *inspiring word*, *healing word* on others) have no one to help yet. | Build and test them now; they become useful when the party arrives. |
+## 7. Power import (as built)
+- `PowerImport` (Core) reads power blocks from the class files and `01a_races.md`; `PowerSelection` picks the PHB 1st-level attack powers, the PHB class feature powers and the eight racial powers (111 in all). `DnD4e > Import Powers From Corpus` (or `-executeMethod DnD4e.EditorTools.PowerImporter.Run`) writes them to `Assets/Content/powers/`.
+- Header fields (usage, keywords, action, range, source and the power's text) always come from the corpus. Hit, Miss and Effect lines become steps only when every clause matches a known pattern. Anything else goes into the power's `unsupported` note, together with what the engine can't run yet (`EngineSupport`). The hero factory skips unsupported powers, so a hero never uses a half-modelled power.
+- Entries marked `handAuthored` keep their steps on re-import (the four fighter at-wills from Brief 06).
+- `PowerImportTests` re-imports the corpus and fails if the content differs, so the JSON can't drift from the corpus.
+- Not modelled at 1st level: "Level 11/21" lines and later-tier scaling; "X or Y modifier" with no choice at creation uses the better modifier once supported.
+- Today 9 of 111 powers run in the engine. The §6.3 engine work turns the rest on; each fix is a change to `EngineSupport` or `PowerImport` plus a re-import.
