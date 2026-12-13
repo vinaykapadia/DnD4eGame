@@ -34,6 +34,7 @@ namespace DnD4e.Core.Content
                 Size = sheet.Race.Size,
                 DexterityScore = sheet.Scores[Ability.Dexterity],
                 MainWeapon = sheet.MainWeapon,
+                OffHandWeapon = sheet.OffHandWeapon,
                 Shield = sheet.Shield,
                 InitiativeModifier = sheet.Initiative.Total,
                 Speed = Math.Max(1, sheet.Speed.Total),

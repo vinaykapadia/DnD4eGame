@@ -157,6 +157,34 @@ namespace DnD4e.Core.Content
             return outcome;
         }
 
+        /// <summary>Null if the user meets a power's Requirement line, otherwise why not. Ref: the class files' power entries
+        /// (Requirement); weapon groups and properties from 06 weapons tables.</summary>
+        public static string RequirementUnmet(Combatant user, RequirementKind req)
+        {
+            var w = user.MainWeapon;
+            bool Group(WeaponDefinition x, string g) => x != null && x.Groups.Any(y => string.Equals(y, g, StringComparison.OrdinalIgnoreCase));
+            bool melee = w != null && !w.Ranged;
+            bool twoMelee = melee && user.OffHandWeapon != null && !user.OffHandWeapon.Ranged;
+            switch (req)
+            {
+                case RequirementKind.UsingShield:
+                    return user.Shield == null ? "requires a shield" : null;
+                case RequirementKind.LightBlade:
+                    return Group(w, "Light blade") ? null : "requires a light blade";
+                case RequirementKind.CrossbowLightBladeOrSling:
+                    return Group(w, "Crossbow") || Group(w, "Light blade") || Group(w, "Sling") ? null : "requires a crossbow, a light blade or a sling";
+                case RequirementKind.CrossbowLightThrownOrSling:
+                    return Group(w, "Crossbow") || Group(w, "Sling") || (w != null && w.HasProperty("Light thrown"))
+                        ? null : "requires a crossbow, a light thrown weapon or a sling";
+                case RequirementKind.TwoMeleeWeapons:
+                    return twoMelee ? null : "requires two melee weapons";
+                case RequirementKind.TwoMeleeWeaponsOrRanged:
+                    return twoMelee || (w != null && w.Ranged) ? null : "requires two melee weapons or a ranged weapon";
+                default:
+                    return null;
+            }
+        }
+
         private static bool IsEach(TargetKind k) => k == TargetKind.EachCreature || k == TargetKind.EachEnemy || k == TargetKind.EachAlly;
 
         /// <summary>
@@ -239,7 +267,8 @@ namespace DnD4e.Core.Content
         public static string CheckUse(BattleGrid grid, Combatant user, PowerDefinition power, IReadOnlyList<Combatant> targets,
             GridRect? area = null)
         {
-            if (power.Requirement == RequirementKind.UsingShield && user.Shield == null) return "requires a shield";
+            var unmet = RequirementUnmet(user, power.Requirement);
+            if (unmet != null) return unmet;
             if (power.Range.IsPersonal || power.Target.Kind == TargetKind.Self)
                 return targets.Count == 0 || (targets.Count == 1 && targets[0] == user) ? null : "a personal power has no other targets";
             bool each = IsEach(power.Target.Kind);

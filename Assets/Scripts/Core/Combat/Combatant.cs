@@ -67,6 +67,8 @@ namespace DnD4e.Core.Combat
         /// <summary>Defenses before conditions and effects (a monster's printed defenses, or an adventurer's computed ones).</summary>
         public Content.DefenseValues BaseDefenses { get; set; } = new Content.DefenseValues { AC = 10, Fortitude = 10, Reflex = 10, Will = 10 };
         public Content.WeaponDefinition MainWeapon { get; set; }
+        /// <summary>A second melee weapon held in the off hand (two-weapon fighting).</summary>
+        public Content.WeaponDefinition OffHandWeapon { get; set; }
         /// <summary>Wielding the main weapon two-handed (two-handed weapons, or a versatile one held in both hands).</summary>
         public bool WieldingTwoHanded { get; set; }
         public Content.ShieldDefinition Shield { get; set; }

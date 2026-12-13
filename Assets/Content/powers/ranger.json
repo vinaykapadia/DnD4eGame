@@ -20,7 +20,7 @@
         "kind": "Creature",
         "count": 1
       },
-      "requirement": "None",
+      "requirement": "TwoMeleeWeaponsOrRanged",
       "trigger": "None",
       "attack": {
         "defense": "AC"
@@ -39,7 +39,7 @@
         "Hit: 1[W] + Strength modifier damage (melee) or 1[W] + Dexterity modifier damage (ranged).",
         "Scaling: Increase damage to 2[W] + Strength modifier (melee) or 2[W] + Dexterity modifier (ranged) at 21st level."
       ],
-      "unsupported": "requirement: 'You must be wielding two melee weapons or a ranged weapon.'; attack: 'Strength + 2 vs. AC (melee) or Dexterity + 2 vs. AC (ranged).'; hit: '1[W] + Strength modifier damage (melee) or 1[W] + Dexterity modifier damage (ranged)'; melee-or-ranged weapon powers",
+      "unsupported": "attack: 'Strength + 2 vs. AC (melee) or Dexterity + 2 vs. AC (ranged).'; hit: '1[W] + Strength modifier damage (melee) or 1[W] + Dexterity modifier damage (ranged)'; melee-or-ranged weapon powers",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Careful Attack — Ranger Attack 1 (PHB p. 105)"
@@ -177,7 +177,7 @@
         "kind": "Creature",
         "count": 2
       },
-      "requirement": "None",
+      "requirement": "TwoMeleeWeaponsOrRanged",
       "trigger": "None",
       "attack": {
         "defense": "AC"
@@ -196,7 +196,7 @@
         "Hit: 1[W] damage per attack.",
         "Scaling: Increase damage to 2[W] at 21st level."
       ],
-      "unsupported": "requirement: 'You must be wielding two melee weapons or a ranged weapon.'; attack: 'Strength vs. AC (melee; main weapon and off-hand weapon) or Dexterity vs. AC (ranged), two attacks'; hit: '1[W] damage per attack'; melee-or-ranged weapon powers",
+      "unsupported": "attack: 'Strength vs. AC (melee; main weapon and off-hand weapon) or Dexterity vs. AC (ranged), two attacks'; hit: '1[W] damage per attack'; melee-or-ranged weapon powers",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Twin Strike — Ranger Attack 1 (PHB p. 105)"
@@ -223,7 +223,7 @@
         "kind": "EachEnemy",
         "count": 1
       },
-      "requirement": "None",
+      "requirement": "TwoMeleeWeapons",
       "trigger": "None",
       "attack": {
         "ability": "Strength",
@@ -246,7 +246,6 @@
         "Attack: Strength vs. AC",
         "Hit: 1[W] + Strength modifier damage."
       ],
-      "unsupported": "requirement: 'You must be wielding two melee weapons.'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Dire Wolverine Strike — Ranger Attack 1 (PHB p. 105)"
@@ -348,7 +347,7 @@
         "kind": "Creature",
         "count": 1
       },
-      "requirement": "None",
+      "requirement": "TwoMeleeWeaponsOrRanged",
       "trigger": "None",
       "attack": {
         "defense": "AC"
@@ -360,7 +359,7 @@
         "Attack: Strength vs. AC (melee; main weapon and off-hand weapon) or Dexterity vs. AC (ranged), two attacks",
         "Hit: 1[W] + Strength modifier damage (melee) or 1[W] + Dexterity modifier damage (ranged) per attack. If both attacks hit, you deal extra damage equal to your Wisdom modifier."
       ],
-      "unsupported": "requirement: 'You must be wielding two melee weapons or a ranged weapon.'; attack: 'Strength vs. AC (melee; main weapon and off-hand weapon) or Dexterity vs. AC (ranged), two attacks'; hit: '1[W] + Strength modifier damage (melee) or 1[W] + Dexterity modifier damage (ranged) per attack'; hit: 'If both attacks hit, you deal extra damage equal to your Wisdom modifier'; melee-or-ranged weapon powers",
+      "unsupported": "attack: 'Strength vs. AC (melee; main weapon and off-hand weapon) or Dexterity vs. AC (ranged), two attacks'; hit: '1[W] + Strength modifier damage (melee) or 1[W] + Dexterity modifier damage (ranged) per attack'; hit: 'If both attacks hit, you deal extra damage equal to your Wisdom modifier'; melee-or-ranged weapon powers",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Two-Fanged Strike — Ranger Attack 1 (PHB p. 105)"
@@ -435,7 +434,7 @@
         "kind": "Creature",
         "count": 1
       },
-      "requirement": "None",
+      "requirement": "TwoMeleeWeapons",
       "trigger": "None",
       "attack": {
         "defense": "AC"
@@ -448,7 +447,7 @@
         "Hit: 2[W] + Strength modifier damage per attack.",
         "Miss: Half damage per attack."
       ],
-      "unsupported": "requirement: 'You must be wielding two melee weapons.'; attack: 'Strength vs. AC (main weapon and off-hand weapon), two attacks'; hit: '2[W] + Strength modifier damage per attack'; miss: 'Half damage per attack'",
+      "unsupported": "attack: 'Strength vs. AC (main weapon and off-hand weapon), two attacks'; hit: '2[W] + Strength modifier damage per attack'; miss: 'Half damage per attack'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Jaws of the Wolf — Ranger Attack 1 (PHB p. 106)"
@@ -521,7 +520,7 @@
         "kind": "Creature",
         "count": 1
       },
-      "requirement": "None",
+      "requirement": "TwoMeleeWeapons",
       "trigger": "None",
       "attack": {
         "defense": "AC"
@@ -536,7 +535,7 @@
         "Secondary Attack: Strength vs. AC (main weapon)",
         "Hit: 2[W] + Strength modifier damage (main weapon), and the target is weakened until the end of your next turn."
       ],
-      "unsupported": "requirement: 'You must be wielding two melee weapons.'; attack: 'Strength vs. AC (off-hand weapon)'; hit: '1[W] damage (off-hand weapon)'; effect: 'You shift 1 square and make a secondary attack against the target'; secondary attack",
+      "unsupported": "attack: 'Strength vs. AC (off-hand weapon)'; hit: '1[W] damage (off-hand weapon)'; effect: 'You shift 1 square and make a secondary attack against the target'; secondary attack",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Sudden Strike — Ranger Attack 1 (PHB p. 106)"

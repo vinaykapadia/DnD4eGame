@@ -566,7 +566,8 @@ namespace DnD4e.Presentation.Combat
                 var action = Encounter.ToActionType(p.Action);
                 bool available = me.Powers.IsAvailable(p.Id);
                 bool canAct = budget.CanTake(action);
-                bool requirement = p.Requirement != RequirementKind.UsingShield || me.Shield != null;
+                string unmet = PowerResolver.RequirementUnmet(me, p.Requirement);
+                bool requirement = unmet == null;
                 var pp = p;
                 buttons.Add(new HudButton
                 {
@@ -574,7 +575,7 @@ namespace DnD4e.Presentation.Combat
                     Detail = $"{(p.Usage == PowerUsage.AtWill ? "At-will" : p.Usage.ToString())} · {p.Action}",
                     Enabled = available && canAct && requirement,
                     Selected = _mode == Mode.Power && _power == p,
-                    Tooltip = !available ? "Expended." : !canAct ? $"No {action.ToString().ToLowerInvariant()} action left." : !requirement ? "Requires a shield." : Describe(me, p),
+                    Tooltip = !available ? "Expended." : !canAct ? $"No {action.ToString().ToLowerInvariant()} action left." : !requirement ? char.ToUpperInvariant(unmet[0]) + unmet.Substring(1) + "." : Describe(me, p),
                     OnClick = () =>
                     {
                         if (pp.Range.IsPersonal || pp.Target.Kind == TargetKind.Self) Answer(r, CombatCommand.Power(pp.Id));

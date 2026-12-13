@@ -77,6 +77,7 @@
         "Implement"
       ],
       "action": "Standard",
+      "basicAttack": true,
       "range": {
         "kind": "Ranged",
         "distance": 10,
@@ -122,7 +123,6 @@
         "Scaling: Increase damage to 2d10 + Charisma or Constitution modifier at 21st level.",
         "Special: At 1st level, you determine whether you use Charisma or Constitution to attack with this power. Once you make that choice, you can't change it later. This power counts as a ranged basic attack. When a power allows you to make a ranged basic attack, you can use this power."
       ],
-      "unsupported": "special: 'This power counts as a ranged basic attack'; special: 'When a power allows you to make a ranged basic attack, you can use this power'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Eldritch Blast — Warlock (All) Attack 1 (PHB p. 132)"

@@ -87,6 +87,19 @@ namespace DnD4e.Tests.EditMode
         }
 
         [Test]
+        public void WeaponRequirements_FollowTheWieldedWeapon()
+        {
+            var rogue = HeroFactory.Create(Lib.Hero("example-rogue"), Lib);
+            Assert.IsNull(PowerResolver.RequirementUnmet(rogue, RequirementKind.LightBlade), "dagger");
+            Assert.IsNull(PowerResolver.RequirementUnmet(rogue, RequirementKind.CrossbowLightThrownOrSling), "a dagger is light thrown");
+            Assert.IsNotNull(PowerResolver.RequirementUnmet(rogue, RequirementKind.TwoMeleeWeapons));
+            rogue.MainWeapon = Lib.Weapon("club");
+            Assert.IsNotNull(PowerResolver.RequirementUnmet(rogue, RequirementKind.LightBlade));
+            Assert.IsNull(Lib.Power("rogue-piercing-strike").Unsupported, "imported with its requirement");
+            Assert.IsTrue(Lib.Power("wizard-magic-missile").BasicAttack, "usable as a ranged basic attack");
+        }
+
+        [Test]
         public void DefenseModifier_CanApplyToOneDefense()
         {
             var c = new Combatant("C", new HitPoints(20, false, 0));

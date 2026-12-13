@@ -360,6 +360,16 @@ namespace DnD4e.Core.Content
     {
         None,
         UsingShield,
+        /// <summary>"You must be wielding a light blade."</summary>
+        LightBlade,
+        /// <summary>"You must be wielding a crossbow, a light blade, or a sling."</summary>
+        CrossbowLightBladeOrSling,
+        /// <summary>"You must be wielding a crossbow, a light thrown weapon, or a sling."</summary>
+        CrossbowLightThrownOrSling,
+        /// <summary>"You must be wielding two melee weapons."</summary>
+        TwoMeleeWeapons,
+        /// <summary>"You must be wielding two melee weapons or a ranged weapon."</summary>
+        TwoMeleeWeaponsOrRanged,
     }
 
     /// <summary>What kind of power a power is, for choosing powers at creation.</summary>
@@ -414,6 +424,11 @@ namespace DnD4e.Core.Content
         /// (the importer still refreshes the header fields from the corpus).
         /// </summary>
         public bool HandAuthored { get; set; }
+        /// <summary>
+        /// Magic missile: an implement's enhancement bonus also adds to the damage. There are no magic implements yet, so the
+        /// bonus is 0 until magic items exist.
+        /// </summary>
+        public bool AddsImplementEnhancement { get; set; }
         /// <summary>The power's lines as printed (for the creation screen and tooltips), without the flavor text.</summary>
         public List<string> Text { get; set; } = new List<string>();
         /// <summary>

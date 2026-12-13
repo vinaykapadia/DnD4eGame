@@ -169,6 +169,16 @@ namespace DnD4e.Core.Content
             ["No Action"] = PowerAction.NoAction,
         };
 
+        private static readonly Dictionary<string, RequirementKind> Requirements = new Dictionary<string, RequirementKind>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["You must be using a shield"] = RequirementKind.UsingShield,
+            ["You must be wielding a light blade"] = RequirementKind.LightBlade,
+            ["You must be wielding a crossbow, a light blade, or a sling"] = RequirementKind.CrossbowLightBladeOrSling,
+            ["You must be wielding a crossbow, a light thrown weapon, or a sling"] = RequirementKind.CrossbowLightThrownOrSling,
+            ["You must be wielding two melee weapons"] = RequirementKind.TwoMeleeWeapons,
+            ["You must be wielding two melee weapons or a ranged weapon"] = RequirementKind.TwoMeleeWeaponsOrRanged,
+        };
+
         private static RangeDefinition ReadRange(string text, List<string> gaps)
         {
             Match m;
@@ -226,7 +236,7 @@ namespace DnD4e.Core.Content
                         def.Effect.AddRange(ReadSteps("effect", text, def, gaps));
                         break;
                     case "Requirement":
-                        if (Regex.IsMatch(text, @"^You must be using a shield\.?$", I)) def.Requirement = RequirementKind.UsingShield;
+                        if (Requirements.TryGetValue(text.TrimEnd('.'), out var req)) def.Requirement = req;
                         else gaps.Add($"requirement: '{text}'");
                         break;
                     case "Scaling":
@@ -326,6 +336,17 @@ namespace DnD4e.Core.Content
                     continue;
                 }
                 if (Regex.IsMatch(sentence, @"^(?:Once you make that choice, you can't change it later|These two choices remain throughout your character's life|This choice remains throughout)", I)) continue;
+                // "counts as a ranged basic attack", "you can use this power as a ranged basic attack".
+                if (Regex.IsMatch(sentence, @"^(?:This power counts as a ranged basic attack|In addition, you can use this power as a ranged basic attack|When a power allows you to make a ranged basic attack, you can use this power)$", I))
+                {
+                    def.BasicAttack = true;
+                    continue;
+                }
+                if (Regex.IsMatch(sentence, @"^If the implement used with this power has an enhancement bonus, add that bonus to the damage$", I))
+                {
+                    def.AddsImplementEnhancement = true;
+                    continue;
+                }
                 gaps.Add($"special: '{sentence}'");
             }
         }

@@ -73,6 +73,7 @@
         "Implement"
       ],
       "action": "Standard",
+      "basicAttack": true,
       "range": {
         "kind": "Ranged",
         "distance": 20,
@@ -94,6 +95,7 @@
           "duration": "SaveEnds"
         }
       ],
+      "addsImplementEnhancement": true,
       "text": [
         "At-Will ✦ Arcane, Force, Implement · Standard Action · Ranged 20",
         "Target: One creature",
@@ -102,7 +104,6 @@
         "Level 21: 5 + Intelligence modifier force damage.",
         "Special: If the implement used with this power has an enhancement bonus, add that bonus to the damage. In addition, you can use this power as a ranged basic attack."
       ],
-      "unsupported": "special: 'If the implement used with this power has an enhancement bonus, add that bonus to the damage'; special: 'In addition, you can use this power as a ranged basic attack'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Magic Missile — Wizard Attack 1 (PHB p. 159)"

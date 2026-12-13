@@ -20,7 +20,7 @@
         "kind": "Creature",
         "count": 1
       },
-      "requirement": "None",
+      "requirement": "CrossbowLightBladeOrSling",
       "trigger": "None",
       "attack": {
         "ability": "Dexterity",
@@ -51,7 +51,7 @@
         "Hit: 1[W] + Dexterity modifier damage.",
         "Scaling: Increase damage to 2[W] + Dexterity modifier at 21st level."
       ],
-      "unsupported": "requirement: 'You must be wielding a crossbow, a light blade, or a sling.'; special: 'You can move 2 squares before the attack'; melee-or-ranged weapon powers",
+      "unsupported": "special: 'You can move 2 squares before the attack'; melee-or-ranged weapon powers",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Deft Strike — Rogue Attack 1 (PHB p. 118)"
@@ -77,7 +77,7 @@
         "kind": "Creature",
         "count": 1
       },
-      "requirement": "None",
+      "requirement": "LightBlade",
       "trigger": "None",
       "attack": {
         "ability": "Dexterity",
@@ -107,7 +107,6 @@
         "Hit: 1[W] + Dexterity modifier damage.",
         "Scaling: Increase damage to 2[W] + Dexterity modifier at 21st level."
       ],
-      "unsupported": "requirement: 'You must be wielding a light blade.'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Piercing Strike — Rogue Attack 1 (PHB p. 118)"
@@ -133,7 +132,7 @@
         "kind": "Creature",
         "count": 1
       },
-      "requirement": "None",
+      "requirement": "LightBlade",
       "trigger": "None",
       "attack": {
         "ability": "Dexterity",
@@ -163,7 +162,7 @@
         "Hit: 1[W] + Dexterity modifier damage. If the target attacks you before the start of your next turn, you make your riposte against the target as an immediate interrupt: a Strength vs. AC attack that deals 1[W] + Strength modifier damage.",
         "Scaling: Increase damage to 2[W] + Dexterity modifier and riposte to 2[W] + Strength modifier at 21st level."
       ],
-      "unsupported": "requirement: 'You must be wielding a light blade.'; hit: 'If the target attacks you before the start of your next turn, you make your riposte against the target as an immediate interrupt: a Strength vs. AC attack that deals 1[W] + Strength modifier damage'",
+      "unsupported": "hit: 'If the target attacks you before the start of your next turn, you make your riposte against the target as an immediate interrupt: a Strength vs. AC attack that deals 1[W] + Strength modifier damage'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Riposte Strike — Rogue Attack 1 (PHB p. 118)"
@@ -189,7 +188,7 @@
         "kind": "Creature",
         "count": 1
       },
-      "requirement": "None",
+      "requirement": "CrossbowLightBladeOrSling",
       "trigger": "None",
       "attack": {
         "ability": "Dexterity",
@@ -220,7 +219,7 @@
         "Hit: 1[W] + Dexterity modifier + Charisma modifier damage.",
         "Scaling: Increase damage to 2[W] + Dexterity modifier + Charisma modifier at 21st level."
       ],
-      "unsupported": "requirement: 'You must be wielding a crossbow, a light blade, or a sling.'; melee-or-ranged weapon powers",
+      "unsupported": "melee-or-ranged weapon powers",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Sly Flourish — Rogue Attack 1 (PHB p. 118)"
@@ -246,7 +245,7 @@
         "kind": "Creature",
         "count": 1
       },
-      "requirement": "None",
+      "requirement": "LightBlade",
       "trigger": "None",
       "attack": {
         "ability": "Dexterity",
@@ -278,7 +277,6 @@
         "Attack: Dexterity vs. AC",
         "Hit: 1[W] + Dexterity modifier damage, and the target is dazed until the end of your next turn."
       ],
-      "unsupported": "requirement: 'You must be wielding a light blade.'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Dazing Strike — Rogue Attack 1 (PHB p. 118)"
@@ -304,7 +302,7 @@
         "kind": "Creature",
         "count": 1
       },
-      "requirement": "None",
+      "requirement": "CrossbowLightBladeOrSling",
       "trigger": "None",
       "attack": {
         "ability": "Dexterity",
@@ -328,7 +326,7 @@
         "Hit: 2[W] + Dexterity modifier damage.",
         "Effect: Switch places with a willing adjacent ally."
       ],
-      "unsupported": "requirement: 'You must be wielding a crossbow, a light blade, or a sling.'; effect: 'Switch places with a willing adjacent ally'; melee-or-ranged weapon powers",
+      "unsupported": "effect: 'Switch places with a willing adjacent ally'; melee-or-ranged weapon powers",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "King's Castle — Rogue Attack 1 (PHB p. 118)"
@@ -354,7 +352,7 @@
         "kind": "Creature",
         "count": 1
       },
-      "requirement": "None",
+      "requirement": "LightBlade",
       "trigger": "None",
       "attack": {
         "ability": "Dexterity",
@@ -385,7 +383,7 @@
         "Hit: 1[W] + Dexterity modifier damage, and you slide the target 1 square.",
         "Artful Dodger: You slide the target a number of squares equal to your Charisma modifier."
       ],
-      "unsupported": "requirement: 'You must be wielding a light blade.'; artful dodger rider",
+      "unsupported": "artful dodger rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Positioning Strike — Rogue Attack 1 (PHB p. 118)"
@@ -411,7 +409,7 @@
         "kind": "Creature",
         "count": 1
       },
-      "requirement": "None",
+      "requirement": "LightBlade",
       "trigger": "None",
       "attack": {
         "ability": "Dexterity",
@@ -435,7 +433,7 @@
         "Hit: 2[W] + Dexterity modifier damage.",
         "Brutal Scoundrel: You gain a bonus to the damage roll equal to your Strength modifier."
       ],
-      "unsupported": "requirement: 'You must be wielding a light blade.'; brutal scoundrel rider",
+      "unsupported": "brutal scoundrel rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Torturous Strike — Rogue Attack 1 (PHB p. 118)"
@@ -462,7 +460,7 @@
         "kind": "EachEnemy",
         "count": 1
       },
-      "requirement": "None",
+      "requirement": "CrossbowLightThrownOrSling",
       "trigger": "None",
       "attack": {
         "ability": "Dexterity",
@@ -503,7 +501,7 @@
         "Hit: Dexterity modifier damage, and the target is blinded until the end of your next turn.",
         "Miss: Dexterity modifier damage, and the target is not blinded."
       ],
-      "unsupported": "requirement: 'You must be wielding a crossbow, a light thrown weapon, or a sling.'; miss: 'the target is not blinded'",
+      "unsupported": "miss: 'the target is not blinded'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Blinding Barrage — Rogue Attack 1 (PHB p. 119)"
@@ -529,7 +527,7 @@
         "kind": "Creature",
         "count": 1
       },
-      "requirement": "None",
+      "requirement": "CrossbowLightBladeOrSling",
       "trigger": "None",
       "attack": {
         "ability": "Dexterity",
@@ -561,7 +559,7 @@
         "Hit: 2[W] + Dexterity modifier damage, and the target is slowed and grants combat advantage to you (save ends both).",
         "Miss: Half damage, and the target grants combat advantage to you until the end of your next turn."
       ],
-      "unsupported": "requirement: 'You must be wielding a crossbow, a light blade, or a sling.'; hit: 'the target is slowed and grants combat advantage to you (save ends both)'; miss: 'the target grants combat advantage to you until the end of your next turn'; melee-or-ranged weapon powers",
+      "unsupported": "hit: 'the target is slowed and grants combat advantage to you (save ends both)'; miss: 'the target grants combat advantage to you until the end of your next turn'; melee-or-ranged weapon powers",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Easy Target — Rogue Attack 1 (PHB p. 119)"
@@ -587,7 +585,7 @@
         "kind": "Creature",
         "count": 1
       },
-      "requirement": "None",
+      "requirement": "CrossbowLightBladeOrSling",
       "trigger": "None",
       "attack": {
         "ability": "Dexterity",
@@ -618,7 +616,7 @@
         "Hit: 3[W] + Dexterity modifier damage, and you slide the target 1 square.",
         "Effect: Until the end of the encounter, each time you hit the target you slide it 1 square."
       ],
-      "unsupported": "requirement: 'You must be wielding a crossbow, a light blade, or a sling.'; effect: 'Until the end of the encounter, each time you hit the target you slide it 1 square'; melee-or-ranged weapon powers",
+      "unsupported": "effect: 'Until the end of the encounter, each time you hit the target you slide it 1 square'; melee-or-ranged weapon powers",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Trick Strike — Rogue Attack 1 (PHB p. 119)"
