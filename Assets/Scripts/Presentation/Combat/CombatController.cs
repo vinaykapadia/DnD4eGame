@@ -65,6 +65,10 @@ namespace DnD4e.Presentation.Combat
         private List<GridRect> _areas = new List<GridRect>();
         private readonly Dictionary<Combatant, List<GridPos>> _chargePaths = new Dictionary<Combatant, List<GridPos>>();
         private bool _barDirty;
+        private VisualElement _uiRoot;
+        private CharacterBuild _hero;
+        private readonly HeroSelectScreen _select = new HeroSelectScreen();
+        private readonly CreationScreen _creation = new CreationScreen();
 
         private BattleGrid Grid => _scenario?.Grid;
 
@@ -99,7 +103,8 @@ namespace DnD4e.Presentation.Combat
             if (version == _uiVersion) return;
             bool first = _uiVersion == 0;
             _uiVersion = version;
-            _hud = new CombatHud { Restart = () => Setup(EncounterId), Quit = QuitGame };
+            _uiRoot = root;
+            _hud = new CombatHud { Restart = () => Setup(EncounterId), Quit = QuitGame, ChangeHero = ShowHeroSelect };
             _hud.Build(root);
             _hud.GridToggle.RegisterValueChangedCallback(e => { if (_board != null) _board.GridVisible = e.newValue; });
             _hud.ManualMonstersToggle.RegisterValueChangedCallback(e => { if (_monsterDecisions != null) _monsterDecisions.Manual = e.newValue; });
@@ -112,7 +117,23 @@ namespace DnD4e.Presentation.Combat
                 _hud.ShowBanner("Content errors:\n" + string.Join("\n", _library.Errors.Take(6)));
                 return;
             }
-            Setup(EncounterId);
+            _select.Fight = (hero, encounter) => { _select.Hide(); _hero = hero; Setup(encounter); };
+            _select.Create = () =>
+            {
+                // A new hero starts from the first example build, unnamed (Brief 07 D7: suggested kits).
+                var b = HeroStore.Copy(_library.Heroes.First());
+                b.Id = null;
+                b.Name = "";
+                OpenCreation(b);
+            };
+            _select.Edit = OpenCreation;
+            _select.Quit = QuitGame;
+            _creation.Saved = hero => { _creation.Hide(); ShowHeroSelect(hero.Id); };
+            _creation.Cancelled = () => { _creation.Hide(); ShowHeroSelect(); };
+            // -encounter or -autoplay go straight into the fight with the encounter's own hero; otherwise the hero list comes first.
+            bool direct = _autoplay || Environment.GetCommandLineArgs().Contains("-encounter");
+            if (direct) Setup(EncounterId);
+            else ShowHeroSelect();
             if (_clicks != null) StartCoroutine(Clicks(_clicks));
             if (_screenshot != null) StartCoroutine(Screenshot(_screenshot, _screenshotAfter));
         }
@@ -178,12 +199,27 @@ namespace DnD4e.Presentation.Combat
             Application.Quit();
         }
 
+        private void ShowHeroSelect() => ShowHeroSelect(_hero?.Id);
+
+        private void ShowHeroSelect(string selectedId)
+        {
+            Teardown();
+            _hud.SetActionBar("", Array.Empty<HudButton>());
+            _select.Show(_uiRoot, _library, EncounterId, selectedId);
+        }
+
+        private void OpenCreation(CharacterBuild start)
+        {
+            _select.Hide();
+            _creation.Show(_uiRoot, _library, start);
+        }
+
         /// <summary>Builds (or rebuilds) the board, the creatures and the session for an encounter.</summary>
         public void Setup(string encounterId)
         {
             Teardown();
             EncounterId = encounterId;
-            _scenario = Scenario.Build(_library, encounterId);
+            _scenario = Scenario.Build(_library, encounterId, _hero);
 
             _board = new GameObject("Board").AddComponent<BoardView>();
             _board.Build(_scenario.Map, Style);
@@ -267,7 +303,7 @@ namespace DnD4e.Presentation.Combat
             if (_hud == null) return;
             _hud.Tick();
             var kb = Keyboard.current;
-            if (kb != null && kb.escapeKey.wasPressedThisFrame)
+            if (kb != null && kb.escapeKey.wasPressedThisFrame && _bridge != null)
             {
                 // Esc backs out of choosing a target first; otherwise it opens or closes the menu.
                 var waiting = _bridge?.Pending;

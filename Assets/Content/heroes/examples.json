@@ -11,7 +11,7 @@
       "classOptions": { "weapon-talent": "one-handed" },
       "skills": ["athletics", "endurance", "heal", "intimidate"],
       "feats": [ { "id": "toughness" }, { "id": "human-perseverance" } ],
-      "powers": ["fighter-cleave", "fighter-sure-strike", "fighter-tide-of-iron", "fighter-steel-serpent-strike", "fighter-brute-strike"],
+      "powers": ["fighter-cleave", "fighter-sure-strike", "fighter-tide-of-iron", "fighter-spinning-sweep", "fighter-brute-strike"],
       "armor": "chainmail",
       "shield": "heavy-shield",
       "mainWeapon": "longsword",

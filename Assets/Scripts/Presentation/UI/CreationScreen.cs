@@ -1,0 +1,843 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using DnD4e.Core.Combat;
+using DnD4e.Core.Content;
+using DnD4e.Data;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace DnD4e.Presentation.UI
+{
+    /// <summary>Shared look for the full-screen menus.</summary>
+    internal static class Ui
+    {
+        public static readonly Color Panel = new Color(0.08f, 0.09f, 0.12f, 0.96f);
+        public static readonly Color Text = new Color(0.92f, 0.92f, 0.9f);
+        public static readonly Color Muted = new Color(0.62f, 0.64f, 0.68f);
+        public static readonly Color Accent = new Color(1f, 0.82f, 0.3f);
+        public static readonly Color Bad = new Color(1f, 0.5f, 0.45f);
+        public static readonly Color Good = new Color(0.55f, 0.9f, 0.55f);
+
+        public static VisualElement FullScreen()
+        {
+            var e = new VisualElement();
+            e.style.position = Position.Absolute;
+            e.style.left = e.style.right = e.style.top = e.style.bottom = 0;
+            e.style.backgroundColor = new Color(0.05f, 0.06f, 0.08f, 0.97f);
+            e.style.flexDirection = FlexDirection.Row;
+            e.style.paddingLeft = e.style.paddingRight = e.style.paddingTop = e.style.paddingBottom = 16;
+            return e;
+        }
+
+        public static VisualElement Column(float width, bool scroll = false)
+        {
+            VisualElement c = scroll ? new ScrollView(ScrollViewMode.Vertical) : new VisualElement();
+            if (width > 0) c.style.width = width;
+            else c.style.flexGrow = 1;
+            c.style.backgroundColor = Panel;
+            c.style.marginRight = 12;
+            c.style.paddingLeft = c.style.paddingRight = 12;
+            c.style.paddingTop = c.style.paddingBottom = 10;
+            c.style.borderTopLeftRadius = c.style.borderTopRightRadius = 6;
+            c.style.borderBottomLeftRadius = c.style.borderBottomRightRadius = 6;
+            return c;
+        }
+
+        public static Label Heading(string text, int size = 16)
+        {
+            var l = new Label(text);
+            l.style.color = Accent;
+            l.style.unityFontStyleAndWeight = FontStyle.Bold;
+            l.style.fontSize = size;
+            l.style.marginTop = 6;
+            l.style.marginBottom = 4;
+            l.style.whiteSpace = WhiteSpace.Normal;
+            return l;
+        }
+
+        public static Label Line(string text, Color? color = null, int size = 13)
+        {
+            var l = new Label(text);
+            l.style.color = color ?? Text;
+            l.style.fontSize = size;
+            l.style.whiteSpace = WhiteSpace.Normal;
+            return l;
+        }
+
+        public static VisualElement Wrap()
+        {
+            var r = new VisualElement();
+            r.style.flexDirection = FlexDirection.Row;
+            r.style.flexWrap = UnityEngine.UIElements.Wrap.Wrap;
+            r.style.marginBottom = 4;
+            return r;
+        }
+
+        public static Button Choice(string text, bool selected, bool enabled, Action click, string tooltip = null)
+        {
+            var b = new Button(() => click()) { text = text, tooltip = tooltip };
+            b.style.minWidth = 70;
+            b.style.minHeight = 28;
+            b.style.whiteSpace = WhiteSpace.Normal;
+            b.style.marginRight = 4;
+            b.style.marginBottom = 4;
+            b.SetEnabled(enabled);
+            if (selected)
+            {
+                b.style.borderTopColor = b.style.borderBottomColor = b.style.borderLeftColor = b.style.borderRightColor = Accent;
+                b.style.borderTopWidth = b.style.borderBottomWidth = b.style.borderLeftWidth = b.style.borderRightWidth = 2;
+                b.style.unityFontStyleAndWeight = FontStyle.Bold;
+            }
+            return b;
+        }
+    }
+
+    /// <summary>
+    /// Building a 1st-level hero, step by step (Brief 07 §3.3): race, class, ability scores by point buy, skills, feats,
+    /// powers, gear and details, with the character sheet and every rules problem shown live. All rules come from
+    /// <see cref="CharacterSheet"/> and <see cref="CharacterRules"/>; this screen only offers choices and shows results.
+    /// </summary>
+    public sealed class CreationScreen
+    {
+        private static readonly string[] Steps = { "Race", "Class", "Ability scores", "Skills", "Feats", "Powers", "Gear", "Name and faith" };
+
+        public Action<CharacterBuild> Saved;
+        public Action Cancelled;
+
+        private ContentLibrary _lib;
+        private CharacterBuild _b;
+        private int _step;
+        private VisualElement _root;
+        private VisualElement _nav;
+        private ScrollView _content;
+        private ScrollView _sheet;
+
+        public bool Visible => _root != null && _root.parent != null;
+
+        public void Show(VisualElement parent, ContentLibrary lib, CharacterBuild start)
+        {
+            _lib = lib;
+            _b = HeroStore.Copy(start);
+            _step = 0;
+            _root = Ui.FullScreen();
+            _nav = Ui.Column(190);
+            _content = (ScrollView)Ui.Column(0, scroll: true);
+            _sheet = (ScrollView)Ui.Column(330, scroll: true);
+            _sheet.style.marginRight = 0;
+            _root.Add(_nav);
+            _root.Add(_content);
+            _root.Add(_sheet);
+            parent.Add(_root);
+            Refresh();
+        }
+
+        public void Hide() => _root?.RemoveFromHierarchy();
+
+        private RaceDefinition Race => _lib.TryRace(_b.Race);
+        private ClassDefinition Class => _lib.TryClass(_b.Class);
+
+        private void Refresh()
+        {
+            var problems = CharacterRules.Validate(_b, _lib);
+            var sheet = CharacterSheet.Compute(_b, _lib);
+            BuildNav(problems);
+            _content.Clear();
+            switch (_step)
+            {
+                case 0: RaceStep(); break;
+                case 1: ClassStep(); break;
+                case 2: AbilityStep(sheet); break;
+                case 3: SkillStep(sheet); break;
+                case 4: FeatStep(sheet); break;
+                case 5: PowerStep(sheet); break;
+                case 6: GearStep(sheet); break;
+                default: DetailStep(); break;
+            }
+            BuildSheet(sheet, problems);
+        }
+
+        private void Set(Action change)
+        {
+            change();
+            Refresh();
+        }
+
+        private void BuildNav(List<string> problems)
+        {
+            _nav.Clear();
+            _nav.Add(Ui.Heading("New hero", 18));
+            for (int i = 0; i < Steps.Length; i++)
+            {
+                int k = i;
+                var b = Ui.Choice($"{i + 1}. {Steps[i]}", i == _step, true, () => { _step = k; Refresh(); });
+                b.style.unityTextAlign = TextAnchor.MiddleLeft;
+                b.style.height = 32;
+                _nav.Add(b);
+            }
+            var spacer = new VisualElement();
+            spacer.style.flexGrow = 1;
+            _nav.Add(spacer);
+            var save = Ui.Choice("Save hero", false, problems.Count == 0, () =>
+            {
+                HeroStore.Save(_b);
+                Saved?.Invoke(_b);
+            }, problems.Count == 0 ? "Save and go back to the hero list." : "Fix the problems listed on the right first.");
+            save.style.height = 36;
+            save.style.marginTop = 12;
+            _nav.Add(save);
+            var cancel = Ui.Choice("Cancel", false, true, () => Cancelled?.Invoke());
+            cancel.style.height = 30;
+            _nav.Add(cancel);
+        }
+
+        // ---- Steps ----
+
+        private void RaceStep()
+        {
+            _content.Add(Ui.Heading("Race"));
+            var row = Ui.Wrap();
+            foreach (var r in _lib.Races.OrderBy(r => r.Name))
+            {
+                var race = r;
+                row.Add(Ui.Choice(r.Name, r.Id == _b.Race, true, () => Set(() => ChangeRace(race))));
+            }
+            _content.Add(row);
+            var cur = Race;
+            if (cur == null) return;
+            string abilities = (cur.FixedAbility != null ? $"+2 {cur.FixedAbility}, " : "") +
+                               $"+2 {string.Join(" or ", cur.AbilityOptions.Where(a => a != cur.FixedAbility))}";
+            _content.Add(Ui.Line($"{cur.Size}, speed {cur.Speed}, {cur.Vision} vision. {abilities}."));
+            if (cur.SkillBonuses.Count > 0)
+                _content.Add(Ui.Line("Skill bonuses: " + string.Join(", ", cur.SkillBonuses.Select(kv => $"{Skill(kv.Key)} +{kv.Value}")), Ui.Muted));
+            if (cur.Traits.Count > 0)
+                _content.Add(Ui.Line("Traits: " + string.Join(", ", cur.Traits), Ui.Muted));
+
+            _content.Add(Ui.Heading($"Where does the {cur.Name}'s other +2 go?", 14));
+            var ab = Ui.Wrap();
+            foreach (var a in cur.AbilityOptions.Where(a => a != cur.FixedAbility))
+            {
+                var ability = a;
+                ab.Add(Ui.Choice(a.ToString(), _b.RacialAbility == a, true, () => Set(() => _b.RacialAbility = ability)));
+            }
+            _content.Add(ab);
+
+            if (cur.Options.Count > 0)
+            {
+                _content.Add(Ui.Heading($"{cur.Name} trait", 14));
+                var opts = Ui.Wrap();
+                foreach (var o in cur.Options)
+                {
+                    var opt = o;
+                    opts.Add(Ui.Choice(o.Name, _b.RaceOption == o.Id, true, () => Set(() => ChangeRaceOption(opt))));
+                }
+                _content.Add(opts);
+                var chosen = cur.Options.FirstOrDefault(o => o.Id == _b.RaceOption);
+                if (chosen?.Grant == RaceOptionGrant.BonusClassAtWill)
+                    _content.Add(Ui.Line("Pick the extra at-will power in the Powers step.", Ui.Muted));
+                if (chosen?.Grant == RaceOptionGrant.OtherClassAtWillAsEncounter)
+                {
+                    _content.Add(Ui.Line("Dilettante: an at-will attack power from another class, used once per encounter.", Ui.Muted));
+                    var ps = Ui.Wrap();
+                    foreach (var p in _lib.Powers.Where(p => p.Kind == PowerKind.Attack && p.Level == 1 && p.Usage == PowerUsage.AtWill
+                                                              && p.Owner != _b.Class && _lib.TryClass(p.Owner) != null)
+                                 .OrderBy(p => p.Owner).ThenBy(p => p.Name))
+                    {
+                        var power = p;
+                        ps.Add(Ui.Choice($"{p.Name} ({_lib.TryClass(p.Owner).Name}){(p.Unsupported != null ? " *" : "")}",
+                            _b.DilettantePower == p.Id, true, () => Set(() => SetDilettante(power.Id)), Tooltip(p)));
+                    }
+                    _content.Add(ps);
+                    _content.Add(Ui.Line("* not playable in combat yet", Ui.Muted, 11));
+                }
+            }
+        }
+
+        private void ChangeRace(RaceDefinition race)
+        {
+            _b.Race = race.Id;
+            var options = race.AbilityOptions.Where(a => a != race.FixedAbility).ToList();
+            if (_b.RacialAbility == null || !options.Contains(_b.RacialAbility.Value)) _b.RacialAbility = options.FirstOrDefault();
+            if (race.Options.All(o => o.Id != _b.RaceOption)) _b.RaceOption = race.Options.FirstOrDefault()?.Id;
+            if (race.Options.FirstOrDefault(o => o.Id == _b.RaceOption)?.Grant != RaceOptionGrant.OtherClassAtWillAsEncounter)
+                SetDilettante(null);
+            _b.PowerChoices = _b.PowerChoices.Where(kv => !(_lib.TryPower(kv.Key)?.Kind == PowerKind.Racial)).ToDictionary(kv => kv.Key, kv => kv.Value);
+            DefaultPowerChoices();
+        }
+
+        private void ChangeRaceOption(RaceOption opt)
+        {
+            _b.RaceOption = opt.Id;
+            if (opt.Grant != RaceOptionGrant.OtherClassAtWillAsEncounter) SetDilettante(null);
+        }
+
+        private void SetDilettante(string id)
+        {
+            if (_b.DilettantePower != null) _b.Powers.Remove(_b.DilettantePower);
+            _b.DilettantePower = id;
+            if (id != null && !_b.Powers.Contains(id)) _b.Powers.Add(id);
+        }
+
+        private void ClassStep()
+        {
+            _content.Add(Ui.Heading("Class"));
+            var row = Ui.Wrap();
+            foreach (var c in _lib.Classes.OrderBy(c => c.Name))
+            {
+                var cls = c;
+                row.Add(Ui.Choice($"{c.Name}\n<size=10>{c.Role}</size>", c.Id == _b.Class, true, () => Set(() => ChangeClass(cls))));
+            }
+            _content.Add(row);
+            var cur = Class;
+            if (cur == null) return;
+            _content.Add(Ui.Line($"{cur.Role}, {cur.PowerSource}. Key abilities: {string.Join(", ", cur.KeyAbilities)}. " +
+                                 $"Hit points {cur.HitPointsAtFirstLevel} + Constitution score; {cur.HealingSurgesPerDay} + Con modifier healing surges."));
+            _content.Add(Ui.Line("Choosing a class starts from its suggested build (scores, skills, feats, powers and kit), which you can change in the later steps.", Ui.Muted));
+            foreach (var choice in cur.FeatureChoices)
+            {
+                _content.Add(Ui.Heading(choice.Name, 14));
+                var opts = Ui.Wrap();
+                foreach (var o in choice.Options)
+                {
+                    var ch = choice;
+                    var opt = o;
+                    _b.ClassOptions.TryGetValue(choice.Id, out var current);
+                    opts.Add(Ui.Choice(o.Name, current == o.Id, true, () => Set(() => _b.ClassOptions[ch.Id] = opt.Id)));
+                }
+                _content.Add(opts);
+            }
+        }
+
+        /// <summary>A new class starts from that class's example build (the suggested kit, Brief 07 D7), keeping the race and name.</summary>
+        private void ChangeClass(ClassDefinition cls)
+        {
+            if (cls.Id == _b.Class) return;
+            var example = _lib.Heroes.FirstOrDefault(h => h.Class == cls.Id);
+            var keep = (_b.Name, _b.Race, _b.RacialAbility, _b.RaceOption);
+            if (example != null)
+            {
+                var copy = HeroStore.Copy(example);
+                copy.Id = _b.Id;
+                (copy.Name, copy.Race, copy.RacialAbility, copy.RaceOption) = keep;
+                copy.DilettantePower = null;
+                copy.Powers.RemoveAll(p => _lib.TryPower(p)?.Owner != cls.Id);
+                copy.PowerChoices = copy.PowerChoices.Where(kv => _lib.TryPower(kv.Key)?.Owner == cls.Id).ToDictionary(kv => kv.Key, kv => kv.Value);
+                _b = copy;
+            }
+            else
+            {
+                _b.Class = cls.Id;
+                _b.ClassOptions.Clear();
+                _b.Powers.Clear();
+            }
+            DefaultPowerChoices();
+        }
+
+        private void AbilityStep(CharacterSheet sheet)
+        {
+            int? spent = PointBuy.Spent(_b.AbilityScores);
+            _content.Add(Ui.Heading("Ability scores (point buy)"));
+            _content.Add(Ui.Line($"Points spent: {(spent?.ToString() ?? "—")} of {PointBuy.Budget}. Scores start at 10, 10, 10, 10, 10 and 8; " +
+                                 "one score may stay below 10; nothing above 18 before racial bonuses.",
+                spent == PointBuy.Budget ? Ui.Good : Ui.Text));
+            foreach (Ability a in Enum.GetValues(typeof(Ability)))
+            {
+                var ability = a;
+                int score = _b.AbilityScores.TryGetValue(a, out var v) ? v : 10;
+                var row = new VisualElement();
+                row.style.flexDirection = FlexDirection.Row;
+                row.style.alignItems = Align.Center;
+                row.style.marginBottom = 4;
+                var name = Ui.Line(a.ToString());
+                name.style.width = 120;
+                row.Add(name);
+                row.Add(Ui.Choice("−", false, Legal(ability, score - 1), () => Set(() => _b.AbilityScores[ability] = score - 1)));
+                var s = Ui.Line(score.ToString(), Ui.Accent, 15);
+                s.style.width = 34;
+                s.style.unityTextAlign = TextAnchor.MiddleCenter;
+                row.Add(s);
+                row.Add(Ui.Choice("+", false, Legal(ability, score + 1), () => Set(() => _b.AbilityScores[ability] = score + 1)));
+                int total = sheet.Scores[a];
+                int mod = sheet.Modifier(a);
+                var t = Ui.Line(total != score ? $"→ {total} with racial +{total - score}   (modifier {mod:+0;-0})" : $"(modifier {mod:+0;-0})", Ui.Muted);
+                t.style.marginLeft = 10;
+                row.Add(t);
+                _content.Add(row);
+            }
+            _content.Add(Ui.Choice("Reset to 10s and an 8", false, true, () => Set(() => _b.AbilityScores = PointBuy.Start())));
+        }
+
+        private bool Legal(Ability a, int value)
+        {
+            if (value < 8 || value > PointBuy.Maximum) return false;
+            var trial = new Dictionary<Ability, int>(_b.AbilityScores) { [a] = value };
+            foreach (Ability x in Enum.GetValues(typeof(Ability))) if (!trial.ContainsKey(x)) trial[x] = 10;
+            var spent = PointBuy.Spent(trial);
+            return spent != null && spent <= PointBuy.Budget;
+        }
+
+        private void SkillStep(CharacterSheet sheet)
+        {
+            var cls = Class;
+            var race = Race;
+            if (cls == null || race == null)
+            {
+                _content.Add(Ui.Line("Choose a race and a class first."));
+                return;
+            }
+            int want = cls.SkillChoiceGroups.Count + cls.ExtraSkills + race.BonusClassSkills + race.BonusAnySkills;
+            var chosen = _b.Skills.Where(k => !cls.FixedSkills.Contains(k)).ToList();
+            _content.Add(Ui.Heading($"Trained skills: choose {want} ({chosen.Count} chosen)"));
+            if (cls.FixedSkills.Count > 0)
+                _content.Add(Ui.Line($"Always trained: {string.Join(", ", cls.FixedSkills.Select(Skill))}.", Ui.Muted));
+            foreach (var g in cls.SkillChoiceGroups)
+                _content.Add(Ui.Line($"Train {string.Join(" or ", g.Select(Skill))}.", Ui.Muted));
+            if (race.BonusAnySkills > 0)
+                _content.Add(Ui.Line($"{race.Name}: {race.BonusAnySkills} of them can be any skill.", Ui.Muted));
+            if (race.BonusClassSkills > 0)
+                _content.Add(Ui.Line($"{race.Name}: one extra skill from the class list.", Ui.Muted));
+            SkillButtons("Class skills", cls.ClassSkills.Where(k => !cls.FixedSkills.Contains(k)), sheet);
+            if (race.BonusAnySkills > 0)
+                SkillButtons("Other skills", _lib.Skills.Select(s => s.Id).Where(k => !cls.ClassSkills.Contains(k)), sheet);
+        }
+
+        private void SkillButtons(string title, IEnumerable<string> ids, CharacterSheet sheet)
+        {
+            _content.Add(Ui.Heading(title, 14));
+            var row = Ui.Wrap();
+            foreach (var id in ids)
+            {
+                var k = id;
+                var line = sheet.Skills.FirstOrDefault(s => s.Skill.Id == id);
+                bool on = _b.Skills.Contains(id);
+                row.Add(Ui.Choice($"{Skill(id)} {(line != null ? line.Value.Total.ToString("+0;-0") : "")}", on, true,
+                    () => Set(() => { if (on) _b.Skills.Remove(k); else _b.Skills.Add(k); })));
+            }
+            _content.Add(row);
+        }
+
+        private void FeatStep(CharacterSheet sheet)
+        {
+            var race = Race;
+            if (race == null || Class == null)
+            {
+                _content.Add(Ui.Line("Choose a race and a class first."));
+                return;
+            }
+            int want = 1 + race.BonusFeats;
+            _content.Add(Ui.Heading($"Feats: choose {want} ({_b.Feats.Count} chosen)"));
+            _content.Add(Ui.Line("Only feats whose effects the game applies are offered (Brief 07 D5).", Ui.Muted));
+            foreach (var pick in _b.Feats.ToList())
+            {
+                var feat = _lib.TryFeat(pick.Id);
+                if (feat == null || feat.Choice == FeatChoiceKind.None) continue;
+                _content.Add(Ui.Heading($"{feat.Name}: choose {Describe(feat.Choice)}", 13));
+                var row = Ui.Wrap();
+                foreach (var (id, label) in ChoiceOptions(feat.Choice, sheet))
+                {
+                    var p = pick;
+                    var choice = id;
+                    row.Add(Ui.Choice(label, pick.Choice == id, true, () => Set(() => p.Choice = choice)));
+                }
+                _content.Add(row);
+            }
+            var list = Ui.Wrap();
+            foreach (var f in _lib.Feats.Where(FeatRules.Supported).OrderBy(f => f.Name))
+            {
+                var feat = f;
+                bool on = _b.Feats.Any(p => p.Id == f.Id);
+                string unmet = on ? null : FeatRules.Unmet(f, new FeatPick { Id = f.Id }, sheet, _lib);
+                // A choice feat is checked against its choice once picked; before that, "chosen" prerequisites aren't known.
+                if (unmet != null && f.Choice != FeatChoiceKind.None && unmet.Contains("choose")) unmet = null;
+                list.Add(Ui.Choice(f.Name, on, on || unmet == null, () => Set(() =>
+                {
+                    if (on) _b.Feats.RemoveAll(p => p.Id == feat.Id);
+                    else _b.Feats.Add(new FeatPick { Id = feat.Id });
+                }), (unmet != null ? $"Needs: {unmet}. " : "") + f.Benefit));
+            }
+            _content.Add(list);
+        }
+
+        private static string Describe(FeatChoiceKind k) =>
+            k == FeatChoiceKind.Weapon ? "a weapon" : k == FeatChoiceKind.WeaponGroup ? "a weapon group"
+            : k == FeatChoiceKind.TrainedSkill ? "a trained skill" : "a skill";
+
+        private IEnumerable<(string id, string label)> ChoiceOptions(FeatChoiceKind kind, CharacterSheet sheet)
+        {
+            switch (kind)
+            {
+                case FeatChoiceKind.Skill:
+                    return _lib.Skills.Select(s => (s.Id, s.Name));
+                case FeatChoiceKind.TrainedSkill:
+                    return _lib.Skills.Where(s => sheet.TrainedSkills.Contains(s.Id)).Select(s => (s.Id, s.Name));
+                case FeatChoiceKind.Weapon:
+                    return _lib.Weapons.Where(w => w.PriceGp != null).Select(w => (w.Id, w.Name));
+                case FeatChoiceKind.WeaponGroup:
+                    return _lib.Weapons.SelectMany(w => w.Groups).Distinct().OrderBy(g => g).Select(g => (g, g));
+                default:
+                    return Enumerable.Empty<(string, string)>();
+            }
+        }
+
+        private void PowerStep(CharacterSheet sheet)
+        {
+            var cls = Class;
+            var race = Race;
+            if (cls == null || race == null)
+            {
+                _content.Add(Ui.Line("Choose a race and a class first."));
+                return;
+            }
+            var raceOpt = race.Options.FirstOrDefault(o => o.Id == _b.RaceOption);
+            int atWills = cls.AtWillPicks + (raceOpt?.Grant == RaceOptionGrant.BonusClassAtWill ? 1 : 0);
+            int dailies = cls.DailyPicks + (cls.Features.Contains(ClassFeature.Spellbook) && sheet.HasFeat("expanded-spellbook") ? 1 : 0);
+            var granted = sheet.Powers.Except(_b.Powers).Select(_lib.TryPower).Where(p => p != null).ToList();
+            if (granted.Count > 0)
+            {
+                _content.Add(Ui.Heading("Powers you have from your class and race", 14));
+                _content.Add(Ui.Line(string.Join(", ", granted.Select(p => p.Name + (p.Unsupported != null ? " *" : ""))), Ui.Muted));
+            }
+            PowerGroup($"At-will attack powers: choose {atWills}", PowerUsage.AtWill, atWills);
+            PowerGroup($"Encounter attack power: choose {cls.EncounterPicks}", PowerUsage.Encounter, cls.EncounterPicks);
+            PowerGroup($"Daily attack power{(dailies > 1 ? "s" : "")}: choose {dailies}{(dailies > 1 ? " for your spellbook" : "")}", PowerUsage.Daily, dailies);
+            if (cls.Features.Contains(ClassFeature.Spellbook))
+            {
+                _content.Add(Ui.Heading("Prepared daily spell (you can change it before each fight)", 13));
+                var row = Ui.Wrap();
+                foreach (var id in _b.Powers.Where(id => _lib.TryPower(id)?.Usage == PowerUsage.Daily && _lib.TryPower(id)?.Owner == cls.Id))
+                {
+                    var k = id;
+                    row.Add(Ui.Choice(_lib.TryPower(id).Name, _b.PreparedDaily == id, true, () => Set(() => _b.PreparedDaily = k)));
+                }
+                _content.Add(row);
+            }
+            foreach (var p in sheet.Powers.Select(_lib.TryPower).Where(p => p != null && p.ChooseAtCreation))
+                PowerChoiceRow(p);
+            _content.Add(Ui.Line("* not playable in combat yet: the game skips it until the rules it needs are built. Hover a power to read it.", Ui.Muted, 11));
+        }
+
+        private void PowerGroup(string title, PowerUsage usage, int want)
+        {
+            var cls = Class;
+            int n = _b.Powers.Count(id => id != _b.DilettantePower && _lib.TryPower(id) is PowerDefinition p && p.Owner == cls.Id && p.Usage == usage);
+            _content.Add(Ui.Heading($"{title} ({n} chosen)", 14));
+            var row = Ui.Wrap();
+            foreach (var p in _lib.Powers.Where(p => p.Owner == cls.Id && p.Kind == PowerKind.Attack && p.Level == 1 && p.Usage == usage).OrderBy(p => p.Name))
+            {
+                var power = p;
+                bool on = _b.Powers.Contains(p.Id);
+                row.Add(Ui.Choice(p.Name + (p.Unsupported != null ? " *" : ""), on, true, () => Set(() =>
+                {
+                    if (on)
+                    {
+                        _b.Powers.Remove(power.Id);
+                        if (_b.PreparedDaily == power.Id) _b.PreparedDaily = null;
+                    }
+                    else
+                    {
+                        _b.Powers.Add(power.Id);
+                        if (usage == PowerUsage.Daily && Class.Features.Contains(ClassFeature.Spellbook) && _b.PreparedDaily == null)
+                            _b.PreparedDaily = power.Id;
+                    }
+                    DefaultPowerChoices();
+                }), Tooltip(p)));
+            }
+            _content.Add(row);
+        }
+
+        private void PowerChoiceRow(PowerDefinition p)
+        {
+            _b.PowerChoices.TryGetValue(p.Id, out var c);
+            if (p.Attack != null && p.Attack.AbilityOptions.Count > 0)
+            {
+                _content.Add(Ui.Heading($"{p.Name}: ability for its attacks", 13));
+                var row = Ui.Wrap();
+                foreach (var a in p.Attack.AbilityOptions)
+                {
+                    var ability = a;
+                    row.Add(Ui.Choice(a.ToString(), c?.Ability == a, true, () => Set(() => Choice(p.Id).Ability = ability)));
+                }
+                _content.Add(row);
+            }
+            if (p.DamageTypeOptions.Count > 0)
+            {
+                _content.Add(Ui.Heading($"{p.Name}: damage type", 13));
+                var row = Ui.Wrap();
+                foreach (var t in p.DamageTypeOptions)
+                {
+                    var type = t;
+                    row.Add(Ui.Choice(t.ToString(), c?.DamageType == t, true, () => Set(() => Choice(p.Id).DamageType = type)));
+                }
+                _content.Add(row);
+            }
+        }
+
+        private PowerChoice Choice(string id)
+        {
+            if (!_b.PowerChoices.TryGetValue(id, out var c)) _b.PowerChoices[id] = c = new PowerChoice();
+            return c;
+        }
+
+        /// <summary>Fills in creation choices the player hasn't made yet with the first option, so a new build starts legal.</summary>
+        private void DefaultPowerChoices()
+        {
+            var sheet = CharacterSheet.Compute(_b, _lib);
+            foreach (var p in sheet.Powers.Select(_lib.TryPower).Where(p => p != null && p.ChooseAtCreation))
+            {
+                var c = Choice(p.Id);
+                if (p.Attack != null && p.Attack.AbilityOptions.Count > 0 && (c.Ability == null || !p.Attack.AbilityOptions.Contains(c.Ability.Value)))
+                    c.Ability = p.Attack.AbilityOptions.OrderByDescending(sheet.Modifier).First();
+                if (p.DamageTypeOptions.Count > 0 && (c.DamageType == null || !p.DamageTypeOptions.Contains(c.DamageType.Value)))
+                    c.DamageType = p.DamageTypeOptions[0];
+            }
+        }
+
+        private static string Tooltip(PowerDefinition p) =>
+            string.Join("\n", p.Text) + (p.Unsupported != null ? $"\n\nNot playable yet: {p.Unsupported}" : "");
+
+        private void GearStep(CharacterSheet sheet)
+        {
+            if (Class == null)
+            {
+                _content.Add(Ui.Line("Choose a class first."));
+                return;
+            }
+            _content.Add(Ui.Heading($"Gear: {sheet.GoldSpent:0.##} of {CharacterRules.StartingGold:0} gp spent"));
+            _content.Add(Ui.Line("Combat gear only for now. Only gear you're proficient with is listed.", Ui.Muted));
+            GearRow("Armor", _lib.Armor.Where(a => a.PriceGp != null && sheet.ArmorProficiencies.Contains(a.Kind)).Select(a => (a.Id, $"{a.Name} ({a.PriceGp} gp)")),
+                _b.Armor, v => _b.Armor = v, allowNone: true);
+            GearRow("Shield", _lib.Shields.Where(s => sheet.ShieldProficiencies.Contains(s.Heavy ? "heavy" : "light")).Select(s => (s.Id, $"{s.Name} ({s.PriceGp} gp)")),
+                _b.Shield, v => _b.Shield = v, allowNone: true);
+            var weapons = _lib.Weapons.Where(w => w.PriceGp != null && sheet.IsProficientWith(w)).ToList();
+            GearRow("Main weapon", weapons.Where(w => !w.Ranged).Select(w => (w.Id, $"{w.Name} ({w.Damage})")), _b.MainWeapon, v => _b.MainWeapon = v, allowNone: true);
+            if (sheet.MainWeapon != null && sheet.MainWeapon.HasProperty("Versatile"))
+            {
+                var row = Ui.Wrap();
+                row.Add(Ui.Choice("One hand", !_b.WieldTwoHanded, true, () => Set(() => _b.WieldTwoHanded = false)));
+                row.Add(Ui.Choice("Two hands (+1 damage)", _b.WieldTwoHanded, true, () => Set(() => _b.WieldTwoHanded = true)));
+                _content.Add(row);
+            }
+            GearRow("Off-hand weapon", weapons.Where(w => !w.Ranged && (w.HasProperty("Off-hand") || sheet.Features.Contains(ClassFeature.TwoBladeFightingStyle)) && !w.TwoHanded)
+                .Select(w => (w.Id, $"{w.Name} ({w.Damage})")), _b.OffHandWeapon, v => _b.OffHandWeapon = v, allowNone: true);
+            GearRow("Ranged weapon", weapons.Where(w => w.Ranged || w.NormalRange != null).Select(w => (w.Id, $"{w.Name} ({w.Damage})")),
+                _b.RangedWeapon, v => _b.RangedWeapon = v, allowNone: true);
+            if (Class.Implements.Count > 0)
+                GearRow("Implement", _lib.Implements.Where(i => Class.Implements.Contains(i.Id)).Select(i => (i.Id, $"{i.Name} ({i.PriceGp} gp)")),
+                    _b.Implement, v => _b.Implement = v, allowNone: true);
+            _content.Add(Ui.Line("In combat the hero fights with the main weapon (a ranged weapon only when there is no main weapon); switching weapons comes later.", Ui.Muted, 11));
+        }
+
+        private void GearRow(string title, IEnumerable<(string id, string label)> items, string current, Action<string> set, bool allowNone)
+        {
+            _content.Add(Ui.Heading(title, 14));
+            var row = Ui.Wrap();
+            if (allowNone) row.Add(Ui.Choice("None", current == null, true, () => Set(() => set(null))));
+            foreach (var (id, label) in items)
+            {
+                var k = id;
+                row.Add(Ui.Choice(label, current == id, true, () => Set(() => set(k))));
+            }
+            _content.Add(row);
+        }
+
+        private void DetailStep()
+        {
+            _content.Add(Ui.Heading("Name"));
+            var name = new TextField { value = _b.Name ?? "" };
+            name.style.width = 320;
+            name.RegisterValueChangedCallback(e =>
+            {
+                _b.Name = e.newValue;
+                BuildSheet(CharacterSheet.Compute(_b, _lib), CharacterRules.Validate(_b, _lib));
+                BuildNav(CharacterRules.Validate(_b, _lib));
+            });
+            _content.Add(name);
+            _content.Add(Ui.Heading("Alignment", 14));
+            var al = Ui.Wrap();
+            foreach (Alignment a in Enum.GetValues(typeof(Alignment)))
+            {
+                var alignment = a;
+                al.Add(Ui.Choice(CharacterRules.Name(a), _b.Alignment == a, true, () => Set(() => _b.Alignment = alignment)));
+            }
+            _content.Add(al);
+            var rule = Class?.DeityRule ?? DeityRule.None;
+            _content.Add(Ui.Heading(rule == DeityRule.None ? "Deity (optional)" : "Deity", 14));
+            if (rule == DeityRule.Compatible) _content.Add(Ui.Line("A cleric's alignment must be compatible with the deity's.", Ui.Muted));
+            if (rule == DeityRule.Identical) _content.Add(Ui.Line("A paladin's alignment must match the deity's.", Ui.Muted));
+            var dr = Ui.Wrap();
+            dr.Add(Ui.Choice("None", _b.Deity == null, true, () => Set(() => _b.Deity = null)));
+            foreach (var d in _lib.Deities.OrderBy(d => d.Name))
+            {
+                var deity = d;
+                bool fits = rule == DeityRule.None
+                            || (rule == DeityRule.Compatible ? CharacterRules.Compatible(_b.Alignment, d.Alignment) : d.Alignment == _b.Alignment);
+                dr.Add(Ui.Choice($"{d.Name}\n<size=10>{CharacterRules.Name(d.Alignment)}</size>", _b.Deity == d.Id, fits, () => Set(() => _b.Deity = deity.Id)));
+            }
+            _content.Add(dr);
+        }
+
+        // ---- Character sheet ----
+
+        private void BuildSheet(CharacterSheet s, List<string> problems)
+        {
+            _sheet.Clear();
+            _sheet.Add(Ui.Heading(string.IsNullOrWhiteSpace(_b.Name) ? "(unnamed)" : _b.Name, 18));
+            _sheet.Add(Ui.Line($"Level 1 {s.Race?.Name ?? "?"} {s.Class?.Name ?? "?"}", Ui.Muted));
+            if (s.Race != null && s.Class != null)
+            {
+                _sheet.Add(Ui.Line($"Hit points {s.HitPoints.Total}   Bloodied {s.HitPoints.Total / 2}"));
+                _sheet.Add(Ui.Line($"Healing surges {s.HealingSurges.Total}   Surge value {s.HitPoints.Total / 4 + s.SurgeValueBonus}"));
+                _sheet.Add(Ui.Line($"AC {s.Defenses[DefenseKind.AC].Total}   Fortitude {s.Defenses[DefenseKind.Fortitude].Total}   " +
+                                   $"Reflex {s.Defenses[DefenseKind.Reflex].Total}   Will {s.Defenses[DefenseKind.Will].Total}"));
+                _sheet.Add(Ui.Line($"Initiative {s.Initiative.Total:+0;-0}   Speed {s.Speed.Total}   {s.Vision} vision"));
+                _sheet.Add(Ui.Line(string.Join("  ", Enum.GetValues(typeof(Ability)).Cast<Ability>()
+                    .Select(a => $"{a.ToString().Substring(0, 3)} {s.Scores[a]} ({s.Modifier(a):+0;-0})")), Ui.Muted, 12));
+                _sheet.Add(Ui.Heading("Trained skills", 13));
+                _sheet.Add(Ui.Line(string.Join(", ", s.Skills.Where(k => k.Trained).Select(k => $"{k.Skill.Name} {k.Value.Total:+0;-0}")), Ui.Text, 12));
+                _sheet.Add(Ui.Heading("Feats", 13));
+                _sheet.Add(Ui.Line(string.Join(", ", s.Feats.Select(f => (_lib.TryFeat(f.Id)?.Name ?? f.Id) + (f.Choice != null ? $" ({f.Choice})" : ""))), Ui.Text, 12));
+                _sheet.Add(Ui.Heading("Powers", 13));
+                foreach (var p in s.Powers.Select(_lib.TryPower).Where(p => p != null))
+                    _sheet.Add(Ui.Line($"{p.Name} · {UsageName(p.Usage)}{(p.Unsupported != null ? " *" : "")}", p.Unsupported != null ? Ui.Muted : Ui.Text, 12));
+            }
+            _sheet.Add(Ui.Heading(problems.Count == 0 ? "Ready to play" : "To fix", 14));
+            if (problems.Count == 0) _sheet.Add(Ui.Line("This hero follows the rules. Save it to play.", Ui.Good));
+            foreach (var p in problems) _sheet.Add(Ui.Line("• " + p, Ui.Bad, 12));
+        }
+
+        private string Skill(string id) => _lib.TrySkill(id)?.Name ?? id;
+
+        internal static string UsageName(PowerUsage u) => u == PowerUsage.AtWill ? "At-will" : u.ToString();
+    }
+
+    /// <summary>
+    /// The screen before a fight (Brief 07 §3.4): pick a hero (yours or an example), create, edit or delete one, choose the
+    /// fight, and for a wizard the daily spell prepared for it (Brief 07 G4).
+    /// </summary>
+    public sealed class HeroSelectScreen
+    {
+        public Action<CharacterBuild, string> Fight;
+        public Action<CharacterBuild> Edit;
+        public Action Create;
+        public Action Quit;
+
+        private VisualElement _root;
+        private ContentLibrary _lib;
+        private CharacterBuild _selected;
+        private string _encounter;
+        private VisualElement _list;
+        private VisualElement _detail;
+
+        public void Show(VisualElement parent, ContentLibrary lib, string encounterId, string selectedId = null)
+        {
+            Hide();
+            _lib = lib;
+            _encounter = encounterId;
+            _root = Ui.FullScreen();
+            _list = Ui.Column(360, scroll: true);
+            _detail = Ui.Column(0);
+            _root.Add(_list);
+            _root.Add(_detail);
+            parent.Add(_root);
+            var all = Heroes();
+            _selected = all.FirstOrDefault(h => h.Id == selectedId) ?? all.FirstOrDefault();
+            Refresh();
+        }
+
+        public void Hide() => _root?.RemoveFromHierarchy();
+
+        private List<CharacterBuild> Heroes() => HeroStore.LoadAll().Concat(_lib.Heroes).ToList();
+
+        private void Refresh()
+        {
+            _list.Clear();
+            _list.Add(Ui.Heading("Choose a hero", 18));
+            var create = Ui.Choice("Create a new hero", false, true, () => Create?.Invoke());
+            create.style.height = 34;
+            _list.Add(create);
+            var saved = HeroStore.LoadAll();
+            if (saved.Count > 0) _list.Add(Ui.Heading("Your heroes", 14));
+            foreach (var h in saved) _list.Add(HeroButton(h));
+            _list.Add(Ui.Heading("Examples", 14));
+            foreach (var h in _lib.Heroes) _list.Add(HeroButton(h));
+            var quit = Ui.Choice("Quit", false, true, () => Quit?.Invoke());
+            quit.style.marginTop = 12;
+            _list.Add(quit);
+            Detail();
+        }
+
+        private Button HeroButton(CharacterBuild h)
+        {
+            string race = _lib.TryRace(h.Race)?.Name ?? h.Race;
+            string cls = _lib.TryClass(h.Class)?.Name ?? h.Class;
+            var b = Ui.Choice($"{h.Name}\n<size=11>{race} {cls}</size>", _selected?.Id == h.Id, true, () => { _selected = h; Refresh(); });
+            b.style.unityTextAlign = TextAnchor.MiddleLeft;
+            return b;
+        }
+
+        private void Detail()
+        {
+            _detail.Clear();
+            if (_selected == null) return;
+            var problems = CharacterRules.Validate(_selected, _lib);
+            var s = CharacterSheet.Compute(_selected, _lib);
+            bool example = _lib.Heroes.Contains(_selected);
+            _detail.Add(Ui.Heading(_selected.Name, 20));
+            _detail.Add(Ui.Line($"Level 1 {s.Race?.Name} {s.Class?.Name}{(example ? " (example)" : "")}", Ui.Muted));
+            if (s.Race != null && s.Class != null)
+            {
+                _detail.Add(Ui.Line($"Hit points {s.HitPoints.Total}   Surges {s.HealingSurges.Total}   AC {s.Defenses[DefenseKind.AC].Total}   " +
+                                    $"Fort {s.Defenses[DefenseKind.Fortitude].Total}   Ref {s.Defenses[DefenseKind.Reflex].Total}   Will {s.Defenses[DefenseKind.Will].Total}   " +
+                                    $"Speed {s.Speed.Total}   Initiative {s.Initiative.Total:+0;-0}"));
+                var playable = s.Powers.Select(_lib.TryPower).Where(p => p != null).ToList();
+                _detail.Add(Ui.Line("Powers: " + string.Join(", ", playable.Select(p => p.Name + (p.Unsupported != null ? " *" : ""))), Ui.Text, 12));
+                if (playable.Any(p => p.Unsupported != null))
+                    _detail.Add(Ui.Line("* not playable in combat yet", Ui.Muted, 11));
+            }
+            foreach (var p in problems) _detail.Add(Ui.Line("• " + p, Ui.Bad, 12));
+
+            if (s.Features.Contains(ClassFeature.Spellbook))
+            {
+                _detail.Add(Ui.Heading("Daily spell prepared for this fight", 14));
+                var row = Ui.Wrap();
+                foreach (var id in _selected.Powers.Where(id => _lib.TryPower(id)?.Usage == PowerUsage.Daily && _lib.TryPower(id)?.Owner == s.Class.Id))
+                {
+                    var k = id;
+                    row.Add(Ui.Choice(_lib.TryPower(id).Name, _selected.PreparedDaily == id, true, () =>
+                    {
+                        _selected.PreparedDaily = k;
+                        if (!example) HeroStore.Save(_selected);
+                        Refresh();
+                    }));
+                }
+                _detail.Add(row);
+            }
+
+            _detail.Add(Ui.Heading("Fight", 14));
+            var fights = Ui.Wrap();
+            foreach (var e in _lib.Encounters)
+            {
+                var id = e.Id;
+                fights.Add(Ui.Choice(e.Name, _encounter == e.Id, true, () => { _encounter = id; Refresh(); }));
+            }
+            _detail.Add(fights);
+            var go = Ui.Choice("Fight!", false, problems.Count == 0, () => Fight?.Invoke(_selected, _encounter));
+            go.style.height = 40;
+            go.style.width = 200;
+            go.style.marginTop = 8;
+            _detail.Add(go);
+
+            var row2 = Ui.Wrap();
+            row2.style.marginTop = 16;
+            row2.Add(Ui.Choice(example ? "Make a copy to edit" : "Edit", false, true, () => Edit?.Invoke(_selected)));
+            if (!example)
+                row2.Add(Ui.Choice("Delete", false, true, () =>
+                {
+                    HeroStore.Delete(_selected);
+                    _selected = Heroes().FirstOrDefault();
+                    Refresh();
+                }));
+            _detail.Add(row2);
+        }
+    }
+}

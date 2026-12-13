@@ -59,6 +59,7 @@ namespace DnD4e.Presentation.UI
         public Toggle RevealToggle { get; private set; }
         public Action Restart;
         public Action Quit;
+        public Action ChangeHero;
         private VisualElement _menu;
 
         /// <summary>Whether the Esc menu is showing; the board ignores clicks while it is.</summary>
@@ -143,6 +144,9 @@ namespace DnD4e.Presentation.UI
             var again = new Button(() => Restart?.Invoke()) { text = "Play again" };
             again.style.marginTop = 10;
             _banner.Add(again);
+            var change = new Button(() => ChangeHero?.Invoke()) { text = "Change hero or fight" };
+            change.style.marginTop = 6;
+            _banner.Add(change);
             var quit = new Button(() => Quit?.Invoke()) { text = "Quit" };
             quit.style.marginTop = 6;
             _banner.Add(quit);
@@ -169,6 +173,7 @@ namespace DnD4e.Presentation.UI
                      {
                          ("Resume", () => SetMenu(false)),
                          ("Restart fight", () => { SetMenu(false); Restart?.Invoke(); }),
+                         ("Change hero or fight", () => { SetMenu(false); ChangeHero?.Invoke(); }),
                          ("Quit", () => Quit?.Invoke()),
                      })
             {

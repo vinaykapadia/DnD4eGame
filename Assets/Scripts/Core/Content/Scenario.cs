@@ -92,7 +92,11 @@ namespace DnD4e.Core.Content
         public const string PartySide = "party";
         public const string MonsterSide = "monsters";
 
-        public static Scenario Build(ContentLibrary library, string encounterId)
+        /// <summary>
+        /// Builds an encounter. With <paramref name="hero"/>, that character takes the place of the encounter's first hero
+        /// (the player's own hero, Brief 07 §3.4).
+        /// </summary>
+        public static Scenario Build(ContentLibrary library, string encounterId, CharacterBuild hero = null)
         {
             if (library == null) throw new ArgumentNullException(nameof(library));
             var def = library.Encounter(encounterId);
@@ -107,9 +111,10 @@ namespace DnD4e.Core.Content
                 counts[p.Id] = ++n;
                 return $"{baseName} {n}";
             }
-            foreach (var p in def.Heroes)
+            for (int i = 0; i < def.Heroes.Count; i++)
             {
-                var h = library.Hero(p.Id);
+                var p = def.Heroes[i];
+                var h = i == 0 && hero != null ? hero : library.Hero(p.Id);
                 var c = HeroFactory.Create(h, library, PartySide, p.Instance ?? h.Name);
                 grid.Place(c, new GridPos(p.X, p.Y));
                 list.Add(c);
