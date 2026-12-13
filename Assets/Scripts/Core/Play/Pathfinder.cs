@@ -20,7 +20,8 @@ namespace DnD4e.Core.Play
     /// <summary>
     /// Finds legal paths for a creature's own move. Every path it returns has been checked with
     /// <see cref="Movement.Validate"/>, so it follows the same rules as a move the player draws by hand (Brief 04).
-    /// Among paths to the same square it prefers the one that risks fewer opportunity attacks, then the cheaper one.
+    /// Among paths to the same square it prefers the one that risks fewer opportunity attacks, then the cheaper one,
+    /// then the one that stays closest to a straight line (so equal-cost paths do not zigzag).
     /// </summary>
     public static class Pathfinder
     {
@@ -34,8 +35,9 @@ namespace DnD4e.Core.Play
             GridRect? targetSpace = chargeTarget != null ? grid.SpaceOf(chargeTarget) : (GridRect?)null;
 
             // Best (risk) for each (square, cost) state; layered by cost so every path is found within the allowance.
-            var best = new Dictionary<(GridPos, int), (int risk, (GridPos, int)? prev)>();
-            best[(start, 0)] = (0, null);
+            // Every predecessor that reaches a state at its best risk is kept, so the straightest one can be picked later.
+            var best = new Dictionary<(GridPos, int), (int risk, List<(GridPos, int)> prevs)>();
+            best[(start, 0)] = (0, new List<(GridPos, int)>());
             for (int cost = 0; cost <= allowance; cost++)
             {
                 foreach (var key in best.Keys.Where(k => k.Item2 == cost).ToList())
@@ -56,7 +58,9 @@ namespace DnD4e.Core.Play
                         int nextRisk = risk + (provokes && BattleGrid.SpaceAt(mover, pos).Squares().Any(threatened.Contains) ? 1 : 0);
                         var nk = (next, cost + step);
                         if (!best.TryGetValue(nk, out var cur) || nextRisk < cur.risk)
-                            best[nk] = (nextRisk, key);
+                            best[nk] = (nextRisk, new List<(GridPos, int)> { key });
+                        else if (nextRisk == cur.risk)
+                            cur.prevs.Add(key);
                     }
                 }
             }
@@ -71,7 +75,11 @@ namespace DnD4e.Core.Play
                 while (k != (start, 0))
                 {
                     path.Add(k.Item1);
-                    k = best[k].prev.Value;
+                    var here = k.Item1;
+                    k = best[k].prevs
+                        .OrderBy(p => OffLine(p.Item1, start, pos))
+                        .ThenBy(p => Math.Abs(here.X - p.Item1.X) + Math.Abs(here.Y - p.Item1.Y)) // straight steps before diagonals on ties
+                        .First();
                 }
                 path.Reverse();
                 var check = Movement.Validate(grid, mover, path, mode, chargeTarget, extraAllowance);
@@ -79,6 +87,15 @@ namespace DnD4e.Core.Play
                 result[pos] = new PathOption { Destination = pos, Path = path, Cost = cost, Risk = check.Provoked.Count, Check = check };
             }
             return result;
+        }
+
+        /// <summary>How far a square lies from the straight line between the start and the destination.</summary>
+        private static double OffLine(GridPos p, GridPos a, GridPos b)
+        {
+            double dx = b.X - a.X, dy = b.Y - a.Y;
+            double len = Math.Sqrt(dx * dx + dy * dy);
+            if (len == 0) return 0;
+            return Math.Abs(dy * (p.X - a.X) - dx * (p.Y - a.Y)) / len;
         }
 
         /// <summary>The cost of one step, or −1 if it isn't allowed. Ends of moves are checked by <see cref="Movement.Validate"/>.</summary>

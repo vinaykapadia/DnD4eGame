@@ -95,6 +95,22 @@ namespace DnD4e.Tests.EditMode
             Assert.IsTrue(shifts.Values.All(o => o.Risk == 0));
         }
 
+        [Test]
+        public void Pathfinder_PrefersStraightPaths()
+        {
+            var g = new BattleGrid(10, 10);
+            var f = HeroFactory.Create(Lib.Hero("stand-in-fighter"), Lib);
+            g.Place(f, new GridPos(1, 5));
+            var reach = Pathfinder.Reachable(g, f, MoveMode.Walk);
+            CollectionAssert.AreEqual(new[] { new GridPos(2, 5), new GridPos(3, 5), new GridPos(4, 5), new GridPos(5, 5) },
+                reach[new GridPos(5, 5)].Path, "a straight walk stays on its row");
+            CollectionAssert.AreEqual(new[] { new GridPos(2, 4), new GridPos(3, 3), new GridPos(4, 2) },
+                reach[new GridPos(4, 2)].Path, "a diagonal walk stays on its diagonal");
+            var bent = reach[new GridPos(5, 3)].Path;
+            Assert.AreEqual(4, bent.Count);
+            Assert.IsTrue(bent.Zip(bent.Skip(1), (a, b) => b.Y - a.Y).Count(d => d > 0) == 0, "never steps back away from the target row");
+        }
+
         private static (CombatSession s, Combatant f, Combatant k, ScriptedDecisions party, ScriptedDecisions monsters)
             Duel(string monster, GridPos fighterAt, GridPos monsterAt, params int[] rolls)
         {
