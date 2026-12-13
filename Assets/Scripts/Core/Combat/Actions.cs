@@ -30,6 +30,7 @@ namespace DnD4e.Core.Combat
         private int _move = 1;
         private int _minor = 1;
         private bool _freeAttackUsed;
+        private bool _onlyFree;
 
         public bool CanAct { get; }
         public bool SingleActionLimit { get; }
@@ -47,6 +48,7 @@ namespace DnD4e.Core.Combat
             if (!CanAct) return false;
             if (type == ActionType.Free) return true;
             if (type == ActionType.Immediate || type == ActionType.Opportunity) return false; // not on your own turn
+            if (_onlyFree) return false;
             if (SingleActionLimit && ActionsTaken >= 1) return false;
             return Slot(type) != SlotKind.None;
         }
@@ -74,6 +76,19 @@ namespace DnD4e.Core.Combat
             _freeAttackUsed = true;
             return true;
         }
+
+        internal (int, int, int, int) Save() => (_standard, _move, _minor, ActionsTaken);
+        internal void Restore((int s, int m, int n, int t) saved)
+        {
+            _standard = saved.s;
+            _move = saved.m;
+            _minor = saved.n;
+            ActionsTaken = saved.t;
+        }
+
+        /// <summary>After a charge, no further actions this turn except free actions (02 §9 Charge).</summary>
+        public void OnlyFreeActionsRemain() => _onlyFree = true;
+        public bool OnlyFreeActions => _onlyFree;
 
         /// <summary>The extra action from an action point.</summary>
         public void AddExtraAction(ActionType type)

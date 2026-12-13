@@ -80,6 +80,10 @@ namespace DnD4e.Core.Combat
         public int Regeneration { get; set; }
         /// <summary>Untyped bonus (or penalty) to all defenses while the effect lasts, e.g. second wind, total defense.</summary>
         public int DefenseModifier { get; set; }
+        /// <summary>Untyped modifier to the creature's own attack rolls while the effect lasts (e.g. running −5).</summary>
+        public int AttackModifier { get; set; }
+        /// <summary>The creature grants combat advantage to all attackers while the effect lasts (e.g. running).</summary>
+        public bool GrantsCombatAdvantage { get; set; }
         /// <summary>The effect helps its target (Brief 03 §4 D4). Used when a creature delays.</summary>
         public bool Beneficial { get; set; }
 

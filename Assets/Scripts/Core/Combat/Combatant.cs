@@ -45,6 +45,18 @@ namespace DnD4e.Core.Combat
         public bool OpportunityActionUsedThisTurn { get; internal set; }
         public bool HasReadiedAction { get; internal set; }
 
+        // Grid traits. Ref: 02 §3 "Size, Space, Reach, Distance", "Speed and Movement Modes", movement traits table.
+        public Grid.CreatureSize Size { get; set; } = Grid.CreatureSize.Medium;
+        /// <summary>Natural reach in squares (from the stat block; 1 for Small and Medium).</summary>
+        public int Reach { get; set; } = 1;
+        public int Speed { get; set; } = 6;
+        /// <summary>Squeezing: counts as one size smaller (02 §9 Squeeze; Brief 04 §4 D5).</summary>
+        public bool Squeezing { get; set; }
+        /// <summary>Threatening reach: opportunity attacks against provoking enemies within <see cref="Reach"/>.</summary>
+        public bool ThreateningReach { get; set; }
+        /// <summary>Phasing: ignore difficult terrain; can enter blocking terrain and enemy spaces.</summary>
+        public bool Phasing { get; set; }
+
         public Combatant(string id, HitPoints hitPoints, bool isMinion = false)
         {
             Id = id ?? throw new ArgumentNullException(nameof(id));
@@ -66,6 +78,23 @@ namespace DnD4e.Core.Combat
             foreach (var e in _effects)
                 if (e.DefenseModifier != 0) set.Add(e.DefenseModifier, DnD4e.Core.Rules.BonusType.Untyped, e.Name);
             return Conditions.DefenseModifier(rangedFromNonadjacent) + set.Total;
+        }
+
+        /// <summary>
+        /// Whether attackers have combat advantage against this creature from its conditions, effects (running) or
+        /// squeezing. Ref: 02 §8; 02 §9 Run, Squeeze.
+        /// </summary>
+        public bool GrantsCombatAdvantage(bool meleeAttack) =>
+            Conditions.GrantsCombatAdvantage(meleeAttack) || Squeezing || _effects.Any(e => e.GrantsCombatAdvantage);
+
+        /// <summary>Modifier to this creature's own attack rolls from conditions, effects (running −5) and squeezing (−5).</summary>
+        public int AttackRollModifier(bool attackIncludesMarker = false)
+        {
+            var set = new DnD4e.Core.Rules.ModifierSet();
+            foreach (var e in _effects)
+                if (e.AttackModifier != 0) set.Add(e.AttackModifier, DnD4e.Core.Rules.BonusType.Untyped, e.Name);
+            if (Squeezing) set.Add(-5, DnD4e.Core.Rules.BonusType.Untyped, "squeezing");
+            return Conditions.AttackRollModifier(attackIncludesMarker) + set.Total;
         }
 
         /// <summary>Short rest: encounter and recharge powers return, second wind returns, temporary hit points end,

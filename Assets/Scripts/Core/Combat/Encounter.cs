@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using DnD4e.Core.Grid;
 using DnD4e.Core.Rules;
 
 namespace DnD4e.Core.Combat
@@ -27,6 +28,9 @@ namespace DnD4e.Core.Combat
         public int Round => Initiative.Round;
         public bool InSurpriseRound => Initiative.InSurpriseRound;
         public bool IsOver { get; private set; }
+        public const string RunningEffectName = "Running";
+        /// <summary>The battle grid, if the encounter is played on one.</summary>
+        public BattleGrid Grid { get; set; }
 
         private int _knownRound;
         private bool _knownSurprise;
@@ -146,7 +150,7 @@ namespace DnD4e.Core.Combat
             RequireTurn();
             if (extra != ActionType.Standard && extra != ActionType.Move && extra != ActionType.Minor)
                 throw new ArgumentException("An action point gives a standard, move or minor action.", nameof(extra));
-            if (!Budget.CanAct || Budget.SingleActionLimit) return false;
+            if (!Budget.CanAct || Budget.SingleActionLimit || Budget.OnlyFreeActions) return false;
             if (!Active.ActionPoints.TrySpend(Round, InSurpriseRound)) return false;
             Budget.AddExtraAction(extra);
             return true;
@@ -234,6 +238,98 @@ namespace DnD4e.Core.Combat
         public void ReturnFromDelay(Combatant c) => Initiative.ReturnFromDelay(c);
 
         /// <summary>Ends the active creature's turn: saving throws, death save, effects ending (Brief 02), then the next creature.</summary>
+        // ---- Movement on the grid (Brief 04) ----
+
+        /// <summary>
+        /// The active creature moves along <paramref name="path"/> (its origin square after each step). Walk, shift, run,
+        /// crawl and squeeze take a move action; charge takes the standard action and afterwards only free actions remain
+        /// (the charge's attack is resolved by the caller). A double move takes two move actions and adds the allowances.
+        /// Opportunity attacks are offered in order before the mover leaves each square; <paramref name="opportunityAttack"/>
+        /// resolves one and returns true if it stops the move (prone, immobilized, stunned, dropped). The action is spent
+        /// even then. Ref: 02 §3; 02 §9; 10_runtime/01 Each Turn step 2a.
+        /// </summary>
+        public MoveResult Move(IReadOnlyList<GridPos> path, MoveMode mode, Combatant chargeTarget = null,
+            bool doubleMove = false, Func<ProvokedAttack, bool> opportunityAttack = null)
+        {
+            RequireTurn();
+            RequireGrid();
+            var c = Active;
+            if (doubleMove && mode == MoveMode.Charge) throw new ArgumentException("A charge isn't a move action.", nameof(doubleMove));
+            var result = Movement.Validate(Grid, c, path, mode, chargeTarget, doubleMove ? Movement.Allowance(c, mode) : 0);
+            if (!result.Legal) return result;
+
+            var saved = Budget.Save();
+            bool paid = mode == MoveMode.Charge
+                ? Budget.TryTake(ActionType.Standard)
+                : Budget.TryTake(ActionType.Move) && (!doubleMove || Budget.TryTake(ActionType.Move));
+            if (!paid)
+            {
+                Budget.Restore(saved);
+                return new MoveResult { Legal = false, Reason = "no action left for that move" };
+            }
+
+            if (mode == MoveMode.Squeeze) c.Squeezing = true;
+            var start = Grid.PositionOf(c);
+            foreach (var oa in result.Provoked)
+            {
+                if (opportunityAttack == null || !UseOpportunityAction(oa.Attacker)) continue;
+                if (!opportunityAttack(oa)) continue;
+                result.Stopped = true;
+                result.End = oa.StepIndex == 0 ? start : path[oa.StepIndex - 1];
+                break;
+            }
+            Grid.Place(c, result.End);
+
+            if (mode == MoveMode.Run)
+                c.AddEffect(new Effect(RunningEffectName, c.Id, DurationKind.StartOfNextTurn)
+                    { AttackModifier = -5, GrantsCombatAdvantage = true }, c.Id);
+            if (mode == MoveMode.Charge) Budget.OnlyFreeActionsRemain();
+            return result;
+        }
+
+        /// <summary>Stand up: move action; ends prone, shifting out of a shared space if needed (02 §9 Stand Up).</summary>
+        public bool StandUp()
+        {
+            RequireTurn();
+            RequireGrid();
+            var c = Active;
+            if (!c.Conditions.Has(Condition.Prone) || !Budget.CanTake(ActionType.Move)) return false;
+            var pos = Movement.StandUpPosition(Grid, c);
+            if (pos == null) return false;
+            Budget.TryTake(ActionType.Move);
+            c.SetProne(false);
+            Grid.Place(c, pos.Value);
+            return true;
+        }
+
+        /// <summary>
+        /// Stop squeezing: free action; the new space must contain the old one and be free (02 §9 Squeeze).
+        /// <paramref name="newOrigin"/> defaults to the current origin.
+        /// </summary>
+        public bool EndSqueeze(GridPos? newOrigin = null)
+        {
+            RequireTurn();
+            RequireGrid();
+            var c = Active;
+            if (!c.Squeezing || !Budget.CanTake(ActionType.Free)) return false;
+            var old = Grid.SpaceOf(c);
+            c.Squeezing = false;
+            var origin = newOrigin ?? Grid.PositionOf(c);
+            var space = BattleGrid.SpaceAt(c, origin);
+            if (!space.ContainsRect(old) || !Grid.InBounds(space) || Grid.AnyBlocking(space) || Grid.OccupantsOf(space, c).Any())
+            {
+                c.Squeezing = true;
+                return false;
+            }
+            Grid.Place(c, origin);
+            return true;
+        }
+
+        private void RequireGrid()
+        {
+            if (Grid == null) throw new InvalidOperationException("The encounter has no grid.");
+        }
+
         public TurnLog EndTurn()
         {
             RequireTurn();
