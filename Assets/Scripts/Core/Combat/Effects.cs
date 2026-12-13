@@ -78,6 +78,10 @@ namespace DnD4e.Core.Combat
         public string MarkerId { get; set; }
         public bool Insubstantial { get; set; }
         public int Regeneration { get; set; }
+        /// <summary>Untyped bonus (or penalty) to all defenses while the effect lasts, e.g. second wind, total defense.</summary>
+        public int DefenseModifier { get; set; }
+        /// <summary>The effect helps its target (Brief 03 §4 D4). Used when a creature delays.</summary>
+        public bool Beneficial { get; set; }
 
         public List<FailedSaveStage> FailedSaveStages { get; } = new List<FailedSaveStage>();
         /// <summary>Starts when the target saves against this effect.</summary>

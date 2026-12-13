@@ -25,11 +25,57 @@ namespace DnD4e.Core.Combat
 
         public IReadOnlyList<Effect> Effects => _effects;
 
+        /// <summary>Which side the creature fights on; creatures on the same side are allies.</summary>
+        public string Side { get; set; } = "";
+        /// <summary>Creatures built from the same stat block share this key and one initiative roll (Brief 03 §4 D2).
+        /// Null: the creature rolls on its own.</summary>
+        public string GroupKey { get; set; }
+        public int InitiativeModifier { get; set; }
+        /// <summary>Breaks initiative ties (Brief 03 §4 D1).</summary>
+        public int DexterityScore { get; set; } = 10;
+        public ActionPointPool ActionPoints { get; }
+        public PowerUsageTracker Powers { get; } = new PowerUsageTracker();
+        /// <summary>Adventurers can use second wind; monsters only if their stat block says so.</summary>
+        public bool CanSecondWind { get; set; }
+        public bool SecondWindUsed { get; internal set; }
+
+        /// <summary>Immediate action available (once per round, back at the start of this creature's turn).</summary>
+        public bool ImmediateActionAvailable { get; internal set; } = true;
+        /// <summary>Opportunity action used during the current turn (once per turn).</summary>
+        public bool OpportunityActionUsedThisTurn { get; internal set; }
+        public bool HasReadiedAction { get; internal set; }
+
         public Combatant(string id, HitPoints hitPoints, bool isMinion = false)
         {
             Id = id ?? throw new ArgumentNullException(nameof(id));
             HitPoints = hitPoints ?? throw new ArgumentNullException(nameof(hitPoints));
             IsMinion = isMinion;
+            CanSecondWind = hitPoints.IsAdventurer;
+            ActionPoints = new ActionPointPool(hitPoints.IsAdventurer, hitPoints.IsAdventurer ? 1 : 0);
+        }
+
+        public bool IsAllyOf(Combatant other) => other != null && other.Side == Side;
+
+        /// <summary>
+        /// Modifier to all defenses from conditions (unconscious, prone vs ranged) and effects
+        /// (untyped; two effects of the same name don't stack, Brief 01 §2.4).
+        /// </summary>
+        public int DefenseModifier(bool rangedFromNonadjacent = false)
+        {
+            var set = new DnD4e.Core.Rules.ModifierSet();
+            foreach (var e in _effects)
+                if (e.DefenseModifier != 0) set.Add(e.DefenseModifier, DnD4e.Core.Rules.BonusType.Untyped, e.Name);
+            return Conditions.DefenseModifier(rangedFromNonadjacent) + set.Total;
+        }
+
+        /// <summary>Short rest: encounter and recharge powers return, second wind returns, temporary hit points end,
+        /// death save failures reset. Ref: 02 §5 Usage Types; §9 Second Wind; §11.</summary>
+        public void ShortRest()
+        {
+            Powers.ShortRest();
+            SecondWindUsed = false;
+            HitPoints.ClearTemporary();
+            HitPoints.ResetDeathSaves();
         }
 
         public bool IsInsubstantial => InsubstantialTrait || _effects.Any(e => e.Insubstantial);
