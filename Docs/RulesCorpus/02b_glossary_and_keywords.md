@@ -1,0 +1,1375 @@
+---
+file: "02b_glossary_and_keywords.md"
+title: "Glossary and Keywords"
+system: "D&D 4e"
+load_for: "GM play: search for the term (look-up; don't load whole); content design"
+authority: "Rules Compendium glossary first; then Essentials (HOFL, HOFK), RU12, PHB3, PHB2, DMG2, DMG, PHB; monster terms MV > MVNV > MM3 > MM2 > MM"
+sources: "Glossary sections of every book in 02_splits"
+---
+
+# Glossary and Keywords
+
+**How to use this file.** This file merges the glossaries of every rules book. Each term appears once in Part A (rules terms) or Part B (monster terms), with the definition from the highest-precedence book and its citation. Other books that define the same term are listed under *Also defined in*: their wording is a printing of the same rule, so it is not repeated. When an older printing differs, the cited primary definition is the current rule. Part C keeps the terms that belong to one book (a setting, a class book, an item book), grouped by book; a Part C term can restate a Part A or Part B term in that book's own context (for example a race trait or a keyword used only in that book), and it is marked *See also*.
+
+**Precedence.** Part A: RC > HOFL > HOFK > RU12 > PHB3 > PHB2 > DMG2 > DMG > PHB. Part B: MV > MVNV > MM3 > MM2 > MM. An entry that only points elsewhere ("See" another term or page) is used only if no other book defines the term.
+
+**Where the full rules are.** Conditions in full: `02_combat_and_conditions.md` §8. Power keywords in full (power source, damage type, effect type and accessory keywords): `02_combat_and_conditions.md` §5. Monster stat-block format and math: `03_math_and_design_chassis.md`.
+
+## Part A. Rules Terms
+
+- **aberrant**: Origin: native to or shaped by the Far Realm (RC p. 308)
+  - *Also defined in:* PHB3 p. 220; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 216; MM p. 280
+- **Ability check**: `1d20 + 1/2 level + ability modifier + modifiers`; used when no attack or skill applies. (PHB p. 26)
+- **Ability modifier**: (score – 10) / 2, rounded down; see the Ability Modifiers table. (PHB p. 17)
+- **acid**: Damage type keyword (RC p. 308)
+  - *Also defined in:* PHB3 p. 220; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 216; MM p. 280
+- **Action point (milestone award)**: Characters have 1 action point after an extended rest and gain 1 per milestone. Unspent points are lost on an extended rest (DMG p. 123).
+  - *Also defined in:* PHB pp. 259, 286
+- **adjacent squares**: Two squares are adjacent if a side or a corner of one touches a side or a corner of the other. Two creatures or objects are adjacent if one of them is in a square adjacent to a square occupied or filled by the other, or if they are in the same square. (HOFL pp. 353-363)
+- **adventurer**: Character controlled by a player other than the DM (RC p. 308)
+  - *Also defined in:* HOFL pp. 353-363
+- **Aftereffect**: An effect of a poison, trap, or power that applies after the target saves against the initial effect (DMG p. 51, 87).
+  - *Also defined in:* PHB p. 279; MM2 p. 216; MM p. 280
+- **Aid Another / Aid Attack / Aid Defense**: Standard actions (errata). Skill or ability check vs. DC 10 + 1/2 level gives an adjacent ally +2 (or –1 on a failure) to the next check. Aid Attack: +2 to an ally's next attack against an adjacent enemy. Aid Defense: +2 to an ally's defenses against an adjacent enemy's next attack. (PHB p. 287)
+- **air**: Keyword: connected to air (RC p. 308)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 216; MM p. 280
+- **Alert**: Monster readiness state: weapons ready, best positions, defenses prepared, active Perception each round. Reverts to ready after 10 minutes without a threat (DMG p. 36).
+- **Alignment**: Good, Lawful Good, Evil, Chaotic Evil, or Unaligned. Lawful good counts as good and chaotic evil counts as evil for effects. (PHB p. 19)
+- **Alternative Reward**: A non-item reward (divine boon, legendary boon, grandmaster training) that replaces a magic item, takes no slot, and never grants an enhancement bonus. (DMG2 pp. 136-138)
+- **Altitude limit**: A creature flying higher than its altitude limit falls at the end of its turn (DMG p. 48, errata).
+  - *Also defined in:* PHB3 p. 220; MM2 p. 216
+- **angel**: Keyword: immortal Astral Sea natives; need not breathe, eat, or sleep (RC p. 308)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 216; MM p. 280
+- **animate**: Type: given life by magic; need not breathe, eat, or sleep (RC p. 308)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 216; MM p. 280
+- **aquatic**: Keyword: breathes underwater; +2 attack vs. nonaquatic creatures in aquatic combat (RC p. 308)
+  - *Also defined in:* DMG p. 45; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 216; MM p. 280
+- **Area attack**: An area of effect (burst or wall) with an origin square within range. Separate attack rolls, one damage roll. Provokes if used adjacent to an enemy. (PHB p. 271)
+- **area of effect**: Area of set size (usually blast, burst, or wall) (RC p. 308)
+  - *Also defined in:* HOFL pp. 353-363
+- **Armor bonus**: A bonus to AC from worn armor. (PHB pp. 214, 275)
+- **Armor check penalty**: The armor's penalty to Str-, Dex-, and Con-based skill checks (not ability checks). (PHB p. 214)
+- **armor class (AC)** [defense]: Armor class measures how hard it is to land a significant blow on a creature with an attack using a weapon or a magical effect that works like a weapon. Some creatures have a high AC because they are extremely quick or intelligent and able to dodge well, while other creatures have a high AC because they wear heavy armor that is difficult to penetrate. (HOFL pp. 353-363)
+- **Artful Dodger / Brutal Scoundrel**: Rogue Tactics options: + Cha modifier to AC vs. opportunity attacks, or + Str modifier to Sneak Attack damage. (PHB p. 117)
+- **Artifact**: Unique sentient magic item with a level but no price. It can't be created, disenchanted, or destroyed normally; its daily powers don't count against magic item daily power use; it eventually moves on (DMG p. 164).
+- **Asleep**: Monster readiness state: –5 Perception, no prepared defenses, surprised on waking (DMG p. 36).
+- **Astral diamond (ad)**: Currency: 1 ad = 100 pp = 10,000 gp; 500 ad weigh 1 pound (DMG p. 124).
+- **Astral Sea**: A plane. The Astral Sea floats above the world and is home to the gods' dominions, the Nine Hells, and githyanki pirates. (HOFL pp. 353-363)
+- **At-will power**: Usable as often as you want. (PHB p. 54)
+- **At-Will Terrain**: A terrain power usable repeatedly. (DMG2 p. 62)
+- **attack**: An attack roll and its effects. Some attack powers have no roll; using one with a target still counts as attacking (RC p. 308)
+  - *Also defined in:* HOFL pp. 353-363
+- **Attack roll**: `1d20 + base attack bonus + attack modifiers + power effects`; hits if ≥ the defense. (PHB pp. 26, 273)
+- **Attacking objects**: With the DM’s permission, powers that attack creatures can attack objects [REF: DMG p. 65 → `02_combat_and_conditions.md`, "Improvised Terrain Effects"]. (PHB2 p. 223)
+- **Augment / Augmentable (keyword)**: Optional power enhancements bought with power points (PHB3 pp. 216, 23).
+- **augmentable**: Effect keyword: optional augmentations paid with power points (RC p. 308)
+  - *Also defined in:* PHB3 p. 220
+- **aura**: Effect keyword: continuous emanation from a creature (RC p. 308)
+  - *Also defined in:* MM2 p. 216; MM p. 280
+- **automatic hit**: When an attacker makes an attack roll and rolls a 20 on the d20, the attack automatically hits, regardless of modifiers. The attacker also probably scored a critical hit. (HOFL pp. 353-363)
+- **automatic miss**: When an attacker makes an attack roll and rolls a 1 on the d20, the attack automatically misses, regardless of modifiers. (HOFL pp. 353-363)
+- **Background benefit**: One benefit chosen from your background elements. (PHB2 p. 178)
+- **Base attack bonus**: 1/2 level + ability modifier + proficiency, enhancement, feat, item, power, and other bonuses. (PHB p. 274)
+- **Basic attack**: The at-will melee (Str vs. AC, 1[W]) or ranged (Dex vs. AC, 1[W]) attack everyone has. 2[W] at 21st level. (PHB p. 287)
+- **battle grid**: Network of 1-inch squares (RC p. 308)
+  - *Also defined in:* HOFL pp. 353-363
+- **beast**: Type: ordinary animals and similar creatures. Keyword: power usable only with a beast companion (RC p. 308)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 216; MM p. 280
+- **beast form**: Keyword: usable only in beast form (RC p. 308)
+  - *Also defined in:* PHB2 pp. 83, 219
+- **Blast**: An N×N area adjacent to its origin square in your space. Doesn't affect the origin square. (PHB p. 272)
+- **Blaster**: Trap or hazard role: programmed area or multi-target attacks from a distance (DMG p. 86).
+- **blind**: Relies on special senses within a range and sees nothing beyond; immune to gaze; can't be blinded (RC p. 308)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 216; MM p. 280
+- **blinded (condition)**: Can't see; targets have total concealment; –10 Perception; grants combat advantage; can't flank (RC p. 309)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 220; PHB p. 277; MV pp. 305–312; MM3 pp. 216–221
+- **blindsight**: Clearly sees creatures and objects within its radius and line of effect, even invisible or obscured (RC p. 309)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 220; PHB2 p. 223; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 216; MM p. 280
+- **blocking terrain**: Fills squares; provides cover, blocks line of effect and (unless transparent) line of sight (RC p. 309)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 220; DMG p. 44, 60; MV pp. 305–312; MM3 pp. 216–221
+- **Bloodied**: At or below 1/2 maximum hit points (rounded down). (PHB p. 293)
+- **bonus**: Same-type bonuses don't stack; untyped stack, except from the same named game element (RC p. 309)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 220
+- **Bonus types**: Armor, enhancement, feat, item, power, proficiency, racial, shield. Same-type bonuses don't stack; untyped bonuses stack. (PHB p. 275)
+- **Boss (encounter deck)**: Encounter deck card for a monster six or seven levels above the party, revealed and escaping before the final showdown (DMG p. 195).
+- **Branch Point**: A moment where a pass, fail, or choice sends the story in different directions. (DMG2 pp. 8-11)
+- **Branching Challenge**: A skill challenge with two or more successful outcomes, each with its own success target. (DMG2 p. 89)
+- **Bull rush**: A standard action: Str vs. Fortitude (no weapon modifiers) to push an adjacent target 1 square and shift into its space. (PHB p. 287)
+- **burrow speed**: Move through loose earth at that speed, solid stone at half; can't shift or charge while burrowing (RC p. 309)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 216
+- **Burst**: Extends N squares in all directions from the origin square, including it. A close burst doesn't affect you; an area burst does. (PHB p. 272)
+- **Cantrip**: A minor wizard spell usable at will (*ghost sound*, *light*, *mage hand*, *prestidigitation*). (PHB p. 158)
+- **Challenging terrain**: Requires a skill or ability check to cross; failure has a consequence (DMG p. 60–61).
+- **channel divinity**: Keyword: no more than one such power per encounter (RC p. 309)
+  - *Also defined in:* PHB2 pp. 33, 101; PHB pp. 61, 91
+- **character**: A person, adventurer or DM-controlled (RC p. 309)
+  - *Also defined in:* HOFL pp. 353-363
+- **charge** [action]: A charge is a special kind of attack. As a standard action, a creature chooses a target and then moves up to its speed. Each square of movement must bring the creature closer to the target, and the creature must end the move at least 2 squares away from its starting position. At the end of the move, the creature either makes a melee basic attack against the target or uses bull rush against it. The creature gains a +1 bonus to the attack roll. The creature can't take any further actions this turn, except free actions. (HOFL pp. 353-363)
+  - *Also defined in:* PHB p. 287
+- **charm**: Keyword: controls a creature's actions (RC p. 309)
+  - *Also defined in:* PHB3 p. 220; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 216; MM p. 280
+- **Class-Specific Multiclass Feat**: Multiclass feat tied to one of the six new classes (PHB3 p. 193).
+- **Class Template**: A template that gives a monster a few class features and powers and makes it elite. (DMG2 pp. 131-132)
+- **climb speed**: Climb without checks; ignores difficult terrain and doesn't grant combat advantage for climbing (RC p. 309)
+  - *Also defined in:* HOFL pp. 353-363; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 216
+- **Close attack**: An area of effect originating in your space. Separate attack rolls, one damage roll. (PHB p. 271)
+- **clumsy**: –4 to attack rolls and all defenses in the noted movement mode or on the ground (RC p. 309)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 216
+- **Clumsy flying / clumsy grounded**: –4 penalty to attack rolls and defenses while flying / while on the ground (DMG p. 48).
+- **cold**: Damage type keyword (RC p. 309)
+  - *Also defined in:* PHB3 p. 220; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 216; MM p. 280
+- **combat advantage**: +2 to attack rolls against the target (RC p. 309)
+  - *Also defined in:* HOFL pp. 353-363; PHB p. 279; MM p. 280
+- **Combat Challenge**: Fighter mark on any attack; marked adjacent enemies that shift or attack others provoke a melee basic attack as an immediate interrupt. (PHB p. 76)
+- **Companion Character**: A simplified DM-built ally that a player runs in combat; has a role but no class. (DMG2 pp. 27-33)
+- **Complexity**: Skill challenge grade 1–5: successes needed are 4/6/8/10/12, and the challenge ends after 3 failures (errata). Worth XP equal to that many monsters of the challenge's level (DMG p. 72–74).
+  - *Also defined in:* DMG2 p. 80
+- **concealment**: Many types of terrain offer places to hide or obstructions that combatants can duck behind to avoid attacks. Concealment means objects or effects that don't physically impede an attack but instead hide a creature from view. Concealment comes into play when a target is invisible or in an obscured square. See also partial concealment and total concealment. (HOFL pp. 353-363)
+- **Concealment / Total concealment**: –2 / –5 to melee and ranged attacks against a target you can't see well or at all. (PHB p. 281)
+- **Concordance**: An artifact's attitude score toward its owner, which sets its state from Angered to Pleased. [REF: Artifacts, Dungeon Master's Guide → `06_equipment_and_magic_items/09_artifacts_item_sets_curses_part1of2.md`, "Artifacts"] (DMG2 pp. 147-161)
+  - *Also defined in:* DMG p. 164–165
+- **conditions**: Conditions are states imposed on creatures by various effects, including powers, traps, and the environment. A condition is usually temporary, imposing a penalty, a vulnerability, a hindrance, or a combination of effects. Some conditions include other conditions within their effects. For example, an unconscious creature is also helpless and prone. The conditions defined in this glossary include blinded, dazed, deafened, dominated, dying, helpless, immobilized, marked, petrified, prone, removed from play, restrained, slowed, stunned, surprised, unconscious, and weakened. (HOFL pp. 353-363)
+- **conjuration**: Keyword: creation of magical energy (RC p. 309)
+  - *Also defined in:* PHB p. 59; PHB3 p. 220; MM2 p. 216; MM p. 281
+- **construct**: Not living; need not breathe, eat, or sleep (RC p. 310)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 217; MM p. 281
+- **Cooperative Arc**: A campaign premise built from player pitches. (DMG2 p. 12)
+- **coup de grace** [action]: A coup de grace is a special kind of attack. As a standard action, the creature uses one of its attack powers against an adjacent target that is helpless. If the attack hits, it automatically scores a critical hit against the target. If the critical hit deals damage greater than or equal to the target's bloodied value, the target dies. (HOFL pp. 353-363)
+  - *Also defined in:* PHB p. 288
+- **cover**: Many types of terrain offer places to hide or obstructions that combatants can duck behind to avoid attacks. Cover means solid obstructions that can physically deflect or stop objects. See the Rules Compendium for how to determine cover. See also partial cover and superior cover. (HOFL pp. 353-363)
+  - *Also defined in:* DMG p. 43
+- **Cover / Superior cover**: –2 / –5 to attack rolls; determined by tracing lines corner to corner. (PHB p. 280)
+- **Cover terrain**: Terrain that provides cover (DMG p. 60, 62).
+- **crawl** [action]: A prone creature uses a move action to move up to half its speed. (HOFL pp. 353-363)
+  - *Also defined in:* PHB p. 288
+- **creature**: A being in the game world. Both adventurers and monsters are creatures. See also adventurer and monster. (HOFL pp. 353-363)
+- **critical hit**: When an attacker makes an attack roll and rolls a 20 on the d20, the attack not only automatically hits, but is a critical hit (also called a crit) if the result of the attack roll, after all modifiers are applied, is high enough to hit the target's defense. A critical hit deals maximum damage. If an attack normally deals no damage, it still deals no damage on a crit. If a character scores a critical hit with a magic weapon or implement, or with a high crit weapon, the item causes the attack to deal a specific amount of extra damage (or to impose some special effect). If that extra damage involves a die roll, the extra damage is not automatically maximized. (HOFL pp. 353-363)
+  - *Also defined in:* PHB p. 278
+- **Critical success / critical failure (house rule)**: Natural 20 or natural 1 on a skill or ability check: automatic success or failure, ±5 to that skill until the end of the next turn, and ±1 success or failure in a skill challenge (DMG p. 189).
+- **Current**: Underwater (and wind) terrain that slides creatures. Movement can be spent to resist it, and successive current squares are ignored (DMG p. 45, 48).
+- **Daily power**: Once per day; renewed by an extended rest. (PHB p. 54)
+- **Damage expressions (normal / limited)**: Improvised or monster damage by level. Normal is for repeating or minor effects; limited is for one-time or massive effects (DMG p. 42, 185). The revised monster damage table appears in the errata (DMG p. 184–185).
+- **damage roll**: Modifiers apply to the whole roll, not each die (RC p. 310)
+  - *Also defined in:* HOFL pp. 353-363
+- **damage type**: Acid, cold, fire, force, lightning, necrotic, poison, psychic, radiant, thunder (RC p. 310)
+  - *Also defined in:* HOFL pp. 353-363; MV pp. 305–312; MM3 pp. 216–221
+- **darkvision**: Sees normally regardless of light (RC p. 310)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 220; PHB p. 262; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 217; MM p. 281
+- **dazed (condition)**: One standard, move, or minor action on its turn; free actions allowed; no immediate or opportunity actions; grants combat advantage; can't flank (RC p. 310)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 220; PHB p. 277; MV pp. 305–312; MM3 pp. 216–221
+- **Deadly / painful / perilous fall**: Fall severity categories by character level (DMG p. 44).
+- **deafened (condition)**: Can't hear; –10 Perception (RC p. 310)
+  - *Also defined in:* HOFL pp. 353-363; PHB p. 277; MV pp. 305–312; MM3 pp. 216–221
+- **deafened condition**: While you are deafened, you can't hear, and you take a -10 penalty to Perception checks. (PHB3 p. 220)
+- **Death**: Current hit points reach your negative bloodied value. (PHB p. 295)
+- **Death saving throw**: While dying, at the end of your turn: <10 = one failure (three before a rest = death); 10–19 = no change; 20+ = spend a healing surge and wake. (PHB p. 295)
+- **Defenses**: AC, Fortitude, Reflex, Will; each 10 + 1/2 level + ability and other bonuses. (PHB pp. 274–275)
+- **Delay**: No action: put off your whole turn and re-enter the initiative order later. (PHB p. 288)
+- **Delayed (trap)**: A trap stopped until the end of the character's next turn, then with a 50% chance each round to reactivate (DMG p. 85).
+- **demon**: Chaotic evil elementals of the Abyss; don't need to sleep (RC p. 310)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 217; MM p. 281
+- **devil**: Evil immortals of the Nine Hells; don't need to sleep (RC p. 310)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 217; MM p. 281
+- **diagonal movement**: Moving diagonally works the same as other movement, except that a creature can't cross the corner of a wall or another obstacle that fills the corner between the square the creature is in and the square it wants to enter. A creature can move diagonally past creatures, since they don't fill their squares. (HOFL pp. 353-363)
+- **difficult terrain**: 1 extra square to enter; normally can't shift into it (RC p. 310)
+  - *Also defined in:* HOFL pp. 353-363; DMG p. 44, 60; PHB p. 284
+- **Dim light**: Creatures in it have concealment from normal vision. (PHB p. 262)
+- **Disabled (trap)**: A trap out of commission until repaired or reset (DMG p. 85).
+- **disease**: If exposed during an encounter, one saving throw at its end; failure infects (RC p. 310)
+  - *Also defined in:* MV pp. 305–312; MVNV pp. 122–126; MM3 pp. 216–221; MM2 p. 217; MM p. 281
+- **Disease track**: Ordered states from cured through initial effect to final state. Endurance checks after each extended rest improve, maintain, or worsen the disease (DMG p. 49–50).
+- **distance**: When determining how far away one square is from another, start counting from any square adjacent to one of the squares (even one that is diagonally adjacent but around a corner), then count around blocking terrain and end up in the other square. Make sure to use the shortest path. (HOFL pp. 353-363)
+- **Distracted**: Monster readiness state: –2 Perception (DMG p. 36).
+- **Divine Boon**: An alternative reward granted by a deity. (DMG2 pp. 139-142)
+- **DM's best friend**: +2 bonus (or combat advantage) for a favorable circumstance; –2 penalty for an unfavorable one (DMG p. 42).
+- **dominated (condition)**: No actions of its own; dominator picks one standard, move, minor, or free action on its turn, using only at-will powers and features; grants combat advantage; can't flank (RC p. 310)
+  - *Also defined in:* HOFL pp. 353-363; PHB p. 277; PHB3 p. 220; MV pp. 305–312; MM3 pp. 216–221
+- **double move**: A creature can move twice on its turn if it takes another move action instead of a standard action. During a double move, first add the speeds of two identical move actions together. The creature moves using the combined speed. (HOFL pp. 353-363)
+  - *Also defined in:* PHB p. 284
+- **dragon**: Reptilian; most have wings and a breath weapon (RC p. 311)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 217; MM p. 281
+- **Drama Reward**: XP for one monster of the character's level per 15 minutes of significant, focused roleplaying. (DMG2 p. 25)
+- **dying (condition)**: Unconscious and making death saving throws; ends on regaining hit points (RC p. 311)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 220; PHB pp. 277, 295; MV pp. 305–312
+- **earth / earth walk**: Earth keyword; earth walk ignores difficult terrain of rubble, uneven stone, or earthen construction (RC p. 311)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 217; MM p. 281
+- **effect**: Result of using a game element. "Effect" entries on attacks don't depend on hit or miss (RC p. 311)
+  - *Also defined in:* HOFL pp. 353-363
+- **Effective armor bonus**: AC – 10 – the higher of the Dexterity or Intelligence modifier (the modifier is omitted for heavy armor). Used when re-armoring monsters (DMG p. 174).
+- **Eldritch Pact**: Warlock choice (fey, infernal, star) that sets one at-will spell and a pact boon. (PHB p. 130)
+- **elemental**: Origin: native to the Elemental Chaos (RC p. 311)
+  - *Also defined in:* PHB3 p. 220; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 217; MM p. 281
+- **Elemental Chaos**: A plane. The Elemental Chaos churns below the world and is populated by elementals and home to the Abyss, the abode of demons. (HOFL pp. 353-363)
+- **Elite**: Monster or trap worth two standard monsters of its level: +2 saves, 1 action point, roughly double hit points (DMG p. 55, 185).
+  - *Also defined in:* MM p. 281
+- **Encounter Challenge**: A skill challenge that is an encounter in its own right (usually complexity 4 or 5). (DMG2 p. 84)
+- **Encounter deck**: A deck of about fifty monster cards used to generate random encounters (DMG p. 194).
+- **Encounter level**: Level set by an XP budget relative to party size (DMG p. 56–57).
+- **Encounter Objective**: The goal of an encounter, such as making peace, protecting, stopping a ritual, retrieving, or sneaking in. (DMG2 pp. 40-41)
+- **Encounter power**: Once per encounter; renewed by a short rest. (PHB p. 54)
+- **Encounter template**: Role-and-level recipe for an encounter: Battlefield Control, Commander and Troops, Dragon's Den, Double Line, Wolf Pack (DMG p. 58–59).
+- **ending a move**: A creature must have enough movement to enter its destination space. A creature can't partly enter a square: If it doesn't have enough movement or runs out on the way, its move ends in the last square it could get to. (HOFL pp. 353-363)
+- **Enhancement bonus**: From magic armor (AC), weapons and implements (attack and damage), or neck items (Fort, Ref, Will). (PHB pp. 224, 275)
+- **enter a square**: Move to a square on the battle grid by any means, whether willingly or unwillingly. (HOFL pp. 353-363)
+- **Environmental danger**: Endurance check every 8 hours. Failure costs a healing surge, or hit points equal to level if no surges remain (DMG p. 158–159).
+- **Epic destiny**: Chosen at 21st level; grants features at 21, 24, 26, and 30, plus Immortality. (PHB pp. 53, 172)
+- **escape** [action]: A creature can attempt to escape when it is grabbed or subject to other immobilizing effects. As a move action, the creature makes either an Acrobatics check or an Athletics check against a set DC. If the check succeeds, the immobilizing effect ends on the creature, which can then shift 1 square. (HOFL pp. 353-363)
+  - *Also defined in:* PHB p. 288
+- **evocation**: A primal power (HOFK p. 70). (HOFK pp. 353-363)
+- **Extended rest**: At least 6 hours, once per 12 hours. Regain all hit points, surges, and powers; action points reset to 1. (PHB p. 263)
+- **extra damage**: Added to other damage, same type unless noted; none if the effect deals no damage (RC p. 311)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 220; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 217
+- **facing**: A creature that is taking part in an encounter is assumed to be in constant motion, looking here and turning there. Because of this assumption, no one ever has to keep track of which direction a creature is facing. (HOFL pp. 353-363)
+- **falling**: When a creature falls at least 10 feet, it takes 1d10 damage for each 10 feet it falls, to a maximum of 50d10. The creature falls prone when it lands, unless it took no damage from the fall. If a creature has training in Acrobatics, it can make a check to reduce the damage of a fall. (HOFL pp. 353-363)
+  - *Also defined in:* DMG p. 47–48; PHB p. 284
+- **Far Realm**: A plane that lies outside the normal realms of existence, the source of aberrant monsters. (HOFL pp. 353-363)
+- **fear**: Keyword: inspires fright (RC p. 311)
+  - *Also defined in:* PHB3 p. 220; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 217; MM p. 281
+- **fey**: Origin: native to the Feywild (RC p. 311)
+  - *Also defined in:* PHB3 p. 220; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 217; MM p. 281
+- **Feywild**: A plane. The Feywild is an enchanted reflection of the world. Coursing with arcane magic, it is home to eladrin and other fey creatures. (HOFL pp. 353-363)
+- **filling a square**: When something fills a square, that thing functions as blocking terrain. Unless otherwise noted, a creature or an object such as a chair does not fill squares in its space. (HOFL pp. 353-363)
+- **fire / force / lightning**: Damage type keywords (RC pp. 311, 313)
+  - *Also defined in:* PHB3 p. 220; PHB3 p. 222; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 217; MM2 p. 218; MM p. 281; MM p. 282
+- **flanking**: To flank an enemy, a creature and an ally must be adjacent to the enemy and on opposite sides or corners of the enemy's space. Creatures have combat advantage against any enemies that they're flanking. (HOFL pp. 353-363)
+  - *Also defined in:* PHB p. 285
+- **fly speed**: Move action to fly; falls if stunned or knocked prone (RC p. 311)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 220; PHB2 p. 223; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 217
+- **flying**: To fly, a creature takes the walk, run, or charge action but uses its fly speed in place of its walking speed. A creature that has a fly speed can also shift and take other move actions, as appropriate, while flying. While flying, a creature can move straight up, straight down, or diagonally up or down. There is no additional cost for moving up or down. If a creature falls prone while it is flying, it falls. (HOFL pp. 353-363)
+- **forced movement**: Pull, push, or slide only (RC p. 311)
+  - *Also defined in:* HOFL pp. 353-363
+- **forest walk**: Ignores difficult terrain from trees, underbrush, or forest growth (RC p. 311)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 217; MM p. 281
+- **Fortitude** [defense]: Fortitude measures the inherent toughness, mass, and resilience of a creature. It is often the defense against attacks that include effects such as disease, poison, and forced movement. (HOFL pp. 353-363)
+- **Free action**: Takes almost no time; any number, on any turn, but an attack power can be used as a free action only once per turn (errata). (PHB p. 267)
+- **full discipline**: Keyword: attack technique plus movement technique (RC p. 311)
+  - *Also defined in:* PHB3 p. 220
+- **Fumble (house rule)**: A natural 1 on an attack roll ends your turn, and you grant combat advantage until your next turn (DMG p. 189).
+- **Functional Template**: A template that fits a monster to a story or combat role and makes it elite. (DMG2 pp. 125-129)
+- **Gate Key**: The object, word, gesture, or state of mind that activates a portal. (DMG2 p. 188)
+- **gaze**: Blind or blinded creatures are immune and can't make gaze attacks (RC p. 311)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 217; MM p. 281
+- **giant**: Large or larger humanoids of primordial origin (RC p. 311)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 217; MM p. 281
+- **Grab**: A standard action: Str vs. Reflex (a free hand, no weapon modifiers); the target is immobilized. Sustain as a minor action. (PHB p. 290)
+  - *Also defined in:* PHB3 p. 220
+- **grabbed (condition)**: Immobilized; occupies the grabber's appendage or object; ends if the grabber can't take actions or the target is out of range (RC pp. 311–312)
+  - *Also defined in:* HOFL pp. 353-363; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 217
+- **Grandmaster Training**: An alternative reward learned from a master. (DMG2 pp. 144-145)
+- **Group Check**: Everyone makes the same check; the group succeeds if enough characters do (often at least half). (DMG2 pp. 83, 85-86)
+- **Group skill check**: One lead character rolls. Each ally with a result of 10 or higher gives +2 (maximum +8). Consider limiting assistance on non-group checks to one or two characters (DMG p. 75, errata).
+- **Guardian form**: Polymorph form granted by warden daily powers. (PHB2 p. 153)
+- **half damage**: Apply all modifiers, resistances, and vulnerabilities, then halve, round down (RC p. 312)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 220; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 217
+- **healing**: Keyword: restores hit points (RC p. 312)
+  - *Also defined in:* PHB3 p. 220; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 217; MM p. 281
+- **Healing surge**: Spend to regain your healing surge value (1/4 maximum hit points). Number per day is set by class + Con modifier. (PHB p. 293)
+- **heavily obscured**: Total concealment (only partial against an adjacent enemy) (RC p. 312)
+  - *Also defined in:* HOFL pp. 353-363; DMG p. 61; PHB3 p. 220; MV pp. 305–312; MM3 pp. 216–221
+- **Heavy armor**: Chainmail, scale, plate; no ability modifier to AC. (PHB p. 212)
+- **helpless (condition)**: Grants combat advantage; can be the target of a coup de grace (condition entry, RC p. 231) (RC p. 312)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 221; PHB p. 277; MV pp. 305–312; MM3 pp. 216–221
+- **hidden**: Silent and invisible to that enemy (RC p. 312)
+  - *Also defined in:* HOFL pp. 353-363; PHB p. 188; PHB3 p. 221; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 217
+- **High crit**: A weapon property: +1[W]/2[W]/3[W] (by tier) on a critical hit. (PHB p. 217)
+- **hindering terrain**: Harmful terrain; saving throw when pulled, pushed, slid, or teleported into it (RC p. 312)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 221; DMG p. 44, 61; MV pp. 305–312; MM3 pp. 216–221
+- **homunculus**: Animate guardian constructs (RC p. 312)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 217; MM p. 281
+- **Hop Down**: Acrobatics DC 15 to drop up to 10 feet and land standing, as part of a move (errata). (PHB p. 181)
+- **hover**: Stays aloft when stunned (RC p. 312)
+  - *Also defined in:* HOFL pp. 353-363; DMG p. 48; PHB3 p. 221; PHB2 p. 223; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 217
+- **humanoid**: Human or humanlike (RC p. 312)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 217; MM p. 281
+- **Hunter's Quarry**: Ranger: designate the nearest visible enemy (minor action) for +1d6/2d6/3d6 damage on a hit, once per round (errata). (PHB p. 104)
+- **Hybrid Character / Hybrid Class**: A character built from half of two classes (PHB3 pp. 134–155).
+- **Hybrid Talent (feat)**: Feat granting hybrid talent options from either hybrid class (PHB3 p. 181).
+- **ice walk**: Ignores difficult terrain of ice or snow (RC p. 312)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 217; MM p. 282
+- **illusion**: Keyword: deceives mind or senses; any damage is real (RC p. 312)
+  - *Also defined in:* PHB3 p. 221; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 217; MM p. 282
+- **Immediate action**: An interrupt (before the trigger resolves) or a reaction (after it). One per round, never on your own turn. (PHB p. 268)
+- **immobilized (condition)**: Can't move, except by teleportation or forced movement (RC p. 312)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 221; PHB p. 277; MV pp. 305–312; MM3 pp. 216–221
+- **immortal**: Origin: Astral Sea; live forever unless killed (RC p. 312)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 217; MM p. 282
+- **immortal origin**: Immortal creatures are native to the Astral Sea. Unless they are killed, they live forever. (PHB3 p. 221)
+- **immune**: If you are immune to a damage type (such as cold or fire), you don't take that type of damage. If you are immune to a condition or another effect (such as the dazed condition or forced movement), you are unaffected by it. If you are immune to charm, fear, illusion, poison, or sleep, you are unaffected by the nondamaging effects of a power that has that keyword. Immunity to one part of a power does not make you immune to other parts of the power. For example, if you are immune to thunder, a power can deal no thunder damage to you, but the power could push you. (PHB3 p. 221)
+  - *Also defined in:* MM2 p. 217; MM p. 282
+- **immunity**: If a creature has immunity to a damage type, it doesn't take that type of damage. If a creature is immune to charm, fear, illusion, or poison, it is unaffected by the nondamaging effects of a power that has that keyword. (HOFL pp. 353-363)
+- **implement**: Accessory keyword; proficiency required (RC p. 312)
+  - *Also defined in:* PHB3 p. 221; PHB pp. 56, 221; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 218
+- **Implement proficiency**: The only requirement to use an implement with an implement power (RU12 p. 137)
+- **In-Combat Challenge**: A complexity 1 or 2 skill challenge run within a combat, replacing monsters. (DMG2 p. 84)
+- **initiative**: Before the first round of combat, each creature rolls initiative to determine the order of turns within a round. Then the participants take turns, round after round in the initiative order from highest to lowest, until one side or the other flees or is defeated and the encounter ends. See page 39 for how to calculate your initiative modifier. (HOFL pp. 353-363)
+  - *Also defined in:* PHB p. 267
+- **insubstantial**: Takes half damage, including ongoing (RC pp. 312–313)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 221; PHB p. 277; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 218; MM p. 282
+- **invigorating**: Keyword: grants temporary hit points (RC p. 313)
+- **invisibility**: The most common way to become invisible is to use the Stealth skill to become hidden. An invisible creature can't be seen by normal forms of vision. It has total concealment against any enemy that can't see it, and gains combat advantage against any enemy that can't see it (but it still has to be able to see the enemy). It doesn't provoke opportunity attacks from enemies that can't see it. (HOFL pp. 353-363)
+- **invisible**: Total concealment, no opportunity attacks provoked, and combat advantage against those who can't see it (RC p. 313)
+  - *Also defined in:* PHB3 p. 221; PHB p. 281; MV pp. 305–312; MM3 pp. 216–221
+- **Item Components**: Three treasures that combine into a magic item, replacing a parcel. (DMG2 p. 146)
+- **Keyword**: A power descriptor: usage, power source, damage type, effect type, or accessory. (PHB p. 55)
+- **Ki Focus**: New implement type used by monks (PHB3 p. 203).
+- **knowledge check**: Usually Arcana, Dungeoneering, History, Nature, or Religion (RC p. 313)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 221
+- **Leader (subrole)**: A monster quality that grants bonuses to allies on top of its primary role (DMG p. 55).
+- **leave a square**: Move out of a square on the battle grid by any means, whether willingly or unwillingly. (HOFL pp. 353-363)
+- **Legendary Boon**: An alternative reward earned through a legendary act. (DMG2 pp. 142-144)
+- **Level Adjustment**: Temporary changes to play a character with a party of a different level. (DMG2 pp. 34-35)
+- **Level bonus (NPC)**: Bonus added to an NPC's AC, defenses, attack rolls, and damage rolls by level: +1/+3/+5/+7/+9/+11 (DMG p. 187).
+- **Light armor**: Cloth, leather, hide; add the higher of Dex or Int modifier to AC. (PHB p. 212)
+- **lightly obscured**: Partial concealment (RC p. 313)
+  - *Also defined in:* HOFL pp. 353-363; DMG p. 61; PHB3 p. 221; MV pp. 305–312; MM3 pp. 216–221
+- **line of effect**: Line not passing through or touching blocking terrain; needed from origin square to target (RC p. 313)
+  - *Also defined in:* HOFL pp. 353-363; PHB p. 273
+- **line of sight**: Line not passing through or touching anything blocking vision (RC p. 313)
+  - *Also defined in:* HOFL pp. 353-363; PHB p. 273
+- **living construct**: A construct that is a living creature (RC p. 313)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 218; MM p. 282
+- **Long Fight / Refresh**: Waves of enemies without rests, offset by benefits for meeting objectives. (DMG2 p. 55)
+- **low-light vision**: Sees in dim light without penalty (RC p. 313)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 222; PHB p. 262; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 218; MM p. 282
+- **Lurker**: Monster role that avoids attacks and strikes every few rounds (DMG p. 54). Also a trap role: attacks, then disappears (DMG p. 86).
+- **Magic item daily limit**: Removed by the errata (formerly 1/2/3 item daily powers per day by tier, +1 per milestone). (PHB p. 226)
+- **Magic threshold**: The amount subtracted from a magic item's attack/damage or defense bonus when it's given to a monster or NPC: +0 to +5 by level (DMG p. 174, 187).
+- **magical beast**: Beastlike with magic, personlike behavior, or both (RC p. 313)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 218; MM p. 282
+- **Major quest / minor quest**: Major: worth a whole encounter of its level. Minor: worth one monster of its level (DMG p. 102–103, 122).
+- **marked (condition)**: –2 attack rolls when the attack omits the marker; one mark at a time, newest wins; ends if the marker dies or falls unconscious (RC p. 313)
+  - *Also defined in:* HOFL pp. 353-363; PHB p. 277; PHB3 p. 222; PHB2 p. 218; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 218
+- **Mazes**: Pocket-dimension prisons with one hidden portal each. (DMG2 p. 190)
+- **milestone**: A character reaches a milestone each time he or she completes two encounters without taking an extended rest. Each character who reaches a milestone gains 1 action point. (HOFL pp. 353-363)
+  - *Also defined in:* DMG p. 123; PHB p. 259
+- **minion**: Destroyed by any damage; takes no damage from a miss (RC p. 313)
+  - *Also defined in:* DMG2 p. 133; DMG p. 54–55; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 218; MM p. 282
+- **Minor action**: An enabling action, normally only on your turn. (PHB p. 267)
+- **modifier**: A bonus or a penalty applied to a die roll. See bonus and penalty. (HOFL pp. 353-363)
+- **monster**: Creature controlled by the DM (RC p. 313)
+  - *Also defined in:* HOFL pp. 353-363
+- **Monster readiness**: Asleep, distracted, ready, or alert (DMG p. 36).
+- **Monster roles**: Artillery, brute, controller, lurker, minion, skirmisher, soldier; plus elite, solo, and the leader subrole (DMG p. 54–55).
+- **Monster Theme**: Story changes plus one attack and one utility power added to a monster. (DMG2 pp. 104-123)
+- **mount**: Keyword: has a mount trait or power (RC p. 313)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 218; MM p. 282
+- **Mounted (rider)**: Rider and mount share a space and the rider's initiative. An adventurer and mount have one combined set of actions; mounting and dismounting are move actions (DMG p. 46, errata).
+- **move**: Any change of square, willing or not (RC p. 314)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 222; MM3 pp. 216–221
+- **Move action**: Movement, normally only on your turn. (PHB p. 267)
+- **Multiclass feat**: Grants a class feature and counts you as a member of that class for feats and paragon paths. One second class only. (PHB p. 208)
+- **natural**: Origin: natural world (RC p. 314)
+  - *Also defined in:* PHB3 p. 222; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 218; MM p. 282
+- **nearest creature or square**: To determine the nearest creature or square, count distance normally. When two or more creatures or squares are equally close, the creature's player can pick either one as the nearest. (HOFL pp. 353-363)
+- **necrotic / psychic / radiant / thunder**: Damage type keywords (RC pp. 314–317)
+  - *Also defined in:* PHB3 p. 222; PHB3 p. 223; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 218; MM2 p. 219; MM p. 282; MM p. 283
+- **No-Damage Trap**: A trap that hinders without dealing damage. (DMG2 p. 65)
+- **Obscured terrain**: Lightly, heavily, or totally obscured squares that determine concealment (DMG p. 61–62, errata).
+- **Obstacle**: Trap or hazard role that impedes movement (DMG p. 86).
+- **occupied squares**: A creature occupies all the squares of its space. A creature can enter an ally's space, but it can end its move in an ally's space only if the ally is prone. A creature can't enter an enemy's space unless that enemy is helpless or two size categories larger or smaller than it. A creature can end its move in an enemy's space only if the enemy is helpless. (HOFL pp. 353-363)
+- **once per round**: Not again until the start of the user's next turn (RC p. 314)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 222; MV pp. 305–312; MM3 pp. 216–221
+- **once per turn**: Usable on each turn, not only your own (RC p. 314)
+  - *Also defined in:* HOFL pp. 353-363
+- **Ongoing Attack Trap**: A trap that keeps attacking creatures in its area; uses normal damage expressions. (DMG2 pp. 64-65)
+- **ongoing damage**: Damage that occurs on consecutive turns. When a creature is subjected to ongoing damage, it does not take the damage right away. Instead, the creature takes the specified damage at the start of each of its turns until the ongoing damage ends. Unless noted otherwise, an instance of ongoing damage lasts on a creature until the creature makes a successful saving throw against it. See "Saving Throws," page 25. (HOFL pp. 353-363)
+  - *Also defined in:* PHB p. 278; MM p. 282
+- **ooze**: Amorphous creatures (RC p. 314)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 218; MM p. 282
+- **Opportunity attack**: A melee basic attack against an adjacent enemy that leaves a square next to you or uses a ranged or area power. One per combatant's turn. (PHB p. 290)
+- **origin square**: Where an effect originates (RC p. 314)
+  - *Also defined in:* HOFL pp. 353-363; PHB p. 271
+- **Overland flight**: As fly speed, but you crash if you take any action other than a move action to use it or a free action. (PHB2 p. 223)
+  - *Also defined in:* DMG p. 48; MM2 p. 218
+- **Paragon path**: Chosen at 11th level; grants features at 11 and 16 and powers at 11, 12, and 20. (PHB p. 53)
+- **Paragon Power Points**: Extra power points granted by psionic paragon paths (PHB3 pp. 38–97).
+- **partial concealment**: A target in a lightly obscured square or in a heavily obscured square but adjacent to an attacker has partial concealment against that attacker, causing the attacker to take a -2 penalty to melee and ranged attack rolls against the target. (HOFL pp. 353-363)
+- **partial cover**: An attacker takes a -2 penalty to attack rolls against a target that has partial cover. When a creature makes a ranged attack against an enemy target and other enemies are in the way, the target has partial cover. (HOFL pp. 353-363)
+- **Passive check**: 10 + skill check bonus (DMG p. 26, 74).
+  - *Also defined in:* PHB p. 179
+- **penalty**: Untyped; stack unless from the same named game element (RC p. 314)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 222
+- **Per Tier**: Multiply by 1 (heroic), 2 (paragon), or 3 (epic). (DMG2 p. 58)
+  - *Also defined in:* DMG p. 67
+- **petrified (condition)**: Unconscious; resist 20 all damage; doesn't age (RC p. 314)
+  - *Also defined in:* HOFL pp. 353-363; PHB p. 277; MV pp. 305–312
+- **phasing**: Ignores difficult terrain; can enter enemy squares and obstacles; normal rules for ending movement (RC p. 314)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 222; PHB p. 286; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 218; MM p. 282
+- **Planar Breach**: A region of the world carrying a plane's properties. (DMG2 p. 185)
+- **planes**: Other planes of existence exist around or outside the world. They are home to creatures beyond the mortal realm. (HOFL pp. 353-363)
+- **plant**: Vegetable creatures; don't need to sleep (RC p. 314)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 218; MM p. 282
+- **poison**: Damage and effect keyword (RC p. 314)
+  - *Also defined in:* PHB3 p. 222; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 218; MM p. 282
+- **polymorph**: Keyword: changes physical form (RC p. 314)
+  - *Also defined in:* HOFK pp. 353-363; PHB3 p. 222; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 218; MM p. 282
+- **Portal**: The only way into or out of Sigil. (DMG2 p. 188)
+- **position**: The location of a creature, an object, or an effect on the battle grid. (HOFL pp. 353-363)
+- **Power Points**: Psionic Augmentation resource spent to augment at-will powers (PHB3 p. 23).
+- **Power source**: Arcane (spells), Divine (prayers), Martial (exploits). (PHB p. 54)
+- **primal** [power source]: See "Power Sources" in chapter 1 above (HOFK p. 70). (HOFK pp. 353-363)
+- **Primary / Secondary Skill**: Primary skills earn successes and failures; secondary skills give other benefits. (DMG2 pp. 80, 85)
+- **Primary skill / secondary skill**: Primary: natural solutions to a skill challenge. Secondary: any other justified skill, usually at a moderate or hard DC and usable once per character per challenge (DMG p. 73, errata).
+- **Prime Shot**: Ranger and warlock: +1 to ranged attacks if no ally is nearer the target. (PHB pp. 104, 131)
+- **Progressive Challenge**: A skill challenge that changes through stages or triggers. (DMG2 pp. 88-89)
+- **prone (condition)**: Falls if flying or climbing; –2 attack rolls; moves only by crawling, teleport, or forced movement; grants combat advantage to melee; +2 all defenses vs. nonadjacent ranged attacks; stand to end; minor action to drop (RC p. 314)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 222; PHB p. 277; MV pp. 305–312; MM3 pp. 216–221
+- **Psionic Augmentation**: Class feature of ardent, battlemind, monk, psion; at-will attack powers with power points instead of encounter attack powers (PHB3 p. 23).
+- **pull (forced movement)**: Pulling a target means that each square of the forced movement must bring the target closer to the creature or effect that is pulling it. (HOFL pp. 353-363)
+  - *Also defined in:* MM p. 282
+- **Pull / Push / Slide**: Forced movement nearer / farther / in any direction. Provokes nothing and ignores difficult terrain. (PHB p. 285)
+- **push (forced movement)**: Pushing a target means that each square of the forced movement must move the target farther away from the creature or effect that is pushing it. (HOFL pp. 353-363)
+  - *Also defined in:* MM p. 282
+- **rage**: Keyword: user enters a rage (RC p. 315)
+  - *Also defined in:* PHB2 p. 220
+- **range**: Maximum distance an effect reaches (RC p. 315)
+  - *Also defined in:* HOFL pp. 353-363
+- **Rarity**: Common, uncommon, or rare. Rules: RC pp. 277–278; list: RU12 pp. 138–140 above
+- **rattling**: Keyword: typically penalizes target's attack rolls (RC p. 315)
+- **Razorvine**: Difficult terrain; 10 damage per tier on entering or starting a turn in it. (DMG2 p. 188)
+- **reach**: A creature's size affects its reach, which is measured in squares. A creature's reach can influence several things in the game, such as how far away the creature can touch or grab something as well as the range of some of its melee powers. A typical adventurer's reach is 1 square. (HOFL pp. 353-363)
+  - *Also defined in:* PHB pp. 217, 270
+- **Ready**: Default monster readiness state; no Perception modifier (DMG p. 36).
+- **Ready an action**: A standard action: prepare an immediate reaction to a trigger; your initiative then moves to just before the triggering creature. (PHB p. 291)
+- **Reflex** [defense]: Reflex measures a creature's ability to predict attacks or to deflect or dodge an attack. It's often useful against areas of effect such as dragon breath or a fireball spell. (HOFL pp. 353-363)
+- **regeneration**: Regeneration is a special form of healing that restores a fixed number of hit points every round without drawing on healing surges. A creature regains the hit points at the start of its turn, but only if it has at least 1 hit point. (HOFL pp. 353-363)
+  - *Also defined in:* PHB3 p. 222; PHB p. 293; MM3 pp. 216–221; MM p. 282
+- **reliable**: Not expended if it misses every target (RC p. 315)
+  - *Also defined in:* PHB p. 55; PHB3 p. 222; MM3 pp. 216–221; MM2 p. 218
+- **removed from play (condition)**: Turns pass but no actions; no line of sight or effect in either direction (RC p. 315)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 222; MV pp. 305–312; MM3 pp. 216–221
+- **reptile**: Cold-blooded, scaly (RC p. 315)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 218; MM p. 282
+- **resist**: If you have resistance, you take less damage from a specific damage type. For example, if you have resist 10 fire, you take 10 less damage when an attack deals fire damage to you or when you take ongoing fire damage. See also "Damage Type," page 215. (PHB3 p. 222)
+  - **Against Combined Damage Types:** Your resistance is ineffective against combined damage types unless you have resistance to each of the damage types, and then only the weakest of the resistances applies. For example, if you have resist 10 lightning and resist 5 thunder and an attack deals 15 lightning and thunder damage to you, you take 10 damage, because the resistance to the combined damage types is limited by the lesser of the two resistances.
+  - **Not Cumulative:** Resistances against the same damage type are not cumulative. Only the highest resistance applies. For example, if you have resist 5 cold and then gain resist 10 cold, you have resist 10 cold, not resist 15 cold. Similarly, if you have resist 5 cold and then gain resist 2 to all damage, you still have resist 5 cold, not resist 7 cold.
+  - *Also defined in:* PHB p. 276; MM2 p. 218; MM p. 282
+- **resistance**: Resistance means a creature takes less damage from a specific damage type. "Resist 5 fire," for example, means that any time the creature takes fire damage, that damage is reduced by 5. (An attack can't do less than 0 damage.) (HOFL pp. 353-363)
+- **restrained (condition)**: Can't move except by teleport, not even forced; –2 attack rolls; grants combat advantage (RC p. 315)
+  - *Also defined in:* HOFL pp. 353-363; PHB p. 277; PHB3 p. 222; MV pp. 305–312; MM3 pp. 216–221
+- **Retraining**: Change one feat, power, or skill each time you gain a level. (PHB p. 28)
+- **Ritual**: A long ceremony performed from a book (mastered, with Ritual Caster) or a scroll. Has a component cost. (PHB p. 296)
+- **round**: About 6 seconds; everyone takes a turn (RC p. 315)
+  - *Also defined in:* HOFL pp. 353-363
+- **run** [action]: A creature uses a move action to move its speed plus up to 2 additional squares. As soon as a creature begins running, it grants combat advantage and takes a -5 penalty to attack rolls until the start of its next turn. (HOFL pp. 353-363)
+  - *Also defined in:* PHB p. 291
+- **Rune State**: Runepriest state entered through rune encounter powers (PHB3 pp. 99–116).
+- **runic**: Keyword: channels runes (RC p. 315)
+  - *Also defined in:* PHB3 p. 222
+- **save**: A successful saving throw (RC p. 315)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 222; MV pp. 305–312; MM3 pp. 216–221
+- **Save ends**: The effect lasts until a successful saving throw. (PHB pp. 57, 278)
+- **Saving throw**: A d20 at the end of your turn, with no modifiers unless specified: 10+ ends the effect. (PHB p. 279)
+- **Second wind**: A standard action, once per encounter: spend a healing surge and gain +2 to all defenses. (PHB p. 291)
+- **Sewer Fever**: Level 13 disease: Endurance improve DC 23, maintain DC 18, worsen DC 17 or lower. (DMG2 p. 206)
+- **shadow**: Origin: native to the Shadowfell (RC p. 315)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 218; MM p. 282
+- **shadow origin**: Shadow creatures are native to the Shadowfell. (PHB3 p. 223)
+- **Shadowfell**: A plane. The Shadowfell is a dark echo of the world. It is the first destination of souls after death and inhabited by undead. (HOFL pp. 353-363)
+- **shapechanger**: Can alter its form (RC p. 315)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 218; MM p. 283
+- **shift** [action]: A creature uses a move action to move 1 square (certain powers allow a creature to shift more than 1 square). Shifting doesn't trigger opportunity actions such as opportunity attacks. (HOFL pp. 353-363)
+  - *Also defined in:* PHB p. 292
+- **Short rest**: About 5 minutes, unlimited per day. Renews encounter powers; you can spend healing surges. (PHB p. 263)
+- **Simple Skill Test**: Several successes required, with no penalty for failures. (DMG2 p. 83)
+- **Single-Shot Trap**: A trap that attacks once; uses limited damage expressions and counts as a minion for XP. (DMG2 pp. 64, 66)
+- **Single-Use Terrain**: A terrain power lost after one successful use. (DMG2 p. 62)
+- **size**: One of six categories—Tiny, Small, Medium, Large, Huge, or Gargantuan—that determines the extent of a creature's space. Depending on his or her race, an adventurer's size is usually either Small or Medium. (HOFL pp. 353-363)
+- **Skill challenge**: Accumulate successes before 3 failures (errata). XP equals complexity × the XP of a monster of the challenge's level (DMG p. 72–74).
+  - *Also defined in:* PHB pp. 179, 259
+- **Skill Power**: New category of utility powers that replace class utility powers; requires training in the skill (PHB3 p. 164).
+- **sleep**: Keyword: knocks unconscious. Natural sleep: unconscious but passive Perception works at –5 (RC p. 315)
+  - *Also defined in:* PHB3 p. 223; MM3 pp. 216–221; MM2 p. 218; MM p. 283
+- **slide (forced movement)**: Sliding a target can move it in any direction. Sometimes a creature can swap places with a target. Doing so is a special kind of slide; the creature slides the target into its space and then shifts so that its space includes at least 1 square that the target just left. (HOFL pp. 353-363)
+  - *Also defined in:* MM p. 283
+- **slowed (condition)**: Speed 2 if higher, for all movement modes (not forced movement or teleport); no speed bonuses; actions such as run still apply (RC p. 315)
+  - *Also defined in:* HOFL pp. 353-363; PHB p. 277; MV pp. 305–312; MM3 pp. 216–221
+- **slowed condition**: When you are slowed, your speed becomes 2 if it was higher than that. This speed applies to all your movement modes (walking, flying, and so on), but it applies to neither forced movement against you nor teleportation. You also cannot benefit from bonuses to speed, although you can take actions, such as the run action, that allow you to move farther than your speed. If you are subjected to this condition while you're moving, you must stop if you have already moved at least 2 squares. (PHB3 p. 223)
+- **Sneak Attack**: Rogue: +2d6/3d6/5d6 once per turn against an enemy granting you CA, using a light blade, hand crossbow, shortbow, or sling (errata). (PHB p. 117)
+- **solid obstacle**: See blocking terrain. (HOFL pp. 353-363)
+  - *Also defined in:* PHB3 p. 223
+- **Solo**: Solo creation rules: hit points ×4, standard defenses, stronger when bloodied; template conversions differ. (DMG2 pp. 124, 133)
+  - *Also defined in:* DMG p. 55, 185; MM p. 283
+- **Soul weapon**: A death knight's bound weapon. Without it, the death knight is dazed and weakened; other carriers are also dazed and weakened (DMG p. 177).
+- **space**: Area a creature or thing occupies (RC p. 316)
+  - *Also defined in:* HOFL pp. 353-363
+- **speed**: Squares moved with a walk (RC p. 316)
+  - *Also defined in:* HOFL pp. 353-363
+- **spider / spider climb**: Spider creatures; spider climb uses climb speed across overhangs without checks (RC p. 316)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 218; MM p. 283
+- **spirit**: Keyword: usable only with a spirit companion (RC p. 316)
+- **Spirit companion**: Shaman’s companion and origin of spirit powers. (PHB2 pp. 119, 220)
+- **square**: 1 inch on the grid, 5 feet in the world (RC p. 316)
+  - *Also defined in:* HOFL pp. 353-363
+- **Squeeze**: A move action: reduce your space by 1, move half your speed; –5 to attacks and grant CA. (PHB p. 292)
+- **Stages of Failure / Success**: Skill challenges where each failure has a consequence, or each success grants partial progress. (DMG2 pp. 87-88)
+- **stance**: Keyword: assume a stance (RC p. 316)
+  - *Also defined in:* PHB3 p. 223; PHB p. 55
+- **stand up** [action]: A prone creature uses a move action to stand up, which ends the prone condition on it. (HOFL pp. 353-363)
+  - *Also defined in:* PHB p. 292
+- **Standard action**: The core action, normally one per turn. (PHB p. 267)
+- **Stress Trap**: A trap that threatens damage if the characters fail to act in time. (DMG2 p. 65)
+- **Structure Challenge**: A skill challenge that frames investigation, travel, or other time between encounters. (DMG2 pp. 84-85)
+- **stunned (condition)**: No actions; grants combat advantage; can't flank; falls if flying unless it can hover (RC p. 316)
+  - *Also defined in:* HOFL pp. 353-363; PHB p. 277; MV pp. 305–312; MM3 pp. 216–221
+- **stunned condition**: While you are stunned, you can't take actions. You also grant combat advantage and can't flank. (PHB3 p. 223)
+- **Summoned creature**: Allied creature commanded through your actions. (PHB2 p. 221)
+- **summoning**: Keyword: brings creatures to serve the summoner (RC p. 316)
+  - *Also defined in:* HOFK pp. 353-363; PHB3 p. 223
+- **superior cover**: An attacker takes a -5 penalty to attack rolls against a target that has superior cover. (HOFL pp. 353-363)
+- **Superior Implement**: Implement with special properties, requiring the Superior Implement Training feat (PHB3 p. 195).
+- **surprise round**: Some combat encounters begin with a surprise round. All creatures that aren't surprised can take one action in initiative order during that round. A creature can also take free actions, but it cannot spend an action point. Surprised creatures can't act at all during the surprise round. (HOFL pp. 353-363)
+  - *Also defined in:* PHB p. 267
+- **surprised (condition)**: No actions; grants combat advantage; can't flank (RC p. 316)
+  - *Also defined in:* HOFL pp. 353-363; PHB p. 277; MV pp. 305–312; MM3 pp. 216–221
+- **surprised condition**: While you are surprised, you can't take actions. You also grant combat advantage and can't flank. (PHB3 p. 223)
+- **Sustain (minor / move / standard)**: Spend that action each turn to keep an effect going (up to 5 minutes); you can't rest while sustaining. (PHB pp. 59, 278)
+  - *Also defined in:* MM p. 283
+- **swamp walk**: Ignores difficult terrain of mud or shallow water (RC p. 316)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 218; MM p. 283
+- **swarm**: Many creatures acting as one; shares spaces; its space is difficult terrain to enemies; immune to push, pull, slide from melee and ranged attacks; squeezes through any opening fitting one member (RC p. 316)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 218; MM p. 283
+- **swim speed**: Swim without checks (RC p. 316)
+  - *Also defined in:* HOFL pp. 353-363; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 219
+- **Take 10**: Outside an encounter, on a mundane task: result = 10 + base skill bonus. (PHB p. 179)
+- **Target XP**: Encounter XP budget: monster XP for the encounter's level × number of characters (DMG p. 57).
+- **telepathy**: Two-way mental speech with any creature that has a language, within range and line of effect (RC p. 316)
+  - *Also defined in:* HOFL pp. 353-363; MV pp. 305–312; MM2 p. 219; MM p. 283
+- **teleportation**: Keyword: instant transport (RC pp. 316–317)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 223; PHB p. 286; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 219; MM p. 283
+- **Template (functional / class)**: Recipe that turns a monster or NPC into an elite. Two templates (or one on an elite) make a solo (DMG p. 175–183).
+- **Temporary hit points**: A separate buffer that absorbs damage first. Never stacks (use the higher value); lasts until a rest. (PHB p. 293)
+- **Terrain Power**: A power that uses a terrain feature; any creature in or adjacent can use it. (DMG2 pp. 62-63)
+- **threatening reach**: Opportunity attacks against any provoking enemy within reach (RC p. 317)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 223; PHB p. 290; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 219; MM p. 283
+- **total concealment**: A target that an attacker can't see at all—because the target is invisible or the target is in a totally obscured square or in a heavily obscured square and not adjacent to the attacker—has total concealment, causing the attacker to take a -5 penalty to melee and ranged attack rolls against the target. (HOFL pp. 353-363)
+  - *Also defined in:* HOFK pp. 353-363
+- **total defense** [action]: As a standard action, a creature can focus its attention on defense to gain a +2 bonus to all defenses until the start of its next turn. (HOFL pp. 353-363)
+  - *Also defined in:* PHB p. 292
+- **totally obscured**: Total concealment (e.g., total darkness) (RC p. 317)
+  - *Also defined in:* HOFL pp. 353-363; DMG p. 61; PHB3 p. 223; MV pp. 305–312; MM3 pp. 216–221
+- **Trained skill**: +5 to checks with that skill. (PHB p. 178)
+- **Trap / hazard**: Inanimate threat with a level and XP value. Its ranged and area attacks don't provoke opportunity attacks (DMG p. 85).
+- **Treasure parcel**: One of ten per-level treasure units: four magic items (levels +1 to +4) and six monetary parcels (DMG p. 125–129).
+- **tremorsense**: Sees creatures and objects in radius, even outside line of effect, if both touch the same ground or substance (RC p. 317)
+  - *Also defined in:* HOFL pp. 353-363; PHB3 p. 223; PHB2 p. 223; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 219; MM p. 283
+- **truesight**: Works as blindsight: clearly sees creatures and objects within its radius and line of effect, even invisible or obscured. [Ruling: the glossary says only "See blindsight".] (RC p. 317)
+  - *Also defined in:* MM2 p. 219; MM p. 283
+- **tunneling**: Burrows leaving tunnels: smaller creatures move through at full speed, same-size creatures squeeze, larger can't pass (RC p. 317)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 219
+- **turn**: One standard, move, and minor action plus any free actions, in any order (RC p. 317)
+  - *Also defined in:* HOFL pp. 353-363
+- **Unaugmented**: A use of an augmentable power without spending power points (PHB3 p. 216).
+- **unconscious (condition)**: Helpless; no actions; –5 all defenses; can't flank; unaware; falls prone if possible (RC p. 317)
+  - *Also defined in:* HOFL pp. 353-363; PHB p. 277; PHB3 p. 223; MV pp. 305–312; MM3 pp. 216–221
+- **undead**: Not living; need not breathe or sleep (RC p. 317)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 219; MM p. 283
+- **unoccupied square**: No creature and no filling object (RC p. 317)
+  - *Also defined in:* HOFL pp. 353-363
+- **"Until the end of the encounter"**: Effect duration of about 5 minutes; doesn't carry across a short rest (DMG p. 41).
+- **untyped bonus**: A bonus that has no type. Bonuses that have no type add together. However, if you gain multiple untyped bonuses from the same named game element (a power, a feat, a class feature, and the like), only the highest bonus applies, unless stated otherwise. For example, if you spend an action point and can see two warlords who have the Tactical Presence class feature, you gain the bonus to attack rolls from only one of the warlords, whichever one provides the higher bonus. See also "Bonuses and Penalties," Player's Handbook, page 275. (PHB3 p. 223)
+- **Versatile**: A one-handed weapon usable two-handed for +1 damage. (PHB p. 217)
+- **Vignette**: A framed roleplaying scene with framing, development, and conclusion. (DMG2 pp. 22-25)
+- **vulnerability**: Vulnerability to a damage type means the creature takes extra damage from that damage type. "Vulnerable 5 fire" means that any time the creature takes fire damage, it takes 5 extra fire damage. (HOFL pp. 353-363)
+- **vulnerable**: If you are vulnerable to a particular damage type, you take a specific amount of extra damage when you take damage of that type. For example, if you have vulnerable 10 radiant, you take 10 extra radiant damage when an attack deals radiant damage to you or when you take ongoing radiant damage. See also "Damage Type," page 215. (PHB3 p. 223)
+  - **Against Combined Damage Types:** Vulnerability to a specific damage type applies even when that damage type is combined with another. For example, if you have vulnerable 5 fire, you take 5 extra damage when you take ongoing fire and radiant damage.
+  - **Not Cumulative:** Vulnerabilities to the same damage type are not cumulative. Only the highest vulnerability applies. For example, if you have vulnerable 5 psychic and then gain vulnerable 10 psychic, you have vulnerable 10 psychic, not vulnerable 15 psychic.
+  - *Also defined in:* PHB p. 276; MM2 p. 219; MM p. 283
+- **[W]**: Weapon damage dice. Roll the weapon's damage expression once per [W]. (PHB pp. 219, 276)
+- **walk** [action]: A creature uses a move action to move up to its speed. (HOFL pp. 353-363)
+  - *Also defined in:* PHB p. 292
+- **Wall**: N contiguous squares within range that share sides. (PHB p. 272)
+- **Warder**: Trap or hazard role that alarms and damages (DMG p. 86).
+- **Warlock's Curse**: Curse the nearest visible enemy (minor action) for +1d6/2d6/3d6 damage on a hit, once per turn (errata). (PHB p. 131)
+- **water**: Keyword: connected to water (RC p. 317)
+  - *Also defined in:* MV pp. 305–312; MM3 pp. 216–221; MM2 p. 219; MM p. 283
+- **weakened (condition)**: Attacks deal half damage, except ongoing damage and damage not from attack rolls (RC p. 317)
+  - *Also defined in:* HOFL pp. 353-363; PHB p. 277; MV pp. 305–312; MM3 pp. 216–221
+- **weakened condition**: While you are weakened, your attacks deal half damage, but ongoing damage that you deal is not affected. See also half damage. (PHB3 p. 223)
+- **weapon**: Accessory keyword; includes unarmed strikes (RC p. 317)
+  - *Also defined in:* PHB3 p. 223; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 219
+- **Will** [defense]: Will is a creature's defense against effects that disorient, confuse, or overpower the mind. It measures self-discipline, strength of will, and devotion. (HOFL pp. 353-363)
+- **willing movement**: Movement of any sort that a creature does of its own free will. Any other sort of movement, such as forced movement, is unwilling. (HOFL pp. 353-363)
+- **Words of power**: Supernal and Abyssal syllables containing raw magic. PCs can't initially know these languages (DMG p. 171).
+- **zone**: Keyword: magical area lasting a round or more (RC p. 317)
+  - *Also defined in:* PHB p. 59; MV pp. 305–312; MM3 pp. 216–221; MM2 p. 219; MM p. 283
+- **zone keyword**: An effect type. See also page 219. (PHB3 p. 223)
+
+## Part B. Monster Terms
+
+Terms defined only in the monster books (not in Part A).
+
+> **Legacy Variant (MM pp. 280–281):** The *Monster Manual* entries below for **Climb**, **Fly**, **Fly — Altitude Limit** and **Fly — Hover** (a flier must move at least 2 squares each round or crash; it can't shift while flying; a climber can't shift or charge; a flier above its altitude limit crashes) were replaced by RC pp. 202–204 and 210–211 (`02_combat_and_conditions.md` §3, "Speed and Movement Modes" and "Flying"): a flier needs no action to stay aloft, can shift, falls when knocked prone or unconscious (or when stunned, unless it can hover), and falls at the end of its turn if it is above its altitude limit; a creature with a climb speed can shift while climbing. Use the MM wording only if the group chooses the older rule.
+
+- **All-Around Vision**: Enemies can't gain combat advantage by flanking a creature that has all-around vision. (MM2 p. 216)
+  - *Also defined in:* MM p. 280
+- **Burrow** [Movement Mode]: A monster with a burrow speed can move through loose earth at the stated speed and move through solid stone at one-half its burrow speed. A monster can’t shift or charge while burrowing.<br>A monster can’t be seen while it’s burrowing, but it can be heard with a successful Perception check (opposed by the monster’s Stealth check). (MM p. 280)
+- **Burrow — Tunneling**: This monster leaves tunnels behind it as it burrows. The monster, as well as creatures of smaller size categories, can move through these tunnels without any reduction in speed. Other creatures of the monster’s size must squeeze through these tunnels, and larger creatures cannot navigate them at all. See the Player’s Handbook for squeezing rules. (MM p. 280)
+- **Change Shape**: A creature that has the polymorph power change shape can assume the form of another creature. The power specifies the type and size of that form. The new form lasts until it is changed or until the creature dies.<br>The creature retains its statistics in its new form. Its clothing, armor, and other possessions do not change with the new form.<br>If the creature can use change shape to assume the form of an individual, the creature must have seen that individual. Other creatures can make an Insight check (opposed by the creature's Bluff check with a +20 bonus) to discern that the form is a disguise. See also polymorph. (MM2 p. 216)
+  - *Also defined in:* MM p. 280
+- **Climb** [Movement Mode]: A monster with a climb speed can move on vertical surfaces at the listed speed without making an Athletics check. However, it can’t shift or charge while climbing. (MM p. 280) *(Legacy Variant: see the note at the start of Part B.)*
+- **Climb — Spider Climb**: The monster can climb across overhanging or horizontal surfaces (such as ceilings) at the stated speed without making a check. (MM p. 280)
+- **Deceptive Veil** [Illusion]: The monster can alter its appearance through illusion. The entry specifies the type and size of the form it can take. The monster’s statistics remain unchanged. A successful Insight check (opposed by the monster’s Bluff check) allows an observer to notice that the monster is disguised by an illusion.<br>Changing appearance requires a minor action unless otherwise specified. (MM p. 281)
+- **Fly** [Movement Mode]: A monster with a fly speed can move over creatures and objects at the stated speed. It must spend a move action to move at least 2 squares each round, or else it crashes. *(Legacy Variant: see the note at the start of Part B.)* It can’t shift while flying, and it provokes opportunity attacks as normal.<br>A flying creature ignores terrain effects. (MM p. 281)
+- **Fly — Altitude Limit**: The monster can’t fly higher than the indicated number of squares off the ground. If it flies higher than this limit, it crashes at the end of its turn even if it drops back below the limit. (MM p. 281) *(Legacy Variant: see the note at the start of Part B.)*
+- **Fly — Clumsy Flying**: A clumsy flier takes a –4 penalty to attack rolls and defenses while flying. This creature is ill-suited to flying in the air. (MM p. 281)
+- **Fly — Clumsy Grounded**: A creature that is clumsy while grounded (such as a bat) takes a –4 penalty to attack rolls and defenses when on the ground, not flying. (MM p. 281)
+- **Fly — Hover**: A monster that can hover can shift and make opportunity attacks while flying. It remains flying even if it does not move the minimum distance normally needed to remain aloft. It even stays in the air even if it takes no move actions to fly. (MM p. 281) *(Legacy Variant: see the note at the start of Part B.)*
+- **Fly — Overland Flight**: Overland flight is meant to be used outside of combat. A creature loses its minor, immediate, and standard actions while flying at its overland flight speed, and can use its move action only to fly. It flies the specified number of squares with a single move action. If it takes actions to do anything else, it crashes. (MM p. 281)
+- **following notations in parentheses**: “save ends,” “save ends both,” or “save ends all.” (MV pp. 305–312)
+- **Gaseous Form**: The monster’s body is similar to a cloud of gas, or the monster can take this form. (All of the monster’s gear is absorbed into its gaseous form.) While gaseous, the monster is insubstantial and gains a fly speed equal to its land speed, as well as the ability to hover.<br>A monster cannot make attacks while in gaseous form unless otherwise noted, but it can move unhindered through porous obstacles that would otherwise prevent movement (such as under a door or through a cracked window). (MM p. 281)
+- **have spiderlike features**: eight legs, web spinning, and the like. (MV pp. 305–312)
+- **Hazard / Countermeasures**: a hazard block has Detect, Initiative, HP, defenses, a standard action and **Countermeasures** (**Destroy**, **Disable**) that describe how it can be stopped (MVNV p. 116). (MVNV pp. 122–126)
+- **(Leader)** / **(L)**: a monster with the leader subrole grants some boon to its allies (MVNV p. 6; marked "(L)" in the index). (MVNV pp. 122–126)
+- **Maximum Altitude**: See altitude limit. (MM2 p. 218)
+- **Resist — Variable Resistance**: As a free action, the monster chooses a type of damage from the following list: acid, cold, fire, lightning, or thunder. The monster gains the specified amount of resistance to the chosen damage type for the rest of the encounter, and this replaces any resistance the monster already had against that damage type. This is an encounter power unless otherwise noted. If a monster can use this ability more than once per encounter, it can resist only one type of damage from this ability at any one time.<br>A monster can’t use this ability to resist a damage type to which it has vulnerability. (MM p. 282)
+- **Terrain Feature**: the Frozen Cauldron block lists traits of an item of terrain (MVNV p. 54). (MVNV pp. 122–126)
+- **Terrain Walk**: The monster ignores difficult terrain in encounter areas where the stated environment predominates. (MM p. 283)
+- **Terrain Walk — Earth Walk**: The creature ignores difficult terrain if that terrain is the result of rubble, uneven stone, or earth. (MM p. 283)
+- **Terrain Walk — Forest Walk**: The creature ignores difficult terrain if that terrain is the result of trees, underbrush, plants, or natural growth. (MM p. 283)
+- **Terrain Walk — Ice Walk**: The creature ignores difficult terrain if that terrain is the result of ice or snow. (MM p. 283)
+- **Terrain Walk — Swamp Walk**: The creature ignores difficult terrain if that terrain is the result of bog, mud, or shallow water. (MM p. 283)
+- **Variable Resistance**: A creature that has variable resistance can activate it a specified number of times per encounter as a free action. When the creature activates variable resistance, it chooses a damage type: acid, cold, fire, lightning, or thunder. (The creature can't choose a damage type to which it is vulnerable.) Until the end of the encounter, the creature gains a specified amount of resistance to that damage type. This resistance replaces any resistance the creature already had against that damage type. If a creature can activate variable resistance more than once per encounter, the creature can resist only one damage type at a time using variable resistance. See also resist. (MM2 p. 219)
+- **Weapons**: Characters can pick up and use a monster’s weapons unless otherwise noted. If the weapon is listed in the Player’s Handbook or it it is a larger version of a PH weapon, use the rules for it found there. Otherwise, the characters lack proficiency with it, and the weapon deals its listed damage but gains none of the other effects that a monster gains from it. (MM p. 283)
+
+## Part C. Book-Specific Terms
+
+Terms from one book's glossary, grouped by book. *See also* points to the general definition when Part A or Part B defines the same term.
+
+### AP: Arcane Power
+
+- **Aegis of Ensnarement**: Swordmage Aegis option, chosen instead of aegis of shielding or aegis of assault. (AP p. 50)
+- **Arcane Familiar**: Feat that grants a familiar. (AP p. 139)
+- **Cosmic Magic**: Sorcerer Spell Source built on Strength and the phases of the cosmic cycle (sun, moon, stars). (AP p. 27)
+- **Deathmark**: Mark placed by the Grave Caller’s Dirge of Inescapable Doom; lasts until the end of the encounter. (AP p. 20)
+- **Entropy Points**: Pool used by the Weaver of Chance paragon path to add to d20 rolls and power its features. (AP p. 121)
+- **Eyes of the Vestige**: Spell known by vestige pact warlocks; its augment depends on the active vestige. (AP p. 72)
+- **Familiar**: Tiny spirit companion with 1 hit point and a passive and an active mode. It cannot attack or flank. (AP p. 137)
+- **Familiar, Active Mode**: The familiar moves independently within its range limit (normally 20 squares) and grants active benefits. (AP p. 137)
+- **Familiar, Passive Mode**: The familiar shares its master’s space and cannot be targeted or damaged. (AP p. 137)
+- **Marked**: –2 penalty to attack rolls for any attack that doesn’t include the marking creature as a target. A new mark supersedes the old one. (AP p. 50)
+  - *See also:* Part A, **marked (condition)**.
+- **Orb of Deception**: Wizard Arcane Implement Mastery option that repeats a missed illusion attack against another enemy once per encounter. (AP p. 98)
+- **Phase of the Cosmic Cycle**: Current state of Soul of the Cosmic Cycle; sets the sorcerer’s benefit and resistance. (AP p. 27)
+- **Soul of the Cosmic Cycle**: Cosmic Magic class feature that grants the phases. (AP p. 27)
+- **Storm Magic**: Sorcerer Spell Source built on Dexterity, thunder and lightning. (AP p. 26)
+- **Summoning**: Keyword for powers that create an allied creature, which acts only when you spend actions to command it. (AP p. 98)
+  - *See also:* Part A, **summoning**.
+- **Tome**: Wizard implement; it cannot be used to make melee attacks. (AP p. 151)
+- **Tome of Binding**: Wizard Arcane Implement Mastery option that adds damage to summoned creatures. (AP p. 98)
+- **Tome of Readiness**: Wizard Arcane Implement Mastery option that stores an extra encounter attack power. (AP p. 98)
+- **Vestige**: Remnant whose pact boon and eyes of the vestige augment a vestige pact warlock can use while it is active. (AP p. 72)
+- **Vestige Pact**: Warlock Eldritch Pact option that uses Constitution for its spells. (AP p. 72)
+- **Virtue of Prescience**: Bard class feature option that grants an ally a defense bonus as an immediate interrupt once per encounter. (AP p. 6)
+
+### AV: Adventurer's Vault
+
+- **Alchemical formula**: A nonmagical, ritual-like recipe for alchemical items; needs the Alchemist feat; can't be performed from a scroll. (AV p. 21)
+- **Alchemical item**: A consumable created by alchemy (categories: oil, volatile, curative, poison, other). (AV p. 21)
+- **Alchemist**: Heroic tier feat: make alchemical items of your level or lower with the correct formula and skill. It can replace a class-granted Ritual Caster. (AV p. 21)
+- **Bag of tricks**: Wondrous item that conjures a minion beast (costs a healing surge); holds 3 lb. when used as storage. (AV p. 183)
+- **Barding**: Armor for mounts; adds to the mount's AC; soldier-role mounts get 1 less; can't have an enhancement bonus. (AV p. 14)
+- **Battle standard**: Wondrous flag whose zone helps allies or hinders foes; resist 50 to all damage while deployed. (AV p. 179)
+- **Brutal (weapon property)**: Reroll weapon damage dice that show the brutal value or lower. (AV p. 8)
+- **Crash**: A vehicle moving into an occupied space: 1d10 damage per square moved last turn to both sides (half to occupants). (AV p. 16)
+- **Defensive (weapon property)**: +1 AC while wielding it in one hand and another melee weapon in the other. (AV p. 8)
+- **Double weapon**: Wielded in two hands as a main and an off-hand end; enhancement applies to both ends, properties only to the primary end. (AV p. 10)
+- **Elixir**: A drinkable consumable that usually doesn't cost a healing surge but counts as a daily magic item power use. (AV p. 185)
+- **Figurine of wondrous power**: Wondrous item that conjures a creature for up to 8 hours, commanded with minor actions. (AV p. 180)
+- **Heading**: A vehicle's direction of movement, tracked with a marker. (AV p. 16)
+- **Masterwork armor**: Special armor materials with a minimum enhancement bonus; the price is included in the magic armor's cost. (AV p. 6)
+- **Modification**: An alchemical item variant (such as ammunition) at a higher level and cost. (AV p. 21)
+- **Out of control**: A vehicle no one is controlling; it follows its stat block's Out of Control entry. (AV p. 16)
+- **Potion**: A drinkable consumable that usually requires spending a healing surge. (AV p. 185)
+- **Reagent**: A consumable that enhances one power of a given type and maximum level; consumed during the power's action. (AV p. 192)
+- **Transfer Enchantment**: Level 4 ritual that moves an item's enchantment to another item of the same slot and type. (AV p. 199)
+- **Vehicle**: An object with size, HP, AC/Fortitude/Reflex (no Will), speed, load, driver/pilot, crew, and out-of-control rules. (AV p. 14)
+- **Whetstone**: A consumable applied to a held weapon as a minor action; counts as a daily item power use; a new one replaces the old. (AV p. 189)
+
+### AV2: Adventurer's Vault 2
+
+- **Ammunition (magic)**: One-use enchanted arrows, bolts, or bullets that supply the enhancement bonus when fired; the weapon's critical bonus and both sets of properties still apply. (AV2 pp. 25-26)
+- **Brutal 1**: Reroll any damage die result of 1 until it shows 2 or higher. [REF: Brutal, Adventurer's Vault] (AV2 p. 123)
+- **Group Item Set**: Item set shared by a party; its benefits depend on the number of allies who possess items from it. (AV2 p. 130)
+- **Immurement**: Consumable that releases a sealed-away area, replacing terrain in a blast until the end of the encounter. (AV2 pp. 88-91)
+- **Item Set**: Four or more related magic items whose combined use grants set benefits; one individual and one group set at a time (see errata). (AV2 p. 92)
+- **Item Set Power**: Power granted by a set benefit; its daily use doesn't count toward the magic item daily power limit. (AV2 p. 92)
+- **Lair Item**: Wondrous item installed in a base of operations; not portable. (AV2 p. 79)
+- **Milestone clause**: Added benefit many rings gain if you've reached at least one milestone today. [REF: Milestone, Player's Handbook] (AV2 pp. 69-73)
+- **Rarity**: Common or rare classification assigned by errata to specific items. (AV2 pp. 91, errata)
+  - *See also:* Part A, **Rarity**.
+- **Reagent**: Consumable that improves a specific type of power up to a stated power level. (AV2 pp. 87-88)
+- **Tattoo (magic)**: Wondrous item worn on the skin, usually triggering on action points or healing surges; only one at a time. (AV2 pp. 83-87)
+
+### BOVD: Book of Vile Darkness
+
+- **Brand (Nine Hells)**: The archdevil-specific power set of the Slave to the Nine Hells theme; Reference: DMB pp. 54–57
+- **Concordance**: The artifact's attitude score; starts at 5 for the Book of Vile Darkness; Reference: DMB p. 84
+  - *See also:* Part A, **Concordance**.
+- **Corruption Effect / Corruption Point**: Alignment erosion from using certain powers; enough points shift alignment toward chaotic evil; Reference: DMB p. 83
+- **Curse**: A staged affliction with a check after rests and a way to lift it; Reference: DMB pp. 29–32
+- **Cursed Item**: A magic item whose properties stay hidden until triggered and then cannot be discarded without magic; Reference: DMB p. 74
+- **Divine Boon**: Alternative reward granted by a god; Reference: DMB p. 75
+  - *See also:* Part A, **Divine Boon**.
+- **Dying Curse / Bestow Curse**: Powers added to a creature to deliver a curse; Reference: DMB p. 29
+- **Vile Disease**: A staged disease introduced in this book; Reference: DMB pp. 32–34
+- **Vile Monster Theme**: One attack power and one utility power added to a monster; Reference: DMB pp. 46–57
+- **Vile Terrain**: Fantastic terrain suited to evil locations; Reference: DMB pp. 27–29
+
+### DCD: Draconomicon: Chromatic Dragons
+
+- **Alternative dragon powers**: Substitute powers that replace a listed chromatic dragon power or ability. (DCD pp. 251–253)
+- **Bloodline (polychromatic)**: A second chromatic lineage applied to a dragon of another color, adding benefits and an optional power exchange. (DCD pp. 253–254)
+- **Bloodscaled fury**: A dragon that gives up bloodied breath for **Bloodscaled Frenzy**. (DCD p. 253)
+- **Combustibles**: Hoard terrain that catches fire from fire close or area attacks, burns adjacent creatures, and lightly obscures. (DCD p. 60)
+- **Consort of Tiamat**: A dragon that gives up bloodied breath for **Glory of Tiamat**. (DCD p. 253)
+- **Dazzling Treasure**: Hoard terrain that blinds creatures ending movement adjacent to it within a light source's area. (DCD p. 60)
+- **Deity**: Creature that rolls extra saving throws, cannot be attacked by creatures below 20th level, and discorporates when bloodied. (DCD p. 244)
+- **Discorporation**: A deity's inability to take physical form after being reduced to its bloodied value. (DCD p. 244)
+- **Distracting Prisoner**: Hoard feature that clings to a character, imposing –1 speed. (DCD pp. 60–61)
+- **Draconic Creature**: Elite template for natural beasts and humanoids granting a breath weapon, resistance, and flight. (DCD p. 250)
+- **Dragon component**: Dragon blood, bone, brain, eye, or heart used once to enhance a ritual. (DCD pp. 86–88)
+- **Dragon-Cursed**: Treasure that imposes –2 to all defenses on its holder while the dragon lives. (DCD p. 61)
+- **Dragon hoard**: A dragon's treasure, built from at least three parcels and divided among monetary treasure types. (DCD pp. 60–76)
+- **Dragonguard**: Elite template for a loyal servant of a dragon patron. (DCD p. 250)
+- **Shifting Piles and Slippery Coins**: Hoard squares that are difficult terrain and give the dragon +5 Perception to hear intruders. (DCD p. 61)
+- **Vicious Treasure**: Hoard squares that deal 5/10/20 damage by tier to creatures entering them. (DCD p. 61)
+
+### DCM: Draconomicon: Metallic Dragons
+
+- **Adjustment (elite dragon)**: The power removed from a dragon when it is made elite; see the Chromatic and Metallic Adjustments tables. (DCM p. 218)
+- **Bloodied Breath**: Free action, used when the dragon is first bloodied (encounter); recharges the dragon's *breath weapon* and lets it use that power. (DCM pp. 156-216)
+- **Breath Weapon (recharge)**: Standard action usable when its recharge roll succeeds (recharge ⚄ ⚅ or ⚅); some dragons use other recharge triggers (for example, when a vaporous serpent drops to 0 hit points). (DCM pp. 156-216)
+- **Canary**: One of Bahamut's seven trained canaries; some of his powers use up a canary, and all return after a short rest. (DCM p. 206)
+- **Concordance**: Score that tracks an artifact's attitude toward its owner: Pleased (16-20), Satisfied (12-15), Normal (5-11), Unsatisfied (1-4), Angered (0 or lower). [REF: Artifacts, Dungeon Master's Guide → `06_equipment_and_magic_items/09_artifacts_item_sets_curses_part1of2.md`, "Artifacts"] (DCM pp. 78-81)
+  - *See also:* Part A, **Concordance**.
+- **Discorporation**: A bloodied deity's loss of physical form for a time. (DCM pp. 206-208)
+- **Duel of Honor**: A subdual encounter whose rules are known in advance; the dragon does not attack bloodied characters. (DCM p. 50)
+- **Elite Dragon**: A solo dragon converted to an elite by changing its breath weapon to an encounter power, lowering saving throws and action points, and removing a nonstandard attack power. (DCM p. 218)
+- **Hollow Dragon**: A construct dragon animated by essence; fights up close and uses *breath of power*. (DCM p. 184)
+- **Subdual Encounter**: An encounter that ends when the dragon is bloodied; a dragon four levels higher than the party is appropriate. (DCM pp. 49-50)
+- **Vaporous Serpent**: A minion created by an orium dragon's *breath weapon*; it acts just after the dragon in the initiative order and is not meant to be used alone. (DCM pp. 106, 170-171, 182)
+- **Zone (acid, force, and similar)**: Persistent area created by traps and alternative dragon powers. (DCM pp. 56-61, 219-222)
+  - *See also:* Part A, **zone**.
+
+### DEMON: Demonomicon
+
+- **Abyssal Mutability**: Mutability trait of Abyssal layers: demon lords and other powers can influence their surroundings (DEMON pp. 45–79)
+- **Abyssal Portal**: Obstacle hazard, scaled to level: a demon hole, demongate, or dimensional passageway to the Abyss (DEMON p. 83)
+- **Aspect (demon lord)**: Physical embodiment of a portion of a demon lord's life force (DEMON pp. 16–17)
+- **Cacodemon**: Surviving soul of a powerful demon; acts only while possessing a body, object, or construct (DEMON p. 11)
+- **Cacodemon Possession**: Lurker hazard that can dominate a creature in the area a cacodemon haunts (DEMON p. 12)
+- **Corruption**: Layer trait: attacks with the disease or poison keyword gain a bonus (DEMON p. 68)
+- **Death Throes**: Powers triggered when a demon drops to 0 hit points (DEMON pp. 12–13)
+- **Demon-Possessed**: Elite template for a creature possessed by a cacodemon (DEMON p. 12)
+- **Demonic Monster Themes**: Powers added to an existing monster to tie it to a demon lord or cult (DEMON pp. 20–27)
+- **Flesh Warp**: Disease in the Chapter 3 demon entries (DEMON p. 146)
+- **Parasite (demonic)**: Lesser demon that subordinates itself to a more powerful demon (DEMON pp. 14–15)
+- **Screaming Scalepox**: Level 15 disease (DEMON p. 69)
+- **Soul Larva**: Basic currency of the Abyss, worth 1,000 gp; can be consumed as a minor action (DEMON pp. 14–15)
+- **Spontaneous Ascension**: The Abyss instantly advances a demon to demon lord (DEMON pp. 14–15)
+- **Summon Demon**: Level 16 binding ritual (DEMON p. 18)
+- **Thrall**: Mortal worshiper that freely offers body, mind, and soul to a demonic master (DEMON pp. 14–15)
+- **Truename**: Name that lets a creature summon or bind a demon lord (DEMON pp. 16–17)
+- **Variable Resistance (replacing)**: Options to swap a demon's variable resistance for another power (DEMON pp. 30–31)
+  - *See also:* Part B, **Variable Resistance**.
+- **Wastelands Sickness**: Level 10 disease (DEMON p. 73)
+
+### DMA2009: Dragon Magazine Annual (2009): The Best of D&D Insider
+
+- **Angry Crowd**: Hazard that a crowd becomes when its disposition turns helpful or hostile to the PCs; it acts on a d20 table. (DMA2009 p. 85)
+- **Arcane Blade**: Encounter power of the Watcher of the Night paragon path; the damage type is chosen when used (see errata). (DMA2009 p. 46)
+- **Arena Fighting (feat tag)**: Martial feats that add a benefit to listed at-will exploits you possess. (DMA2009 pp. 95-100)
+- **Bloodline Feat**: Feat classification noted in the feat's name. You can have bloodline feats of only one type (such as **Vampire Bloodline**). (DMA2009 p. 113)
+- **Crowd Disposition**: Helpful, Friendly, Indifferent, Unfriendly, or Hostile; set at the start of a match and changed with the Working the Crowd skill challenge. (DMA2009 pp. 84-85)
+- **Dhampyr**: Heritage, not a race, gained through the **Vampiric Heritage** feat. (DMA2009 pp. 112-113)
+- **Duel**: Arena encounter between one PC and one opponent. (DMA2009 pp. 76-78)
+- **Fame**: Intangible arena reward, capped at your level, gained or lost by match results and conduct. (DMA2009 p. 82)
+- **Fame Check**: 1d20 + fame modifier + circumstances; on 25 or higher the crowd recognizes the gladiator (+2 to Bluff, Diplomacy, and Intimidate checks with the crowd). (DMA2009 p. 82)
+- **Grand Melee**: Arena encounter in which everyone fights everyone. (DMA2009 pp. 78-79)
+- **Guild (feat tag)**: Feats whose benefit improves while allies with the same feat help. (DMA2009 pp. 146-147)
+- **Huecuva**: Elite controller or soldier template for humanoids of level 11 or higher. (DMA2009 p. 32)
+- **Intelligent Item**: Magic item with a will and personality; defined by persona, base item, senses, communication, and optional skill bonuses. (DMA2009 pp. 66-70)
+- **Level Swap**: Entry telling how a power changes when you swap a power of the indicated level or higher for it. (DMA2009 pp. 135, 148)
+- **Rattling (keyword)**: If you are trained in Intimidate and deal damage with an attack that has this keyword, the target takes a -2 penalty to attack rolls until the end of your next turn. Creatures immune to fear are unaffected. [REF: Rattling, Martial Power] (DMA2009 p. 137)
+  - *See also:* Part A, **rattling**.
+- **Return to Sanctum**: Elder Arantham's teleport to a prepared location created by a secret ritual. (DMA2009 p. 27)
+- **Revelation Sphere**: Mithrendain defense device: powers with the illusion keyword can't be used in its close burst 20 and end on entering it. **Night's Embrace** (Watcher stat blocks) and the **Watcher's Signet** item make exceptions. (DMA2009 pp. 37-38, 42-46)
+- **Shadow Origin**: Shadar-kai are shadow creatures for effects that relate to creature origin. (DMA2009 p. 128)
+  - *See also:* Part A, **shadow origin**.
+- **Shifty**: Kobold at-will power: shift 1 square as a minor action. (DMA2009 pp. 18-21)
+- **Star Pact**: Warlock power entry giving an added effect to star pact warlocks. [REF: Star Pact, Player's Handbook] (DMA2009 pp. 50-55)
+- **Technique Feat**: Feat that enhances skill checks or listed at-will exploits for martial characters. (DMA2009 pp. 152-156)
+- **Trap Sense**: Kobold trait: +2 bonus to all defenses against traps. (DMA2009 pp. 18-21)
+- **Vampiric Heritage**: Bloodline feat that makes a character a dhampyr and grants **Blood Drain**. (DMA2009 p. 113)
+- **Weapon Mastery Feat**: Multiclass feat that treats one weapon (or fighting style) as a class and opens power-swap feats (see errata). (DMA2009 pp. 103, 135, 147-148)
+
+### DP: Divine Power
+
+- **Censure of Unity**: New Avenger's Censure: a bonus to damage rolls against your *oath of enmity* target for each ally adjacent to it (DP p. 6).
+- **Channel Divinity**: Divinity feats add Channel Divinity powers for characters with this class feature [REF: Channel Divinity, PHB and PHB2] (DP p. 108).
+  - *See also:* Part A, **channel divinity**.
+- **Covenant of Malediction**: New Divine Covenant for invokers (DP p. 56).
+- **Divine Sanction**: The target is marked by you for the stated duration and takes radiant damage equal to 3 + your Charisma modifier (6 + at 11th level, 9 + at 21st) the first time each round it makes an attack that does not include you as a target. Unless otherwise noted, the mark ends early if someone else marks the target (DP p. 82).
+- **Divinity Feat**: A feat tied to a domain that grants a Channel Divinity power (DP p. 108).
+- **Domain**: A theme of divine influence; your deity's domains determine which domain and divinity feats you can take (DP p. 108).
+- **Domain Feat**: A feat that adds benefits to the divine at-will attack powers associated with it; only one domain feat applies to a power at a time (DP p. 108).
+- **Healer's Mercy**: New cleric Channel Divinity option in place of *turn undead* (DP p. 30).
+- **Holy Water**: Consumable radiant item made with the Create Holy Water ritual; damages undead creatures and demons (DP p. 157).
+- **Maledictor's Doom**: Channel Divinity power of the Covenant of Malediction (DP p. 56).
+- **Virtue's Touch / Ardent Vow**: New paladin powers that can replace *lay on hands* (DP p. 82).
+
+### DSCC: Dark Sun Creature Catalog
+
+- **Arena-Bred Monster**: Monster theme (Section 3 (DSCC pp. 124–142), DSCC p. 126): +2 Intimidate and Athletics or Acrobatics; powers Berserk Passage, Bleeding Attack, Brutal Flourish, Death Burst, Retaliation Stride, Intervening Armor, Necessary Betrayal, Shake It Off, Turn the Tables, plus attached weapons.
+- **Ash Field / Settled Ash**: Defiled terrain; Settled Ash is a single-use terrain power that blinds a close blast 3 and heavily obscures the area (DSCC p. 135).
+- **Attached (trait)**: Added by errata to the sweeping tentacle; the tentacle can be no more than 20 squares away from a silt horror (DSCC p. 87).
+- **Attached Actions**: Weapon grafted onto a monster by magic or psionics (theme guidance, DSCC p. 127).
+- **Barbed Cacti**: Terrain; 3 damage per tier and -2 to attack rolls (save ends) on entering a square (DSCC p. 134).
+- **Black Sand**: Defiled terrain; creatures regain half the normal hit points (DSCC p. 135).
+- **Brambleweed**: Terrain; difficult; 5 damage per tier at start of turn; restrained at end of turn (DSCC p. 134).
+- **Dead Magic**: Defiled terrain; -5 to arcane and primal attack rolls; arcane defiling unusable (DSCC p. 135).
+- **Defiled Terrain**: Terrain created by powerful defiling magic (Ash Field, Black Sand, Dead Magic, Sickening Heat) (DSCC p. 134).
+- **Elementally Infused Monster**: Monster theme (DSCC p. 128): +2 Athletics or Intimidate; powers Elemental Aura/Intensifier, Eruption, Manifestation, Persistence, Damage Resistance, Dissipation, Ground, Step, Transport, Mutable Body.
+- **Glimmering Mirage**: Terrain; 4+ square wall that blocks line of sight; d6 at end of each round (1 vanishes, 6 moves 5 squares) (DSCC p. 135).
+- **Hazards**: Worthy Sacrifices, Blood Tree, Obsidian Facades (arena); Chokedust Cloud, Badlands Tremor, Silt Sink, Devil Dune, False Oasis, Dust Funnel, Desert Glass, Venomous Spines, Defiled Plain (wilderness) (DSCC pp. 138-142).
+- **Lightning Pillar / Lightning Pillar Strike**: Terrain and at-will terrain power (DSCC p. 135).
+- **Mud Sink / Mudflats**: Terrain and at-will terrain power that immobilizes, then slows (DSCC pp. 135-136).
+- **Psionic Adept**: Monster theme (DSCC p. 130): +2 Diplomacy and Intimidate, or Insight and Perception; powers Blind the Mind's Eye, Empathic Wall, Mantle of the Mind, Mental Marionette, Psionic Augmentation, Mental Bastion, Open the Mind's Eye, Oracular Empathy, Psionic Flight.
+- **Psychic Reservoir**: Terrain; minor action to gain 1 power point or 5 psychic damage per tier on next damage roll (DSCC p. 136).
+- **Rocky Badlands / Teetering Stone Pillar**: Terrain and single-use terrain power (DSCC p. 136).
+- **Salt Flats / Salt Pile**: Terrain and single-use terrain power that blinds (slows if bloodied) (DSCC p. 136).
+- **Sandy Wastes / Small Dune**: Terrain and terrain power to burrow into a dune (prone, total concealment) (DSCC p. 136).
+- **Silt Pool / Silt Deep Spot**: Terrain and at-will terrain power that restrains (DSCC pp. 136-137).
+- **Slipsand**: Terrain; Acrobatics check (moderate DC) or fall prone and take 5 damage per tier (DSCC p. 137).
+- **Sunwarped Monster**: Monster theme (DSCC p. 132): +2 Endurance; example mutation table; powers Breath of the Blazing Sun, Burning Blood, Ravaging Fury, Sticky Hide, Enraged Growth, Feast on Flesh, Misshapen Body, Steady-Footed.
+- **Tree of Life / Tree of Life Defiling**: Terrain with 5-square aura (maximum healing) and at-will terrain power (DSCC p. 137).
+- **Z'tal Horde**: Terrain; difficult; 5 poison damage per tier; saving throw or fall prone; destroyed by close or area attacks (DSCC p. 137).
+
+### DSCS: Dark Sun Campaign Setting
+
+- **Animist Shaman**: Shaman build that gains an **Elemental Spirit** companion instead of a Spirit Companion and uses **Spirit's Wrath**. See Section 4 (DSCS pp. 78–129).
+- **Arcane Defiling**: Optional rider on arcane powers that draws power from surrounding life; see Section 4 (DSCS pp. 78–129) (defiling rules, Defiler feats, Defiling Adept feat).
+- **Arena Fighter**: Fighter build tied to gladiatorial combat, including Goading Maneuver (errata applied). See Section 4 (DSCS pp. 78–129).
+- **Background**: Character-concept feature granting associated skills (and sometimes a language). See Sections 2 and 5 (DSCS pp. 20–192) (Regional Backgrounds).
+- **Desert Terrain Modifiers**: Table of travel modifiers by Athasian terrain. See Section 6 (DSCS pp. 194–222).
+- **Echo**: Treasure reward type recording a past character's lingering influence. See Section 6 (DSCS pp. 194–222).
+- **Elemental Gift**: Treasure reward granted by elemental forces. See Section 6 (DSCS pp. 194–222).
+- **Elemental Spirit**: The Animist Shaman's companion creature and power source. See Section 4 (DSCS pp. 78–129).
+- **Fell Scorn**: Warlock Sorcerer-King Pact feature. See Section 4 (DSCS pp. 78–129).
+- **Fixed Enhancement Bonuses**: Treasure option replacing magic-item enhancement with level-based fixed bonuses (table in Section 6 (DSCS pp. 194–222)).
+- **Glory Boon**: Treasure reward for deeds of renown. See Section 6 (DSCS pp. 194–222).
+- **Metal Scarcity ("A Lack of Metal")**: Metal weapons and armor are rare; Athasian materials and the masterwork armor parallels table replace them. See Section 4 (DSCS pp. 78–129) (Equipment).
+- **Primal Blessing**: Treasure reward granted by primal spirits. See Section 6 (DSCS pp. 194–222).
+- **Sorcerer-King's Boon**: Treasure reward granted by a sorcerer-king. See Section 6 (DSCS pp. 194–222).
+- **Stadium**: Gladiatorial competition rules (25 gp per game; encounter within 4 levels of the party; purse parcel 2 levels lower). See Section 5 (DSCS pp. 130–192).
+- **Sun Sickness**: Disease track affecting unprotected desert travelers. See Section 6 (DSCS pp. 194–222).
+- **Supplied / Unsupplied**: Desert travel supply rules governing water, food, and survival days. See Section 6 (DSCS pp. 194–222).
+- **Survival Day**: Unit of travel supply used by the desert survival rules. See Section 6 (DSCS pp. 194–222).
+- **Templar Brand**: Treasure reward marking authority from a sorcerer-king's templars. See Section 6 (DSCS pp. 194–222).
+- **Veiled Alliance Mystery**: Treasure reward tied to the Veiled Alliance. See Section 6 (DSCS pp. 194–222).
+- **Wanderer's Secret / Secrets of the Way**: Treasure rewards from wanderers and the Way. See Section 6 (DSCS pp. 194–222).
+- **Wild Talent**: Psionic talent available without a psionic class. See Section 4 (DSCS pp. 78–129).
+
+### DSH: Into the Unknown: The Dungeon Survival Handbook
+
+- **Alchemical Item**: Consumable made from a formula; categories Oil, Volatile, Poison, or none; Reference: DSH p. 116
+- **Augment**: Psionic power point option, as printed on psionic powers here; Reference: DSH pp. 16–17, 60
+- **Companion Character**: Secondary character that supplements the party; Reference: DSH p. 148
+  - *See also:* Part A, **Companion Character**.
+- **Delver's Kit**: Bundle of seven dungeon gear entries; Reference: DSH p. 114
+- **Earth-Friend**: Svirfneblin summoned creature; Reference: DSH p. 51
+- **Earth Walk**: Ignore difficult terrain that is rubble, uneven stone, or earthen construction; Reference: DSH p. 46
+- **Hurler-Snatcher**: Kobold device for transferring small items; Reference: DSH p. 44
+- **Scroll of Power**: Single-use magic item of artifact-like potency; Reference: DSH p. 145
+- **Skill Power**: Utility power tied to a trained skill, taken in place of a class utility power; Reference: DSH p. 52
+  - *See also:* Part A, **Skill Power**.
+- **Theme**: Character option granting features and optional powers; Reference: DSH p. 7
+- **Trap-Making Kit**: Trapsmith gear (15 lb., 40 gp to replace) required for trap powers; Reference: DSH p. 20
+- **Under-dweller**: Svirfneblin trait: Dungeoneering is always a class skill; Reference: DSH p. 46
+
+### ECG: Eberron Campaign Guide
+
+- **Common Knowledge**: Information known without a skill check (outsiders may need a DC 5 or 10 check). (ECG p. 23)
+- **Dead-Gray Mist**: The wall of mist around the Mournland: a navigation skill challenge, or a level 11 hazard in combat. (ECG pp. 90, 94)
+- **Dimensional Seal**: Gatekeeper relic that negates a manifest zone and blocks teleportation and summoning nearby. (ECG p. 47)
+- **Eldritch Machine**: Constructed device of great power; failing to operate it by 10 or more destroys it. (ECG p. 46)
+- **Filth Plague**: Level 14 disease of the Demon Wastes. (ECG p. 121)
+- **Magebred**: A creature improved by House Vadalis magebreeding. (ECG p. 234)
+- **Manifest Zone**: Region closely tied to another plane, showing that plane's influence. (ECG pp. 46, 259)
+- **Mind Seed**: Level 20 mental disease resisted with Wisdom checks. (ECG p. 190)
+- **Mount**: Keyword for mount powers that function while a suitable friendly rider is mounted. (ECG p. 42)
+  - *See also:* Part A, **mount**.
+- **Mournland Affliction**: Level 11 disease with no final state. (ECG p. 93)
+- **Secret Knowledge**: Information that no skill check can reveal. (ECG p. 23)
+- **Soarsled**: Temporary magical construct granting a rider fly 8 without hover. (ECG p. 280)
+- **Soulwaters**: Healing pools that can addict their users. (ECG p. 48)
+- **Traveler's Curse**: Xen'drik's distortion of time and distance. (ECG p. 194)
+- **Winter Fugue**: Level 10 disease of the Children of Winter. (ECG p. 137)
+- **Wondrous Location**: Area or construct with its own ambient enchantment. (ECG p. 46)
+
+### EPG: Eberron Player's Guide
+
+- **Aberrant Dragonmark**: A dragonmark any race can develop, taken as an Aberrant Mark feat; unconnected to the aberrant origin. (EPG p. 86)
+- **Alchemical Item**: Consumable item made from a formula with the Alchemist feat; its attack bonus is fixed by the item. (EPG p. 98)
+- **Alchemy Formula Categories**: Curative, Oil, Poison, Volatile, Other. (EPG p. 98)
+- **Arcane Empowerment**: Artificer class feature that recharges a magic item daily power or augments a weapon or implement. (EPG p. 44)
+- **Arcane Rejuvenation**: Allies gain temporary hit points when they use a magic item daily power. (EPG p. 44)
+- **Attached Component**: Warforged component affixed or removed as a minor action. (EPG p. 113)
+- **Defensive**: Weapon property: +1 AC while wielded in one hand with another melee weapon in the other. (EPG p. 95)
+- **Double Weapon**: Two-ended weapon wielded in two hands, treated like a weapon in each hand. (EPG p. 95)
+- **Dragonmark**: A feat with the [Dragonmark] tag; a character can have only one. (EPG p. 86)
+- **Dragonshard Augment**: Siberys, Khyber, or Eberron shard affixed to a magic weapon during a short or extended rest; one per weapon. (EPG p. 111)
+- **Embedded Component**: Hidden or retractable warforged component; takes 5 minutes to affix or remove; -5 to Perception checks to find it. (EPG p. 113)
+- **Healing Infusion**: Artificer class feature: infusions created at the end of an extended rest and expended by Healing Infusion powers. (EPG p. 45)
+- **Living Construct**: Warforged trait: no need to eat, drink, breathe, or sleep. (EPG p. 32)
+  - *See also:* Part A, **living construct**.
+- **Modification**: An alchemical option (such as ammunition) that changes how an item works and usually raises its level and cost. (EPG p. 98)
+- **Shapechanger**: Changeling trait: subject to effects that affect shapechangers. (EPG p. 28)
+  - *See also:* Part A, **shapechanger**.
+- **Spellshard**: Substitute for a spellbook, ritual book, or ritual scroll. (EPG p. 96)
+- **Stout**: Weapon property: the weapon can be treated as a two-handed weapon (errata). (EPG p. 95)
+- **Summoned Creature**: A creature created by a Summoning power; uses your defenses, has hit points equal to your bloodied value, and acts only on your commands. (EPG p. 46)
+  - *See also:* Part A, **Summoned creature**.
+- **Summoning**: Power keyword for powers that bring creatures to serve you. (EPG p. 46)
+  - *See also:* Part A, **summoning**.
+- **Telepathy**: Two-way communication with creatures that have a language, in line of sight and within range. (EPG p. 30)
+  - *See also:* Part A, **telepathy**.
+- **Unsleeping Watcher**: Warforged trait: a 4-hour aware rest replaces sleep for an extended rest. (EPG p. 32)
+- **Warforged Component**: Item attached to or embedded in a warforged that occupies an item slot. (EPG p. 113)
+
+### FRCG: Forgotten Realms Campaign Guide
+
+- **Accordant**: A zealot member of the Order of Blue Fire's inner circle, usually spellscarred (knight, loremaster, and commander statistics blocks). (FRCG pp. 264–266)
+- **Calendar of Harptos**: 365-day year of 12 months of 30 days, plus 5 special days; Shieldmeet is added every fourth year. (FRCG p. 42)
+- **Changelands**: Terrain that clearly doesn't fit its surroundings, usually because of the Spellplague. (FRCG p. 46)
+- **Circle magic**: A ritual in which participants pool an expended attack power to create a war spell. (FRCG p. 58)
+- **Dalereckoning (DR)**: This book's calendar; the current year is 1479 DR. (FRCG p. 42)
+- **Dread warrior**: A template for Thayan intelligent undead humanoids. (FRCG p. 274)
+- **Earth node**: A place where streams of magic collect. It can be sensed (DC 20 passive Arcana) and used for teleportation, an arcane boost, tied rituals, or construction. (FRCG pp. 51–52)
+- **Earthmote**: A floating, stable chunk of landscape, usually 500–1,000 feet up. (FRCG p. 52)
+- **Fey crossroads**: A portal-like entry to the Feywild. Analyzing one with Analyze Portal is +5 DC, and the caster learns nothing on a result below 20. (FRCG p. 53)
+- **Fey mound**: A burial ground of wild fey, detectable with Arcana (DC 27). Its guardians gain +1 to one d20 roll each round. (FRCG p. 53)
+- **Ironfell**: Crystalline iron from the primordial Telos. It powers radiant weapon damage for star-pact warlocks and radiant resistance in armor. (FRCG p. 276)
+- **Keyed portal**: A portal that operates only when a key (object, time, password, ritual, creature type, or power) is used. (FRCG p. 55)
+- **Malfunctioning portal**: A portal whose function has been altered, typically sending travelers to a random destination; it effectively acts as a trap. (FRCG p. 55)
+- **Minor artifact**: A storied item more powerful than most, with no sentience or goal, that usually has quirks. (FRCG p. 56)
+- **Mythal**: A permanent, layered, site-based enchantment of fey high magic that hinders enemies and aids allies. (FRCG pp. 53–54)
+- **Pactbroken**: Cursed for breaking the Pact of the Iron Ring (Pactbroken Curse). (FRCG p. 59)
+- **Permanent plagueland**: A plagueland with a stable, lasting border, such as the Plaguewrought Land. (FRCG p. 193)
+- **Plaguecave**: An earth node with active Spellplague; a small underground plagueland. (FRCG p. 52)
+- **Plaguechanged**: A creature massively altered by the original Spellplague; an insane monster with potent abilities. (FRCG p. 51)
+- **Plagueland**: A region of active Spellplague. An extended rest there costs –1 Fortitude (stacking) and a healing surge, and a character whose Fortitude reaches 0 dies. (FRCG p. 54)
+- **Quirk**: A drawback or special rule attached to a minor artifact. (FRCG pp. 56–58)
+- **Restricted portal**: A portal that admits only specified creatures, objects, or things such as light, air, or communication. (FRCG p. 55)
+- **Scar pilgrimage**: A journey into a plagueland to gain a spellscar. (FRCG pp. 51, 193)
+- **Shade**: A template for shadow-infused humanoids of level 11 or higher. (FRCG pp. 260–261)
+- **Shieldmeet**: A leap day after Midsummer night, every four years. (FRCG p. 42)
+- **Spellplague**: The 1385 DR magical catastrophe caused by Mystra's death; also the substance or effect left where it still burns. (FRCG p. 50)
+- **Spellscar**: A brand of blue fire granting an ability, usually beneficial but with a drawback. [REF: Spellscar (FORGOTTEN REALMS Player's Guide)] (FRCG pp. 46, 51)
+- **Spellscarred**: A creature touched by later, weaker strains of the Spellplague; it has a spellscar. (FRCG pp. 46, 51)
+- **Stepping disk**: An Ammarindar disk that traps a creature stepping on it in a silvery space (+5 vs. Will each round). (FRCG pp. 23, 27)
+- **Storied item**: A magic item with a setting history, often a named version of a generic item. (FRCG p. 55)
+- **Swordmage (NPC template)**: Elite soldier class template built from the FORGOTTEN REALMS Player's Guide class. (FRCG p. 236)
+- **Tenday**: Ten consecutive days; the Realms equivalent of a week. (FRCG p. 46)
+- **Trade bar**: A stamped ingot used as currency; a one-pound gold bar is worth 50 gp. (FRCG p. 45)
+- **Variable portal**: A portal with multiple preset destinations. (FRCG p. 55)
+- **War spell**: A circle magic ritual version of a ranged or area attack power, gaining +1 range, +1 area radius, and +1 damage die per participant. (FRCG p. 58)
+- **Weave, the**: Old term for magic, once mediated by Mystra. (FRCG pp. 47, 50)
+
+### FRPG: Forgotten Realms Player's Guide
+
+- **Aegis of Assault**: Swordmage Aegis power: mark a target; when it hits someone else, teleport adjacent and make a melee basic attack (immediate reaction). (FRPG p. 26)
+- **Aegis of Shielding**: Swordmage Aegis power: mark a target; when it hits someone else, reduce the damage by 5 + Con modifier (immediate interrupt). (FRPG p. 26)
+- **Chosen**: Epic destiny: a deity's mortal proxy, with Demigod-style features and a deity-specific level 26 utility power. (FRPG p. 72)
+- **Dark Pact**: Warlock eldritch pact giving *spiteful glamor* and the Darkspiral Aura pact boon; "Dark Pact" lines in spells apply to it. (FRPG p. 35)
+- **Darkspiral Aura**: Dark pact boon: gains 1 point per cursed enemy reduced to 0 hp; can be unleashed as an interrupt for 1d6 (1d8, 1d10) necrotic and psychic damage per point. (FRPG p. 35)
+- **Elemental Manifestation**: Genasi trait: earthsoul, firesoul, stormsoul, watersoul, or windsoul, each with benefits and an encounter power. (FRPG p. 10)
+- **Elemental Origin**: Genasi count as elemental creatures for origin-based effects. (FRPG p. 10)
+- **Fey Origin**: Drow count as fey creatures for origin-based effects. (FRPG p. 8)
+- **Lolthtouched**: Drow trait: use *cloud of darkness* or *darkfire* once per encounter. (FRPG p. 8)
+- **Regional Benefit**: A background benefit for a player character from one chosen region of Faerûn. (FRPG p. 74)
+- **Selectable Ability Modifier**: A power that lets you choose the ability (highest physical or mental) used for its attack and damage; the choice is permanent. (FRPG p. 22)
+- **Spellplague Sense**: Spellscarred trait: you know when the Spellplague or a plaguechanged or spellscarred creature is within 5 squares. (FRPG p. 41)
+- **Spellscarred**: A multiclass-only class gained through Student of the Plague; also any creature bearing a spellscar. (FRPG p. 41)
+- **Spellscarred Susceptibility**: –2 to all defenses and saving throws against the Spellplague and plaguechanged or spellscarred creatures. (FRPG p. 41)
+- **Swordbond**: Swordmage feature: bond with a blade (1 hour); call it to your hand from 10 squares as a standard action; recreate it from a fragment. (FRPG p. 26)
+- **Swordmage**: Arcane defender class whose blades serve as implements. (FRPG p. 24)
+- **Swordmage Warding**: +1 AC (+3 with one hand free) while conscious and wielding a light or heavy blade; restored by a short rest after unconsciousness. (FRPG p. 26)
+- **Trance**: Drow trait: 4 hours of trance equals a 6-hour extended rest. (FRPG p. 8)
+- **War spell**: See the FRCG circle magic rules. [REF: FRCG p. 58 → `05_feats_and_rituals/05_rituals_and_martial_practices.md`, "Circle Magic: War Spells"] (FRPG p. —)
+
+### HOEC: Player's Option: Heroes of the Elemental Chaos
+
+- **Alternative Reward: Elemental Gift**: A reward that works like a magic item without using an item slot and typically fades after five levels; Reference: HOEC p. 157
+- **Elemental (keyword)**: Keyword on this book's elemental powers; see the keyword override in the theme rules; Reference: HOEC pp. 38–39
+  - *See also:* Part A, **elemental**.
+- **Elemental Affinity**: Elemental pact warlock's d10-rolled damage type; Reference: HOEC p. 97
+- **Elemental Companion**: Feat-granted creature with passive and active modes; Reference: HOEC pp. 146–150
+- **Elemental Escalation**: Elementalist power defined by elemental specialty; Reference: HOEC pp. 88–89
+- **Elemental Specialty**: Elementalist's choice of air, earth, fire, or water; Reference: HOEC pp. 87–88
+- **Gen Servant**: Sha'ir familiar feature; Reference: HOEC p. 106
+- **Ki Focus**: Implement requiring attunement; Reference: HOEC p. 154
+  - *See also:* Part A, **Ki Focus**.
+- **Primordial Shard**: Wondrous item; only one benefits a character at a time; Reference: HOEC p. 155
+- **Summoned Creature**: Creature that lacks actions of its own and is commanded with your actions; Reference: HOEC pp. 65–130
+  - *See also:* Part A, **Summoned creature**.
+
+### HOS: Player's Option: Heroes of Shadow
+
+- **Aberrant / Elemental / Fey / Immortal / Natural / Shadow (origin benefits)**: Enlightened Rebirth origin benefits for the Keeper of the Everflow epic destiny (HOS p. 153).
+- **Active mode / Passive mode (familiar)**: The two modes of a familiar; passive shares your space and can't be targeted or damaged; active takes up a Tiny space and can use its active benefit (HOS p. 146).
+- **Apprentice Mage / Expert Mage / Master Mage (Necromancy, Nethermancy)**: New mage school features (HOS pp. 110–113).
+- **Assassin poison**: Level-keyed poison that an executioner prepares with a poisoner's kit (Poison Use, HOS p. 22; Improved Poison Use, HOS p. 24).
+- **Assassin's strike**: Executioner's level 1 attack power (HOS p. 21).
+- **Attunement (ki focus)**: The rule requiring a ki focus to be on your person through a rest and used only by a character with ki focus proficiency (HOS p. 159).
+- **Binder**: Warlock build (Pact Boon, Shadow Twist, Shadow Walk, Pact Lore, Binder's Boon, Offering powers) (HOS pp. 63–81).
+- **Blackguard**: Paladin build (Dread Smite, Spirit of Vice, Vengeance Strike, vices) (HOS pp. 33–48).
+- **Blood Dependency**: Vryloka trait: healing surge value drops by 2 while bloodied (HOS p. 126).
+- **Bloodline (vampire)**: Beguiler (HOS p. 61) or Stalker (HOS p. 62) options for the Vampire Noble paragon path.
+- **Child of the Night**: Vampire level 1 feature: undead, darkvision, resist 5 necrotic, vulnerable 5 radiant, sunlight penalty (HOS p. 52).
+- **Dark Reaping**: Revenant racial utility power (HOS p. 116; errata adds Charisma).
+- **Dread Smite**: Blackguard encounter free-action power adding cold and necrotic damage (HOS p. 37).
+- **Executioner**: Assassin build (assassin's strike, poison use, Red Scales or League of Whispers guild options) (HOS pp. 15–32).
+- **Familiar**: A companion with active and passive modes, uses your defenses and skills, has 1 hit point, and can't attack (HOS pp. 145–146; Shadow Raven, HOS p. 146).
+- **Fragile Mortality**: Shade trait: one fewer healing surge (HOS p. 121).
+- **Ghost Scorpion Strike**: Feat: necrotic and poison attack powers ignore insubstantial (HOS p. 157).
+- **Gloom Pact**: New Warlock pact (Binder gloom pact, HOS pp. 76–78; hexblade, HOS pp. 93–96).
+- **Insubstantial (Shadow Beast / Shadow Wraith)**: Takes half damage from any damage source, except radiant (errata, HOS pp. 102, 106).
+  - *See also:* Part A, **insubstantial**.
+- **Insubstantial** and **phasing** appear on Shadow Beast, Shadow Wraith, Wraithform, Five Darknesses, and other powers (see [REF: Insubstantial, Phasing — Rules Compendium]). (HOS glossary)
+  - *See also:* Part A, **insubstantial**.
+- **Lifeblood**: Vryloka racial utility power (HOS p. 126).
+- **Living Dead**: Vryloka trait: you are both living and undead and choose which effect applies (HOS p. 126).
+- **Master of Shadows / Vampiric Heritage**: Shade and vryloka trait: forgo a class utility power for a race utility power of the same level or lower (HOS pp. 121, 126).
+- **Necromancy / Nethermancy**: New wizard schools of magic (HOS pp. 98–113).
+- **One with Shadow**: Shade racial utility: become hidden with cover or concealment (HOS p. 121).
+- **Pact Boon / Pact Lore**: Binder features granting pact-linked powers and lore (HOS pp. 66, 71).
+- **Past Life**: Revenant trait: you count as a member of a chosen race for prerequisites (HOS p. 116); also see Past Soul (HOS p. 158).
+- **Poisoner's kit**: Adventuring gear required for assassin poisons (HOS p. 159).
+- **Raven Queen's Whisper**: Optional DM rule: an offer for characters in desperate straits, with a price (HOS pp. 10–11).
+- **Shade**: Race of shadow (HOS pp. 121–125).
+- **Shadow (the Shadowfell power keyword)**: Keyword for powers drawing on the Shadowfell. (HOS glossary)
+  - *See also:* Part A, **shadow**.
+- **Shadow (Shadowthief resource)**: Shadow tokens gained by the Shadowthief paragon path and spent for bonuses (HOS p. 150).
+  - *See also:* Part A, **shadow**.
+- **Shadow origin**: Shades are considered shadow creatures for origin effects (HOS p. 121); Born of Shadow changes origin to shadow (HOS p. 157).
+  - *See also:* Part A, **shadow origin**.
+- **Shadow pack members**: Nocturnal path conjured creatures that can flank (HOS p. 145).
+- **Shadow Servant / Shadow Serpent / Shadow Skeleton / Shadow Beast / Shadow Wraith / Shadow Brute**: Wizard summoned creatures (HOS pp. 101–107).
+- **Spirit of Vice**: Blackguard level 1 feature associated with the chosen vice (HOS p. 37; domination HOS p. 46; fury HOS p. 47).
+- **Unnatural Vitality (revenant trait)**: Option to be dazed instead of unconscious when dropping to 0 hit points (HOS p. 116).
+- **Vice (Domination, Fury)**: Blackguard vices (HOS pp. 46–48).
+- **Vryloka**: Race of shadow (HOS pp. 126–130).
+- **Zone**: Area effect keyword used throughout the wizard, path, and epic destiny powers; lasts as specified in each power. (HOS glossary)
+  - *See also:* Part A, **zone**.
+- **Zone** effects: damage from zones that says "enters the zone or ends its turn there" is limited to once per turn per creature in several powers by the 08/2012 errata (Cordon of Bones, Blackening Pyre, Blazing Death Storm, Draining Void, Ravenous Shadows, Reshape Battlefield). (HOS glossary)
+  - *See also:* Part A, **zone**.
+
+### HOTF: Heroes of the Feywild
+
+- **Alternative Reward**: Non-item treasure such as a fey magic gift; occupies no item slot, cannot be sold; DM guidance: fades after five levels (HOTF p. 140).
+  - *See also:* Part A, **Alternative Reward**.
+- **Altitude Limit**: A pixie using its racial fly speed falls at the end of its turn if more than 1 square above the ground (HOTF p. 29).
+  - *See also:* Part A, **Altitude limit**.
+- **Aptitude Test**: Ability check used in Build Your Story (HOTF pp. 144–146).
+- **Berserker Fury**: Berserker rage state triggered by a barbarian primal attack power or, while bloodied, a minor action (HOTF p. 44).
+- **Companion (Fey Beast)**: Permanent ally commanded with your actions (HOTF pp. 105–107).
+- **Familiar**: Magical ally with active and passive modes (HOTF p. 131).
+- **Fey Magic Gift**: A bestowed utility power (HOTF p. 140).
+- **Fey Origin**: Counts as a fey creature for effects relating to origin (HOTF pp. 22, 28, 34).
+- **Instinctive Effect**: What a summoned creature does if given no commands by the end of your turn (HOTF pp. 73–75).
+- **Moon Coven**: Dark Moon or Full Moon affiliation of a witch (HOTF pp. 88–89).
+- **Primal Aspect**: Set by Druid Circle (Primal Guardian or Primal Predator); determines summonable creatures (HOTF pp. 70–72).
+- **Sharing a Space**: Tiny pixies can occupy larger creatures' spaces; creatures in the same square are adjacent (HOTF p. 29).
+- **Signs of Influence**: Optional bard social benefits (HOTF pp. 53–54).
+- **Skald's Aura**: Healing aura that skald attack powers modify (HOTF p. 56).
+- **Song of Rest**: Extra hit points per healing surge spent during a short rest (HOTF p. 57).
+- **Summoned Creature**: Acts only through your actions; if it drops below 1 hit point you lose a healing surge (HOTF pp. 72, 109).
+  - *See also:* Part A, **Summoned creature**.
+- **Theme**: Optional third character component beside race and class (HOTF p. 104).
+
+### MME: Mordenkainen's Magnificent Emporium
+
+- **Accurate / Deadly / Distant / Empowered Crit / Energized / Forceful / Shielding / Undeniable / Unerring / Unstoppable**: Superior implement properties (Chapter 3) (MME p. 41)
+- **Alchemical Item**: Consumable made from a formula; categories Oil, Poison, Volatile, Other (MME pp. 129–130)
+- **Armor Training**: Feat category for new armor and shield proficiencies (MME p. 11)
+- **Artifact**: Unique item outside treasure rules, under DM control (MME p. 104)
+  - *See also:* Part A, **Artifact**.
+- **Attunement (ki focus)**: Required to use a ki focus (MME p. 44)
+- **Barbed**: Damages creatures when grabs are escaped (MME p. 8)
+- **Concordance**: 0–20 measure of a sentient artifact's attitude (MME p. 105)
+  - *See also:* Part A, **Concordance**.
+- **Durable**: Reduces the first damage taken in an encounter (MME p. 8)
+- **Foul Rotting**: Disease from the Periapt of Foul Rotting curse (MME p. 114)
+- **Henchman**: Companion character used as a near-full party member (MME p. 140)
+- **High Crit**: Extra [W] on critical hits (MME p. 20)
+  - *See also:* Part A, **High crit**.
+- **Hireling**: Paid minor character (MME pp. 136–139)
+- **Item Curse**: Hidden drawback on a magic item until lifted (MME p. 111)
+- **Mounted**: Weapon property for use while riding (MME p. 20)
+  - *See also:* Part A, **Mounted (rider)**.
+- **Rarity**: Common, uncommon, rare; sets availability and sale value (MME p. 5)
+  - *See also:* Part A, **Rarity**.
+- **Story Item**: Levelless plot item tied to a story obstacle (MME p. 116)
+- **Strike Specialization**: Feats modifying Power Strike (MME p. 23)
+- **Superior Implement**: Implement with special properties, needing a feat (MME p. 40)
+  - *See also:* Part A, **Superior Implement**.
+- **Superior Weapon**: Weapon category needing Weapon Proficiency (MME p. 20)
+- **Tough**: Turns the first critical hit against AC each encounter into a normal hit (MME p. 8)
+- **Weapon Training**: Feat category (expertise feats) (MME p. 23)
+
+### MOTP: Manual of the Planes
+
+- **Access**: Portal characteristic: open, closed or restricted, or directional (MOTP p. 18).
+- **Affinity (Cold, Fire, Necrotic, Radiance)**: Planar trait: +1 to attack rolls with the favored keyword; the opposed keyword deals half damage, not counting ongoing damage (MOTP pp. 51, 73, 91–109).
+- **Astral Dominion**: A distinct plane within the Astral Sea (MOTP p. 7).
+- **Color Veil**: A colored Astral Sea portal to a particular plane (MOTP pp. 16, 87).
+- **Corruption**: Planar trait: +1 to disease or poison attack rolls; healing powers restore half as many hit points (MOTP pp. 97, 108).
+- **Crossing**: A thin point to the Feywild (fey crossing) or Shadowfell (shadow crossing) (MOTP pp. 14, 34, 50).
+- **Darklands**: Shadowfell regions with Necrotic Affinity and Reanimation (MOTP p. 51).
+- **Demongate**: Permanent two-way portal between the Abyss and the world (MOTP p. 65).
+- **Divinely Mutable**: A plane its deity or owner can reshape at will (MOTP p. 10).
+- **Domain of Dread**: Mist-walled Shadowfell prison ruled by a dark lord (MOTP p. 51).
+- **Elemental Buoyancy**: Native matter floats; creatures and nonnative objects fall normally (MOTP p. 9).
+- **Elemental Realm**: A bounded domain within the Elemental Chaos (MOTP p. 8).
+- **Exalted / Damned**: Mortal spirits living on in a dominion with the immortal origin (MOTP p. 88).
+- **Gloom**: Shadowfell trait halving the radius of nonmagical light (MOTP p. 50).
+- **Inveiglement**: Planar trait: +1 to charm or illusion attack rolls (MOTP pp. 90, 97).
+- **Navigation Focus**: Vehicle trait required for the Plane Shift ritual (MOTP pp. 150, 159).
+- **Per Tier**: Multiply by 1 (heroic), 2 (paragon) or 3 (epic) (MOTP p. 21).
+  - *See also:* Part A, **Per Tier**.
+- **Portal Key**: An object, word, gesture or state of mind that activates a portal (MOTP pp. 26, 149).
+- **Precision**: Portal characteristic: precise, imprecise, wildly imprecise, malfunctioning, variable or erratic (MOTP p. 18).
+- **Sigil Sequence**: The address of a teleportation circle (MOTP p. 19).
+- **Subjective Gravity**: A creature chooses whether gravity affects it (MOTP p. 10).
+- **Teleportation Circle**: Ring of sigils, permanent or temporary, that receives ritual portals (MOTP pp. 19, 149).
+- **Transparency**: Portal characteristic: clear, misty, opaque, solid or illusory (MOTP p. 17).
+- **Unstable**: A plane that changes randomly and can be influenced with Intelligence checks (MOTP p. 10).
+- **Worldfall**: A large area shifting between planes (MOTP pp. 14, 34).
+
+### MP: Martial Power
+
+- **[B]**: A beast companion's damage die in a power; a number before it is the number of rolls. (MP p. 43)
+- **Battlerager Vigor**: Fighter class feature: temporary hit points when hit or when using invigorating powers, and a damage bonus in light armor or chainmail while holding temporary hit points. (MP p. 6)
+- **Beast (keyword)**: Usable only while your beast companion is conscious and present. (MP p. 42)
+  - *See also:* Part A, **beast**.
+- **Beast companion**: A ranger's animal ally from one of eight categories, controlled through your actions. (MP pp. 38–42)
+- **Beast Mastery**: Ranger class feature granting a beast companion; replaces Prime Shot and the fighting styles. (MP p. 38)
+- **Bravura Presence**: Warlord feature: an ally's action-point attack gets a free basic attack or move on a hit, but grants combat advantage on a miss. (MP p. 103)
+- **Close burst (beast)**: A burst originating from your beast companion. (MP p. 43)
+- **Invigorating (keyword)**: Trained in Endurance: gain temporary hit points equal to your Constitution modifier on a hit, once per turn. (MP p. 7)
+  - *See also:* Part A, **invigorating**.
+- **Melee beast 1**: The target must be adjacent to your beast companion. (MP p. 43)
+- **Melee weapon (beast 1)**: The target must be within your weapon reach and adjacent to your beast. (MP p. 43)
+- **Raise Beast Companion**: Level 1 ritual restoring a slain beast companion. (MP p. 41)
+- **Rattling (keyword)**: Trained in Intimidate: damage from the attack gives the target –2 to attack rolls until the end of your next turn (not if immune to fear). (MP pp. 7, 73)
+  - *See also:* Part A, **rattling**.
+- **Resourceful Presence**: Warlord feature: an ally's action-point attack gains bonus damage, or temporary hit points if it hits no one. (MP p. 103)
+- **Ruthless Ruffian**: Rogue tactic: club and mace proficiency and use with Sneak Attack; Strength bonus on rattling attacks with them. (MP p. 73)
+- **Tempest Technique**: Fighter class feature for two-weapon fighting: attack bonus with off-hand weapons, free Two-Weapon Defense, damage bonus. (MP p. 7)
+
+### MP2: Martial Power 2
+
+- **Archer Warlord**: Warlord class feature: proficiency with military ranged weapons; Strength may replace Dexterity for bow basic attacks; lose chainmail and light shield proficiency (MP2 p. 82).
+- **Associated Encounter/At-Will Powers**: Powers listed on a combat style feat that gain its benefits (MP2 p. 110).
+- **Battlefront Leader / Battlefront Shift**: Warlord feature replacing Combat Leader; heavy shield proficiency and the no-action initiative shift power (MP2 p. 83).
+- **Brawler Style**: Fighter class feature replacing Fighter Weapon Talent; bonuses while a hand is free (MP2 p. 6).
+- **Canny Leader**: Warlord feature replacing Combat Leader; +2 Insight and Perception to you and allies within 10 squares (MP2 p. 82).
+- **Combat Agility**: Fighter feature replacing Combat Superiority; shift and attack on an enemy's provoking action (MP2 p. 6).
+- **Combat Style**: A set of lesser and greater style feats keyed to a weapon group (MP2 p. 110).
+- **Cunning Sneak**: Rogue Tactics option allowing hidden checks after a 3-square move (MP2 p. 56).
+- **Greater Style Feat**: Requires the matching lesser (Student) feat; modifies associated encounter powers (MP2 p. 110).
+- **Hunter Fighting Style**: Ranger fighting style: bonus Quick Draw, free sheathing, +4 AC vs. opportunity attacks from ranged attacks (MP2 p. 32).
+- **Insightful Presence**: Commanding Presence option: allies using an action point gain a defense bonus (MP2 p. 82).
+- **Invigorating (keyword)**: Temporary hit points equal to Constitution modifier when trained in Endurance and the power hits (MP2 p. 7).
+  - *See also:* Part A, **invigorating**.
+- **Lesser Style Feat**: Student feat: skill bonus, at-will power modification (MP2 p. 110).
+- **Marauder Fighting Style**: Ranger fighting style: bonus Two-Weapon Defense, +1 speed without shield or two-handed weapon (MP2 p. 32).
+- **Martial Practice**: Ritual-like routine requiring Practiced Study; performed with healing-surge and gold costs (MP2 p. 147).
+- **Practiced Study / Practiced Prodigy**: Feats that grant martial practices (MP2 p. 138).
+- **Rattling (keyword)**: If trained in Intimidate, the target takes -2 to attack rolls until the end of your next turn (fear-immune creatures unaffected) (MP2 p. 58).
+  - *See also:* Part A, **rattling**.
+- **Running Attack**: Ranger feature replacing Prime Shot; +1 attack after a 2-square move as part of a standard action (MP2 p. 32).
+- **Sharpshooter Talent**: Rogue feature replacing Rogue Weapon Talent; +1 with crossbows or slings and bonus Far Shot (MP2 p. 56).
+- **Skirmishing Presence**: Commanding Presence option: allies using an action point shift (MP2 p. 82).
+- **Stealth (revised)**: Reprinted Player's Handbook 2 Stealth rules replacing PHB p. 188 (MP2 p. 57).
+
+### NCS: Neverwinter Campaign Setting
+
+- **Associated Skills**: Skills tied to a theme or racial background used for its background benefit (NCS pp. 18, 46)
+- **Bladesinger**: Wizard subclass whose spellbook encounter attacks work as dailies (NCS p. 66)
+- **Bladesong**: Bladesinger encounter power granting bonuses while wielding one melee weapon with the other hand free (NCS p. 70)
+- **Bladespell**: Keyword for the bladesinger's at-will on-hit attack powers; one per triggering attack (NCS p. 71)
+- **Channel Divinity**: Only one channel divinity power per encounter (NCS p. 55)
+  - *See also:* Part A, **channel divinity**.
+- **Creeping Madness**: Level 5 disease of the Chasm (NCS p. 160)
+- **Plaguechanged**: Monster theme for Spellplague-warped creatures (NCS p. 95)
+- **Spellplague Sense**: A spellscarred creature knows when a Spellplague area, or a plaguechanged or spellscarred creature, is within 5 squares (NCS p. 42)
+- **Spellscarred Susceptibility**: –2 to all defenses and saving throws against the Spellplague and against attacks by plaguechanged or spellscarred creatures (NCS p. 42)
+- **Theme**: Optional third character component with features and powers (NCS p. 18)
+
+### OG: Open Grave: Secrets of the Undead
+
+- **Cemetery Rot**: Level 11 disease that erodes Fortitude (OG p. 186)
+- **Discorporation**: A bloodied deity’s mind leaves its body unless a deity-specific condition has been met (OG p. 213)
+- **Fate of Drained Souls**: Rules for souls trapped in a demilich’s soul gems (OG p. 201)
+- **Haunted Terrain**: Difficult terrain that hampers flyers and makes living creatures grant combat advantage (OG p. 29)
+- **Haunting**: Supernatural event run as atmosphere, trap or hazard, terrain or skill challenge (OG p. 27)
+- **Monster Throng**: Swarm-like cluster of Medium or larger creatures (OG p. 32)
+- **Mummy Rot**: Disease that halves healing and deals necrotic damage (OG p. 95)
+- **Silvery Sleep**: Level 26 petrifying disease (OG p. 123)
+- **Skinrot**: Level 2 disease that penalizes attack rolls (OG p. 180)
+- **Subjective Gravity**: Creatures choose whether gravity affects them (OG p. 120)
+- **Transcendent**: Artifact concordance of 21 or higher (OG p. 38)
+- **Umbral Taint**: Shadowfell stain that gives undead regeneration and boosts necrotic attacks (OG p. 69)
+- **Undead Graft**: Template that grafts undead parts onto an NPC, adding an attack (OG p. 51)
+- **Worms of Kyuss**: Level 11+ disease from a spawn of Kyuss (OG p. 218)
+- **Zombie Breeding Ground**: Area where dead humanoids rise as chillborn zombies (OG p. 72)
+- **Zombie Plague**: Disease from an infected zombie (added by errata) (OG p. 217)
+
+### PHBR_DB: Player's Handbook Races: Dragonborn
+
+- **Associated Skills**: the two skills (sometimes one) listed with each background element; used by the background benefits on PHBR_DB p. 8.
+- **Background benefit**: one of four optional bonuses (+2 skill bonus, class skill, language, regional benefit) chosen with the DM's consent (PHBR_DB p. 8).
+  - *See also:* Part A, **Background benefit**.
+- **Breath Mastery**: Avatar of Io feature making *dragon breath* ignore resistance and immunity (PHBR_DB p. 32).
+- **Dragon Breath Action**: paragon path feature letting you use *dragon breath* as a free action when spending an action point (PHBR_DB pp. 12, 18).
+- **Dragonborn Zeal**: racial utility power granted by the Dragonborn Zeal feat (PHBR_DB p. 24).
+- **Item set (Silver Dragon Regalia)**: five items with two- and five-piece set benefits (PHBR_DB p. 27).
+- **Major quest / minor quest**: quest sizes; party-wide goals are major, personal goals minor (PHBR_DB p. 29).
+  - *See also:* Part A, **Major quest / minor quest**.
+- **Polar Breath**: Platinum Templar feature converting *dragon breath* to cold with a slow (PHBR_DB p. 15).
+
+### PHBR_TF: Player's Handbook Races: Tieflings
+
+- **Bloodhunt** (racial trait) [REF: PHB tiefling]: Bonus against bloodied foes; modified by *Turathi Spirit Companion* (PHBR_TF p. 26).
+- **Heir to the Empire** (PHBR_TF p. 32): Epic destiny.
+- **Infernal Wrath** (PHBR_TF p. 6): Tiefling racial encounter free-action power; updated version printed here; powers Renewed Wrath (PHBR_TF p. 28), Burning Wrath of Phlegethos (PHBR_TF p. 25), Turathi Vigor (PHBR_TF p. 18), Imperial Wrath (PHBR_TF p. 32) interact with it.
+- **Quest** (PHBR_TF p. 30): Player-generated character goal; no mechanical benefit.
+- **Vulnerable 5 fire** (PHBR_TF pp. 26–28): Errata-adjusted feats *Psychic Corruption of Malbolge*, *Hell's Burning Mark*, *Hellfire of Mephistopheles* [REF: DMG vulnerable].
+
+### PLA: The Plane Above: Secrets of the Astral Sea
+
+- **Armorfield** (PLA p. 50): Field effect left where Moradin's exalted tread; a zone gives resist 5 per tier to the damage type that created it.
+- **Astral clipper / astral schooner** (PLA p. 20): Astral vehicles with the statistics given in "Astral Vehicles."
+- **Astral horizon** (PLA p. 8): The subtle "surface" of the Astral Sea toward which creatures and vessels orient; functioning dominions and color strands lie along it.
+- **Astral tide** (PLA p. 8): Flows of astral energy that move islands, motes, and shattered dominions and make travel time vary.
+- **Border islands** (PLA p. 36): Archipelagos surrounding functioning dominions; gods, aspects, angels, and exarchs take −2 to attack rolls and all defenses there.
+- **Color strand** (PLA p. 8, 26): Ribbon of light that carries a traveler to the edge of a dominion or its archipelago; found at 50% per day along the horizon.
+- **Color veil** (PLA p. 8): Shimmering wall of light around a dominion; crossing it places a traveler inside the dominion.
+- **Dominion ship** (PLA p. 21): Astral vessel that extends its dominion's resurrection power to exalted dying aboard or within 100 yards; each dominion's ships grant an advantage (PLA p. 22).
+- **Drainer lichen** (PLA p. 50): Foothills terrain dealing ongoing 5 radiant per tier to a creature leaving a lichen square (once per square per encounter).
+- **Exalted** (PLA p. 34): Soulform of a faithful mortal in its god's dominion; resurrects within 24 hours in its own dominion, lasts centuries, lustrous within 20 feet.
+- **Field effect** (PLA p. 50): Terrain effect created by a deity's exalted lingering in a place; dormant until actions in an encounter create zones that last until the end of the encounter.
+- **Gambler strand** (PLA p. 26): Color strand (d20 result 19) leading to a random Astral Sea destination; sought by githyanki.
+- **Gramble** (PLA p. 50): Thorny carnivorous bush; difficult (and sometimes blocking) terrain that restrains and damages creatures in or adjacent to it.
+- **Implacable Determination** (PLA p. 156–158): Quom power (encounter): when an enemy within 5 squares scores a critical hit, the quom can make a basic attack, shift 1 square, or move its speed.
+- **Maddening wind** (PLA p. 118): Pandemonium hazard (DC 20 Endurance); lost healing surge gives −2 to Will and to Int-, Wis-, and Cha-based skill checks until an extended rest.
+- **Mercyfield / valorfield** (PLA p. 51): Foothills field effects; mercyfield zones grant temporary hit points equal to half a healing surge value; valorfield zones make a creature grant combat advantage.
+- **Outsider** (PLA p. 35): Soulform that cannot enter an active dominion (except the Nine Hells), does not age, has one life, and lives about 50–100 years.
+- **Soulform** (PLA p. 34–35): Physical body made from a mortal soul; exalted and outsiders last at most one month outside the Astral Sea.
+- **Soulshocked ground** (PLA p. 115): Kalandurren terrain; a creature leaving a square grants combat advantage until it reenters; each square affects a creature once per encounter.
+- **Telekinetic leap** (PLA p. 142–149): Githyanki move action (encounter): the githyanki or an ally within 10 squares flies 5 squares.
+- **Words of Creation** (PLA p. 119): Lingering illumian syllables granting small short-term benefits (such as +1 to Reflex or Will, or +1 to initiative).
+
+### PLB: The Plane Below: Secrets of the Elemental Chaos
+
+- **Abyssal Mutability / Divine Mutability**: layer-by-layer variants of unstable mutability (PLB pp. 108–109).
+- **Alter Area / Alter Object / Move Object / Stabilize Area**: Intelligence-check ways to influence the Elemental Chaos (PLB p. 7).
+- **Blight-born**: elemental creatures twisted by the Abyss; most carry a *variable resistance* (PLB pp. 132–135).
+- **Chaos Phage**: Level 16 disease spread by slaad claws; stages: embryo, −2 Will and madness while bloodied, death and a slaad tadpole (PLB p. 142).
+- **Concordance**: score governing an artifact's mood (Pleased 16–20, Satisfied 12–15, Normal 5–11, Unsatisfied 1–4, Angered 0 or lower) (PLB pp. 43–47).
+  - *See also:* Part A, **Concordance**.
+- **Demon Pox**: disease delivered by infectious pallor or demon melee attacks (PLB p. 16).
+- **Elemental Buoyancy**: native inanimate matter ignores gravity; living creatures and nonnative objects do not (PLB p. 6).
+- **Endure Primordial Elements**: level 17 ritual protecting up to eight participants from primordial environmental extremes for 24 hours (PLB p. 12).
+- **Hazard (elemental)**: Level 8–28 hazards with Perception/Arcana DCs, countermeasures, and an "Upgrade to Elite" option (PLB pp. 18–24).
+- **Influence Instability**: at-will Intelligence vs. Reflex ranged basic attack, 2d10 + Intelligence modifier (PLB p. 7).
+- **Insanity Effects**: Abyssal Madness d20 table (Jitters through Catatonia) (PLB p. 114).
+- **Per tier**: heroic ×1, paragon ×2, epic ×3 of a stated damage value; used by terrain such as acidic mire, elemental spout (PLB pp. 12–17) [REF: Rules Compendium, Fantastic Terrain (PLB pp. 305–307)].
+  - *See also:* Part A, **Per Tier**.
+- **Primordial (extreme)**: an environmental extreme that requires an Endurance check even with *Endure Elements* (PLB pp. 11–12).
+- **Primordial Font**: terrain granting a random elemental keyword and benefit (PLB p. 17).
+- **Storm Form / Cloud Form**: polymorph powers of Sirrajadt and djinn cloudstalkers that make the creature unattackable while limiting its powers (PLB pp. 150–151).
+- **Very Long Range**: optional extra range category, −5 to attack, up to twice long range (PLB p. 7).
+
+### PSP: Psionic Power
+
+- **Ardent Eruption**: Ardent feature power gained from Mantle of Impulsiveness. No-action burst that gives allies a damage bonus when you are bloodied. (PSP p. 10)
+- **Augment / Augmentable** [REF: Psionic Augmentation, PHB3]: In this book, augmentable at-will powers list Augment 1/2/etc. entries that can be purchased with power points; some low-level at-will powers use only Augment 1 and Augment 2; higher-tier paragon path attack powers may carry Augment 1 or 2. See also augment feats. (PSP p. 11)
+  - *See also:* Part A, **Augment / Augmentable (keyword)**.
+- **Augment Feats**: Feats that only characters with Psionic Augmentation can take; the stated power points are spent as a free action at any time; with two augment feats triggered by the same circumstances, power points can be spent for only one each time. (PSP p. 130)
+- **Bloodline**: A psionic heritage (Elan or Foulborn) gained through a heritage feat; a character can have bloodline feats of only one type. (PSP p. 124)
+- **Bloodline Feats**: Feats available to elans or foulborn; select at 1st level (DM may allow later); DM may rule they cannot be retrained without explanation. (PSP p. 142)
+- **Corona's Glow**: Optional rule: ardent encounter or daily powers shed dim light to 4 squares and impose -5 to Stealth. (PSP p. 11)
+- **Elan**: Bloodline of immortal origin with telepathy 5. (PSP p. 124)
+- **Foulborn**: Bloodline of aberrant origin; origin changes to aberrant. (PSP p. 125)
+- **Keybearer**: Conjured creature from Call Forth the Seven Keys (resist 20 all, 1 hit point). (PSP p. 147)
+- **Ki Focus (superior)**: Training added to an existing ki focus that grants superior implement properties; no weight. (PSP p. 151)
+  - *See also:* Part A, **Ki Focus**.
+- **Language of the Mind**: Optional script-only language for psionic characters or innately telepathic creatures. (PSP p. 114)
+- **Order**: Psionic philosophy/organization (see the Orders table). (PSP p. 110)
+- **Power Points** [REF: Psionic Augmentation, PHB3]: resource spent to augment powers and some item/feat properties. (PSP glossary)
+  - *See also:* Part A, **Power Points**.
+- **Psionic Background**: Background (PHB2 system) with associated skills for psionic characters. (PSP p. 120)
+- **Shaped Consciousness / Minor Creation**: Shaper Focus feature powers of the Shaper Psion. (PSP p. 85)
+- **Zone**: Area effect created by powers such as Merge with the Cosmos and Topaz Corona, which can move with the creator. (PSP glossary)
+  - *See also:* Part A, **zone**.
+
+### PrP: Primal Power
+
+- **Beast Form**: Keyword and druid state used by powers and features that apply while in beast form. [REF: Beast Form keyword and *wild shape*, Player's Handbook 2] (PrP pp. 36, 38)
+  - *See also:* Part A, **beast form**.
+- **Evocation**: This book's name for a primal power. (PrP p. 11)
+  - *See also:* Part A, **evocation**.
+- **Feral Might**: Barbarian class feature choice; this book adds Thunderborn Wrath and Whirling Slayer. (PrP pp. 9-10)
+- **Guardian Form**: A warden daily polymorph form lasting until the end of the encounter, usually with one special attack usable once while in it. (PrP pp. 93-106)
+  - *See also:* Part A, **Guardian form**.
+- **Guardian Might**: Warden class feature choice; this book adds Lifespirit and Stormheart. (PrP pp. 90-91)
+- **Instinctive Effect**: What a summoned creature does if given no command by the end of your turn; it can affect allies. (PrP p. 39)
+- **Primal Swarm**: Druid Primal Aspect that reduces damage from melee and ranged attacks in beast form. (PrP p. 36)
+- **Rage**: A barbarian daily power state that lasts while the rage does. [REF: Rage keyword, Player's Handbook 2] (PrP pp. 9-24)
+  - *See also:* Part A, **rage**.
+- **Spirit**: Shaman keyword for powers used through a spirit companion; "melee spirit 1" and "close burst spirit 1" originate from the companion. [REF: Spirit keyword, Player's Handbook 2] (PrP pp. 64-78)
+  - *See also:* Part A, **spirit**.
+- **Summoning**: Keyword for powers that create a creature that you command. [REF: Summoning, PHB2 p. 221] (PrP pp. 37-52)
+  - *See also:* Part A, **summoning**.
+- **Tribal Feat**: A feat whose bonus grows with each ally within 10 squares who has it. (PrP p. 136)
+- **Watcher Spirit**: Shaman Companion Spirit focused on enabling allies' attacks against enemies adjacent to the companion. (PrP p. 64)
+- **World Speaker Spirit**: Shaman Companion Spirit focused on movement control and ally protection. (PrP p. 65)
+- **Zone**: Keyword for powers that create an area effect that persists. (PrP p. 36 onward)
+  - *See also:* Part A, **zone**.
+
+### UD: Underdark
+
+- **Aberrant structure**: Illithid living architecture: adjacent squares difficult terrain; −2 to saves on or adjacent; nonaberrants ending a turn adjacent take 5 damage per tier (UD pp. 82–83).
+- **All the Answers**: Immobilized enemies grant this creature combat advantage (UD pp. 127, 136).
+- **Blinkrock**: Terrain that teleports creatures that fail a moderate Arcana check until the start of their next turn (UD p. 65).
+- **Blood grate**: First damage to a living creature on it each encounter gives the nearest enemy within 5 squares temporary hit points equal to half the damage (UD p. 103).
+- **Bloodwrack**: Aura 2 of wrackspawn: each bloodied enemy takes a −4 penalty to saving throws (UD pp. 154–158).
+- **Brainmoss**: Wild illithid moss with psychic buffs or penalties (UD p. 83).
+- **Caught breath**: −10 penalty to Stealth for breathing creatures (UD p. 120).
+- **Condition the Subject**: Two melee basic attacks as a standard action against immobilized enemies; only basic attacks while active (UD pp. 127, 136).
+- **Darkrock**: Reduces bright light within 10 squares to dim; −5 Perception for sighted creatures (UD p. 14).
+- **Death frost**: Level 13 obstacle hazard (UD p. 120).
+- **Echo madness**: Level 9+ disease of the Howling Warrens (UD p. 46).
+- **Eye unblinking**: Fomorian tower weapon creating a once-per-encounter zone (UD pp. 103–104).
+- **Gloom**: Shadowdark halves the radius of mundane light sources (UD p. 119).
+- **Glowstone**: Square gives dim light within 5 squares (UD p. 14).
+- **Godsblood / Godsdream / Godsrage / Godsrock**: Region-specific terrain features from Torog's blood that trigger on healing surges (Feydark, Shallows, Deeps) or adjacent to living creatures (Shadowdark) (UD pp. 33, 64, 102, 119).
+- **Golden gloom / Cold-hearted curse / Silver suffering / Curse of the Blood Oak**: Root-tunnel area effects of the Feydark deadtrees (UD pp. 106–108).
+- **Ground swarm / Insect cloud**: Moving Feydark hazards, initiative +10, move 1d4 − 1 squares (UD pp. 100–101).
+- **Hungry void**: −1 to death saving throws; bloodied creatures take 2 necrotic damage per tier each turn (UD pp. 120–121).
+- **Icegloom chart**: Level 10 wondrous item that reveals a route in the Shadowdark (UD p. 121).
+- **Incunabulum Agent theme**: Template turning a monster into an undead shadow-origin ally (UD p. 127).
+- **King's Highway**: Wide Underdark tunnels left by Torog; two-way transition between regions and planes (UD pp. 14–16).
+- **Lifedrinker caverns**: Lichen causing ongoing 5 lightning damage per tier to creatures damaged near it (UD p. 64).
+- **Martial Secret**: Immediate interrupt: triggering attacker rerolls with a −2 penalty (UD pp. 127, 136, 146).
+- **Mushroom arch**: d10 table of effects on passing creatures (UD p. 101).
+- **Nexus of Realms**: Planar nexus in the Dark Lake Ziggurat with Nexus Escape table (UD p. 43).
+- **Primal mud**: Difficult terrain; healing surge as a minor action expends it and heals fey creatures (UD pp. 101–102).
+- **Soul shard cluster**: Insubstantial 3×3 hazard: −2 to attacks and defenses; hard Religion check to heal (UD p. 121).
+- **Spore field**: Restrains and deals ongoing 5 damage per tier (UD p. 109).
+- **Weeping lady**: Melee hits deal extra damage equal to half the attacker's level; healing halved (UD p. 64).
+- **Wormrock**: Burrowers move through at double speed; others dig 1 square as a move action (UD p. 14).

@@ -1,0 +1,16 @@
+{
+    "name": "DnD4e.Data",
+    "rootNamespace": "DnD4e.Data",
+    "references": [
+        "DnD4e.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
