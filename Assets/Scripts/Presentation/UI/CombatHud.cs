@@ -1,0 +1,369 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace DnD4e.Presentation.UI
+{
+    /// <summary>A button on the action bar.</summary>
+    public sealed class HudButton
+    {
+        public string Label;
+        public string Detail;
+        public string Tooltip;
+        public bool Enabled = true;
+        public bool Selected;
+        public Action OnClick;
+    }
+
+    /// <summary>One row of the turn order strip.</summary>
+    public sealed class HudCreature
+    {
+        public string Name;
+        public string Info;
+        public bool Active;
+        public bool Party;
+        public bool Down;
+    }
+
+    /// <summary>
+    /// The combat screen's panels, built in code with UI Toolkit (Brief 06 §3.2, §3.4, §3.7): turn order, action bar,
+    /// prompts, hint line, combat log, nameplates and floating numbers. It shows what it is given and reports clicks;
+    /// it knows nothing about the rules.
+    /// </summary>
+    public sealed class CombatHud
+    {
+        private static readonly Color Panel = new Color(0.08f, 0.09f, 0.12f, 0.88f);
+        private static readonly Color Text = new Color(0.92f, 0.92f, 0.9f);
+        private static readonly Color Muted = new Color(0.65f, 0.67f, 0.7f);
+        private static readonly Color Accent = new Color(1f, 0.82f, 0.3f);
+
+        private VisualElement _root;
+        private VisualElement _order;
+        private VisualElement _bar;
+        private Label _barTitle;
+        private Label _hint;
+        private VisualElement _prompt;
+        private Label _promptText;
+        private VisualElement _promptButtons;
+        private ScrollView _log;
+        private VisualElement _overlay;
+        private VisualElement _banner;
+        private Label _bannerText;
+        private readonly Dictionary<object, Label> _plates = new Dictionary<object, Label>();
+        private readonly List<(Label label, float born, Vector2 at)> _floaters = new List<(Label, float, Vector2)>();
+        private int _logCount;
+
+        public Toggle GridToggle { get; private set; }
+        public Toggle ManualMonstersToggle { get; private set; }
+        public Toggle RevealToggle { get; private set; }
+        public Action Restart;
+
+        public void Build(VisualElement root)
+        {
+            _root = root;
+            Stretch(root);
+            root.pickingMode = PickingMode.Ignore;
+
+            _overlay = new VisualElement { pickingMode = PickingMode.Ignore };
+            Stretch(_overlay);
+            root.Add(_overlay);
+
+            // Turn order, top left.
+            _order = Box(root, 12, null, null, 12, 260);
+            _order.Add(Title("Turn order"));
+
+            // Settings, top right.
+            var settings = Box(root, 12, null, 12, null, 0);
+            settings.style.flexDirection = FlexDirection.Row;
+            GridToggle = AddToggle(settings, "Grid (G)", true);
+            RevealToggle = AddToggle(settings, "Reveal monster stats", false);
+            ManualMonstersToggle = AddToggle(settings, "I control the monsters (test)", false);
+
+            // Combat log, right.
+            var logBox = Box(root, 56, 130, 12, null, 380);
+            logBox.Add(Title("Combat log"));
+            _log = new ScrollView(ScrollViewMode.Vertical);
+            _log.style.flexGrow = 1;
+            logBox.Add(_log);
+
+            // Action bar, bottom.
+            _bar = Box(root, null, 12, 12, 12, 0);
+            _bar.style.right = 404;
+            _barTitle = Title("");
+            _bar.Add(_barTitle);
+            var row = new VisualElement { name = "buttons" };
+            row.style.flexDirection = FlexDirection.Row;
+            row.style.flexWrap = Wrap.Wrap;
+            _bar.Add(row);
+
+            _hint = new Label { pickingMode = PickingMode.Ignore };
+            _hint.style.position = Position.Absolute;
+            _hint.style.bottom = 120;
+            _hint.style.left = 300;
+            _hint.style.right = 420;
+            _hint.style.unityTextAlign = TextAnchor.MiddleCenter;
+            _hint.style.color = Accent;
+            _hint.style.fontSize = 15;
+            _hint.style.unityFontStyleAndWeight = FontStyle.Bold;
+            root.Add(_hint);
+
+            // Prompt, centre.
+            _prompt = Box(root, 90, null, null, null, 460);
+            _prompt.style.left = new Length(50, LengthUnit.Percent);
+            _prompt.style.translate = new Translate(new Length(-50, LengthUnit.Percent), 0);
+            _promptText = new Label();
+            _promptText.style.whiteSpace = WhiteSpace.Normal;
+            _promptText.style.color = Text;
+            _promptText.style.fontSize = 15;
+            _promptText.style.marginBottom = 8;
+            _prompt.Add(_promptText);
+            _promptButtons = new VisualElement();
+            _promptButtons.style.flexDirection = FlexDirection.Row;
+            _promptButtons.style.justifyContent = Justify.Center;
+            _prompt.Add(_promptButtons);
+            _prompt.style.display = DisplayStyle.None;
+
+            // End banner.
+            _banner = Box(root, null, null, null, null, 420);
+            _banner.style.left = new Length(50, LengthUnit.Percent);
+            _banner.style.top = new Length(40, LengthUnit.Percent);
+            _banner.style.translate = new Translate(new Length(-50, LengthUnit.Percent), 0);
+            _bannerText = new Label();
+            _bannerText.style.fontSize = 24;
+            _bannerText.style.color = Accent;
+            _bannerText.style.unityTextAlign = TextAnchor.MiddleCenter;
+            _banner.Add(_bannerText);
+            var again = new Button(() => Restart?.Invoke()) { text = "Play again" };
+            again.style.marginTop = 10;
+            _banner.Add(again);
+            _banner.style.display = DisplayStyle.None;
+        }
+
+        // ---- Layout helpers ----
+
+        private static void Stretch(VisualElement e)
+        {
+            e.style.position = Position.Absolute;
+            e.style.left = 0;
+            e.style.right = 0;
+            e.style.top = 0;
+            e.style.bottom = 0;
+        }
+
+        private static VisualElement Box(VisualElement parent, float? top, float? bottom, float? right, float? left, float width)
+        {
+            var b = new VisualElement();
+            b.style.position = Position.Absolute;
+            if (top != null) b.style.top = top.Value;
+            if (bottom != null) b.style.bottom = bottom.Value;
+            if (right != null) b.style.right = right.Value;
+            if (left != null) b.style.left = left.Value;
+            if (width > 0) b.style.width = width;
+            b.style.backgroundColor = Panel;
+            b.style.paddingLeft = b.style.paddingRight = 10;
+            b.style.paddingTop = b.style.paddingBottom = 8;
+            b.style.borderTopLeftRadius = b.style.borderTopRightRadius = 6;
+            b.style.borderBottomLeftRadius = b.style.borderBottomRightRadius = 6;
+            parent.Add(b);
+            return b;
+        }
+
+        private static Label Title(string text)
+        {
+            var l = new Label(text);
+            l.style.color = Accent;
+            l.style.unityFontStyleAndWeight = FontStyle.Bold;
+            l.style.fontSize = 14;
+            l.style.marginBottom = 4;
+            return l;
+        }
+
+        private static Toggle AddToggle(VisualElement parent, string label, bool value)
+        {
+            var t = new Toggle(label) { value = value };
+            t.style.marginRight = 12;
+            t.labelElement.style.color = Text;
+            t.labelElement.style.minWidth = 0;
+            parent.Add(t);
+            return t;
+        }
+
+        /// <summary>Whether a screen point (pixels, origin bottom left) is over a panel, so board clicks should be ignored.</summary>
+        public bool IsPointerOverUi(Vector2 screen)
+        {
+            var panel = _root?.panel;
+            if (panel == null) return false;
+            var picked = panel.Pick(ScreenToPanel(screen));
+            return picked != null && picked != _root && picked != _overlay;
+        }
+
+        /// <summary>
+        /// Screen pixels (origin bottom left) to panel coordinates (origin top left). Done here rather than with
+        /// RuntimePanelUtils because the panel draws into a texture with its own screen mapping (see CombatController).
+        /// </summary>
+        public Vector2 ScreenToPanel(Vector2 screen)
+        {
+            float width = _root?.panel?.visualTree.layout.width ?? 0f;
+            float scale = width > 0 && Screen.width > 0 ? width / Screen.width : 1f;
+            return new Vector2(screen.x, Screen.height - screen.y) * scale;
+        }
+
+        private Vector2 WorldToPanel(Vector3 world, Camera cam) => ScreenToPanel(cam.WorldToScreenPoint(world));
+
+        // ---- Content ----
+
+        public void SetTurnOrder(IEnumerable<HudCreature> rows)
+        {
+            while (_order.childCount > 1) _order.RemoveAt(1);
+            foreach (var r in rows)
+            {
+                var l = new Label((r.Active ? "▶ " : "   ") + r.Name + (string.IsNullOrEmpty(r.Info) ? "" : "  " + r.Info));
+                l.style.color = r.Down ? Muted : r.Party ? new Color(0.6f, 0.8f, 1f) : new Color(1f, 0.62f, 0.55f);
+                if (r.Active) l.style.unityFontStyleAndWeight = FontStyle.Bold;
+                l.style.whiteSpace = WhiteSpace.Normal;
+                _order.Add(l);
+            }
+        }
+
+        public void SetActionBar(string title, IEnumerable<HudButton> buttons)
+        {
+            _barTitle.text = title;
+            var row = _bar.Q("buttons");
+            row.Clear();
+            int n = 0;
+            foreach (var b in buttons)
+            {
+                var hb = b;
+                var btn = new Button(() => { if (hb.Enabled) hb.OnClick?.Invoke(); })
+                {
+                    text = string.IsNullOrEmpty(b.Detail) ? b.Label : $"{b.Label}\n<size=10>{b.Detail}</size>",
+                    tooltip = b.Tooltip,
+                };
+                btn.SetEnabled(b.Enabled);
+                btn.style.minWidth = 92;
+                btn.style.height = 40;
+                btn.style.whiteSpace = WhiteSpace.Normal;
+                if (b.Selected)
+                {
+                    btn.style.borderTopColor = btn.style.borderBottomColor = btn.style.borderLeftColor = btn.style.borderRightColor = Accent;
+                    btn.style.borderTopWidth = btn.style.borderBottomWidth = btn.style.borderLeftWidth = btn.style.borderRightWidth = 2;
+                }
+                row.Add(btn);
+                n++;
+            }
+            _bar.style.display = n > 0 || !string.IsNullOrEmpty(title) ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        public void SetHint(string text) => _hint.text = text ?? "";
+
+        public void ShowPrompt(string text, params (string label, Action action)[] buttons)
+        {
+            _promptText.text = text;
+            _promptButtons.Clear();
+            foreach (var (label, action) in buttons)
+            {
+                var a = action;
+                var b = new Button(() => a()) { text = label };
+                b.style.minWidth = 90;
+                _promptButtons.Add(b);
+            }
+            _prompt.style.display = DisplayStyle.Flex;
+        }
+
+        public void HidePrompt() => _prompt.style.display = DisplayStyle.None;
+
+        public void AppendLog(string line)
+        {
+            var l = new Label(line);
+            l.style.whiteSpace = WhiteSpace.Normal;
+            l.style.color = line.StartsWith("Round ") ? Accent : Text;
+            l.style.fontSize = 12;
+            _log.Add(l);
+            if (++_logCount > 400)
+            {
+                _log.RemoveAt(0);
+                _logCount--;
+            }
+            _log.schedule.Execute(() => _log.scrollOffset = new Vector2(0, float.MaxValue));
+        }
+
+        public void ClearLog()
+        {
+            _log.Clear();
+            _logCount = 0;
+        }
+
+        public void ShowBanner(string text)
+        {
+            _bannerText.text = text;
+            _banner.style.display = DisplayStyle.Flex;
+        }
+
+        public void HideBanner() => _banner.style.display = DisplayStyle.None;
+
+        // ---- World-anchored labels ----
+
+        public void Nameplate(object key, Vector3 world, Camera cam, string text, Color color, bool visible)
+        {
+            if (!_plates.TryGetValue(key, out var l))
+            {
+                l = new Label { pickingMode = PickingMode.Ignore };
+                l.style.position = Position.Absolute;
+                l.style.fontSize = 12;
+                l.style.unityTextAlign = TextAnchor.MiddleCenter;
+                l.style.backgroundColor = new Color(0f, 0f, 0f, 0.55f);
+                l.style.paddingLeft = l.style.paddingRight = 4;
+                l.style.borderTopLeftRadius = l.style.borderTopRightRadius = 3;
+                l.style.borderBottomLeftRadius = l.style.borderBottomRightRadius = 3;
+                l.style.translate = new Translate(new Length(-50, LengthUnit.Percent), new Length(-100, LengthUnit.Percent));
+                _overlay.Add(l);
+                _plates[key] = l;
+            }
+            var p = WorldToPanel(world, cam);
+            bool inFront = cam.WorldToViewportPoint(world).z > 0;
+            l.style.display = visible && inFront ? DisplayStyle.Flex : DisplayStyle.None;
+            l.text = text;
+            l.style.color = color;
+            l.style.left = p.x;
+            l.style.top = p.y;
+        }
+
+        public void ClearNameplates()
+        {
+            foreach (var l in _plates.Values) l.RemoveFromHierarchy();
+            _plates.Clear();
+        }
+
+        public void Float(Vector3 world, Camera cam, string text, Color color)
+        {
+            var l = new Label(text) { pickingMode = PickingMode.Ignore };
+            l.style.position = Position.Absolute;
+            l.style.fontSize = 20;
+            l.style.unityFontStyleAndWeight = FontStyle.Bold;
+            l.style.color = color;
+            l.style.translate = new Translate(new Length(-50, LengthUnit.Percent), 0);
+            _overlay.Add(l);
+            var p = WorldToPanel(world, cam);
+            _floaters.Add((l, Time.unscaledTime, p));
+        }
+
+        public void Tick()
+        {
+            for (int i = _floaters.Count - 1; i >= 0; i--)
+            {
+                var (l, born, at) = _floaters[i];
+                float age = Time.unscaledTime - born;
+                if (age > 1.4f)
+                {
+                    l.RemoveFromHierarchy();
+                    _floaters.RemoveAt(i);
+                    continue;
+                }
+                l.style.left = at.x;
+                l.style.top = at.y - age * 40f;
+                l.style.opacity = 1f - age / 1.4f;
+            }
+        }
+    }
+}

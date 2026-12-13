@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26581462aca9b104ea503df4de9b7d84, type: 3}
+  m_Name: BoardStyle
+  m_EditorClassIdentifier: DnD4e.Presentation::DnD4e.Presentation.BoardStyle
+  Floor: {fileID: 2100000, guid: c6e40db3a57d36e40b638f5ae268c8b8, type: 2}
+  Wall: {fileID: 2100000, guid: 91794298bf7462d4caa9d8e8751f323c, type: 2}
+  Difficult: {fileID: 2100000, guid: 67ad88f8662538746b86df32b06e379f, type: 2}
+  GridLine: {fileID: 2100000, guid: ae0938106b195f849a658fc32f17018c, type: 2}
+  Highlight: {fileID: 2100000, guid: e64f4c09d4aa38a478bf40ea9e5da31e, type: 2}
+  Creature: {fileID: 2100000, guid: 06979a11a89c3224384b1a17bfcd1f6d, type: 2}
+  Panel: {fileID: 11400000, guid: 64779d26e1fc0634582bd87ad7890a49, type: 2}

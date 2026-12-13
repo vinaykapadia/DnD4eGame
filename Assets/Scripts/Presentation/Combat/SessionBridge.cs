@@ -1,0 +1,246 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using DnD4e.Core.Combat;
+using DnD4e.Core.Content;
+using DnD4e.Core.Grid;
+using DnD4e.Core.Play;
+
+namespace DnD4e.Presentation.Combat
+{
+    public enum RequestKind
+    {
+        /// <summary>Play this event (an animation, a log line); answer when done.</summary>
+        Event,
+        /// <summary>The active creature's next command.</summary>
+        Command,
+        /// <summary>A yes/no question (a triggered power, an opportunity attack, an optional step).</summary>
+        YesNo,
+        /// <summary>Pick the destination of a shift or of forced movement (or skip).</summary>
+        Squares,
+        /// <summary>Pick one creature from a list.</summary>
+        Creature,
+    }
+
+    /// <summary>Something the rules thread is waiting for the screen to do or answer.</summary>
+    public sealed class Request
+    {
+        public RequestKind Kind { get; internal set; }
+        public CombatEvent Event { get; internal set; }
+        public Combatant Actor { get; internal set; }
+        public Combatant Other { get; internal set; }
+        public string Text { get; internal set; }
+        public MoveMode Mode { get; internal set; }
+        public ForcedMoveKind ForcedKind { get; internal set; }
+        public bool Forced { get; internal set; }
+        public int Distance { get; internal set; }
+        public IReadOnlyList<Combatant> Choices { get; internal set; }
+        public string LastRefusal { get; internal set; }
+
+        internal object Answer;
+        internal bool Answered;
+    }
+
+    /// <summary>
+    /// Runs a <see cref="CombatSession"/> on its own thread and hands every decision and event to the main thread, one at a
+    /// time. The rules thread runs only between hand-offs, so while a request is pending the main thread may read the
+    /// game state freely (Brief 06 §3.3: the rules stay synchronous and testable; the screen stays responsive).
+    /// </summary>
+    public sealed class SessionBridge : IDisposable
+    {
+        private readonly object _lock = new object();
+        private Request _pending;
+        private bool _cancelled;
+        private Thread _thread;
+
+        public CombatSession Session { get; }
+        public Exception Failure { get; private set; }
+        public bool Finished { get; private set; }
+
+        public SessionBridge(CombatSession session)
+        {
+            Session = session ?? throw new ArgumentNullException(nameof(session));
+            Session.Happened += e => Ask(new Request { Kind = RequestKind.Event, Event = e, Actor = e.Actor, Other = e.Target });
+        }
+
+        public void Start()
+        {
+            _thread = new Thread(Run) { IsBackground = true, Name = "DnD4e combat rules" };
+            _thread.Start();
+        }
+
+        private void Run()
+        {
+            try
+            {
+                Session.Start();
+                Session.RunToEnd(2000);
+            }
+            catch (OperationCanceledException)
+            {
+            }
+            catch (Exception e)
+            {
+                Failure = e;
+            }
+            finally
+            {
+                lock (_lock)
+                {
+                    Finished = true;
+                    Monitor.PulseAll(_lock);
+                }
+            }
+        }
+
+        /// <summary>The request the rules thread is blocked on, or null while it is running. Main thread only.</summary>
+        public Request Pending
+        {
+            get
+            {
+                lock (_lock) return _pending;
+            }
+        }
+
+        /// <summary>Main thread: answers the pending request and lets the rules thread continue.</summary>
+        public void Answer(Request r, object answer)
+        {
+            lock (_lock)
+            {
+                if (_pending != r || r.Answered) return;
+                r.Answer = answer;
+                r.Answered = true;
+                _pending = null;
+                Monitor.PulseAll(_lock);
+            }
+        }
+
+        /// <summary>Main thread: waits a moment for the rules thread to reach its next request (keeps turns snappy).</summary>
+        public Request WaitForPending(int milliseconds)
+        {
+            lock (_lock)
+            {
+                if (_pending == null && !Finished) Monitor.Wait(_lock, milliseconds);
+                return _pending;
+            }
+        }
+
+        /// <summary>Rules thread: blocks until the main thread answers.</summary>
+        internal object Ask(Request r)
+        {
+            lock (_lock)
+            {
+                if (_cancelled) throw new OperationCanceledException();
+                _pending = r;
+                Monitor.PulseAll(_lock);
+                while (!r.Answered && !_cancelled) Monitor.Wait(_lock);
+                if (_cancelled) throw new OperationCanceledException();
+                return r.Answer;
+            }
+        }
+
+        public void Dispose()
+        {
+            lock (_lock)
+            {
+                _cancelled = true;
+                Monitor.PulseAll(_lock);
+            }
+            _thread?.Join(500);
+        }
+    }
+
+    /// <summary>Decisions made by the person at the screen, through the bridge.</summary>
+    public sealed class PlayerDecisions : ICombatDecisions
+    {
+        private readonly SessionBridge _bridge;
+        private string _lastRefusal;
+
+        public PlayerDecisions(SessionBridge bridge) => _bridge = bridge;
+
+        public CombatCommand ChooseCommand(CombatSession s, Combatant active)
+        {
+            var refusal = _lastRefusal;
+            _lastRefusal = null;
+            return (CombatCommand)_bridge.Ask(new Request { Kind = RequestKind.Command, Actor = active, LastRefusal = refusal });
+        }
+
+        public void CommandRefused(CombatSession s, Combatant active, CombatCommand command, string reason) => _lastRefusal = reason;
+
+        public bool UseTrigger(CombatSession s, TriggerOffer offer) =>
+            (bool)_bridge.Ask(new Request
+            {
+                Kind = RequestKind.YesNo, Actor = offer.Owner, Other = offer.TriggeringCreature,
+                Text = offer.Power.BasicAttack
+                    ? $"Combat Challenge: {offer.Owner.Id} can attack {offer.TriggeringCreature.Id} (immediate interrupt). Attack?"
+                    : $"{offer.Owner.Id} can use {offer.Power.Name} ({offer.Power.Action}) because of {offer.TriggeringCreature.Id}. Use it?",
+            });
+
+        public bool TakeOpportunityAttack(CombatSession s, Combatant attacker, Combatant target) =>
+            (bool)_bridge.Ask(new Request
+            {
+                Kind = RequestKind.YesNo, Actor = attacker, Other = target,
+                Text = $"{target.Id} provokes an opportunity attack from {attacker.Id}. Attack?",
+            });
+
+        public IReadOnlyList<GridPos> ShiftPath(Combatant mover, int distance) =>
+            (IReadOnlyList<GridPos>)_bridge.Ask(new Request
+            {
+                Kind = RequestKind.Squares, Actor = mover, Mode = MoveMode.Shift, Distance = distance,
+                Text = $"Choose where {mover.Id} shifts (up to {distance}).",
+            }) ?? Array.Empty<GridPos>();
+
+        public IReadOnlyList<GridPos> ForcedMovePath(Combatant user, Combatant target, ForcedMoveKind kind, int distance) =>
+            (IReadOnlyList<GridPos>)_bridge.Ask(new Request
+            {
+                Kind = RequestKind.Squares, Actor = user, Other = target, Forced = true, ForcedKind = kind, Distance = distance,
+                Text = $"Choose where to {kind.ToString().ToLowerInvariant()} {target.Id} (up to {distance}).",
+            }) ?? Array.Empty<GridPos>();
+
+        public Combatant ChooseCreature(Combatant user, IReadOnlyList<Combatant> candidates) =>
+            (Combatant)_bridge.Ask(new Request
+            {
+                Kind = RequestKind.Creature, Actor = user, Choices = candidates,
+                Text = $"Choose a creature for {user.Id}'s power.",
+            });
+
+        public bool TakeOptional(Combatant user, EffectStep step) =>
+            (bool)_bridge.Ask(new Request
+            {
+                Kind = RequestKind.YesNo, Actor = user,
+                Text = step.Kind == StepKind.Shift && step.IntoVacatedSquare
+                    ? $"Shift {user.Id} into the square the target left?"
+                    : $"Take the optional {step.Kind} for {user.Id}?",
+            });
+    }
+
+    /// <summary>Monster decisions: the computer, or the player when the test toggle is on (Brief 06 D8).</summary>
+    public sealed class SwitchableDecisions : ICombatDecisions
+    {
+        private readonly ICombatDecisions _computer;
+        private readonly ICombatDecisions _player;
+        private volatile bool _manual;
+
+        public SwitchableDecisions(ICombatDecisions computer, ICombatDecisions player)
+        {
+            _computer = computer;
+            _player = player;
+        }
+
+        public bool Manual
+        {
+            get => _manual;
+            set => _manual = value;
+        }
+
+        private ICombatDecisions D => _manual ? _player : _computer;
+        public CombatCommand ChooseCommand(CombatSession s, Combatant a) => D.ChooseCommand(s, a);
+        public void CommandRefused(CombatSession s, Combatant a, CombatCommand c, string r) => D.CommandRefused(s, a, c, r);
+        public bool UseTrigger(CombatSession s, TriggerOffer o) => D.UseTrigger(s, o);
+        public bool TakeOpportunityAttack(CombatSession s, Combatant a, Combatant t) => D.TakeOpportunityAttack(s, a, t);
+        public IReadOnlyList<GridPos> ShiftPath(Combatant m, int d) => D.ShiftPath(m, d);
+        public IReadOnlyList<GridPos> ForcedMovePath(Combatant u, Combatant t, ForcedMoveKind k, int d) => D.ForcedMovePath(u, t, k, d);
+        public Combatant ChooseCreature(Combatant u, IReadOnlyList<Combatant> c) => D.ChooseCreature(u, c);
+        public bool TakeOptional(Combatant u, EffectStep s) => D.TakeOptional(u, s);
+    }
+}

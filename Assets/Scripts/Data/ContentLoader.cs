@@ -22,8 +22,13 @@ namespace DnD4e.Data
             Converters = { new StringEnumConverter { AllowIntegerValues = false } },
         };
 
-        /// <summary>The project's content folder.</summary>
-        public static string DefaultContentPath => Path.Combine(UnityEngine.Application.dataPath, "Content");
+        /// <summary>
+        /// The content folder: Assets/Content in the editor; in a player build the build script copies it to
+        /// StreamingAssets/Content, so the JSON stays the one source of truth.
+        /// </summary>
+        public static string DefaultContentPath => UnityEngine.Application.isEditor
+            ? Path.Combine(UnityEngine.Application.dataPath, "Content")
+            : Path.Combine(UnityEngine.Application.streamingAssetsPath, "Content");
 
         public static ContentFile Parse(string json) =>
             JsonConvert.DeserializeObject<ContentFile>(json, Settings) ?? new ContentFile();

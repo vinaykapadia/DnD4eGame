@@ -1,0 +1,719 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using DnD4e.Core.Combat;
+using DnD4e.Core.Content;
+using DnD4e.Core.Grid;
+using DnD4e.Core.Play;
+using DnD4e.Core.Rules;
+using DnD4e.Data;
+using DnD4e.Presentation.UI;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
+
+namespace DnD4e.Presentation.Combat
+{
+    /// <summary>
+    /// The combat sandbox (Brief 06): builds the fight from content data, runs it through a <see cref="SessionBridge"/>,
+    /// plays its events and turns clicks into commands. The only object the generated scene holds besides the camera and
+    /// the light. Command line: <c>-encounter id</c>, <c>-autoplay</c> (computer plays both sides),
+    /// <c>-screenshot path</c> with <c>-screenshotAfter seconds</c> (saves an image and quits).
+    /// </summary>
+    public sealed class CombatController : MonoBehaviour
+    {
+        public BoardStyle Style;
+        public string EncounterId = "sandbox-skirmish";
+
+        private static readonly Color PartyColor = new Color(0.25f, 0.5f, 0.95f);
+        private static readonly Color MonsterColor = new Color(0.85f, 0.3f, 0.2f);
+        private static readonly Color MoveColor = new Color(0.2f, 0.55f, 1f);
+        private static readonly Color RiskColor = new Color(1f, 0.55f, 0.1f);
+        private static readonly Color PathColor = new Color(1f, 0.9f, 0.3f);
+        private static readonly Color TargetColor = new Color(1f, 0.2f, 0.2f);
+
+        private enum Mode { Walk, Shift, Run, DoubleMove, Charge, Power }
+
+        private ContentLibrary _library;
+        private CombatHud _hud;
+        private PanelRenderer _panel;
+        private int _uiVersion;
+        private RenderTexture _uiTexture;
+        private PanelSettings _uiSettings;
+        private string _clicks;
+        private string _screenshot;
+        private float _screenshotAfter;
+        private CameraRig _rig;
+        private BoardView _board;
+        private Transform _creatureRoot;
+        private readonly Dictionary<Combatant, CreatureView> _views = new Dictionary<Combatant, CreatureView>();
+        private SessionBridge _bridge;
+        private SwitchableDecisions _monsterDecisions;
+        private Scenario _scenario;
+        private bool _autoplay;
+        private bool _playing;
+        private Combatant _active;
+
+        // Interaction state for the current request.
+        private Request _shownRequest;
+        private Mode _mode;
+        private PowerDefinition _power;
+        private Dictionary<GridPos, PathOption> _reach = new Dictionary<GridPos, PathOption>();
+        private Dictionary<GridPos, List<GridPos>> _squareChoices = new Dictionary<GridPos, List<GridPos>>();
+        private List<Combatant> _targets = new List<Combatant>();
+        private readonly Dictionary<Combatant, List<GridPos>> _chargePaths = new Dictionary<Combatant, List<GridPos>>();
+        private bool _barDirty;
+
+        private BattleGrid Grid => _scenario?.Grid;
+
+        private void Start()
+        {
+            var args = Environment.GetCommandLineArgs();
+            string Arg(string name)
+            {
+                int i = Array.IndexOf(args, name);
+                return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+            }
+            _autoplay = args.Contains("-autoplay");
+            EncounterId = Arg("-encounter") ?? EncounterId;
+
+            var cam = Camera.main;
+            _rig = cam.gameObject.GetComponent<CameraRig>() ?? cam.gameObject.AddComponent<CameraRig>();
+
+            _screenshot = Arg("-screenshot");
+            _clicks = Arg("-clicks");
+            _screenshotAfter = float.TryParse(Arg("-screenshotAfter"), System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out var s) ? s : 4f;
+
+            // Unity 6.7 runtime UI: the Panel Renderer hands over its root once the UI is attached to the panel.
+            _panel = GetComponent<PanelRenderer>() ?? gameObject.AddComponent<PanelRenderer>();
+            if (_panel.panelSettings == null) _panel.panelSettings = Style.Panel;
+            if (!args.Contains("-overlayUi")) DrawUiThroughTexture();
+            _panel.RegisterUIReloadCallback(OnUIReload);
+        }
+
+        private void OnUIReload(PanelRenderer renderer, VisualElement root, int version)
+        {
+            if (version == _uiVersion) return;
+            bool first = _uiVersion == 0;
+            _uiVersion = version;
+            _hud = new CombatHud { Restart = () => Setup(EncounterId) };
+            _hud.Build(root);
+            _hud.GridToggle.RegisterValueChangedCallback(e => { if (_board != null) _board.GridVisible = e.newValue; });
+            _hud.ManualMonstersToggle.RegisterValueChangedCallback(e => { if (_monsterDecisions != null) _monsterDecisions.Manual = e.newValue; });
+            _hud.RevealToggle.RegisterValueChangedCallback(_ => _barDirty = true);
+            if (!first) return;
+
+            _library = ContentLoader.LoadDirectory();
+            if (_library.Errors.Count > 0)
+            {
+                _hud.ShowBanner("Content errors:\n" + string.Join("\n", _library.Errors.Take(6)));
+                return;
+            }
+            Setup(EncounterId);
+            if (_clicks != null) StartCoroutine(Clicks(_clicks));
+            if (_screenshot != null) StartCoroutine(Screenshot(_screenshot, _screenshotAfter));
+        }
+
+        /// <summary>
+        /// Workaround: in this Unity 6.7 + URP 17.7 project a screen-space overlay panel is never sized or drawn
+        /// (its visual tree stays 0×0). The panel renders into a screen-sized texture instead, drawn over the frame
+        /// in <see cref="OnGUI"/>, with mouse positions mapped back into the panel. Run with <c>-overlayUi</c> to try overlay again.
+        /// </summary>
+        private void DrawUiThroughTexture()
+        {
+            var ps = Instantiate(_panel.panelSettings);
+            ps.clearColor = true;
+            ps.colorClearValue = Color.clear;
+            ps.SetScreenToPanelSpaceFunction(p => p); // UI Toolkit hands this screen positions with the origin at the top left already.
+            _uiSettings = ps;
+            ResizeUiTexture();
+            _panel.panelSettings = ps;
+        }
+
+        private void ResizeUiTexture()
+        {
+            if (_uiSettings == null) return;
+            if (_uiTexture != null && _uiTexture.width == Screen.width && _uiTexture.height == Screen.height) return;
+            var old = _uiTexture;
+            _uiTexture = new RenderTexture(Screen.width, Screen.height, 24, RenderTextureFormat.ARGB32) { name = "Combat UI" };
+            _uiSettings.targetTexture = _uiTexture;
+            if (old != null) old.Release();
+        }
+
+        private void OnGUI()
+        {
+            if (_uiTexture == null || Event.current.type != EventType.Repaint) return;
+            GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), _uiTexture, ScaleMode.StretchToFill, true);
+        }
+
+        /// <summary>Verification aid: <c>-clicks "x,y;x,y"</c> (screen pixels from the top left) clicks the mouse there, two seconds apart.</summary>
+        private IEnumerator Clicks(string spec)
+        {
+            var mouse = Mouse.current ?? UnityEngine.InputSystem.InputSystem.AddDevice<Mouse>();
+            foreach (var part in spec.Split(';'))
+            {
+                var xy = part.Split(',');
+                var pos = new Vector2(float.Parse(xy[0], System.Globalization.CultureInfo.InvariantCulture),
+                    Screen.height - float.Parse(xy[1], System.Globalization.CultureInfo.InvariantCulture));
+                yield return new WaitForSecondsRealtime(2f);
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse, new UnityEngine.InputSystem.LowLevel.MouseState { position = pos });
+                yield return null;
+                yield return null;
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse, new UnityEngine.InputSystem.LowLevel.MouseState { position = pos, buttons = 1 });
+                yield return null;
+                yield return null;
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse, new UnityEngine.InputSystem.LowLevel.MouseState { position = pos, buttons = 0 });
+            }
+        }
+
+        private IEnumerator Screenshot(string path, float after)
+        {
+            yield return new WaitForSecondsRealtime(after);
+            yield return new WaitForEndOfFrame();
+            ScreenCapture.CaptureScreenshot(path);
+            yield return new WaitForSecondsRealtime(1f);
+            Application.Quit();
+        }
+
+        /// <summary>Builds (or rebuilds) the board, the creatures and the session for an encounter.</summary>
+        public void Setup(string encounterId)
+        {
+            Teardown();
+            EncounterId = encounterId;
+            _scenario = Scenario.Build(_library, encounterId);
+
+            _board = new GameObject("Board").AddComponent<BoardView>();
+            _board.Build(_scenario.Map, Style);
+            _board.GridVisible = _hud.GridToggle.value;
+            _creatureRoot = new GameObject("Creatures").transform;
+            foreach (var c in _scenario.Combatants)
+            {
+                var v = CreatureView.Create(c, _board, Style, c.Side == Scenario.PartySide ? PartyColor : TintFor(c), _creatureRoot);
+                v.Grid = Grid;
+                v.SnapTo(_board);
+                _views[c] = v;
+            }
+            _rig.Init(Camera.main, new Vector3(_board.Width * 0.5f, 0f, _board.Height * 0.5f));
+
+            var random = new SeededRandomProvider(Environment.TickCount);
+            ICombatDecisions party;
+            _bridge = null;
+            var session = default(CombatSession);
+            // The bridge needs the session and the player's decisions need the bridge: build in two steps.
+            var holder = new BridgeHolder();
+            var player = new DeferredPlayer(holder);
+            party = _autoplay ? (ICombatDecisions)new TacticalAI() : player;
+            _monsterDecisions = new SwitchableDecisions(new TacticalAI(), player) { Manual = _hud.ManualMonstersToggle.value };
+            session = CombatSession.FromScenario(_scenario, random, party, _monsterDecisions);
+            _bridge = new SessionBridge(session);
+            holder.Bridge = _bridge;
+            _hud.SetActionBar("", Array.Empty<HudButton>());
+            _bridge.Start();
+        }
+
+        private static Color TintFor(Combatant c)
+        {
+            int h = (c.DefinitionId ?? c.Id).Aggregate(17, (a, ch) => a * 31 + ch);
+            float shift = ((h & 0xff) / 255f - 0.5f) * 0.25f;
+            return new Color(Mathf.Clamp01(MonsterColor.r + shift), Mathf.Clamp01(MonsterColor.g + shift * 0.8f), Mathf.Clamp01(MonsterColor.b - shift));
+        }
+
+        private void Teardown()
+        {
+            StopAllCoroutinesExceptScreenshot();
+            _bridge?.Dispose();
+            _bridge = null;
+            if (_board != null) Destroy(_board.gameObject);
+            if (_creatureRoot != null) Destroy(_creatureRoot.gameObject);
+            _views.Clear();
+            _hud.ClearNameplates();
+            _hud.ClearLog();
+            _hud.HideBanner();
+            _hud.HidePrompt();
+            _hud.SetHint("");
+            _shownRequest = null;
+            _playing = false;
+            _active = null;
+        }
+
+        private void StopAllCoroutinesExceptScreenshot()
+        {
+            foreach (var v in _views.Values) if (v != null) v.StopAllCoroutines();
+        }
+
+        private void OnDestroy()
+        {
+            _panel?.UnregisterUIReloadCallback(OnUIReload);
+            _bridge?.Dispose();
+        }
+
+        // ---- Main loop ----
+
+        private void Update()
+        {
+            ResizeUiTexture();
+            if (_hud == null) return;
+            _hud.Tick();
+            if (_bridge == null) return;
+            if (Keyboard.current != null && Keyboard.current.gKey.wasPressedThisFrame) _hud.GridToggle.value = !_hud.GridToggle.value;
+            if (_bridge.Failure != null)
+            {
+                _hud.ShowBanner("The rules thread stopped:\n" + _bridge.Failure.Message);
+                Debug.LogException(_bridge.Failure);
+                _bridge.Dispose();
+                _bridge = null;
+                return;
+            }
+
+            // Play events until one needs time on screen or the rules wait for a decision.
+            for (int guard = 0; guard < 50 && !_playing; guard++)
+            {
+                var r = _bridge.WaitForPending(guard == 0 ? 2 : 0);
+                if (r == null || r.Kind != RequestKind.Event) break;
+                PlayEvent(r);
+            }
+
+            var pending = _bridge.Pending;
+            if (pending != null || _bridge.Finished) RefreshViews();
+            if (pending != null && !_playing && pending.Kind != RequestKind.Event) HandleDecision(pending);
+            else if (pending == null || pending.Kind == RequestKind.Event) _board?.ClearHighlights();
+        }
+
+        /// <summary>Safe only while the rules thread waits (or has finished).</summary>
+        private void RefreshViews()
+        {
+            var cam = _rig.Camera;
+            foreach (var kv in _views)
+            {
+                var c = kv.Key;
+                var v = kv.Value;
+                bool placed = Grid.IsPlaced(c);
+                v.gameObject.SetActive(placed);
+                if (!placed)
+                {
+                    _hud.Nameplate(c, Vector3.zero, cam, "", Color.white, false);
+                    continue;
+                }
+                v.SnapTo(_board);
+                v.Refresh(c == _active);
+                _hud.Nameplate(c, v.transform.position + Vector3.up * (v.Height + 0.25f), cam, Plate(c),
+                    c.Side == Scenario.PartySide ? new Color(0.75f, 0.88f, 1f) : new Color(1f, 0.8f, 0.75f), true);
+            }
+            _hud.SetTurnOrder(_bridge.Session.Encounter.Initiative.Order.Select(c => new HudCreature
+            {
+                Name = c.Id,
+                Info = Plate(c, line: false),
+                Active = c == _active,
+                Party = c.Side == Scenario.PartySide,
+                Down = c.HitPoints.State != LifeState.Conscious,
+            }));
+        }
+
+        /// <summary>
+        /// What the player is told about a creature: everything about the party; for monsters, bloodied state, conditions
+        /// and marks but not hit points or defenses (Brief 06 D7; 01 "Informing Players (DMG pp. 26–27)").
+        /// </summary>
+        private string Plate(Combatant c, bool line = true)
+        {
+            var parts = new List<string>();
+            bool reveal = c.Side == Scenario.PartySide || _hud.RevealToggle.value;
+            if (c.HitPoints.State == LifeState.Dead) parts.Add("dead");
+            else if (c.HitPoints.State == LifeState.Dying) parts.Add("dying");
+            else if (reveal) parts.Add($"{c.HitPoints.Current}/{c.HitPoints.Maximum} hp" + (c.HitPoints.Temporary > 0 ? $" +{c.HitPoints.Temporary}" : ""));
+            else if (c.HitPoints.IsBloodied) parts.Add("bloodied");
+            if (reveal && c.Side != Scenario.PartySide)
+                parts.Add($"AC {c.Defense(DefenseKind.AC)} F {c.Defense(DefenseKind.Fortitude)} R {c.Defense(DefenseKind.Reflex)} W {c.Defense(DefenseKind.Will)}");
+            var conds = c.Conditions.All.Where(k => k != Condition.Dying && k != Condition.Unconscious && k != Condition.Helpless)
+                .Select(k => k == Condition.Marked && c.MarkedBy != null ? $"marked by {c.MarkedBy}" : k.ToString().ToLowerInvariant()).ToList();
+            parts.AddRange(conds);
+            if (!line) return string.Join(", ", parts);
+            return parts.Count == 0 ? c.Id : $"{c.Id}\n{string.Join(", ", parts)}";
+        }
+
+        // ---- Events ----
+
+        private void PlayEvent(Request r)
+        {
+            var e = r.Event;
+            switch (e.Kind)
+            {
+                case CombatEventKind.Log:
+                    _hud.AppendLog(e.Text);
+                    _bridge.Answer(r, null);
+                    break;
+                case CombatEventKind.Status:
+                    _hud.AppendLog(e.Text);
+                    if (e.Actor != null && _views.TryGetValue(e.Actor, out var sv) && (e.Text.EndsWith("bloodied.") || e.Text.Contains(" is ")))
+                        _hud.Float(sv.transform.position + Vector3.up * (sv.Height + 0.6f), _rig.Camera, StatusWord(e.Text), new Color(1f, 0.75f, 0.3f));
+                    _bridge.Answer(r, null);
+                    break;
+                case CombatEventKind.TurnStarted:
+                    _active = e.Actor;
+                    _shownRequest = null;
+                    if (_views.TryGetValue(e.Actor, out var tv) && Grid.IsPlaced(e.Actor)) _rig.FocusOn(tv.transform.position);
+                    StartCoroutine(Hold(r, e.Actor.Side == Scenario.PartySide && !_autoplay ? 0.1f : 0.45f));
+                    break;
+                case CombatEventKind.Moved:
+                    if (_views.TryGetValue(e.Actor, out var mv)) StartCoroutine(Play(r, mv.WalkAlong(e.Path)));
+                    else _bridge.Answer(r, null);
+                    break;
+                case CombatEventKind.Attack:
+                    if (_views.TryGetValue(e.Actor, out var av) && _views.TryGetValue(e.Target, out var target))
+                    {
+                        _hud.Float(target.transform.position + Vector3.up * (target.Height + 0.3f), _rig.Camera,
+                            e.Critical ? "Critical!" : e.Hit ? "Hit" : "Miss", e.Hit ? new Color(1f, 0.9f, 0.4f) : new Color(0.75f, 0.75f, 0.8f));
+                        StartCoroutine(Play(r, av.Lunge(target.transform.position, e.Hit)));
+                    }
+                    else _bridge.Answer(r, null);
+                    break;
+                case CombatEventKind.Damage:
+                    if (_views.TryGetValue(e.Target, out var dv))
+                        _hud.Float(dv.transform.position + Vector3.up * (dv.Height + 0.9f), _rig.Camera, $"-{e.Amount}", new Color(1f, 0.35f, 0.3f));
+                    StartCoroutine(Hold(r, 0.3f));
+                    break;
+                case CombatEventKind.Ended:
+                    _hud.AppendLog(e.Text);
+                    _hud.ShowBanner(e.Text);
+                    _bridge.Answer(r, null);
+                    break;
+                default:
+                    _bridge.Answer(r, null);
+                    break;
+            }
+        }
+
+        private static string StatusWord(string text)
+        {
+            if (text.EndsWith("is bloodied.")) return "Bloodied";
+            if (text.EndsWith("is dead.")) return "Dead";
+            if (text.EndsWith("is dying.")) return "Dying";
+            return "";
+        }
+
+        private IEnumerator Hold(Request r, float seconds)
+        {
+            _playing = true;
+            yield return new WaitForSecondsRealtime(seconds);
+            _playing = false;
+            _bridge?.Answer(r, null);
+        }
+
+        private IEnumerator Play(Request r, IEnumerator animation)
+        {
+            _playing = true;
+            yield return StartCoroutine(animation);
+            _playing = false;
+            _bridge?.Answer(r, null);
+        }
+
+        // ---- Decisions ----
+
+        private void HandleDecision(Request r)
+        {
+            if (r != _shownRequest)
+            {
+                _shownRequest = r;
+                OnNewRequest(r);
+            }
+            switch (r.Kind)
+            {
+                case RequestKind.Command:
+                    if (_barDirty) BuildActionBar(r);
+                    CommandInput(r);
+                    break;
+                case RequestKind.Squares:
+                    SquaresInput(r);
+                    break;
+                default:
+                    _board.ClearHighlights();
+                    break;
+            }
+        }
+
+        private void OnNewRequest(Request r)
+        {
+            _hud.HidePrompt();
+            _hud.SetHint("");
+            switch (r.Kind)
+            {
+                case RequestKind.Command:
+                    _active = r.Actor;
+                    _power = null;
+                    _mode = _bridge.Session.Encounter.Budget.CanTake(ActionType.Move) ? Mode.Walk : Mode.Power;
+                    PrepareMode(r);
+                    BuildActionBar(r);
+                    if (r.LastRefusal != null) _hud.SetHint("Not allowed: " + r.LastRefusal);
+                    break;
+                case RequestKind.YesNo:
+                    _hud.SetActionBar("", Array.Empty<HudButton>());
+                    _hud.ShowPrompt(r.Text, ("Yes", () => Answer(r, true)), ("No", () => Answer(r, false)));
+                    break;
+                case RequestKind.Creature:
+                    _hud.SetActionBar("", Array.Empty<HudButton>());
+                    _hud.ShowPrompt(r.Text, r.Choices.Select(c => (c.Id, (Action)(() => Answer(r, c))))
+                        .Append(("None", () => Answer(r, null))).ToArray());
+                    break;
+                case RequestKind.Squares:
+                    _hud.SetActionBar("", Array.Empty<HudButton>());
+                    _squareChoices = r.Forced ? ForcedDestinations(r) : ShiftDestinations(r);
+                    _hud.ShowPrompt(r.Text + (_squareChoices.Count == 0 ? " There is nowhere to go." : " Click a highlighted square."),
+                        ("Don't move", () => Answer(r, (IReadOnlyList<GridPos>)Array.Empty<GridPos>())));
+                    break;
+            }
+        }
+
+        private void Answer(Request r, object value)
+        {
+            _hud.HidePrompt();
+            _hud.SetHint("");
+            _board.ClearHighlights();
+            _bridge.Answer(r, value);
+        }
+
+        // ---- The active creature's turn ----
+
+        private void PrepareMode(Request r)
+        {
+            var me = r.Actor;
+            _reach = new Dictionary<GridPos, PathOption>();
+            _targets = new List<Combatant>();
+            _chargePaths.Clear();
+            switch (_mode)
+            {
+                case Mode.Walk: _reach = Pathfinder.Reachable(Grid, me, MoveMode.Walk); break;
+                case Mode.Shift: _reach = Pathfinder.Reachable(Grid, me, MoveMode.Shift); break;
+                case Mode.Run: _reach = Pathfinder.Reachable(Grid, me, MoveMode.Run); break;
+                case Mode.DoubleMove: _reach = Pathfinder.Reachable(Grid, me, MoveMode.Walk, Movement.Allowance(me, MoveMode.Walk)); break;
+                case Mode.Charge:
+                    var mba = me.MeleeBasicAttack;
+                    foreach (var e in Grid.Combatants.Where(e => !e.IsAllyOf(me) && CombatSession.IsUp(e)))
+                    {
+                        var best = Pathfinder.Reachable(Grid, me, MoveMode.Charge, 0, e).Values
+                            .Where(o => mba != null && GridGeometry.Adjacent(BattleGrid.SpaceAt(me, o.Destination), Grid.SpaceOf(e)))
+                            .OrderBy(o => o.Risk).ThenBy(o => o.Cost).FirstOrDefault();
+                        if (best == null) continue;
+                        _chargePaths[e] = best.Path;
+                        _targets.Add(e);
+                    }
+                    break;
+                case Mode.Power:
+                    if (_power != null)
+                        _targets = Grid.Combatants.Where(t => PowerResolver.CheckUse(Grid, me, _power, new[] { t }) == null).ToList();
+                    break;
+            }
+        }
+
+        private void SetMode(Request r, Mode mode, PowerDefinition power = null)
+        {
+            _mode = mode;
+            _power = power;
+            PrepareMode(r);
+            BuildActionBar(r);
+            _hud.SetHint(mode == Mode.Power && power != null ? $"{power.Name}: click a highlighted target." : "");
+        }
+
+        private void BuildActionBar(Request r)
+        {
+            _barDirty = false;
+            var me = r.Actor;
+            var enc = _bridge.Session.Encounter;
+            var budget = enc.Budget;
+            bool move = budget.CanTake(ActionType.Move);
+            bool standard = budget.CanTake(ActionType.Standard);
+            string Mark(bool ok) => ok ? "✓" : "✗";
+            string title = $"{me.Id}'s turn   Standard {Mark(standard)}   Move {Mark(move)}   Minor {Mark(budget.CanTake(ActionType.Minor))}" +
+                           (me.HitPoints.IsAdventurer ? $"   Action points {me.ActionPoints.Count}   Surges {me.HitPoints.SurgesRemaining}" : "");
+            var buttons = new List<HudButton>();
+            bool prone = me.Conditions.Has(Condition.Prone);
+            HudButton ModeButton(string label, Mode m, bool enabled, string tip) => new HudButton
+            {
+                Label = label, Enabled = enabled, Selected = _mode == m, Tooltip = tip, OnClick = () => SetMode(r, m),
+            };
+            buttons.Add(ModeButton("Walk", Mode.Walk, move && !prone, "Move action: move up to your speed."));
+            buttons.Add(ModeButton("Shift", Mode.Shift, move && !prone, "Move action: move 1 square without provoking opportunity attacks."));
+            buttons.Add(ModeButton("Run", Mode.Run, move && !prone, "Move action: speed + 2; −5 to attack rolls and you grant combat advantage until your next turn."));
+            buttons.Add(ModeButton("Double move", Mode.DoubleMove, move && standard && !prone, "Two move actions: move up to twice your speed."));
+            buttons.Add(ModeButton("Charge", Mode.Charge, standard && !prone && me.MeleeBasicAttack != null, "Standard action: move and make a melee basic attack with +1."));
+            foreach (var p in me.PowerDefinitions.Where(p => !p.IsTriggered))
+            {
+                var action = Encounter.ToActionType(p.Action);
+                bool available = me.Powers.IsAvailable(p.Id);
+                bool canAct = budget.CanTake(action);
+                bool requirement = p.Requirement != RequirementKind.UsingShield || me.Shield != null;
+                var pp = p;
+                buttons.Add(new HudButton
+                {
+                    Label = p.Name,
+                    Detail = $"{(p.Usage == PowerUsage.AtWill ? "At-will" : p.Usage.ToString())} · {p.Action}",
+                    Enabled = available && canAct && requirement,
+                    Selected = _mode == Mode.Power && _power == p,
+                    Tooltip = !available ? "Expended." : !canAct ? $"No {action.ToString().ToLowerInvariant()} action left." : !requirement ? "Requires a shield." : Describe(me, p),
+                    OnClick = () =>
+                    {
+                        if (pp.Range.IsPersonal || pp.Target.Kind == TargetKind.Self) Answer(r, CombatCommand.Power(pp.Id));
+                        else SetMode(r, Mode.Power, pp);
+                    },
+                });
+            }
+            if (prone) buttons.Add(new HudButton { Label = "Stand up", Enabled = move, OnClick = () => Answer(r, CombatCommand.StandUp()) });
+            if (me.CanSecondWind)
+                buttons.Add(new HudButton
+                {
+                    Label = "Second wind", Enabled = standard && !me.SecondWindUsed && me.HitPoints.SurgesRemaining > 0,
+                    Tooltip = "Standard action, once per encounter: spend a healing surge and gain +2 to all defenses until your next turn.",
+                    OnClick = () => Answer(r, CombatCommand.SecondWind()),
+                });
+            buttons.Add(new HudButton { Label = "Total defense", Enabled = standard, Tooltip = "Standard action: +2 to all defenses until your next turn.", OnClick = () => Answer(r, CombatCommand.TotalDefense()) });
+            if (me.HitPoints.IsAdventurer)
+                buttons.Add(new HudButton
+                {
+                    Label = "Action point", Enabled = me.ActionPoints.CanSpend(enc.Round, enc.InSurpriseRound) && budget.CanAct && !budget.OnlyFreeActions,
+                    Tooltip = "Free action: gain an extra standard action.",
+                    OnClick = () => Answer(r, CombatCommand.ActionPoint(ActionType.Standard)),
+                });
+            buttons.Add(new HudButton { Label = "End turn", Tooltip = "Enter", OnClick = () => Answer(r, CombatCommand.EndTurn()) });
+            _hud.SetActionBar(title, buttons);
+        }
+
+        private string Describe(Combatant me, PowerDefinition p)
+        {
+            if (p.Attack == null) return string.Join(" ", p.Effect.Select(s => s.Kind == StepKind.Shift ? $"Shift up to {s.Distance}." : s.Kind.ToString()));
+            int bonus = PowerResolver.AttackBonus(me, p);
+            return $"+{bonus} vs {p.Attack.Defense}. Range: {p.Range.Kind}{(p.Range.Distance > 0 ? " " + p.Range.Distance : "")}.";
+        }
+
+        private void CommandInput(Request r)
+        {
+            var me = r.Actor;
+            var mouse = Mouse.current;
+            var kb = Keyboard.current;
+            if (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame))
+            {
+                Answer(r, CombatCommand.EndTurn());
+                return;
+            }
+            if (kb != null && kb.escapeKey.wasPressedThisFrame && _mode == Mode.Power) SetMode(r, Mode.Walk);
+
+            _board.ClearHighlights();
+            GridPos? hover = null;
+            bool overUi = mouse != null && _hud.IsPointerOverUi(mouse.position.ReadValue());
+            if (!overUi && _rig.PointerOnFloor(out var w))
+            {
+                var cell = _board.FromWorld(w);
+                if (_board.InBounds(cell)) hover = cell;
+            }
+            bool click = !overUi && mouse != null && mouse.leftButton.wasPressedThisFrame;
+
+            if (_mode == Mode.Walk || _mode == Mode.Shift || _mode == Mode.Run || _mode == Mode.DoubleMove)
+            {
+                foreach (var o in _reach.Values) _board.Highlight(o.Destination, o.Risk > 0 ? RiskColor * 0.8f : MoveColor * 0.8f, 0.12f);
+                if (hover != null && _reach.TryGetValue(hover.Value, out var opt))
+                {
+                    foreach (var p in opt.Path) _board.Highlight(p, PathColor, 0.3f, 0.02f);
+                    string what = _mode == Mode.Shift ? "Shift" : _mode == Mode.Run ? "Run" : _mode == Mode.DoubleMove ? "Double move" : "Walk";
+                    _hud.SetHint($"{what}: {opt.Cost} of {opt.Check.Allowance} squares" +
+                                 (opt.Risk > 0 ? $" · provokes {opt.Risk} opportunity attack{(opt.Risk > 1 ? "s" : "")}" : ""));
+                    if (click)
+                    {
+                        var mode = _mode == Mode.Shift ? MoveMode.Shift : _mode == Mode.Run ? MoveMode.Run : MoveMode.Walk;
+                        Answer(r, CombatCommand.Move(opt.Path, mode, _mode == Mode.DoubleMove));
+                    }
+                }
+                else if (r.LastRefusal == null) _hud.SetHint(_reach.Count == 0 ? "Nowhere to move. Pick a power or end the turn." : "");
+                return;
+            }
+
+            foreach (var t in _targets)
+                foreach (var sq in Grid.SpaceOf(t).Squares()) _board.Highlight(sq, TargetColor * 0.85f, 0.1f);
+            var under = hover == null ? null : _targets.FirstOrDefault(t => Grid.SpaceOf(t).Contains(hover.Value));
+            if (under == null) return;
+            if (_mode == Mode.Charge)
+            {
+                foreach (var p in _chargePaths[under]) _board.Highlight(p, PathColor, 0.3f, 0.02f);
+                _hud.SetHint($"Charge {under.Id}: melee basic attack +{PowerResolver.AttackBonus(me, me.MeleeBasicAttack) + 1}");
+                if (click) Answer(r, CombatCommand.Charge(_chargePaths[under], under));
+            }
+            else if (_power != null)
+            {
+                string vs = _power.Attack == null ? "" :
+                    $" · +{PowerResolver.AttackBonus(me, _power)} vs {_power.Attack.Defense}" +
+                    (under.Side == Scenario.PartySide || _hud.RevealToggle.value ? $" {under.Defense(_power.Attack.Defense)}" : "");
+                _hud.SetHint($"{_power.Name} on {under.Id}{vs}");
+                if (click) Answer(r, CombatCommand.Power(_power.Id, under));
+            }
+        }
+
+        // ---- Choosing squares for shifts and forced movement ----
+
+        private Dictionary<GridPos, List<GridPos>> ShiftDestinations(Request r) =>
+            Pathfinder.Reachable(Grid, r.Actor, MoveMode.Shift, r.Distance - 1).Values
+                .Where(o => o.Path.Count <= r.Distance)
+                .ToDictionary(o => o.Destination, o => o.Path);
+
+        /// <summary>Every legal push, pull or slide path up to the distance, keeping the shortest to each square (Brief 04 forced movement rules).</summary>
+        private Dictionary<GridPos, List<GridPos>> ForcedDestinations(Request r)
+        {
+            var target = r.Other;
+            var source = Grid.SpaceOf(r.Actor);
+            var result = new Dictionary<GridPos, List<GridPos>>();
+            var frontier = new List<List<GridPos>> { new List<GridPos>() };
+            var start = Grid.PositionOf(target);
+            for (int step = 0; step < r.Distance; step++)
+            {
+                var next = new List<List<GridPos>>();
+                foreach (var path in frontier)
+                {
+                    var at = path.Count == 0 ? start : path[path.Count - 1];
+                    for (int dy = -1; dy <= 1; dy++)
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        if (dx == 0 && dy == 0) continue;
+                        var trial = new List<GridPos>(path) { at.Offset(dx, dy) };
+                        if (trial.Last() == start || result.ContainsKey(trial.Last())) continue;
+                        if (!ForcedMovement.Validate(Grid, target, r.ForcedKind, source, r.Distance, trial).Legal) continue;
+                        result[trial.Last()] = trial;
+                        next.Add(trial);
+                    }
+                }
+                frontier = next;
+            }
+            return result;
+        }
+
+        private void SquaresInput(Request r)
+        {
+            _board.ClearHighlights();
+            foreach (var p in _squareChoices.Keys) _board.Highlight(p, MoveColor * 0.85f, 0.12f);
+            var mouse = Mouse.current;
+            if (mouse == null || _hud.IsPointerOverUi(mouse.position.ReadValue()) || !_rig.PointerOnFloor(out var w)) return;
+            var cell = _board.FromWorld(w);
+            if (!_squareChoices.TryGetValue(cell, out var path)) return;
+            foreach (var p in path) _board.Highlight(p, PathColor, 0.3f, 0.02f);
+            if (mouse.leftButton.wasPressedThisFrame) Answer(r, (IReadOnlyList<GridPos>)path);
+        }
+
+        // The player's decisions need the bridge, which needs the session, which needs the decisions.
+        private sealed class BridgeHolder
+        {
+            public SessionBridge Bridge;
+        }
+
+        private sealed class DeferredPlayer : ICombatDecisions
+        {
+            private readonly BridgeHolder _holder;
+            private PlayerDecisions _inner;
+            public DeferredPlayer(BridgeHolder holder) => _holder = holder;
+            private PlayerDecisions P => _inner ??= new PlayerDecisions(_holder.Bridge);
+            public CombatCommand ChooseCommand(CombatSession s, Combatant a) => P.ChooseCommand(s, a);
+            public void CommandRefused(CombatSession s, Combatant a, CombatCommand c, string why) => P.CommandRefused(s, a, c, why);
+            public bool UseTrigger(CombatSession s, TriggerOffer o) => P.UseTrigger(s, o);
+            public bool TakeOpportunityAttack(CombatSession s, Combatant a, Combatant t) => P.TakeOpportunityAttack(s, a, t);
+            public IReadOnlyList<GridPos> ShiftPath(Combatant m, int d) => P.ShiftPath(m, d);
+            public IReadOnlyList<GridPos> ForcedMovePath(Combatant u, Combatant t, ForcedMoveKind k, int d) => P.ForcedMovePath(u, t, k, d);
+            public Combatant ChooseCreature(Combatant u, IReadOnlyList<Combatant> c) => P.ChooseCreature(u, c);
+            public bool TakeOptional(Combatant u, EffectStep s) => P.TakeOptional(u, s);
+        }
+    }
+}

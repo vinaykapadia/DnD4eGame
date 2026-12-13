@@ -1,0 +1,22 @@
+{
+    "name": "DnD4e.Editor",
+    "rootNamespace": "DnD4e.EditorTools",
+    "references": [
+        "DnD4e.Core",
+        "DnD4e.Data",
+        "DnD4e.Presentation",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -3,7 +3,8 @@
     "rootNamespace": "DnD4e.Presentation",
     "references": [
         "DnD4e.Core",
-        "DnD4e.Data"
+        "DnD4e.Data",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
