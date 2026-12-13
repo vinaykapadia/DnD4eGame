@@ -74,15 +74,27 @@ namespace DnD4e.Presentation.UI
             return r;
         }
 
+        /// <summary>
+        /// Runtime panels don't draw tooltips, so a button's description goes to the screen's description box instead:
+        /// the screen that is showing sets this, and a button with a description calls it on hover and on click.
+        /// </summary>
+        public static Action<string> Describe;
+
         public static Button Choice(string text, bool selected, bool enabled, Action click, string tooltip = null)
         {
-            var b = new Button(() => click()) { text = text, tooltip = tooltip };
+            var b = new Button(() =>
+            {
+                if (tooltip != null) Describe?.Invoke(tooltip);
+                if (enabled) click();
+            }) { text = text };
+            if (tooltip != null) b.RegisterCallback<PointerEnterEvent>(_ => Describe?.Invoke(tooltip));
             b.style.minWidth = 70;
             b.style.minHeight = 28;
             b.style.whiteSpace = WhiteSpace.Normal;
             b.style.marginRight = 4;
             b.style.marginBottom = 4;
-            b.SetEnabled(enabled);
+            // Unavailable choices stay hoverable so their description (and what they need) still shows.
+            if (!enabled) b.style.opacity = 0.4f;
             if (selected)
             {
                 b.style.borderTopColor = b.style.borderBottomColor = b.style.borderLeftColor = b.style.borderRightColor = Accent;
@@ -111,6 +123,8 @@ namespace DnD4e.Presentation.UI
         private VisualElement _root;
         private VisualElement _nav;
         private ScrollView _content;
+        private Label _info;
+        private string _infoText;
         private ScrollView _sheet;
 
         public bool Visible => _root != null && _root.parent != null;
@@ -122,23 +136,52 @@ namespace DnD4e.Presentation.UI
             _step = 0;
             _root = Ui.FullScreen();
             _nav = Ui.Column(190);
-            _content = (ScrollView)Ui.Column(0, scroll: true);
+            _content = new ScrollView(ScrollViewMode.Vertical);
+            _content.style.flexGrow = 1;
+            var middle = Ui.Column(0);
+            middle.Add(_content);
+            // The description box under the choices: the power, feat or option last pointed at (Ui.Describe).
+            var infoBox = new ScrollView(ScrollViewMode.Vertical);
+            infoBox.style.height = 190;
+            infoBox.style.flexShrink = 0;
+            infoBox.style.marginTop = 8;
+            infoBox.style.paddingLeft = infoBox.style.paddingRight = 10;
+            infoBox.style.paddingTop = infoBox.style.paddingBottom = 8;
+            infoBox.style.backgroundColor = new Color(0.12f, 0.13f, 0.17f, 1f);
+            infoBox.style.borderTopColor = Ui.Accent;
+            infoBox.style.borderTopWidth = 1;
+            _info = Ui.Line("");
+            infoBox.Add(_info);
+            middle.Add(infoBox);
+            Ui.Describe = ShowInfo;
+            _infoText = null;
             _sheet = (ScrollView)Ui.Column(330, scroll: true);
             _sheet.style.marginRight = 0;
             _root.Add(_nav);
-            _root.Add(_content);
+            _root.Add(middle);
             _root.Add(_sheet);
             parent.Add(_root);
             Refresh();
         }
 
-        public void Hide() => _root?.RemoveFromHierarchy();
+        public void Hide()
+        {
+            _root?.RemoveFromHierarchy();
+            if (Ui.Describe == ShowInfo) Ui.Describe = null;
+        }
+
+        private void ShowInfo(string text)
+        {
+            _infoText = text;
+            _info.text = text;
+        }
 
         private RaceDefinition Race => _lib.TryRace(_b.Race);
         private ClassDefinition Class => _lib.TryClass(_b.Class);
 
         private void Refresh()
         {
+            _info.text = _infoText ?? StepHelp();
             var problems = CharacterRules.Validate(_b, _lib);
             var sheet = CharacterSheet.Compute(_b, _lib);
             BuildNav(problems);
@@ -170,7 +213,7 @@ namespace DnD4e.Presentation.UI
             for (int i = 0; i < Steps.Length; i++)
             {
                 int k = i;
-                var b = Ui.Choice($"{i + 1}. {Steps[i]}", i == _step, true, () => { _step = k; Refresh(); });
+                var b = Ui.Choice($"{i + 1}. {Steps[i]}", i == _step, true, () => { _step = k; _infoText = null; Refresh(); });
                 b.style.unityTextAlign = TextAnchor.MiddleLeft;
                 b.style.height = 32;
                 _nav.Add(b);
@@ -513,7 +556,7 @@ namespace DnD4e.Presentation.UI
             }
             foreach (var p in sheet.Powers.Select(_lib.TryPower).Where(p => p != null && p.ChooseAtCreation))
                 PowerChoiceRow(p);
-            _content.Add(Ui.Line("* not playable in combat yet: the game skips it until the rules it needs are built. Hover a power to read it.", Ui.Muted, 11));
+            _content.Add(Ui.Line("* not playable in combat yet: the game skips it until the rules it needs are built. Point at a power to read it below.", Ui.Muted, 11));
         }
 
         private void PowerGroup(string title, PowerUsage usage, int want)
@@ -592,8 +635,13 @@ namespace DnD4e.Presentation.UI
             }
         }
 
-        private static string Tooltip(PowerDefinition p) =>
-            string.Join("\n", p.Text) + (p.Unsupported != null ? $"\n\nNot playable yet: {p.Unsupported}" : "");
+        private static string Tooltip(PowerDefinition p) => PowerText.Full(p);
+
+        private string StepHelp() =>
+            _step == 5 ? "Point at a power to read what it does here."
+            : _step == 4 ? "Point at a feat to read what it does here."
+            : _step == 0 ? "Point at a Dilettante power to read what it does here."
+            : "";
 
         private void GearStep(CharacterSheet sheet)
         {

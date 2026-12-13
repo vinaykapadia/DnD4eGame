@@ -42,6 +42,7 @@ namespace DnD4e.Presentation.UI
         private VisualElement _order;
         private VisualElement _bar;
         private Label _barTitle;
+        private Label _barInfo;
         private Label _hint;
         private VisualElement _prompt;
         private Label _promptText;
@@ -97,6 +98,17 @@ namespace DnD4e.Presentation.UI
             // Action bar, bottom.
             _bar = Box(root, null, 12, 12, 12, 0);
             _bar.style.right = 404;
+            // Description of the button under the pointer (runtime panels draw no tooltips).
+            _barInfo = new Label { pickingMode = PickingMode.Ignore };
+            _barInfo.style.whiteSpace = WhiteSpace.Normal;
+            _barInfo.style.color = new Color(0.92f, 0.92f, 0.9f);
+            _barInfo.style.fontSize = 13;
+            _barInfo.style.marginBottom = 6;
+            _barInfo.style.paddingLeft = _barInfo.style.paddingRight = 8;
+            _barInfo.style.paddingTop = _barInfo.style.paddingBottom = 6;
+            _barInfo.style.backgroundColor = new Color(0.14f, 0.15f, 0.2f, 1f);
+            _barInfo.style.display = DisplayStyle.None;
+            _bar.Add(_barInfo);
             _barTitle = Title("");
             _bar.Add(_barTitle);
             var row = new VisualElement { name = "buttons" };
@@ -276,6 +288,7 @@ namespace DnD4e.Presentation.UI
         public void SetActionBar(string title, IEnumerable<HudButton> buttons)
         {
             _barTitle.text = title;
+            _barInfo.style.display = DisplayStyle.None;
             var row = _bar.Q("buttons");
             row.Clear();
             int n = 0;
@@ -285,9 +298,15 @@ namespace DnD4e.Presentation.UI
                 var btn = new Button(() => { if (hb.Enabled) hb.OnClick?.Invoke(); })
                 {
                     text = string.IsNullOrEmpty(b.Detail) ? b.Label : $"{b.Label}\n<size=10>{b.Detail}</size>",
-                    tooltip = b.Tooltip,
                 };
-                btn.SetEnabled(b.Enabled);
+                if (!string.IsNullOrEmpty(b.Tooltip))
+                {
+                    string tip = b.Tooltip;
+                    btn.RegisterCallback<PointerEnterEvent>(_ => { _barInfo.text = tip; _barInfo.style.display = DisplayStyle.Flex; });
+                    btn.RegisterCallback<PointerLeaveEvent>(_ => _barInfo.style.display = DisplayStyle.None);
+                }
+                // Unavailable buttons stay hoverable so their description still shows; the click handler ignores them.
+                if (!b.Enabled) { btn.style.opacity = 0.45f; btn.AddToClassList("hud-unavailable"); }
                 btn.style.minWidth = 92;
                 btn.style.height = 40;
                 btn.style.whiteSpace = WhiteSpace.Normal;

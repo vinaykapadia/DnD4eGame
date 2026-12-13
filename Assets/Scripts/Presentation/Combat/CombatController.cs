@@ -611,7 +611,9 @@ namespace DnD4e.Presentation.Combat
                     Detail = $"{(p.Usage == PowerUsage.AtWill ? "At-will" : p.Usage.ToString())} · {p.Action}",
                     Enabled = available && canAct && requirement,
                     Selected = _mode == Mode.Power && _power == p,
-                    Tooltip = !available ? "Expended." : !canAct ? $"No {action.ToString().ToLowerInvariant()} action left." : !requirement ? char.ToUpperInvariant(unmet[0]) + unmet.Substring(1) + "." : Describe(me, p),
+                    Tooltip = (!available ? "<color=#ffb070>Expended.</color>\n" : !canAct ? $"<color=#ffb070>No {action.ToString().ToLowerInvariant()} action left.</color>\n"
+                               : !requirement ? $"<color=#ffb070>{char.ToUpperInvariant(unmet[0]) + unmet.Substring(1)}.</color>\n" : "")
+                              + Describe(me, p) + "\n" + PowerText.Full(p),
                     OnClick = () =>
                     {
                         if (pp.Range.IsPersonal || pp.Target.Kind == TargetKind.Self) Answer(r, CombatCommand.Power(pp.Id));
