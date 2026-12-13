@@ -62,6 +62,7 @@ namespace DnD4e.Presentation.Combat
         private Dictionary<GridPos, PathOption> _reach = new Dictionary<GridPos, PathOption>();
         private Dictionary<GridPos, List<GridPos>> _squareChoices = new Dictionary<GridPos, List<GridPos>>();
         private List<Combatant> _targets = new List<Combatant>();
+        private List<GridRect> _areas = new List<GridRect>();
         private readonly Dictionary<Combatant, List<GridPos>> _chargePaths = new Dictionary<Combatant, List<GridPos>>();
         private bool _barDirty;
 
@@ -518,7 +519,10 @@ namespace DnD4e.Presentation.Combat
                     }
                     break;
                 case Mode.Power:
-                    if (_power != null)
+                    _areas = new List<GridRect>();
+                    if (_power != null && PowerResolver.UsesArea(_power))
+                        _areas = PowerResolver.AreaChoices(Grid, me, _power);
+                    else if (_power != null)
                         _targets = Grid.Combatants.Where(t => PowerResolver.CheckUse(Grid, me, _power, new[] { t }) == null).ToList();
                     break;
             }
@@ -530,7 +534,9 @@ namespace DnD4e.Presentation.Combat
             _power = power;
             PrepareMode(r);
             BuildActionBar(r);
-            _hud.SetHint(mode == Mode.Power && power != null ? $"{power.Name}: click a highlighted target." : "");
+            _hud.SetHint(mode == Mode.Power && power != null
+                ? (PowerResolver.UsesArea(power) ? $"{power.Name}: point at where to aim it, then click." : $"{power.Name}: click a highlighted target.")
+                : "");
         }
 
         private void BuildActionBar(Request r)
@@ -644,6 +650,11 @@ namespace DnD4e.Presentation.Combat
                 return;
             }
 
+            if (_mode == Mode.Power && _power != null && PowerResolver.UsesArea(_power))
+            {
+                AreaInput(r, me, hover, click);
+                return;
+            }
             foreach (var t in _targets)
                 foreach (var sq in Grid.SpaceOf(t).Squares()) _board.Highlight(sq, TargetColor * 0.85f, 0.1f);
             var under = hover == null ? null : _targets.FirstOrDefault(t => Grid.SpaceOf(t).Contains(hover.Value));
@@ -662,6 +673,52 @@ namespace DnD4e.Presentation.Combat
                 _hud.SetHint($"{_power.Name} on {under.Id}{vs}");
                 if (click) Answer(r, CombatCommand.Power(_power.Id, under));
             }
+        }
+
+        /// <summary>
+        /// Aiming a blast or burst: the area follows the pointer (the burst centred on it, or the blast nearest to it), and
+        /// every creature it would affect is shown. Ref: Brief 07 §7; 02 "Areas of Effect (RC pp. 108–110)".
+        /// </summary>
+        private void AreaInput(Request r, Combatant me, GridPos? hover, bool click)
+        {
+            if (_areas.Count == 0)
+            {
+                _hud.SetHint($"{_power.Name}: there's nowhere to aim it.");
+                return;
+            }
+            GridRect? area = null;
+            if (_areas.Count == 1) area = _areas[0];
+            else if (hover != null)
+            {
+                var h = hover.Value;
+                float Dist(GridRect a) =>
+                    Mathf.Abs(a.X + (a.Width - 1) / 2f - h.X) + Mathf.Abs(a.Y + (a.Height - 1) / 2f - h.Y);
+                var best = _areas.OrderBy(Dist).First();
+                if (Dist(best) <= Mathf.Max(best.Width, best.Height)) area = best;
+            }
+            if (area == null)
+            {
+                _hud.SetHint($"{_power.Name}: point at where to aim it.");
+                return;
+            }
+            foreach (var sq in area.Value.Squares())
+                if (Grid.InBounds(sq)) _board.Highlight(sq, PathColor * 0.6f, 0.08f);
+            bool each = _power.Target.Kind == TargetKind.EachCreature || _power.Target.Kind == TargetKind.EachEnemy
+                        || _power.Target.Kind == TargetKind.EachAlly;
+            var inArea = PowerResolver.AreaTargets(Grid, me, _power, area.Value);
+            foreach (var t in inArea)
+                foreach (var sq in Grid.SpaceOf(t).Squares()) _board.Highlight(sq, TargetColor * 0.85f, 0.12f);
+            if (each)
+            {
+                string vs = _power.Attack == null ? "" : $" · +{PowerResolver.AttackBonus(me, _power)} vs {_power.Attack.Defense}";
+                _hud.SetHint($"{_power.Name}: {inArea.Count} target{(inArea.Count == 1 ? "" : "s")}{vs}" +
+                             (inArea.Any(t => t.IsAllyOf(me)) ? " · includes allies" : ""));
+                if (click) Answer(r, CombatCommand.PowerInArea(_power.Id, area.Value));
+                return;
+            }
+            var under = hover == null ? null : inArea.FirstOrDefault(t => Grid.SpaceOf(t).Contains(hover.Value));
+            _hud.SetHint(under == null ? $"{_power.Name}: click a creature in the area." : $"{_power.Name} on {under.Id}");
+            if (click && under != null) Answer(r, CombatCommand.PowerInArea(_power.Id, area.Value, under));
         }
 
         // ---- Choosing squares for shifts and forced movement ----

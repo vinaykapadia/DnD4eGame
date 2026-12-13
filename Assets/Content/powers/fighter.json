@@ -439,7 +439,6 @@
         "Attack: Strength vs. AC",
         "Hit: 1[W] + Strength modifier damage, and you knock the target prone."
       ],
-      "unsupported": "knocking prone",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Spinning Sweep — Fighter Attack 1 (PHB p. 78)"

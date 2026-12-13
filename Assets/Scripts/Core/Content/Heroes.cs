@@ -49,6 +49,7 @@ namespace DnD4e.Core.Content
                 Will = sheet.Defenses[DefenseKind.Will].Total,
             };
             foreach (var f in sheet.Features) c.Features.Add(f);
+            foreach (var kv in build.PowerChoices) c.PowerChoices[kv.Key] = kv.Value;
 
             // Every creature has the basic attacks (02_combat "Basic Attacks (RC pp. 238–239)"). A wizard brings only the
             // prepared daily spell (Brief 07 G4). Dilettante's power is used as an encounter power (half-elf, PHB p. 41).

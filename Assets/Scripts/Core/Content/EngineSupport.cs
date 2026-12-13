@@ -16,24 +16,8 @@ namespace DnD4e.Core.Content
             var gaps = new List<string>();
             switch (p.Range.Kind)
             {
-                case RangeKind.CloseBlast: gaps.Add("close blasts"); break;
-                case RangeKind.AreaBurst: gaps.Add("area bursts"); break;
                 case RangeKind.AreaWall: gaps.Add("walls"); break;
                 case RangeKind.MeleeOrRangedWeapon: gaps.Add("melee-or-ranged weapon powers"); break;
-            }
-            if (p.Target.Kind == TargetKind.SelfOrAlly) gaps.Add("targeting you or an ally");
-            if (p.Attack != null && p.Attack.Bonus == null && p.Attack.Ability == null) gaps.Add("a choice of attack ability");
-            if (p.ChooseAtCreation) gaps.Add("choices made at character creation");
-            if (p.Scaling.Any(s => s.Dice != null)) gaps.Add("dice scaling");
-            foreach (var s in All(p.Hit).Concat(All(p.Miss)).Concat(All(p.Effect)))
-            {
-                if (s.AbilityOptions.Count > 0) gaps.Add("damage with a choice of ability");
-                if (s.ExtraAbility != null) gaps.Add("damage with two ability modifiers");
-                if (s.ChosenType) gaps.Add("a damage type chosen at creation");
-                if (s.DistanceAbility != null) gaps.Add("forced movement by ability modifier");
-                if (s.Kind == StepKind.Condition && s.Conditions.Contains(Condition.Prone)) gaps.Add("knocking prone");
-                if (s.Kind == StepKind.DefenseModifier && s.Defense != null) gaps.Add("a modifier to one defense");
-                if (s.Kind == StepKind.TemporaryHitPoints && s.Ability != null) gaps.Add("temporary hit points from an ability");
             }
             return gaps.Distinct().ToList();
         }

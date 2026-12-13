@@ -216,16 +216,19 @@ namespace DnD4e.Core.Play
             if (!c.Powers.IsAvailable(power.Id)) return $"{power.Name} is expended";
             var action = Encounter.ToActionType(power.Action);
             if (!Encounter.Budget.CanTake(action)) return $"no {action.ToString().ToLowerInvariant()} action left";
-            var why = PowerResolver.CheckUse(Grid, c, power, cmd.Targets);
+            var targets = cmd.Targets;
+            if (cmd.Area != null && PowerResolver.UsesArea(power) && targets.Count == 0)
+                targets = PowerResolver.AreaTargets(Grid, c, power, cmd.Area.Value);
+            var why = PowerResolver.CheckUse(Grid, c, power, targets, cmd.Area);
             if (why != null) return why;
 
-            if (power.Attack != null && !BeforeAttack(c, power, cmd.Targets))
+            if (power.Attack != null && !BeforeAttack(c, power, targets))
             {
                 // An interrupt or opportunity attack dropped or disabled the attacker: the action is lost.
                 Encounter.TakeAction(action);
                 return null;
             }
-            var outcome = Encounter.UsePower(power, cmd.Targets, DecisionsFor(c), new ResolveOptions { BeforeShift = BeforeShift });
+            var outcome = Encounter.UsePower(power, targets, DecisionsFor(c), new ResolveOptions { BeforeShift = BeforeShift, Area = cmd.Area });
             if (!outcome.Used) return outcome.Reason;
             Report(c, outcome);
             HandleTriggers(outcome.Triggers);

@@ -188,7 +188,6 @@
         "Hit: 1[W] + Charisma modifier damage, and you gain temporary hit points equal to your Wisdom modifier.",
         "Scaling: Increase damage to 2[W] + Charisma modifier at 21st level."
       ],
-      "unsupported": "temporary hit points from an ability",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Bolstering Strike — Paladin Attack 1 (PHB p. 92)"
@@ -353,7 +352,7 @@
         "Hit: 1[W] + Strength modifier damage.",
         "Scaling: Increase damage to 2[W] + Strength modifier at 21st level."
       ],
-      "unsupported": "attack: 'Strength + 1 per enemy adjacent to you vs. AC'; a choice of attack ability",
+      "unsupported": "attack: 'Strength + 1 per enemy adjacent to you vs. AC'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Valiant Strike — Paladin Attack 1 (PHB p. 92)"
@@ -500,7 +499,6 @@
         "Attack: Strength vs. AC",
         "Hit: 2[W] + Strength modifier + Wisdom modifier radiant damage."
       ],
-      "unsupported": "damage with two ability modifiers",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Radiant Smite — Paladin Attack 1 (PHB p. 92)"
@@ -742,7 +740,6 @@
         "Hit: 3d8 + Charisma modifier radiant damage, and the target is dazed until the end of your next turn. In addition, the target takes a –2 penalty to AC (save ends).",
         "Miss: Half damage, and the target is dazed until the end of your next turn."
       ],
-      "unsupported": "a modifier to one defense",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Radiant Delirium — Paladin Attack 1 (PHB p. 93)"

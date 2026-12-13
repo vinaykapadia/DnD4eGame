@@ -28,6 +28,8 @@ namespace DnD4e.Core.Play
         public string PowerId { get; private set; }
         public IReadOnlyList<Combatant> Targets { get; private set; } = Array.Empty<Combatant>();
         public ActionType ExtraAction { get; private set; }
+        /// <summary>The blast or burst chosen for a close or area power.</summary>
+        public GridRect? Area { get; private set; }
 
         public static CombatCommand Move(IReadOnlyList<GridPos> path, MoveMode mode = MoveMode.Walk, bool doubleMove = false) =>
             new CombatCommand { Kind = CommandKind.Move, Path = path, Mode = mode, DoubleMove = doubleMove };
@@ -37,6 +39,10 @@ namespace DnD4e.Core.Play
 
         public static CombatCommand Power(string powerId, params Combatant[] targets) =>
             new CombatCommand { Kind = CommandKind.UsePower, PowerId = powerId, Targets = targets ?? Array.Empty<Combatant>() };
+
+        /// <summary>A close or area power aimed at an area; for "each creature" powers the targets follow from the area.</summary>
+        public static CombatCommand PowerInArea(string powerId, GridRect area, params Combatant[] targets) =>
+            new CombatCommand { Kind = CommandKind.UsePower, PowerId = powerId, Area = area, Targets = targets ?? Array.Empty<Combatant>() };
 
         public static CombatCommand StandUp() => new CombatCommand { Kind = CommandKind.StandUp };
         public static CombatCommand SecondWind() => new CombatCommand { Kind = CommandKind.SecondWind };

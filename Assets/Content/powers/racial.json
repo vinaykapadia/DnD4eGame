@@ -57,7 +57,7 @@
         "Level 21: 3d6 + Constitution modifier damage.",
         "Special: When you create your character, choose Strength, Constitution, or Dexterity as the ability score you use when making attack rolls with this power. You also choose the power's damage type: acid, cold, fire, lightning, or poison. These two choices remain throughout your character's life and do not change the power's other effects."
       ],
-      "unsupported": "special: 'You also choose the power's damage type: acid, cold, fire, lightning, or poison'; close blasts; a choice of attack ability; choices made at character creation; a damage type chosen at creation",
+      "unsupported": "special: 'You also choose the power's damage type: acid, cold, fire, lightning, or poison'",
       "source": {
         "file": "04_character_creation_and_classes/01a_races.md",
         "heading": "Dragon Breath — Dragonborn Racial Attack (HOFK p. 240)"
@@ -174,7 +174,7 @@
         "Target: You or one ally in the burst",
         "Effect: Choose one of the following. The target makes a saving throw. The target shifts up to 2 squares as a free action. The target gains a +2 power bonus to his or her next attack roll made before the end of his or her next turn. The target gains a +4 power bonus to his or her next skill check made before the end of his or her next turn."
       ],
-      "unsupported": "effect: 'Choose one of the following'; effect: 'The target makes a saving throw'; effect: 'The target shifts up to 2 squares as a free action'; effect: 'The target gains a +2 power bonus to his or her next attack roll made before the end of his or her next turn'; effect: 'The target gains a +4 power bonus to his or her next skill check made before the end of his or her next turn'; no attack or effect read; targeting you or an ally",
+      "unsupported": "effect: 'Choose one of the following'; effect: 'The target makes a saving throw'; effect: 'The target shifts up to 2 squares as a free action'; effect: 'The target gains a +2 power bonus to his or her next attack roll made before the end of his or her next turn'; effect: 'The target gains a +4 power bonus to his or her next skill check made before the end of his or her next turn'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/01a_races.md",
         "heading": "Knack for Success — Half-Elf Racial Utility (HOFK p. 252)"
@@ -281,7 +281,7 @@
         "Level 11: 2d6 + Intelligence or Charisma modifier fire damage.",
         "Level 21: 3d6 + Intelligence or Charisma modifier fire damage."
       ],
-      "unsupported": "trigger: 'An enemy within 10 squares of you hits you.'; target: 'The triggering enemy in the burst'; damage with a choice of ability",
+      "unsupported": "trigger: 'An enemy within 10 squares of you hits you.'; target: 'The triggering enemy in the burst'",
       "source": {
         "file": "04_character_creation_and_classes/01a_races.md",
         "heading": "Infernal Wrath — Tiefling Racial Attack (HOFK p. 270)"

@@ -80,6 +80,8 @@ namespace DnD4e.Core.Combat
         public int Regeneration { get; set; }
         /// <summary>Untyped bonus (or penalty) to all defenses while the effect lasts, e.g. second wind, total defense.</summary>
         public int DefenseModifier { get; set; }
+        /// <summary>When set, <see cref="DefenseModifier"/> applies to this defense only ("a −2 penalty to Will").</summary>
+        public Content.DefenseKind? DefenseOnly { get; set; }
         /// <summary>Untyped modifier to the creature's own attack rolls while the effect lasts (e.g. running −5).</summary>
         public int AttackModifier { get; set; }
         /// <summary>The creature grants combat advantage to all attackers while the effect lasts (e.g. running).</summary>

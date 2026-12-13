@@ -54,7 +54,7 @@
         "Scaling: Level 21: 2d6 + Intelligence modifier force damage.",
         "Effect: The power's area becomes a zone that lasts until the end of your next turn or until you end it as a minor action. Any creature that enters the zone or starts its turn there takes force damage equal to your Wisdom modifier (minimum 1). A creature can take this damage only once per turn."
       ],
-      "unsupported": "effect: 'The power's area becomes a zone that lasts until the end of your next turn or until you end it as a minor action'; effect: 'Any creature that enters the zone or starts its turn there takes force damage equal to your Wisdom modifier (minimum 1)'; effect: 'A creature can take this damage only once per turn'; area bursts; dice scaling",
+      "unsupported": "effect: 'The power's area becomes a zone that lasts until the end of your next turn or until you end it as a minor action'; effect: 'Any creature that enters the zone or starts its turn there takes force damage equal to your Wisdom modifier (minimum 1)'; effect: 'A creature can take this damage only once per turn'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Cloud of Daggers — Wizard Attack 1 (PHB p. 159)"
@@ -168,7 +168,6 @@
         "Hit: 1d6 + Intelligence modifier cold damage, and the target is slowed until the end of your next turn.",
         "Scaling: Increase damage to 2d6 + Intelligence modifier at 21st level."
       ],
-      "unsupported": "dice scaling",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Ray of Frost — Wizard Attack 1 (PHB p. 159)"
@@ -226,7 +225,6 @@
         "Hit: 1d6 + Intelligence modifier fire damage.",
         "Scaling: Increase damage to 2d6 + Intelligence modifier at 21st level."
       ],
-      "unsupported": "area bursts; dice scaling",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Scorching Burst — Wizard Attack 1 (PHB p. 159)"
@@ -290,7 +288,6 @@
         "Hit: 1d6 + Intelligence modifier thunder damage, and you push the target a number of squares equal to your Wisdom modifier.",
         "Scaling: Increase damage to 2d6 + Intelligence modifier at 21st level."
       ],
-      "unsupported": "close blasts; dice scaling; forced movement by ability modifier",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Thunderwave — Wizard Attack 1 (PHB p. 159)"
@@ -349,7 +346,6 @@
         "Hit: 2d6 + Intelligence modifier fire damage.",
         "Miss: Half damage."
       ],
-      "unsupported": "close blasts",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Burning Hands — Wizard Attack 1 (PHB p. 159)"
@@ -534,7 +530,7 @@
         "Hit: 1d6 + Intelligence modifier cold damage, and the target is knocked prone.",
         "Effect: The burst creates a zone that lasts until the end of your next turn or until you end it as a minor action. The ground of the zone is difficult terrain."
       ],
-      "unsupported": "effect: 'The burst creates a zone that lasts until the end of your next turn or until you end it as a minor action'; effect: 'The ground of the zone is difficult terrain'; area bursts; knocking prone",
+      "unsupported": "effect: 'The burst creates a zone that lasts until the end of your next turn or until you end it as a minor action'; effect: 'The ground of the zone is difficult terrain'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Icy Terrain — Wizard Attack 1 (PHB p. 160)"
@@ -794,7 +790,7 @@
         "Miss: Half damage.",
         "Effect: The burst creates a zone that lasts until the end of your next turn or until you dismiss it as a minor action. Any creature that enters the zone or starts its turn there takes 5 cold damage (a creature can take this damage only once per turn)."
       ],
-      "unsupported": "effect: 'The burst creates a zone that lasts until the end of your next turn or until you dismiss it as a minor action'; effect: 'Any creature that enters the zone or starts its turn there takes 5 cold damage (a creature can take this damage only once per turn)'; area bursts",
+      "unsupported": "effect: 'The burst creates a zone that lasts until the end of your next turn or until you dismiss it as a minor action'; effect: 'Any creature that enters the zone or starts its turn there takes 5 cold damage (a creature can take this damage only once per turn)'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Freezing Cloud — Wizard Attack 1 (PHB p. 160)"
@@ -858,7 +854,7 @@
         "Hit: The target is slowed (save ends). If the target fails its first saving throw against this power, the target becomes unconscious (save ends).",
         "Miss: The target is slowed (save ends)."
       ],
-      "unsupported": "hit: 'If the target fails its first saving throw against this power, the target becomes unconscious (save ends)'; area bursts",
+      "unsupported": "hit: 'If the target fails its first saving throw against this power, the target becomes unconscious (save ends)'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Sleep — Wizard Attack 1 (PHB p. 160)"

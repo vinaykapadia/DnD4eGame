@@ -76,6 +76,8 @@ namespace DnD4e.Core.Combat
         public int SquaresShiftedThisTurn { get; internal set; }
         /// <summary>Class features the rules code implements (Brief 06).</summary>
         public HashSet<Content.ClassFeature> Features { get; } = new HashSet<Content.ClassFeature>();
+        /// <summary>Choices made at character creation for powers (ability, damage type), by power id (Brief 07).</summary>
+        public Dictionary<string, Content.PowerChoice> PowerChoices { get; } = new Dictionary<string, Content.PowerChoice>();
         public bool Has(Content.ClassFeature f) => Features.Contains(f);
 
         /// <summary>The melee basic attack (also used for opportunity attacks and charges; 02 "Basic Attacks (RC pp. 238–239)").</summary>
@@ -88,7 +90,7 @@ namespace DnD4e.Core.Combat
 
         /// <summary>A defense after conditions and effects.</summary>
         public int Defense(Content.DefenseKind kind, bool rangedFromNonadjacent = false) =>
-            BaseDefenses.Get(kind) + DefenseModifier(rangedFromNonadjacent);
+            BaseDefenses.Get(kind) + DefenseModifier(rangedFromNonadjacent, kind);
 
         public Content.PowerDefinition PowerDefinition(string id) =>
             PowerDefinitions.FirstOrDefault(p => p.Id == id)
@@ -109,11 +111,12 @@ namespace DnD4e.Core.Combat
         /// Modifier to all defenses from conditions (unconscious, prone vs ranged) and effects
         /// (untyped; two effects of the same name don't stack, Brief 01 §2.4).
         /// </summary>
-        public int DefenseModifier(bool rangedFromNonadjacent = false)
+        public int DefenseModifier(bool rangedFromNonadjacent = false, Content.DefenseKind? kind = null)
         {
             var set = new DnD4e.Core.Rules.ModifierSet();
             foreach (var e in _effects)
-                if (e.DefenseModifier != 0) set.Add(e.DefenseModifier, DnD4e.Core.Rules.BonusType.Untyped, e.Name);
+                if (e.DefenseModifier != 0 && (e.DefenseOnly == null || e.DefenseOnly == kind))
+                    set.Add(e.DefenseModifier, DnD4e.Core.Rules.BonusType.Untyped, e.Name);
             return Conditions.DefenseModifier(rangedFromNonadjacent) + set.Total;
         }
 

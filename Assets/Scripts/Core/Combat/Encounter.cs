@@ -367,7 +367,7 @@ namespace DnD4e.Core.Combat
             targets = targets ?? Array.Empty<Combatant>();
             if (!c.Powers.IsRegistered(power.Id)) c.Powers.Register(power.Id, power.Usage, power.RechargeOn.ToArray());
             if (!c.Powers.IsAvailable(power.Id)) return Refused("the power is expended");
-            var why = PowerResolver.CheckUse(Grid, c, power, targets);
+            var why = PowerResolver.CheckUse(Grid, c, power, targets, options?.Area);
             if (why != null) return Refused(why);
 
             var action = ToActionType(power.Action);
@@ -388,7 +388,7 @@ namespace DnD4e.Core.Combat
             var power = offer.Power;
             var action = power.Action == PowerAction.Opportunity ? ActionType.Opportunity : ActionType.Immediate;
             targets = targets ?? Array.Empty<Combatant>();
-            var why = PowerResolver.CheckUse(Grid, offer.Owner, power, targets);
+            var why = PowerResolver.CheckUse(Grid, offer.Owner, power, targets, options?.Area);
             if (why != null) return Refused(why);
             if (!UseTriggeredPower(offer.Owner, power.Id, action)) return Refused("no triggered action available");
             return PowerResolver.Resolve(Grid, offer.Owner, power, targets, _random, choices, Active?.Id, options);

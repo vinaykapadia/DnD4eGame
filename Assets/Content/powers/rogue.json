@@ -220,7 +220,7 @@
         "Hit: 1[W] + Dexterity modifier + Charisma modifier damage.",
         "Scaling: Increase damage to 2[W] + Dexterity modifier + Charisma modifier at 21st level."
       ],
-      "unsupported": "requirement: 'You must be wielding a crossbow, a light blade, or a sling.'; melee-or-ranged weapon powers; damage with two ability modifiers",
+      "unsupported": "requirement: 'You must be wielding a crossbow, a light blade, or a sling.'; melee-or-ranged weapon powers",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Sly Flourish — Rogue Attack 1 (PHB p. 118)"
@@ -503,7 +503,7 @@
         "Hit: Dexterity modifier damage, and the target is blinded until the end of your next turn.",
         "Miss: Dexterity modifier damage, and the target is not blinded."
       ],
-      "unsupported": "requirement: 'You must be wielding a crossbow, a light thrown weapon, or a sling.'; miss: 'the target is not blinded'; close blasts",
+      "unsupported": "requirement: 'You must be wielding a crossbow, a light thrown weapon, or a sling.'; miss: 'the target is not blinded'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Blinding Barrage — Rogue Attack 1 (PHB p. 119)"

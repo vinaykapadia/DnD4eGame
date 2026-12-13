@@ -81,6 +81,8 @@ namespace DnD4e.Core.Content
         /// Returns false if the shift can no longer happen.
         /// </summary>
         public Func<Combatant, bool> BeforeShift { get; set; }
+        /// <summary>The blast or burst the user chose, for close and area powers (see <see cref="PowerResolver.AreaChoices"/>).</summary>
+        public GridRect? Area { get; set; }
     }
 
     /// <summary>
@@ -102,7 +104,7 @@ namespace DnD4e.Core.Content
             if (random == null) throw new ArgumentNullException(nameof(random));
             targets = targets ?? Array.Empty<Combatant>();
 
-            var reason = CheckUse(grid, user, power, targets);
+            var reason = CheckUse(grid, user, power, targets, options.Area);
             if (reason != null) return PowerOutcome.Fail(reason);
 
             var outcome = new PowerOutcome { Used = true };
@@ -155,24 +157,120 @@ namespace DnD4e.Core.Content
             return outcome;
         }
 
+        private static bool IsEach(TargetKind k) => k == TargetKind.EachCreature || k == TargetKind.EachEnemy || k == TargetKind.EachAlly;
+
+        /// <summary>
+        /// Close blasts, area bursts, and close bursts that hit each creature in them: the user picks an area (one of
+        /// <see cref="AreaChoices"/>) and the targets follow from it (<see cref="AreaTargets"/>).
+        /// </summary>
+        public static bool UsesArea(PowerDefinition p) =>
+            p.Range.Kind == RangeKind.CloseBlast || p.Range.Kind == RangeKind.AreaBurst
+            || (p.Range.Kind == RangeKind.CloseBurst && IsEach(p.Target.Kind));
+
+        /// <summary>
+        /// Every area the user could pick for a close or area power. Ref: 02 "Areas of Effect (RC pp. 108–110)": a blast N
+        /// is an N×N area adjacent to the user's space; a burst N extends N squares from its origin square, which for an
+        /// area burst is within range and in line of effect.
+        /// </summary>
+        public static List<GridRect> AreaChoices(BattleGrid grid, Combatant user, PowerDefinition p)
+        {
+            var list = new List<GridRect>();
+            int n = p.Range.Size;
+            var s = grid.SpaceOf(user);
+            switch (p.Range.Kind)
+            {
+                case RangeKind.CloseBurst:
+                    list.Add(Targeting.CloseBurst(grid, user, n));
+                    break;
+                case RangeKind.CloseBlast:
+                    for (int y = s.Y - n; y <= s.Y + s.Height; y++)
+                    for (int x = s.X - n; x <= s.X + s.Width; x++)
+                    {
+                        var r = new GridRect(x, y, n, n);
+                        if (Targeting.IsValidBlast(grid, user, r, n)) list.Add(r);
+                    }
+                    break;
+                case RangeKind.AreaBurst:
+                    for (int y = 0; y < grid.Height; y++)
+                    for (int x = 0; x < grid.Width; x++)
+                        if (Targeting.AreaOriginValid(grid, user, new GridPos(x, y), p.Range.Distance))
+                            list.Add(Targeting.AreaBurst(new GridPos(x, y), n));
+                    break;
+            }
+            return list;
+        }
+
+        private static bool SameRect(GridRect a, GridRect b) => a.X == b.X && a.Y == b.Y && a.Width == b.Width && a.Height == b.Height;
+
+        /// <summary>The origin square of an area: the user's space for close powers, the centre square for an area burst.</summary>
+        private static GridRect AreaOrigin(BattleGrid grid, Combatant user, PowerDefinition p, GridRect area) =>
+            p.Range.Kind == RangeKind.AreaBurst ? GridRect.Square(new GridPos(area.X + p.Range.Size, area.Y + p.Range.Size)) : grid.SpaceOf(user);
+
+        /// <summary>
+        /// The creatures a power picked by area affects: every matching creature with a square in the area and line of
+        /// effect from the origin square. A close burst or blast doesn't affect its user; an area burst can.
+        /// Ref: 02 "Choosing Targets (RC pp. 105–108)" ("each creature in the burst" includes every one), "Areas of Effect".
+        /// </summary>
+        public static List<Combatant> AreaTargets(BattleGrid grid, Combatant user, PowerDefinition p, GridRect area)
+        {
+            var origin = AreaOrigin(grid, user, p, area);
+            return grid.Combatants
+                .Where(c => c.HitPoints.State != LifeState.Dead && grid.SpaceOf(c).Overlaps(area))
+                .Where(c => p.Range.Kind == RangeKind.AreaBurst || c != user)
+                .Where(c => TargetKindAllows(p.Target.Kind, user, c))
+                .Where(c => GridGeometry.LineOfEffect(grid, origin, grid.SpaceOf(c)))
+                .ToList();
+        }
+
+        private static bool TargetKindAllows(TargetKind kind, Combatant user, Combatant t)
+        {
+            switch (kind)
+            {
+                case TargetKind.Enemy:
+                case TargetKind.EachEnemy: return !t.IsAllyOf(user);
+                case TargetKind.Ally:
+                case TargetKind.EachAlly: return t.IsAllyOf(user) && t != user;
+                case TargetKind.SelfOrAlly: return t.IsAllyOf(user);
+                default: return true;
+            }
+        }
+
         /// <summary>Null if the power can be used on these targets, otherwise why not.</summary>
-        public static string CheckUse(BattleGrid grid, Combatant user, PowerDefinition power, IReadOnlyList<Combatant> targets)
+        public static string CheckUse(BattleGrid grid, Combatant user, PowerDefinition power, IReadOnlyList<Combatant> targets,
+            GridRect? area = null)
         {
             if (power.Requirement == RequirementKind.UsingShield && user.Shield == null) return "requires a shield";
             if (power.Range.IsPersonal || power.Target.Kind == TargetKind.Self)
                 return targets.Count == 0 || (targets.Count == 1 && targets[0] == user) ? null : "a personal power has no other targets";
+            bool each = IsEach(power.Target.Kind);
+            if (power.Range.Kind == RangeKind.CloseBlast || power.Range.Kind == RangeKind.AreaBurst)
+            {
+                if (area == null) return "choose an area";
+                if (!AreaChoices(grid, user, power).Any(a => SameRect(a, area.Value))) return "that area can't be chosen";
+                var inArea = AreaTargets(grid, user, power, area.Value);
+                if (targets.Any(t => !inArea.Contains(t))) return "a target isn't in the area";
+                if (each)
+                    return inArea.All(targets.Contains) ? null : "each creature in the area must be a target";
+                if (targets.Count == 0) return "no target";
+                if (targets.Count > power.Target.Count) return $"at most {power.Target.Count} target(s)";
+                return targets.Distinct().Count() == targets.Count ? null : "the same creature twice";
+            }
             if (targets.Count == 0) return "no target";
-            bool each = power.Target.Kind == TargetKind.EachCreature || power.Target.Kind == TargetKind.EachEnemy
-                        || power.Target.Kind == TargetKind.EachAlly;
             if (!each && targets.Count > power.Target.Count) return $"at most {power.Target.Count} target(s)";
             if (targets.Distinct().Count() != targets.Count) return "the same creature twice";
             foreach (var t in targets)
             {
                 if (power.Target.Kind == TargetKind.Enemy && t.IsAllyOf(user)) return $"{t.Id} isn't an enemy";
                 if (power.Target.Kind == TargetKind.Ally && !t.IsAllyOf(user)) return $"{t.Id} isn't an ally";
+                if (power.Target.Kind == TargetKind.SelfOrAlly && !t.IsAllyOf(user)) return $"{t.Id} isn't you or an ally";
                 if (power.Target.Kind == TargetKind.Creature && t == user) return "can't target itself";
                 var why = InRange(grid, user, power, t);
                 if (why != null) return why;
+            }
+            if (each && power.Range.Kind == RangeKind.CloseBurst)
+            {
+                var all = AreaTargets(grid, user, power, Targeting.CloseBurst(grid, user, power.Range.Size));
+                if (!all.All(targets.Contains)) return "each creature in the burst must be a target";
             }
             return null;
         }
@@ -239,7 +337,22 @@ namespace DnD4e.Core.Content
             if (a.PowerBonus != 0) others.Add(a.PowerBonus, BonusType.Untyped, power.Id); // "Strength + 2 vs. AC": part of the power's attack
             if (power.HasKeyword("Weapon") && user.MainWeapon != null && user.MainWeapon.ProficiencyBonus != 0)
                 others.Add(user.MainWeapon.ProficiencyBonus, BonusType.Proficiency, user.MainWeapon.Id);
-            return AttackRolls.AdventurerAttackModifier(user.Level, user.AbilityModifier(a.Ability.Value), others);
+            return AttackRolls.AdventurerAttackModifier(user.Level, user.AbilityModifier(AttackAbility(user, power).Value), others);
+        }
+
+        /// <summary>
+        /// The ability a power's attack uses: the printed one; for "X or Y", the one chosen at character creation, or else the
+        /// better modifier (Brief 07 §7).
+        /// </summary>
+        public static Ability? AttackAbility(Combatant user, PowerDefinition power)
+        {
+            var a = power.Attack;
+            if (a == null) return null;
+            if (a.Ability != null) return a.Ability;
+            if (a.AbilityOptions.Count == 0) return null;
+            if (user.PowerChoices.TryGetValue(power.Id, out var ch) && ch.Ability != null && a.AbilityOptions.Contains(ch.Ability.Value))
+                return ch.Ability;
+            return a.AbilityOptions.OrderByDescending(user.AbilityModifier).First();
         }
 
         internal static bool CanOffer(Combatant owner, PowerDefinition p)
@@ -331,12 +444,12 @@ namespace DnD4e.Core.Content
                     {
                         case StepKind.Damage:
                             if (who == null) break;
-                            AddDamage(damage, who, RollDamage(step, crit), step.Types, half: false);
+                            AddDamage(damage, who, RollDamage(step, crit), TypesOf(step), half: false);
                             break;
                         case StepKind.HalfDamage:
                             if (target == null) break;
                             foreach (var hit in _power.Hit.Where(s => s.Kind == StepKind.Damage && s.Applies == StepTarget.Target))
-                                AddDamage(damage, target, RollDamage(hit, false), hit.Types, half: true);
+                                AddDamage(damage, target, RollDamage(hit, false), TypesOf(hit), half: true);
                             break;
                         case StepKind.RollTable:
                         {
@@ -395,12 +508,31 @@ namespace DnD4e.Core.Content
                 }
             }
 
+            private DamageTypes TypesOf(EffectStep step) =>
+                step.ChosenType && _user.PowerChoices.TryGetValue(_power.Id, out var ch) && ch.DamageType != null
+                    ? ch.DamageType.Value : step.Types;
+
+            /// <summary>"X or Y modifier" in damage: the ability the attack used if it's one of them, else the better.</summary>
+            private int StepAbilityModifier(EffectStep step)
+            {
+                if (step.Ability != null) return _user.AbilityModifier(step.Ability.Value);
+                if (step.AbilityOptions.Count == 0) return 0;
+                var used = AttackAbility(_user, _power);
+                var a = used != null && step.AbilityOptions.Contains(used.Value)
+                    ? used.Value : step.AbilityOptions.OrderByDescending(_user.AbilityModifier).First();
+                return _user.AbilityModifier(a);
+            }
+
             private int RollDamage(EffectStep step, bool crit)
             {
                 int total = step.Flat;
-                if (!string.IsNullOrEmpty(step.Dice))
+                string dice = step.Dice;
+                if (!string.IsNullOrEmpty(dice) && step == _power.Hit.Concat(_power.Effect).FirstOrDefault(s => s.Kind == StepKind.Damage && s.Dice != null))
+                    foreach (var sc in _power.Scaling.Where(s => s.Dice != null && _user.Level >= s.Level).OrderBy(s => s.Level))
+                        dice = sc.Dice;
+                if (!string.IsNullOrEmpty(dice))
                 {
-                    var e = DiceExpression.Parse(step.Dice);
+                    var e = DiceExpression.Parse(dice);
                     total += crit ? e.Maximum : e.Roll(_random).Total;
                 }
                 int weaponDice = step.WeaponDice;
@@ -416,11 +548,12 @@ namespace DnD4e.Core.Content
                         && _user.Size != CreatureSize.Small)
                         total += 1;
                 }
-                if (step.Ability != null)
+                if (step.Ability != null || step.AbilityOptions.Count > 0)
                 {
-                    int mod = _user.AbilityModifier(step.Ability.Value);
+                    int mod = StepAbilityModifier(step);
                     total += step.HalfAbility ? RulesMath.FloorDiv(mod, 2) : mod;
                 }
+                if (step.ExtraAbility != null) total += _user.AbilityModifier(step.ExtraAbility.Value);
                 total += step.PerSquareShifted * _user.SquaresShiftedThisTurn;
                 return Math.Max(0, total);
             }
@@ -437,16 +570,28 @@ namespace DnD4e.Core.Content
                         Log.Add($"{who.Id} takes ongoing {step.Amount} damage ({step.Duration}).");
                         break;
                     case StepKind.Condition:
-                        who.AddEffect(new Effect(EffectName(string.Join(", ", step.Conditions)), _user.Id, step.Duration, _user.Id)
-                            .With(step.Conditions.ToArray()), _turnId);
-                        Log.Add($"{who.Id} is {string.Join(", ", step.Conditions).ToLowerInvariant()} ({step.Duration}).");
+                    {
+                        // Prone lasts until the creature stands up (02 "Prone"; Brief 04), so it isn't a timed effect.
+                        if (step.Conditions.Contains(Condition.Prone))
+                        {
+                            who.SetProne(true);
+                            Log.Add($"{who.Id} is knocked prone.");
+                        }
+                        var timed = step.Conditions.Where(c => c != Condition.Prone).ToArray();
+                        if (timed.Length == 0) break;
+                        who.AddEffect(new Effect(EffectName(string.Join(", ", timed)), _user.Id, step.Duration, _user.Id)
+                            .With(timed), _turnId);
+                        Log.Add($"{who.Id} is {string.Join(", ", timed).ToLowerInvariant()} ({step.Duration}).");
                         break;
+                    }
                     case StepKind.AttackModifier:
                         who.AddEffect(new Effect(EffectName("attack"), _user.Id, step.Duration, _user.Id) { AttackModifier = step.Amount }, _turnId);
                         Log.Add($"{who.Id} takes {step.Amount:+0;-0} to attack rolls ({step.Duration}).");
                         break;
                     case StepKind.DefenseModifier:
-                        who.AddEffect(new Effect(EffectName("defenses"), _user.Id, step.Duration, _user.Id) { DefenseModifier = step.Amount }, _turnId);
+                        who.AddEffect(new Effect(EffectName("defenses"), _user.Id, step.Duration, _user.Id)
+                            { DefenseModifier = step.Amount, DefenseOnly = step.Defense }, _turnId);
+                        Log.Add($"{who.Id} takes {step.Amount:+0;-0} to {(step.Defense?.ToString() ?? "all defenses")} ({step.Duration}).");
                         break;
                     case StepKind.Mark:
                         who.AddEffect(new Effect(EffectName("mark"), _user.Id, step.Duration, _user.Id)
@@ -454,7 +599,7 @@ namespace DnD4e.Core.Content
                         Log.Add($"{_user.Id} marks {who.Id}.");
                         break;
                     case StepKind.TemporaryHitPoints:
-                        who.HitPoints.GainTemporary(step.Amount);
+                        who.HitPoints.GainTemporary(step.Amount + (step.Ability != null ? _user.AbilityModifier(step.Ability.Value) : 0));
                         break;
                     case StepKind.Push:
                     case StepKind.Pull:
@@ -473,8 +618,10 @@ namespace DnD4e.Core.Content
                 var kind = step.Kind == StepKind.Push ? ForcedMoveKind.Push
                     : step.Kind == StepKind.Pull ? ForcedMoveKind.Pull : ForcedMoveKind.Slide;
                 var start = _grid.PositionOf(who);
-                var path = _choices.ForcedMovePath(_user, who, kind, step.Distance) ?? Array.Empty<GridPos>();
-                var check = ForcedMovement.Validate(_grid, who, kind, _grid.SpaceOf(_user), step.Distance, path);
+                int distance = step.Distance + (step.DistanceAbility != null ? _user.AbilityModifier(step.DistanceAbility.Value) : 0);
+                if (distance < 1) return;
+                var path = _choices.ForcedMovePath(_user, who, kind, distance) ?? Array.Empty<GridPos>();
+                var check = ForcedMovement.Validate(_grid, who, kind, _grid.SpaceOf(_user), distance, path);
                 if (!check.Legal)
                 {
                     Log.Add($"{_power.Name}: {kind.ToString().ToLowerInvariant()} not made ({check.Reason}).");

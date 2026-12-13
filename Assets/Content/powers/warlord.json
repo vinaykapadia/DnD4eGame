@@ -28,7 +28,7 @@
         "Target: You or one ally in burst",
         "Effect: The target can spend a healing surge and regain an additional 1d6 hit points. The amount of additional hit points regained is 2d6 at 6th level, 3d6 at 11th level, 4d6 at 16th level, 5d6 at 21st level, and 6d6 at 26th level."
       ],
-      "unsupported": "special usage limits; special: 'You can use this power twice per encounter, but only once per round'; special: 'At 16th level, you can use inspiring word three times per encounter'; effect: 'The target can spend a healing surge and regain an additional 1d6 hit points'; effect: 'The amount of additional hit points regained is 2d6 at 6th level, 3d6 at 11th level, 4d6 at 16th level, 5d6 at 21st level'; effect: '6d6 at 26th level'; targeting you or an ally",
+      "unsupported": "special usage limits; special: 'You can use this power twice per encounter, but only once per round'; special: 'At 16th level, you can use inspiring word three times per encounter'; effect: 'The target can spend a healing surge and regain an additional 1d6 hit points'; effect: 'The amount of additional hit points regained is 2d6 at 6th level, 3d6 at 11th level, 4d6 at 16th level, 5d6 at 21st level'; effect: '6d6 at 26th level'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Inspiring Word — Warlord Feature (PHB p. 145)"

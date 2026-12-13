@@ -107,7 +107,7 @@
         "Scaling: Level 11: 2d10 + Wisdom modifier radiant damage. Level 21: 3d10 + Wisdom modifier radiant damage.",
         "Miss: Half damage, and the target is not pushed or immobilized."
       ],
-      "unsupported": "target: 'Each undead creature in burst'; miss: 'the target is not pushed or immobilized'; dice scaling; forced movement by ability modifier",
+      "unsupported": "target: 'Each undead creature in burst'; miss: 'the target is not pushed or immobilized'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Channel Divinity: Turn Undead — Cleric Feature (PHB p. 62)"
@@ -142,7 +142,7 @@
         "Effect: The target can spend a healing surge and regain an additional 1d6 hit points.",
         "Scaling: additional hit points rise to 2d6 at 6th level, 3d6 at 11th, 4d6 at 16th, 5d6 at 21st, 6d6 at 26th."
       ],
-      "unsupported": "special usage limits; special: 'Usable **twice per encounter, but only once per round**'; special: 'At 16th level, usable **three times per encounter**'; effect: 'The target can spend a healing surge and regain an additional 1d6 hit points'; targeting you or an ally",
+      "unsupported": "special usage limits; special: 'Usable **twice per encounter, but only once per round**'; special: 'At 16th level, usable **three times per encounter**'; effect: 'The target can spend a healing surge and regain an additional 1d6 hit points'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Healing Word — Cleric Feature (PHB p. 62)"
@@ -199,7 +199,7 @@
         "Hit: 1d8 + Wisdom modifier radiant damage, and one ally you can see gains a +2 power bonus to his or her next attack roll against the target.",
         "Scaling: 2d8 + Wisdom modifier at 21st level."
       ],
-      "unsupported": "hit: 'one ally you can see gains a +2 power bonus to his or her next attack roll against the target'; dice scaling",
+      "unsupported": "hit: 'one ally you can see gains a +2 power bonus to his or her next attack roll against the target'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Lance of Faith — Cleric Attack 1 (PHB p. 63)"
@@ -366,7 +366,7 @@
         "Hit: 1d6 + Wisdom modifier radiant damage, and one ally you can see chooses either to gain temporary hit points equal to your Charisma modifier + one-half your level or to make a saving throw.",
         "Scaling: 2d6 + Wisdom modifier at 21st level."
       ],
-      "unsupported": "hit: 'one ally you can see chooses either to gain temporary hit points equal to your Charisma modifier + one-half your level or to make a saving throw'; dice scaling",
+      "unsupported": "hit: 'one ally you can see chooses either to gain temporary hit points equal to your Charisma modifier + one-half your level or to make a saving throw'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Sacred Flame — Cleric Attack 1 (PHB p. 63)"
@@ -457,7 +457,7 @@
         "Hit: 1d8 + Wisdom modifier radiant damage.",
         "Effect: Allies in the blast gain a +2 power bonus to attack rolls until the end of your next turn."
       ],
-      "unsupported": "effect: 'Allies in the blast gain a +2 power bonus to attack rolls until the end of your next turn'; close blasts",
+      "unsupported": "effect: 'Allies in the blast gain a +2 power bonus to attack rolls until the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Divine Glow — Cleric Attack 1 (PHB p. 63)"
