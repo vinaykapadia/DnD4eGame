@@ -98,7 +98,7 @@ namespace DnD4e.Presentation.Combat
             if (version == _uiVersion) return;
             bool first = _uiVersion == 0;
             _uiVersion = version;
-            _hud = new CombatHud { Restart = () => Setup(EncounterId) };
+            _hud = new CombatHud { Restart = () => Setup(EncounterId), Quit = QuitGame };
             _hud.Build(root);
             _hud.GridToggle.RegisterValueChangedCallback(e => { if (_board != null) _board.GridVisible = e.newValue; });
             _hud.ManualMonstersToggle.RegisterValueChangedCallback(e => { if (_monsterDecisions != null) _monsterDecisions.Manual = e.newValue; });
@@ -243,6 +243,15 @@ namespace DnD4e.Presentation.Combat
             foreach (var v in _views.Values) if (v != null) v.StopAllCoroutines();
         }
 
+        private static void QuitGame()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
         private void OnDestroy()
         {
             _panel?.UnregisterUIReloadCallback(OnUIReload);
@@ -256,8 +265,18 @@ namespace DnD4e.Presentation.Combat
             ResizeUiTexture();
             if (_hud == null) return;
             _hud.Tick();
+            var kb = Keyboard.current;
+            if (kb != null && kb.escapeKey.wasPressedThisFrame)
+            {
+                // Esc backs out of choosing a target first; otherwise it opens or closes the menu.
+                var waiting = _bridge?.Pending;
+                if (!_hud.MenuOpen && waiting != null && waiting == _shownRequest && waiting.Kind == RequestKind.Command && _mode == Mode.Power)
+                    SetMode(waiting, Mode.Walk);
+                else
+                    _hud.SetMenu(!_hud.MenuOpen);
+            }
             if (_bridge == null) return;
-            if (Keyboard.current != null && Keyboard.current.gKey.wasPressedThisFrame) _hud.GridToggle.value = !_hud.GridToggle.value;
+            if (kb != null && kb.gKey.wasPressedThisFrame && !_hud.MenuOpen) _hud.GridToggle.value = !_hud.GridToggle.value;
             if (_bridge.Failure != null)
             {
                 _hud.ShowBanner("The rules thread stopped:\n" + _bridge.Failure.Message);
@@ -586,6 +605,7 @@ namespace DnD4e.Presentation.Combat
 
         private void CommandInput(Request r)
         {
+            if (_hud.MenuOpen) return;
             var me = r.Actor;
             var mouse = Mouse.current;
             var kb = Keyboard.current;
@@ -594,7 +614,6 @@ namespace DnD4e.Presentation.Combat
                 Answer(r, CombatCommand.EndTurn());
                 return;
             }
-            if (kb != null && kb.escapeKey.wasPressedThisFrame && _mode == Mode.Power) SetMode(r, Mode.Walk);
 
             _board.ClearHighlights();
             GridPos? hover = null;
@@ -684,6 +703,7 @@ namespace DnD4e.Presentation.Combat
 
         private void SquaresInput(Request r)
         {
+            if (_hud.MenuOpen) return;
             _board.ClearHighlights();
             foreach (var p in _squareChoices.Keys) _board.Highlight(p, MoveColor * 0.85f, 0.12f);
             var mouse = Mouse.current;

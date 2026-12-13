@@ -58,6 +58,11 @@ namespace DnD4e.Presentation.UI
         public Toggle ManualMonstersToggle { get; private set; }
         public Toggle RevealToggle { get; private set; }
         public Action Restart;
+        public Action Quit;
+        private VisualElement _menu;
+
+        /// <summary>Whether the Esc menu is showing; the board ignores clicks while it is.</summary>
+        public bool MenuOpen => _menu != null && _menu.style.display == DisplayStyle.Flex;
 
         public void Build(VisualElement root)
         {
@@ -79,6 +84,7 @@ namespace DnD4e.Presentation.UI
             GridToggle = AddToggle(settings, "Grid (G)", true);
             RevealToggle = AddToggle(settings, "Reveal monster stats", false);
             ManualMonstersToggle = AddToggle(settings, "I control the monsters (test)", false);
+            settings.Add(new Button(() => SetMenu(true)) { text = "Menu (Esc)" });
 
             // Combat log, right.
             var logBox = Box(root, 56, 130, 12, null, 380);
@@ -137,7 +143,43 @@ namespace DnD4e.Presentation.UI
             var again = new Button(() => Restart?.Invoke()) { text = "Play again" };
             again.style.marginTop = 10;
             _banner.Add(again);
+            var quit = new Button(() => Quit?.Invoke()) { text = "Quit" };
+            quit.style.marginTop = 6;
+            _banner.Add(quit);
             _banner.style.display = DisplayStyle.None;
+
+            // Esc menu: a dimmed backdrop that swallows clicks, with Resume, Restart and Quit.
+            _menu = new VisualElement();
+            Stretch(_menu);
+            _menu.style.backgroundColor = new Color(0f, 0f, 0f, 0.55f);
+            _menu.style.alignItems = Align.Center;
+            _menu.style.justifyContent = Justify.Center;
+            var box = new VisualElement();
+            box.style.backgroundColor = Panel;
+            box.style.width = 280;
+            box.style.paddingLeft = box.style.paddingRight = 16;
+            box.style.paddingTop = box.style.paddingBottom = 14;
+            box.style.borderTopLeftRadius = box.style.borderTopRightRadius = 6;
+            box.style.borderBottomLeftRadius = box.style.borderBottomRightRadius = 6;
+            var heading = Title("Paused");
+            heading.style.unityTextAlign = TextAnchor.MiddleCenter;
+            heading.style.fontSize = 18;
+            box.Add(heading);
+            foreach (var (label, action) in new (string, Action)[]
+                     {
+                         ("Resume", () => SetMenu(false)),
+                         ("Restart fight", () => { SetMenu(false); Restart?.Invoke(); }),
+                         ("Quit", () => Quit?.Invoke()),
+                     })
+            {
+                var b = new Button(action) { text = label };
+                b.style.height = 34;
+                b.style.marginTop = 8;
+                box.Add(b);
+            }
+            _menu.Add(box);
+            _menu.style.display = DisplayStyle.None;
+            root.Add(_menu);
         }
 
         // ---- Layout helpers ----
@@ -301,6 +343,8 @@ namespace DnD4e.Presentation.UI
         }
 
         public void HideBanner() => _banner.style.display = DisplayStyle.None;
+
+        public void SetMenu(bool open) => _menu.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
 
         // ---- World-anchored labels ----
 
