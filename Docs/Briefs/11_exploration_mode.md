@@ -235,3 +235,25 @@ Answer by number; "all as suggested" takes every suggestion.
   characters (RC pp. 289–293), so this replaces the per-hero split; the question of whether a dead hero counts in the
   split no longer comes up. The bank is shown on the party panel.
 - **E2–E7, E9, E11–E15, E17, E18:** as suggested.
+
+## 7. Build notes (2026-12-14)
+
+Built as approved. Core: `Assets/Scripts/Core/Exploration/` (ExplorationSession, GameClock, SkillChecks, Morale,
+LevelDefinition, LevelChecks); test level `Assets/Content/levels/kobold-warren.json`; tests
+`Assets/Tests/EditMode/ExplorationTests.cs`; presentation `CombatController.Exploration.cs` (the "Explore" buttons on the
+hero select screen, or `-level kobold-warren` on the command line). Readings taken where the corpus left a gap, each
+easy to change:
+
+- A group that is not sneaked past rolls Perception against DC 20 to hear an ordinary walk (DC 25 through a door); one
+  approach check per group, not per square.
+- A monster's skill not listed in its stat block is its ability modifier + half its level. No thieves' tools bonus on
+  lock picking yet, because the equipment content has none.
+- Monster knowledge from Brief 10 (learned defenses) starts fresh in each fight.
+- A group that hears a fight joins at the start of the next round (round 2 at the earliest), rolling initiative then.
+- Effects that last "until the end of the encounter" end when the fight ends.
+- Creatures not in a fight are drawn on the board but are not on the fight's grid.
+- "Mindless" for morale means Intelligence 5 or lower; all undead and constructs fight to the end, as do lair defenders.
+- Unconscious but stable heroes may spend surges in a short rest; unconscious heroes are carried along when the party walks.
+- Rests are refused while any group knows the party is there. In the test level the hall fight wakes the den, so the party
+  can't rest until the den is dealt with. Say if that is too strict.
+- The elf's group Perception bonus is not applied yet. The grid "fade" is a plain show and hide.
