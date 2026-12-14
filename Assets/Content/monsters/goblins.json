@@ -189,9 +189,9 @@
       ],
       "traits": [
         {
+          "kind": "Sniper",
           "name": "Sniper",
-          "text": "If the goblin misses with a ranged attack while hidden, it remains hidden.",
-          "note": "No effect yet: the game has no hiding (Stealth) rules in combat."
+          "text": "If the goblin misses with a ranged attack while hidden, it remains hidden."
         }
       ],
       "abilityScores": {

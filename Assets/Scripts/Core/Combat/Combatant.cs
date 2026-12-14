@@ -20,6 +20,32 @@ namespace DnD4e.Core.Combat
         public bool InsubstantialTrait { get; set; }
         /// <summary>Heal skill check modifier, for first aid (Brief 09 P6). Null: the creature doesn't give first aid (monsters).</summary>
         public int? HealSkill { get; set; }
+        /// <summary>Skill check modifiers by skill name ("Athletics", "Stealth"), for escape, hiding and finding the hidden.</summary>
+        public Dictionary<string, int> SkillModifiers { get; } = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        public int Skill(string name) => SkillModifiers.TryGetValue(name, out var v) ? v : 0;
+        /// <summary>Passive Perception: 10 + the Perception modifier (01 §3 "Opposed Checks, Taking 10, Passive Checks").</summary>
+        public int PassivePerception => 10 + Skill("Perception");
+        /// <summary>Zombie weakness (MV Grasping Zombie): a critical hit reduces the creature to 0 hit points.</summary>
+        public bool CriticalHitKills { get; set; }
+        /// <summary>Sniper (goblin sniper, MV p. 153): a ranged miss while hidden doesn't end hiding.</summary>
+        public bool Sniper { get; set; }
+        /// <summary>
+        /// Deathless hunger (MV Grasping Zombie): when reduced to 0 hit points but not by a critical hit, the power with this
+        /// id (if still available) rolls a d20 with <see cref="DeathRandom"/>; on <see cref="SurviveOn"/> or higher the
+        /// creature is at 1 hit point instead.
+        /// </summary>
+        public string SurvivePowerId { get; set; }
+        public int SurviveOn { get; set; }
+        /// <summary>The dice for <see cref="SurvivePowerId"/>; the combat session sets it.</summary>
+        public Rules.IRandomProvider DeathRandom { get; set; }
+        /// <summary>Diseases the creature was exposed to this encounter; a saving throw at the end decides (RC p. 184).</summary>
+        public HashSet<Content.DiseaseDefinition> DiseaseExposures { get; } = new HashSet<Content.DiseaseDefinition>();
+        /// <summary>Diseases the creature has, with their stages (01 §7 "Disease (RC pp. 184–185)"). They outlast encounters and rests.</summary>
+        public List<DiseaseState> Diseases { get; } = new List<DiseaseState>();
+        /// <summary>Keyword immunities from a stat block's Immune line other than damage types ("disease", "poison").</summary>
+        public HashSet<string> ImmuneKeywords { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>What happened to the creature's hit points that a log should mention (zombie weakness, deathless hunger).</summary>
+        public List<string> DamageNotes { get; } = new List<string>();
         /// <summary>Bonus to saving throws (racial, feat, item...).</summary>
         public int SaveBonus { get; set; }
         /// <summary>Regeneration from the creature's own traits.</summary>
@@ -146,6 +172,13 @@ namespace DnD4e.Core.Combat
             foreach (var e in _effects)
                 if (e.DefenseModifier != 0 && e.AgainstId == null && (e.DefenseOnly == null || e.DefenseOnly == kind))
                     set.Add(e.DefenseModifier, e.ModifierType, e.Name);
+            if (kind != null)
+                foreach (var d in Diseases)
+                {
+                    var stage = d.Current;
+                    if (stage != null && stage.DefensePenalty != 0 && stage.Defenses.Contains(kind.Value))
+                        set.Add(-stage.DefensePenalty, Rules.BonusType.Untyped, d.Definition.Name);
+                }
             return Conditions.DefenseModifier(rangedFromNonadjacent) + set.Total;
         }
 
@@ -187,6 +220,9 @@ namespace DnD4e.Core.Combat
 
         /// <summary>The creature made an attack roll on its own turn (on pain of death, avenging flame).</summary>
         public bool AttackedThisTurn { get; set; }
+        /// <summary>Attack rolls made this encounter, and those that weren't ranged misses (hiding: 01 §3 Stealth; goblin sniper MV p. 153).</summary>
+        public int AttackRollCount { get; set; }
+        public int RevealingAttackCount { get; set; }
 
         /// <summary>Ends effects that last until the creature's next attack against <paramref name="target"/> (furious smash).</summary>
         public void AttackMade(Combatant target)
@@ -368,6 +404,22 @@ namespace DnD4e.Core.Combat
                 if (before == LifeState.Conscious
                     && (HitPoints.State == LifeState.Dying || HitPoints.State == LifeState.KnockedOut))
                     _prone = true; // unconscious: falls prone if possible (02 §8)
+            }
+            // Zombie weakness: "A critical hit automatically reduces the zombie to 0 hit points" (MV p. 293).
+            if (damage.Critical && CriticalHitKills && HitPoints.State != LifeState.Dead && !(damage.FromMiss && IsMinion))
+            {
+                HitPoints.TakeDamage(HitPoints.Current + HitPoints.Temporary);
+                DamageNotes.Add($"{Id} is reduced to 0 hit points by the critical hit.");
+            }
+            // Deathless hunger: "The zombie is reduced to 0 hit points, but not by a critical hit ... On a 15 or higher, the
+            // zombie is instead reduced to 1 hit point" (MV p. 293; no action, encounter).
+            else if (result.Final > 0 && HitPoints.State == LifeState.Dead && !damage.Critical && SurvivePowerId != null
+                     && DeathRandom != null && Powers.IsRegistered(SurvivePowerId) && Powers.TryUse(SurvivePowerId))
+            {
+                int roll = DeathRandom.NextInclusive(1, 20);
+                bool lives = roll >= SurviveOn && HitPoints.ReturnFromZero(1);
+                DamageNotes.Add($"{Id} rolls {roll} for its {PowerDefinitions.FirstOrDefault(p => p.Id == SurvivePowerId)?.Name ?? "last chance"}: "
+                                + (lives ? "it is at 1 hit point instead." : "it falls."));
             }
             return result;
         }

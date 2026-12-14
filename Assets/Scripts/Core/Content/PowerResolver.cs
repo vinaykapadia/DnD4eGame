@@ -450,6 +450,8 @@ namespace DnD4e.Core.Content
             if (!each && targets.Count > power.Target.Count) return $"at most {power.Target.Count} target(s)";
             if (power.Target.Exact && targets.Count != power.Target.Count) return $"needs {power.Target.Count} targets";
             if (power.Effect.Any(s => s.Kind == StepKind.TransferSurge) && user.HitPoints.SurgesRemaining < 1) return "no healing surge left";
+            if (power.Target.Keywords.Count > 0 && targets.Any(t => !power.Target.Keywords.Any(k => t.Keywords.Contains(k))))
+                return $"the target must be {string.Join(" or ", power.Target.Keywords)}";
             if (power.Target.MaxSize != null && targets.Any(t => t.Size.Category() > power.Target.MaxSize.Value.Category()))
                 return $"the target must be {power.Target.MaxSize.Value.ToString().ToLowerInvariant()} or smaller";
             if (targets.Distinct().Count() != targets.Count) return "the same creature twice";
@@ -843,6 +845,9 @@ namespace DnD4e.Core.Content
                 if (attackIndex == 0) _firstAttackHit = roll.IsHit;
                 _user.AttackRollMade(target, kind == AttackKind.Melee); // "next attack roll" bonuses are used up
                 if (_turnId == _user.Id) _user.AttackedThisTurn = true;
+                // Attacking ends hiding, after the attack resolves; a sniper's ranged miss doesn't (01 §3 Stealth; MV p. 153).
+                _user.AttackRollCount++;
+                if (kind != AttackKind.Ranged || roll.IsHit) _user.RevealingAttackCount++;
                 if (roll.Modifier != parts.Sum(p => p.Value)) parts.Add((roll.Modifier - parts.Sum(p => p.Value), "powers and features"));
                 Log.Add($"{_user.Id} attacks {target.Id}: {RollText(roll, parts, target)}.");
                 // What the heroes learn about a monster's defense from the roll (Brief 10 F8).
@@ -1105,8 +1110,11 @@ namespace DnD4e.Core.Content
                         HalfDamage = kv.Value.half,
                         AttackerWeakened = _user.Conditions.IsWeakened && _power.Attack != null,
                         ExtraVulnerability = _power.Attack != null ? kv.Key.AttackVulnerabilityTo(_user.Id) : 0,
+                        Critical = crit && !fromMiss && result?.Roll != null,
                     };
                     var dr = kv.Key.TakeDamage(inst);
+                    foreach (var note in kv.Key.DamageNotes) Log.Add(note);
+                    kv.Key.DamageNotes.Clear();
                     if (kv.Key == target) result?.Damage.Add(dr);
                     Log.Add($"{kv.Key.Id} takes {dr.Final} damage (rolled {dr.Rolled}).");
                 }
@@ -1196,6 +1204,10 @@ namespace DnD4e.Core.Content
                         return _attackIndex == 1 && _firstAttackHit; // checked within the second attack's Hit line
                     case StepCondition.UserHasCombatAdvantage:
                         return target != null && _combatAdvantage; // set for the attack roll against this target
+                    case StepCondition.TargetGrabbed:
+                        return target != null && target.Conditions.Has(Condition.Grabbed);
+                    case StepCondition.UserHasNoCreatureGrabbed:
+                        return !Grabs.HasGrabbed(_grid, _user);
                     case StepCondition.TargetProne:
                         return target != null && target.Conditions.Has(Condition.Prone);
                     case StepCondition.UserWithinOfAlly:
@@ -1485,6 +1497,31 @@ namespace DnD4e.Core.Content
                     case StepKind.AllyBasicAttack:
                         AllyBasicAttack(step, target);
                         break;
+                    case StepKind.TargetBasicAttack:
+                        TargetBasicAttack(who);
+                        break;
+                    case StepKind.Grab:
+                        if (who == null || who.HitPoints.State == LifeState.Dead || who == _user) break;
+                        Grabs.Grab(_user, who, step.Amount, _turnId);
+                        Log.Add($"{_user.Id} grabs {who.Id}" + (step.Amount > 0 ? $" (escape DC {step.Amount})." : "."));
+                        break;
+                    case StepKind.DamageIfMoves:
+                    {
+                        var e = new Effect(EffectName("hurts if it moves"), _user.Id, step.Duration, Holder(step, who))
+                        {
+                            Hook = EffectHook.DamageIfMoves, HookCreatureId = _user.Id, HookDice = step.Dice, HookFlat = step.Flat, HookTypes = step.Types,
+                        };
+                        who.AddEffect(e, _turnId);
+                        Log.Add($"{who.Id} takes {step.Dice}{(step.Flat != 0 ? $" + {step.Flat}" : "")} damage if it moves during its turn ({step.Duration}).");
+                        break;
+                    }
+                    case StepKind.Disease:
+                        if (who == null || string.IsNullOrEmpty(step.Disease)) break;
+                        if (step.DiseaseDefinition != null && !who.ImmuneKeywords.Contains("disease")) who.DiseaseExposures.Add(step.DiseaseDefinition);
+                        Log.Add($"{who.Id} is exposed to {step.Disease.Replace('-', ' ')} (a saving throw at the end of the encounter).");
+                        break;
+                    case StepKind.SurviveOnRoll:
+                        break; // carried out when the creature drops to 0 (Combatant.TakeDamage)
                     case StepKind.BasicAttack:
                         UserBasicAttack(step, target);
                         break;
@@ -1797,6 +1834,31 @@ namespace DnD4e.Core.Content
                 if (!sub.Used) return;
                 sub.Log.Insert(0, $"{_user.Id} makes a {basic.Name.ToLowerInvariant()} (+{bonus} to the attack roll).");
                 _outcome.FollowUps.Add(new FollowUpAttack { User = _user, Outcome = sub });
+            }
+
+            /// <summary>
+            /// "The target can make a basic attack as a free action" (MV Hobgoblin Beast Master's attack command): the ally picks
+            /// an enemy its melee basic attack reaches, otherwise one its ranged basic attack reaches.
+            /// </summary>
+            private void TargetBasicAttack(Combatant ally)
+            {
+                if (ally == null || ally == _user || !ally.IsAllyOf(_user) || ally.HitPoints.State != LifeState.Conscious || !ally.Conditions.CanTakeActions) return;
+                var choices = ChoicesOf(ally) ?? _choices;
+                var basics = new[] { ally.MeleeBasicAttack, ally.PowerDefinitions.FirstOrDefault(p => p.BasicAttack && p.Range?.AttackKind == AttackKind.Ranged) }
+                    .Where(p => p != null);
+                foreach (var basic in basics)
+                {
+                    var foes = _grid.Combatants.Where(c => !c.IsAllyOf(ally) && c.HitPoints.State != LifeState.Dead && CheckUse(_grid, ally, basic, new[] { c }) == null).ToList();
+                    if (foes.Count == 0) continue;
+                    var foe = foes.Count == 1 ? foes[0] : choices?.ChooseCreature(ally, foes) ?? foes[0];
+                    var sub = Resolve(_grid, ally, basic, new[] { foe }, _random, choices, _turnId,
+                        new ResolveOptions { ChoicesFor = _options?.ChoicesFor, BeforeShift = _options?.BeforeShift });
+                    if (!sub.Used) return;
+                    sub.Log.Insert(0, $"{ally.Id} makes a basic attack (free action).");
+                    _outcome.FollowUps.Add(new FollowUpAttack { User = ally, Outcome = sub });
+                    return;
+                }
+                Log.Add($"{_power.Name}: {ally.Id} has no enemy to attack.");
             }
 
             private void AllyBasicAttack(EffectStep step, Combatant target)

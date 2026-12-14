@@ -43,6 +43,15 @@ namespace DnD4e.Core.Play
         /// (Brief 09 §6).
         /// </summary>
         SwitchTo,
+        /// <summary>Escape a grab (move action; 02 §9 "Escape (RC p. 243)"): Acrobatics or Athletics; on a success, shift 1 square.</summary>
+        Escape,
+        /// <summary>
+        /// Hide (move action; 01 §3 "Stealth (RC pp. 152–154)"): walk the path (it may be empty), then a Stealth check against
+        /// each enemy's passive Perception, from which the creature has superior cover or total concealment or is out of sight.
+        /// </summary>
+        Hide,
+        /// <summary>Look for hidden enemies (minor action; 01 §3 "Perception"): Perception against each one's Stealth result.</summary>
+        FindHidden,
     }
 
     /// <summary>What a <see cref="CommandKind.Zone"/> command does with the zone or conjuration.</summary>
@@ -113,6 +122,9 @@ namespace DnD4e.Core.Play
             new CombatCommand { Kind = CommandKind.UsePower, PowerId = powerId, Area = area, Targets = targets ?? Array.Empty<Combatant>() };
 
         public static CombatCommand StandUp() => new CombatCommand { Kind = CommandKind.StandUp };
+        public static CombatCommand Escape() => new CombatCommand { Kind = CommandKind.Escape };
+        public static CombatCommand Hide(IReadOnlyList<GridPos> path = null) => new CombatCommand { Kind = CommandKind.Hide, Path = path ?? Array.Empty<GridPos>(), Mode = MoveMode.Walk };
+        public static CombatCommand FindHidden() => new CombatCommand { Kind = CommandKind.FindHidden };
         public static CombatCommand SecondWind() => new CombatCommand { Kind = CommandKind.SecondWind };
         public static CombatCommand TotalDefense() => new CombatCommand { Kind = CommandKind.TotalDefense };
         public static CombatCommand ActionPoint(ActionType extra) => new CombatCommand { Kind = CommandKind.SpendActionPoint, ExtraAction = extra };

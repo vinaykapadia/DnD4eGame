@@ -20,6 +20,7 @@ namespace DnD4e.Core.Content
         private readonly Dictionary<string, ImplementDefinition> _implements = new Dictionary<string, ImplementDefinition>();
         private readonly Dictionary<string, PowerDefinition> _powers = new Dictionary<string, PowerDefinition>();
         private readonly Dictionary<string, MonsterDefinition> _monsters = new Dictionary<string, MonsterDefinition>();
+        private readonly Dictionary<string, DiseaseDefinition> _diseases = new Dictionary<string, DiseaseDefinition>();
         private readonly Dictionary<string, ClassDefinition> _classes = new Dictionary<string, ClassDefinition>();
         private readonly Dictionary<string, CharacterBuild> _heroes = new Dictionary<string, CharacterBuild>();
         private readonly Dictionary<string, RaceDefinition> _races = new Dictionary<string, RaceDefinition>();
@@ -47,6 +48,8 @@ namespace DnD4e.Core.Content
         public PowerDefinition Power(string id) => Get(_powers, id, "power");
         public MonsterDefinition Monster(string id) => Get(_monsters, id, "monster");
         public MonsterDefinition TryMonster(string id) => Find(_monsters, id);
+        public IEnumerable<DiseaseDefinition> Diseases => _diseases.Values;
+        public DiseaseDefinition Disease(string id) => Get(_diseases, id, "disease");
         public ClassDefinition Class(string id) => Get(_classes, id, "class");
         public CharacterBuild Hero(string id) => Get(_heroes, id, "hero");
         public RaceDefinition Race(string id) => Get(_races, id, "race");
@@ -144,6 +147,24 @@ namespace DnD4e.Core.Content
                 if (string.IsNullOrWhiteSpace(e.Design)) _errors.Add($"{w}: needs a design note");
             }
             foreach (var l in Levels) _errors.AddRange(Exploration.LevelChecks.Problems(l, this));
+            // Monster attacks that expose their target to a disease name one in the content.
+            foreach (var m in Monsters)
+            foreach (var p in m.Powers)
+            foreach (var step in AllSteps(p.BeforeAttack.Concat(p.Hit).Concat(p.Miss).Concat(p.Effect)))
+            {
+                if (step.Kind != StepKind.Disease) continue;
+                if (step.Disease != null && _diseases.TryGetValue(step.Disease, out var d)) step.DiseaseDefinition = d;
+                else _errors.Add($"monster {m.Id} power {p.Id}: unknown disease '{step.Disease}'");
+            }
+        }
+
+        private static IEnumerable<EffectStep> AllSteps(IEnumerable<EffectStep> steps)
+        {
+            foreach (var s in steps)
+            {
+                yield return s;
+                foreach (var x in AllSteps(s.Steps.Concat(s.Otherwise).Concat(s.Options))) yield return x;
+            }
         }
 
         /// <summary>Every entry with a source citation, for the citation check.</summary>
@@ -160,6 +181,7 @@ namespace DnD4e.Core.Content
             foreach (var k in Skills) yield return ($"skill {k.Id}", k.Source);
             foreach (var d in Deities) yield return ($"deity {d.Id}", d.Source);
             foreach (var i in Implements.Where(i => i.PriceSource != null)) yield return ($"implement {i.Id} price", i.PriceSource);
+            foreach (var d in Diseases) yield return ($"disease {d.Id}", d.Source);
             foreach (var m in Monsters)
             {
                 yield return ($"monster {m.Id}", m.Source);
@@ -186,6 +208,8 @@ namespace DnD4e.Core.Content
                 if (Put(_implements, i.Id, i, where, "implement")) RequireSource(i.Source, $"implement {i.Id}", where);
             foreach (var p in file.Powers ?? new List<PowerDefinition>())
                 if (Put(_powers, p.Id, p, where, "power")) CheckPower(p, $"power {p.Id}", where, requireSource: true);
+            foreach (var d in file.Diseases ?? new List<DiseaseDefinition>())
+                if (Put(_diseases, d.Id, d, where, "disease")) CheckDisease(d, where);
             foreach (var m in file.Monsters ?? new List<MonsterDefinition>())
                 if (Put(_monsters, m.Id, m, where, "monster")) CheckMonster(m, where);
             foreach (var c in file.Classes ?? new List<ClassDefinition>())
@@ -252,6 +276,17 @@ namespace DnD4e.Core.Content
         /// <summary>Immunities that aren't damage types (02 §7 "Immunity"; 02b "immune"), plus disease.</summary>
         private static readonly HashSet<string> ImmunityKeywords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             { "charm", "disease", "fear", "illusion", "poison", "sleep" };
+
+        private void CheckDisease(DiseaseDefinition d, string where)
+        {
+            string w = $"{where}: disease {d.Id}";
+            RequireSource(d.Source, $"disease {d.Id}", where);
+            if (d.Stages.Count == 0) _errors.Add($"{w}: needs stages");
+            if (d.StartStage < 1 || d.StartStage > d.FinalStage) _errors.Add($"{w}: start stage out of range");
+            for (int i = 1; i <= d.FinalStage; i++)
+                if (d.Stage(i) == null) _errors.Add($"{w}: no stage {i}");
+            if (d.ImproveDc <= d.MaintainDc) _errors.Add($"{w}: the improve DC must be above the maintain DC");
+        }
 
         private void CheckMonster(MonsterDefinition m, string where)
         {

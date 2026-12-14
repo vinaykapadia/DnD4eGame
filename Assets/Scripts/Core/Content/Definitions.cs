@@ -241,6 +241,8 @@ namespace DnD4e.Core.Content
         public CreatureSize? MaxSize { get; set; }
         /// <summary>"One creature adjacent to the flaming sphere": the target must be adjacent to the power's conjuration.</summary>
         public bool AdjacentToConjuration { get; set; }
+        /// <summary>"One beast or magical beast ally": the target must have one of these keywords (origin, type or keyword).</summary>
+        public List<string> Keywords { get; set; } = new List<string>();
     }
 
     /// <summary>How long a zone or conjuration lasts. Ref: 02 §5 "Conjuration (RC p. 117)", "Zone (RC p. 121)"; §8 "Durations".</summary>
@@ -457,6 +459,28 @@ namespace DnD4e.Core.Content
         /// adjacent to it can shift that far to a square adjacent to the user (a free action).
         /// </summary>
         PhalanxShift,
+        /// <summary>
+        /// A monster's grab ("the zombie grabs the target (escape DC 12)"): the target is grabbed until it escapes or the grab
+        /// ends (02 §8 "Grabbed"); <see cref="EffectStep.Amount"/> is the escape DC, 0 for the default.
+        /// </summary>
+        Grab,
+        /// <summary>"Roll a d20. On a 15 or higher, the zombie is instead reduced to 1 hit point": <see cref="EffectStep.Amount"/> is the roll needed.</summary>
+        SurviveOnRoll,
+        /// <summary>
+        /// "The target can make a basic attack as a free action" (MV Hobgoblin Beast Master's attack command): the ally that
+        /// is the power's target makes a melee or ranged basic attack against an enemy of its choice.
+        /// </summary>
+        TargetBasicAttack,
+        /// <summary>
+        /// "The target takes 3d6 + 1 damage if it moves during its turn (save ends)" (MV Goblin Hex Hurler's stinging hex): the
+        /// damage (dice, flat, types) the first time the target moves in each of its turns, until it saves.
+        /// </summary>
+        DamageIfMoves,
+        /// <summary>
+        /// "At the end of the encounter, the target makes a saving throw. On a failure, the target contracts [disease]"
+        /// (RC p. 184; MV Dire Rat): the target is exposed to the disease <see cref="EffectStep.Disease"/>.
+        /// </summary>
+        Disease,
     }
 
     /// <summary>Who an effect step applies to.</summary>
@@ -504,6 +528,10 @@ namespace DnD4e.Core.Content
         TargetProne,
         /// <summary>"While the drake is within 2 squares of an ally" (MV Guard Drake): an ally within the step's <see cref="EffectStep.Within"/> squares.</summary>
         UserWithinOfAlly,
+        /// <summary>"Against a grabbed target" (MV Grasping Zombie).</summary>
+        TargetGrabbed,
+        /// <summary>"If it does not have a creature grabbed" (MV Grasping Zombie).</summary>
+        UserHasNoCreatureGrabbed,
     }
 
     /// <summary>
@@ -563,6 +591,10 @@ namespace DnD4e.Core.Content
         public bool NoSaveIfAttacked { get; set; }
         /// <summary>"Until the end of its next turn": the timed duration follows the affected creature's turns, not the user's.</summary>
         public bool TargetsTurn { get; set; }
+        /// <summary>For a <see cref="StepKind.Disease"/> step: the disease's content id.</summary>
+        public string Disease { get; set; }
+        /// <summary>The disease <see cref="Disease"/> names, linked when the content library checks references.</summary>
+        internal DiseaseDefinition DiseaseDefinition { get; set; }
         /// <summary>For a <see cref="StepKind.ChooseOne"/> step: the choices, one step each.</summary>
         public List<EffectStep> Options { get; set; } = new List<EffectStep>();
         /// <summary>For a <see cref="StepKind.Zone"/> step: the zone or conjuration the power creates.</summary>
@@ -670,6 +702,13 @@ namespace DnD4e.Core.Content
         /// first <see cref="StepKind.DefenseModifier"/> step gives the bonus to AC and Reflex against that attack.
         /// </summary>
         AdjacentAllyHitVsAcOrReflex,
+        /// <summary>
+        /// "The zombie is reduced to 0 hit points, but not by a critical hit" (MV Grasping Zombie's deathless hunger): the
+        /// power's <see cref="StepKind.SurviveOnRoll"/> step says what the d20 must roll.
+        /// </summary>
+        ReducedToZeroNotByCrit,
+        /// <summary>"An enemy hits the goblin with a ranged attack" (MV Goblin Hex Hurler's lead from the rear).</summary>
+        HitByRangedAttack,
     }
 
     /// <summary>Named requirements a power checks before use.</summary>
@@ -857,6 +896,15 @@ namespace DnD4e.Core.Content
         MobRule,
         /// <summary>Threatening reach (MV Hobgoblin Spear Soldier): opportunity attacks against enemies within the monster's reach.</summary>
         ThreateningReach,
+        /// <summary>Zombie weakness (MV Grasping Zombie): a critical hit reduces it to 0 hit points.</summary>
+        CriticalHitKills,
+        /// <summary>
+        /// Beast master's exhortation (MV Hobgoblin Beast Master): an allied beast or magical beast adjacent to the monster that
+        /// hits with an attack gains <see cref="MonsterTrait.Amount"/> temporary hit points.
+        /// </summary>
+        BeastHitTemporaryHitPoints,
+        /// <summary>Sniper (MV Goblin Sniper): a ranged attack that misses doesn't end the monster's hiding.</summary>
+        Sniper,
     }
 
     /// <summary>A monster trait as printed ("Sniper: If the goblin misses with a ranged attack while hidden, it remains hidden").</summary>
@@ -876,8 +924,45 @@ namespace DnD4e.Core.Content
     }
 
     /// <summary>What one content file holds. Each list is optional.</summary>
+    /// <summary>
+    /// A disease. Ref: 01_core_mechanics_and_skills.md §7 "Disease (RC pp. 184–185)": exposure, then a saving throw at the
+    /// end of the encounter; infection starts at <see cref="StartStage"/>; an Endurance check at the end of each extended
+    /// rest moves it (meet <see cref="ImproveDc"/>: -1 stage; meet <see cref="MaintainDc"/>: no change; else +1). At the
+    /// final stage the checks stop. Stage 0 is recovery.
+    /// </summary>
+    public sealed class DiseaseDefinition
+    {
+        public string Id { get; set; }
+        public string Name { get; set; }
+        public int Level { get; set; }
+        public int StartStage { get; set; } = 1;
+        public int FinalStage { get; set; } = 3;
+        public string CheckSkill { get; set; } = "Endurance";
+        public int ImproveDc { get; set; }
+        public int MaintainDc { get; set; }
+        public List<DiseaseStage> Stages { get; set; } = new List<DiseaseStage>();
+        public List<string> Text { get; set; } = new List<string>();
+        public SourceRef Source { get; set; }
+
+        public DiseaseStage Stage(int stage) => Stages.Find(x => x.Stage == stage);
+    }
+
+    /// <summary>What a disease stage does while the creature is at it.</summary>
+    public sealed class DiseaseStage
+    {
+        public int Stage { get; set; }
+        public string Text { get; set; }
+        /// <summary>Healing surges lost while at this stage; -1: all of them.</summary>
+        public int SurgesLost { get; set; }
+        public bool CannotRegainHitPoints { get; set; }
+        /// <summary>A penalty (a positive number) to the listed defenses.</summary>
+        public int DefensePenalty { get; set; }
+        public List<DefenseKind> Defenses { get; set; } = new List<DefenseKind>();
+    }
+
     public sealed class ContentFile
     {
+        public List<DiseaseDefinition> Diseases { get; set; } = new List<DiseaseDefinition>();
         public List<WeaponDefinition> Weapons { get; set; } = new List<WeaponDefinition>();
         public List<ArmorDefinition> Armor { get; set; } = new List<ArmorDefinition>();
         public List<ShieldDefinition> Shields { get; set; } = new List<ShieldDefinition>();

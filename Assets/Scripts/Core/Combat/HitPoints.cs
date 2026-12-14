@@ -136,7 +136,7 @@ namespace DnD4e.Core.Combat
         /// </summary>
         public int Heal(int amount)
         {
-            if (amount <= 0 || State == LifeState.Dead) return 0;
+            if (amount <= 0 || State == LifeState.Dead || CannotRegainHitPoints) return 0;
             if (Current < 0) Current = 0;
             int before = Current;
             Current = Math.Min(Maximum, Current + amount);
@@ -149,6 +149,17 @@ namespace DnD4e.Core.Combat
         /// With no surges left, a dying creature is restored to 1 hit point (RU12 p. 49); otherwise nothing happens.
         /// Returns true if any healing happened.
         /// </summary>
+        /// <summary>The creature can't regain hit points (filth fever stage 3, MV p. 298).</summary>
+        public bool CannotRegainHitPoints { get; set; }
+
+        /// <summary>Loses healing surges without healing (a disease); -1 loses all. Returns how many were lost.</summary>
+        public int LoseSurges(int count)
+        {
+            int lost = count < 0 ? SurgesRemaining : Math.Min(count, SurgesRemaining);
+            SurgesRemaining -= lost;
+            return lost;
+        }
+
         /// <summary>Spends a healing surge without regaining hit points (lay on hands). False if none is left.</summary>
         public bool SpendSurgeOnly()
         {
@@ -172,6 +183,18 @@ namespace DnD4e.Core.Combat
                 return true;
             }
             return false;
+        }
+
+        /// <summary>
+        /// "Is instead reduced to 1 hit point" (MV Grasping Zombie's deathless hunger): a monster just killed by damage is
+        /// back at <paramref name="hp"/> hit points. False for adventurers or a creature that isn't at 0 or fewer.
+        /// </summary>
+        public bool ReturnFromZero(int hp)
+        {
+            if (IsAdventurer || State != LifeState.Dead || Current > 0 || hp < 1) return false;
+            Current = Math.Min(Maximum, hp);
+            State = LifeState.Conscious;
+            return true;
         }
 
         /// <summary>Regeneration: only if the creature has at least 1 hit point.</summary>

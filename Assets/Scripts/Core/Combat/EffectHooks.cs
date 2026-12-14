@@ -48,6 +48,13 @@ namespace DnD4e.Core.Combat
         {
             var log = new List<string>();
             if (!ownTurn || !grid.IsPlaced(mover)) return log;
+            // Stinging hex: "The target takes 3d6 + 1 damage if it moves during its turn (save ends)" (MV p. 155): once a turn.
+            if (grid.SpaceOf(mover).X != startSpace.X || grid.SpaceOf(mover).Y != startSpace.Y)
+                foreach (var e in mover.Effects.Where(x => x.Hook == EffectHook.DamageIfMoves && x.HookCount == 0).ToList())
+                {
+                    e.HookCount = 1;
+                    log.Add(Damage(mover, e, random, e.Name));
+                }
             foreach (var e in mover.Effects.Where(x => x.Hook == EffectHook.MovesCloserDamage).ToList())
             {
                 var source = Find(grid.Combatants, e.HookCreatureId);
@@ -73,6 +80,7 @@ namespace DnD4e.Core.Combat
         /// <summary>Armor of agathys: an enemy of a holder starts its turn adjacent to that holder.</summary>
         public static List<string> StartOfTurn(BattleGrid grid, Combatant active, IRandomProvider random)
         {
+            foreach (var e in active.Effects.Where(x => x.Hook == EffectHook.DamageIfMoves)) e.HookCount = 0;
             var log = new List<string>();
             if (!Alive(active) || !grid.IsPlaced(active)) return log;
             foreach (var holder in grid.Combatants.Where(h => h != active && !h.IsAllyOf(active) && Alive(h)

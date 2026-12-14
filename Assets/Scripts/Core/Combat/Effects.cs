@@ -34,6 +34,11 @@ namespace DnD4e.Core.Combat
         /// action once per round, from its next turn (warlock.md PHB p. 133). <see cref="Effect.HookCount"/> 1: used this round.
         /// </summary>
         MinorActionSlide,
+        /// <summary>
+        /// Stinging hex (MV Goblin Hex Hurler): the holder takes the hook's damage the first time it moves during each of its
+        /// turns. <see cref="Effect.HookCount"/> 1: already taken this turn.
+        /// </summary>
+        DamageIfMoves,
     }
 
     /// <summary>
@@ -171,6 +176,21 @@ namespace DnD4e.Core.Combat
         public int HealingPowerBonus { get; set; }
         /// <summary>The creature can't shift while the effect lasts.</summary>
         public bool CannotShift { get; set; }
+        /// <summary>
+        /// A monster's grab (the effect holds the grabbed condition; <see cref="SourceId"/> is the grabber): the escape DC
+        /// printed with it ("escape DC 12"), or 0 for the default (Acrobatics vs. Reflex, Athletics vs. Fortitude). Ref: 02 §9
+        /// "Escape (RC p. 243)"; §8 "Grabbed".
+        /// </summary>
+        public bool Grab { get; set; }
+        public int EscapeDc { get; set; }
+        /// <summary>
+        /// Hiding (01 §3 "Stealth (RC pp. 152–154)"): the holder can't see <see cref="CannotSeeId"/>, who is hidden from it;
+        /// this is the hider's Stealth result, which the holder's Perception check opposes.
+        /// </summary>
+        public int? HiddenStealth { get; set; }
+        /// <summary>The hider's attack counts when it hid (<see cref="Combatant.AttackRollCount"/>): attacking since then ends hiding.</summary>
+        public int HiddenAttackRolls { get; set; }
+        public int HiddenRevealingAttacks { get; set; }
         /// <summary>The effect helps its target (Brief 03 §4 D4). Used when a creature delays.</summary>
         public bool Beneficial { get; set; }
 

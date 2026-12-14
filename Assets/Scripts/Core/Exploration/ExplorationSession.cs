@@ -975,10 +975,14 @@ namespace DnD4e.Core.Exploration
                 c.EffectList.Clear();
                 c.ActionPoints.Count = 1;
             }
+            // Diseases progress at the end of each extended rest (01 §7 "Disease (RC pp. 184–185)").
+            var disease = new List<string>();
+            foreach (var p in Living) disease.AddRange(Diseases.AfterExtendedRest(p.Creature, _random));
             EncountersSinceExtendedRest = 0;
             _encounterOpenUntil = null;
             PassTime(6 * GameClock.Hour);
-            Say($"{Clock}: the party wakes from an extended rest, fully recovered.");
+            Say($"{Clock}: the party wakes from an extended rest" + (Living.Any(p => p.Creature.Diseases.Count > 0) ? "." : ", fully recovered."));
+            foreach (var line in disease) Say(line);
             return null;
         }
 

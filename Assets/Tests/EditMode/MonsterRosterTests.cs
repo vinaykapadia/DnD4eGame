@@ -65,6 +65,8 @@ namespace DnD4e.Tests.EditMode
         [TestCase("town-guard")]
         [TestCase("hobgoblin-battle-guard")]
         [TestCase("hobgoblin-spear-soldier")]
+        [TestCase("grasping-zombie")]
+        [TestCase("dire-rat")]
         public void NewMonsters_Load(string id)
         {
             var m = Lib.Monster(id);
@@ -305,6 +307,293 @@ namespace DnD4e.Tests.EditMode
             Assert.IsTrue(o.Used, o.Reason);
             Assert.AreEqual(new GridPos(5, 4), g.PositionOf(guard));
             Assert.IsTrue(GridGeometry.Adjacent(g.SpaceOf(guard), g.SpaceOf(ally)), o.ToString());
+        }
+
+        // ---- Grasping zombie (MV p. 293): grab, escape, zombie weakness, deathless hunger ----
+
+        [Test]
+        public void ZombieGrasp_GrabsOnlyWhileItHasNoCreatureGrabbed()
+        {
+            var g = new BattleGrid(10, 10);
+            var a = Hero(g, "A", 3, 3);
+            var b = Hero(g, "B", 5, 3);
+            var z = Monster(g, "grasping-zombie", "Z", 4, 3);
+            Use(g, z, "zombie-grasp", a);
+            Assert.IsTrue(a.Conditions.Has(Condition.Grabbed));
+            Assert.IsTrue(a.Conditions.Has(Condition.Immobilized));
+            Assert.IsTrue(Grabs.HasGrabbed(g, z));
+            Use(g, z, "zombie-grasp", b);
+            Assert.IsFalse(b.Conditions.Has(Condition.Grabbed), "already holding a creature");
+        }
+
+        [Test]
+        public void ZombieSlam_HitsAGrabbedTargetHarder()
+        {
+            var g = new BattleGrid(10, 10);
+            var a = Hero(g, "A", 3, 3);
+            var z = Monster(g, "grasping-zombie", "Z", 4, 3);
+            Assert.AreEqual(6, Dealt(Use(g, z, "slam", a)), "1d12 + 3 with every die 3");
+            Use(g, z, "zombie-grasp", a);
+            Assert.AreEqual(11, Dealt(Use(g, z, "slam", a)), "1d12 + 8 against a grabbed target");
+        }
+
+        [Test]
+        public void Grab_EndsWhenTheGrabberIsNoLongerAdjacent()
+        {
+            var g = new BattleGrid(10, 10);
+            var a = Hero(g, "A", 3, 3);
+            var z = Monster(g, "grasping-zombie", "Z", 4, 3);
+            Use(g, z, "zombie-grasp", a);
+            Assert.IsEmpty(Grabs.Check(g, new[] { a, z }));
+            g.Place(z, new GridPos(7, 3));
+            Assert.IsNotEmpty(Grabs.Check(g, new[] { a, z }));
+            Assert.IsFalse(a.Conditions.Has(Condition.Grabbed));
+        }
+
+        [Test]
+        public void Escape_IsAMoveActionThatEndsTheGrabOnASuccess()
+        {
+            var g = new BattleGrid(10, 10);
+            var a = Hero(g, "A", 3, 3);
+            var z = Monster(g, "grasping-zombie", "Z", 4, 3);
+            Use(g, z, "zombie-grasp", a);
+            z.HasActed = false;
+            // Initiative: the hero 20, the zombie 1; then the escape roll 20.
+            var (s, party, _) = Session(g, new Rolls(20, 20, 1), a, z);
+            s.Start();
+            Assert.AreEqual(a, s.Encounter.Initiative.Order[0]);
+            party.Shift = (m, d) => new[] { new GridPos(2, 3) };
+            party.Commands.Enqueue(CombatCommand.Escape());
+            s.RunTurn();
+            var log = string.Join("\n", s.Log);
+            StringAssert.Contains("escapes", log);
+            Assert.IsFalse(a.Conditions.Has(Condition.Grabbed), log);
+            Assert.AreEqual(new GridPos(2, 3), g.PositionOf(a), "shifts 1 square after escaping");
+        }
+
+        [Test]
+        public void ZombieWeakness_ACriticalHitDropsItToZero()
+        {
+            var g = new BattleGrid(10, 10);
+            var hero = Hero(g, "H", 3, 3);
+            var z = Monster(g, "grasping-zombie", "Z", 4, 3);
+            PowerResolver.Resolve(g, hero, Lib.Power("melee-basic-attack"), new[] { z }, new Fixed(20, 1), new TestChoices(), hero.Id);
+            Assert.AreEqual(LifeState.Dead, z.HitPoints.State);
+        }
+
+        [Test]
+        public void DeathlessHunger_OnA15OrMoreTheZombieStaysAt1HitPoint_OncePerEncounter()
+        {
+            var g = new BattleGrid(10, 10);
+            var hero = Hero(g, "H", 3, 3);
+            var z = Monster(g, "grasping-zombie", "Z", 4, 3);
+            z.DeathRandom = new Fixed(15, 1);
+            var power = Lib.Power("melee-basic-attack");
+            var log = new List<string>();
+            for (int i = 0; i < 20 && z.HitPoints.Current > 1; i++)
+                log.Add(PowerResolver.Resolve(g, hero, power, new[] { z }, new Fixed(19, 20), new TestChoices(), hero.Id).ToString());
+            Assert.AreEqual(LifeState.Conscious, z.HitPoints.State, string.Join("\n", log));
+            Assert.AreEqual(1, z.HitPoints.Current);
+            StringAssert.Contains("Deathless Hunger", string.Join("\n", log));
+            PowerResolver.Resolve(g, hero, power, new[] { z }, new Fixed(19, 20), new TestChoices(), hero.Id);
+            Assert.AreEqual(LifeState.Dead, z.HitPoints.State, "the encounter power is spent");
+        }
+
+        [Test]
+        public void DeathlessHunger_Below15TheZombieFalls()
+        {
+            var g = new BattleGrid(10, 10);
+            var hero = Hero(g, "H", 3, 3);
+            var z = Monster(g, "grasping-zombie", "Z", 4, 3);
+            z.DeathRandom = new Fixed(14, 1);
+            for (int i = 0; i < 20 && z.HitPoints.State != LifeState.Dead; i++)
+                PowerResolver.Resolve(g, hero, Lib.Power("melee-basic-attack"), new[] { z }, new Fixed(19, 20), new TestChoices(), hero.Id);
+            Assert.AreEqual(LifeState.Dead, z.HitPoints.State);
+        }
+
+        // ---- Hiding (01 §3 "Stealth (RC pp. 152–154)", "Perception (RC pp. 150–151)") ----
+
+        /// <summary>A sniper in heavy fog 5 squares from a hero: total concealment.</summary>
+        private static (BattleGrid g, Combatant hero, Combatant sniper) FogScene()
+        {
+            var g = new BattleGrid(12, 12);
+            g.SetTerrain(new GridRect(7, 2, 3, 3), t => { t.Obscured = Obscurement.Heavy; return t; });
+            var hero = Hero(g, "H", 3, 3);
+            var sniper = Monster(g, "goblin-sniper", "S", 8, 3);
+            return (g, hero, sniper);
+        }
+
+        [Test]
+        public void Hide_NeedsTotalConcealmentOrSuperiorCover()
+        {
+            var g = new BattleGrid(12, 12);
+            var hero = Hero(g, "H", 3, 3);
+            var sniper = Monster(g, "goblin-sniper", "S", 8, 3);
+            Stealth.Hide(g, new[] { hero, sniper }, sniper, 0, new Fixed(20, 1));
+            Assert.IsFalse(Stealth.IsHiddenFrom(sniper, hero), "in the open");
+            var (g2, hero2, sniper2) = FogScene();
+            Stealth.Hide(g2, new[] { hero2, sniper2 }, sniper2, 0, new Fixed(20, 1));
+            Assert.IsTrue(Stealth.IsHiddenFrom(sniper2, hero2));
+            Assert.IsFalse(hero2.CanSeeCreature(sniper2));
+        }
+
+        [Test]
+        public void Hide_FailsAgainstAHigherPassivePerception()
+        {
+            var (g, hero, sniper) = FogScene();
+            Stealth.Hide(g, new[] { hero, sniper }, sniper, 0, new Fixed(1, 1));
+            Assert.IsFalse(Stealth.IsHiddenFrom(sniper, hero));
+        }
+
+        [Test]
+        public void Sniper_StaysHiddenAfterARangedMiss_ButNotAfterAHit()
+        {
+            var (g, hero, sniper) = FogScene();
+            var all = new[] { hero, sniper };
+            Stealth.Hide(g, all, sniper, 0, new Fixed(20, 1));
+            var bow = sniper.PowerDefinitions.First(p => p.Range.Kind == RangeKind.Ranged);
+            PowerResolver.Resolve(g, sniper, bow, new[] { hero }, new Fixed(2, 1), new TestChoices(), sniper.Id);
+            Stealth.Check(g, all);
+            Assert.IsTrue(Stealth.IsHiddenFrom(sniper, hero), "a ranged miss");
+            PowerResolver.Resolve(g, sniper, bow, new[] { hero }, new Fixed(19, 1), new TestChoices(), sniper.Id);
+            Stealth.Check(g, all);
+            Assert.IsFalse(Stealth.IsHiddenFrom(sniper, hero), "a hit reveals it");
+        }
+
+        [Test]
+        public void Attacking_EndsHidingForOthers()
+        {
+            var (g, hero, _) = FogScene();
+            var cutthroat = Monster(g, "goblin-cutthroat", "C", 8, 2);
+            var all = new[] { hero, cutthroat };
+            Stealth.Hide(g, all, cutthroat, 0, new Fixed(20, 1));
+            Assert.IsTrue(Stealth.IsHiddenFrom(cutthroat, hero));
+            var ranged = cutthroat.PowerDefinitions.First(p => p.Range.Kind == RangeKind.Ranged);
+            PowerResolver.Resolve(g, cutthroat, ranged, new[] { hero }, new Fixed(2, 1), new TestChoices(), cutthroat.Id);
+            Stealth.Check(g, all);
+            Assert.IsFalse(Stealth.IsHiddenFrom(cutthroat, hero));
+        }
+
+        [Test]
+        public void Hiding_EndsWithoutCoverOrConcealment()
+        {
+            var (g, hero, sniper) = FogScene();
+            var all = new[] { hero, sniper };
+            Stealth.Hide(g, all, sniper, 0, new Fixed(20, 1));
+            g.Place(sniper, new GridPos(5, 8));
+            Assert.IsNotEmpty(Stealth.Check(g, all));
+            Assert.IsFalse(Stealth.IsHiddenFrom(sniper, hero));
+        }
+
+        [Test]
+        public void FindHidden_APerceptionCheckBeatsTheStealthResult()
+        {
+            var (g, hero, sniper) = FogScene();
+            var all = new[] { hero, sniper };
+            Stealth.Hide(g, all, sniper, 0, new Fixed(20, 1));
+            Stealth.Find(g, all, hero, new Fixed(1, 1));
+            Assert.IsTrue(Stealth.IsHiddenFrom(sniper, hero), "a low roll");
+            Stealth.Hide(g, all, sniper, 0, new Fixed(12, 1));
+            Stealth.Find(g, all, hero, new Fixed(20, 1));
+            Assert.IsFalse(Stealth.IsHiddenFrom(sniper, hero));
+        }
+
+        [Test]
+        public void HiddenAttacker_GetsCombatAdvantage()
+        {
+            var (g, hero, sniper) = FogScene();
+            Stealth.Hide(g, new[] { hero, sniper }, sniper, 0, new Fixed(20, 1));
+            Assert.IsTrue(AttackContext.HasCombatAdvantage(g, sniper, hero, AttackKind.Ranged));
+        }
+
+        // ---- Dire rat filth fever (MV p. 298; 01 §7 "Disease (RC pp. 184–185)") ----
+
+        private static Combatant BittenByRat(BattleGrid g)
+        {
+            var hero = Hero(g, "H", 3, 3);
+            var rat = Monster(g, "dire-rat", "R", 4, 3);
+            Use(g, rat, "bite", hero);
+            Assert.AreEqual(1, hero.DiseaseExposures.Count);
+            return hero;
+        }
+
+        [Test]
+        public void FilthFever_AFailedSaveAtTheEndOfTheEncounterInfects_AndCostsASurge()
+        {
+            var g = new BattleGrid(10, 10);
+            var hero = BittenByRat(g);
+            int surges = hero.HitPoints.SurgesRemaining;
+            var log = Diseases.EndOfEncounter(new[] { hero }, new Fixed(8 - hero.SaveBonus, 1));
+            Assert.AreEqual(1, hero.Diseases.Count, string.Join("\n", log));
+            Assert.AreEqual(1, hero.Diseases[0].Stage);
+            Assert.AreEqual(surges - 1, hero.HitPoints.SurgesRemaining);
+            Assert.IsEmpty(hero.DiseaseExposures);
+        }
+
+        [Test]
+        public void FilthFever_ASuccessfulSaveAvoidsIt()
+        {
+            var g = new BattleGrid(10, 10);
+            var hero = BittenByRat(g);
+            Diseases.EndOfEncounter(new[] { hero }, new Fixed(10 - hero.SaveBonus, 1));
+            Assert.IsEmpty(hero.Diseases);
+        }
+
+        [Test]
+        public void FilthFever_WorsensOnALowEnduranceCheck_WithDefensePenalties()
+        {
+            var g = new BattleGrid(10, 10);
+            var hero = BittenByRat(g);
+            Diseases.EndOfEncounter(new[] { hero }, new Fixed(1, 1));
+            int ac = hero.Defense(DefenseKind.AC), will = hero.Defense(DefenseKind.Will);
+            hero.HitPoints.ExtendedRest();
+            // A natural 1 plus the fighter's Endurance stays at 7 or lower: the stage goes up.
+            int endurance = hero.Skill("Endurance");
+            Assume.That(1 + endurance <= 7);
+            Diseases.AfterExtendedRest(hero, new Fixed(1, 1));
+            Assert.AreEqual(2, hero.Diseases[0].Stage);
+            Assert.AreEqual(ac - 2, hero.Defense(DefenseKind.AC));
+            Assert.AreEqual(will, hero.Defense(DefenseKind.Will));
+            Assert.AreEqual(hero.HitPoints.SurgesPerDay - 1, hero.HitPoints.SurgesRemaining);
+        }
+
+        [Test]
+        public void FilthFever_RecoversOnAHighEnduranceCheck()
+        {
+            var g = new BattleGrid(10, 10);
+            var hero = BittenByRat(g);
+            Diseases.EndOfEncounter(new[] { hero }, new Fixed(1, 1));
+            hero.HitPoints.ExtendedRest();
+            Diseases.AfterExtendedRest(hero, new Fixed(20, 1));
+            Assert.IsEmpty(hero.Diseases);
+            Assert.AreEqual(hero.HitPoints.SurgesPerDay, hero.HitPoints.SurgesRemaining);
+        }
+
+        [Test]
+        public void FilthFever_Stage3_NoSurgesAndNoHealing()
+        {
+            var g = new BattleGrid(10, 10);
+            var hero = BittenByRat(g);
+            Diseases.EndOfEncounter(new[] { hero }, new Fixed(1, 1));
+            Assume.That(1 + hero.Skill("Endurance") <= 7);
+            hero.HitPoints.ExtendedRest();
+            Diseases.AfterExtendedRest(hero, new Fixed(1, 1));
+            hero.HitPoints.ExtendedRest();
+            Diseases.AfterExtendedRest(hero, new Fixed(1, 1));
+            Assert.AreEqual(3, hero.Diseases[0].Stage);
+            Assert.AreEqual(0, hero.HitPoints.SurgesRemaining);
+            hero.TakeDamage(new DamageInstance { Amount = 5 });
+            Assert.AreEqual(0, hero.Heal(5));
+        }
+
+        [Test]
+        public void DiseaseImmunity_KeepsAZombieFromBeingExposed()
+        {
+            var g = new BattleGrid(10, 10);
+            var z = Monster(g, "grasping-zombie", "Z", 3, 3);
+            var rat = Monster(g, "dire-rat", "R", 4, 3);
+            Use(g, rat, "bite", z);
+            Assert.IsEmpty(z.DiseaseExposures);
         }
 
         [TestCase("party-goblins", 1)]

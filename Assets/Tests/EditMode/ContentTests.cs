@@ -49,7 +49,7 @@ namespace DnD4e.Tests.EditMode
             Assert.AreEqual(18, Library.Armor.Count());
             Assert.AreEqual(2, Library.Shields.Count());
             Assert.AreEqual(6, Library.Implements.Count());
-            Assert.AreEqual(15, Library.Monsters.Count());
+            Assert.AreEqual(17, Library.Monsters.Count());
             Assert.AreEqual(113, Library.Powers.Count(), "103 PHB class powers, 8 racial powers and 2 basic attacks");
             Assert.AreEqual(8, Library.Races.Count());
             Assert.AreEqual(8, Library.Classes.Count());

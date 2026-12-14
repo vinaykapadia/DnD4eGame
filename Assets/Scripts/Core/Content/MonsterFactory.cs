@@ -36,14 +36,27 @@ namespace DnD4e.Core.Content
             foreach (var kv in m.AbilityScores) c.AbilityScores[kv.Key] = kv.Value;
             foreach (var k in new[] { m.Origin, m.Type }.Concat(m.Keywords).Where(k => !string.IsNullOrWhiteSpace(k))) c.Keywords.Add(k.Trim());
             // Resist, Vulnerable and Immune lines (02 §7 "Damage (RC pp. 222–226)", "Immunity"). Keyword immunities other
-            // than damage types (disease, charm, fear...) have nothing to act on yet: no diseases, and the heroes' powers
-            // with those keywords aren't used against monsters with such immunities so far.
+            // than damage types (disease, charm, fear...) are kept as keywords; only disease acts on them so far.
             foreach (var kv in m.Resist) c.Traits.Resist(DamageTypeOf(kv.Key), kv.Value);
             foreach (var kv in m.Vulnerable) c.Traits.Vulnerable(DamageTypeOf(kv.Key), kv.Value);
             foreach (var i in m.Immune)
                 if (TryDamageType(i, out var t)) c.Traits.Immune(t);
+                else c.ImmuneKeywords.Add(i.Trim());
+            // Skills for escaping, hiding and finding the hidden: as listed, otherwise the ability modifier + one-half level
+            // (01 §3 "Skill Check Modifier (RC pp. 123–125)"); Perception is always listed.
+            c.SkillModifiers["Perception"] = m.Perception;
+            foreach (var (skill, ability) in new[] { ("Acrobatics", Ability.Dexterity), ("Athletics", Ability.Strength), ("Stealth", Ability.Dexterity) })
+                c.SkillModifiers[skill] = m.Skills.TryGetValue(skill, out var listed) ? listed
+                    : Rules.RulesMath.AbilityModifier(m.AbilityScores.TryGetValue(ability, out var score) ? score : 10) + m.Level / 2;
+            foreach (var p in m.Powers.Where(p => p.Trigger == TriggerKind.ReducedToZeroNotByCrit))
+            {
+                c.SurvivePowerId = p.Id;
+                c.SurviveOn = p.Effect.FirstOrDefault(st => st.Kind == StepKind.SurviveOnRoll)?.Amount ?? 21;
+            }
             foreach (var t in m.Traits)
             {
+                if (t.Kind == MonsterTraitKind.CriticalHitKills) c.CriticalHitKills = true;
+                if (t.Kind == MonsterTraitKind.Sniper) c.Sniper = true;
                 if (t.Kind == MonsterTraitKind.ThreateningReach) c.ThreateningReach = true;
                 if (t.Kind == MonsterTraitKind.MobRule) c.MobRule = new MobRule { Within = t.Within, Others = t.Count, Bonus = t.Amount };
             }

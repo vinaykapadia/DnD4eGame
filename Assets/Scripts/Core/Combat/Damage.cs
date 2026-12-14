@@ -71,6 +71,8 @@ namespace DnD4e.Core.Combat
         public bool KnockOutIfDropped { get; set; }
         /// <summary>Vulnerability that applies to this damage whatever its types (cascade of light: "vulnerability 5 to all your attacks").</summary>
         public int ExtraVulnerability { get; set; }
+        /// <summary>The damage is from a critical hit (MV Grasping Zombie's zombie weakness and deathless hunger care).</summary>
+        public bool Critical { get; set; }
 
         public DamageInstance() { }
 

@@ -37,6 +37,8 @@ namespace DnD4e.Core.Play
             _deciders = new Dictionary<string, ICombatDecisions>(deciders ?? throw new ArgumentNullException(nameof(deciders)));
             Encounter = new Encounter(combatants, random) { Grid = grid ?? throw new ArgumentNullException(nameof(grid)) };
             Encounter.AskFeature = (c, q) => DecisionsFor(c).UseFeature(c, q);
+            // Deathless hunger rolls (grasping zombie, MV p. 293).
+            foreach (var c in Encounter.Combatants) c.DeathRandom = random;
         }
 
         public static CombatSession FromScenario(Scenario s, IRandomProvider random, ICombatDecisions party, ICombatDecisions monsters) =>
@@ -70,7 +72,7 @@ namespace DnD4e.Core.Play
         {
             if (newcomers == null || newcomers.Count == 0) return;
             Encounter.Join(newcomers);
-            foreach (var c in newcomers) _seen[c] = Snapshot(c);
+            foreach (var c in newcomers) { _seen[c] = Snapshot(c); c.DeathRandom = _random; }
             Say(why ?? $"{string.Join(", ", newcomers.Select(c => c.Id))} join the fight.");
         }
 
@@ -145,6 +147,7 @@ namespace DnD4e.Core.Play
                     var cmd = decider.ChooseCommand(this, c);
                     if (cmd == null || cmd.Kind == CommandKind.EndTurn) break;
                     var why = Execute(c, cmd);
+                    AfterCommand();
                     Announce();
                     if (CheckEnd()) return;
                     if (why != null)
@@ -221,6 +224,12 @@ namespace DnD4e.Core.Play
                     return null;
                 case CommandKind.FirstAid:
                     return GiveFirstAid(c, cmd);
+                case CommandKind.Escape:
+                    return EscapeGrab(c);
+                case CommandKind.Hide:
+                    return Hide(c, cmd);
+                case CommandKind.FindHidden:
+                    return FindHidden(c);
                 case CommandKind.SwitchTo:
                 {
                     var ally = cmd.Targets.Count > 0 ? cmd.Targets[0] : null;
@@ -253,6 +262,65 @@ namespace DnD4e.Core.Play
                 default:
                     return null;
             }
+        }
+
+        /// <summary>After each command: grabs that ended, hiding that ended, and damage notes (zombie weakness, deathless hunger).</summary>
+        private void AfterCommand()
+        {
+            foreach (var line in Grabs.Check(Grid, Combatants)) Say(line);
+            foreach (var line in Stealth.Check(Grid, Combatants)) Say(line);
+            foreach (var x in Combatants)
+            {
+                foreach (var note in x.DamageNotes) Say(note);
+                x.DamageNotes.Clear();
+            }
+        }
+
+        // ---- Escaping a grab (02 §9 "Escape (RC p. 243)") ----
+
+        private string EscapeGrab(Combatant c)
+        {
+            if (!Grabs.GrabsOn(c).Any()) return "not grabbed";
+            if (!Encounter.TakeAction(ActionType.Move)) return "no move action left";
+            var (escaped, log) = Grabs.Escape(Combatants, c, _random);
+            Say(log);
+            if (!escaped) return null;
+            // "If the check succeeds, the immobilizing effect ends on the creature, which can then shift 1 square."
+            var path = DecisionsFor(c).ShiftPath(c, 1) ?? Array.Empty<GridPos>();
+            if (path.Count == 0 || !c.CanShift) return null;
+            var check = Movement.Validate(Grid, c, path.Take(1).ToList(), MoveMode.Shift);
+            if (!check.Legal || !BeforeShift(c)) return null;
+            var from = Grid.PositionOf(c);
+            Grid.Place(c, check.End);
+            EmitMove(c, from, path.Take(1).ToList(), check);
+            HandleTriggers(PowerResolver.MovementTriggers(Grid, c, from, path.Take(1).ToList(), shifted: true));
+            return null;
+        }
+
+        // ---- Hiding and finding the hidden (01 §3 "Stealth (RC pp. 152–154)", "Perception (RC pp. 150–151)") ----
+
+        private string Hide(Combatant c, CombatCommand cmd)
+        {
+            if (cmd.Path.Count > 0)
+            {
+                _hiding = true;
+                string why;
+                try { why = Move(c, CombatCommand.Move(cmd.Path, MoveMode.Walk)); }
+                finally { _hiding = false; }
+                if (why != null) return why;
+                if (!CanStillAct(c)) return null;
+            }
+            else if (!Encounter.TakeAction(ActionType.Move)) return "no move action left";
+            foreach (var line in Stealth.Hide(Grid, Combatants, c, cmd.Path.Count, _random)) Say(line);
+            return null;
+        }
+
+        private string FindHidden(Combatant c)
+        {
+            if (!Stealth.HiddenFrom(c).Any()) return "no enemy is hidden from you";
+            if (!Encounter.TakeAction(ActionType.Minor)) return "no minor action left";
+            foreach (var line in Stealth.Find(Grid, Combatants, c, _random)) Say(line);
+            return null;
         }
 
         // ---- Hunter's Quarry and Warlock's Curse (ranger.md PHB p. 104; warlock.md PHB p. 131) ----
@@ -339,7 +407,9 @@ namespace DnD4e.Core.Play
             var start = Grid.PositionOf(c);
             var result = Encounter.MoveAsking(cmd.Path, cmd.Mode, null, cmd.DoubleMove, oa => OpportunityAttack(oa, c));
             if (!result.Legal) return result.Reason;
+            _moveRan = cmd.Mode == MoveMode.Run;
             EmitMove(c, start, cmd.Path, result);
+            _moveRan = false;
             HandleTriggers(result.Triggers);
             return null;
         }
@@ -380,7 +450,13 @@ namespace DnD4e.Core.Play
             // Dire radiance: moving nearer the warlock on its own turn.
             var size = Grid.SpaceOf(c);
             foreach (var line in EffectHooks.Moved(Grid, c, new GridRect(start.X, start.Y, size.Width, size.Height), c == Encounter.Active, _random)) Say(line);
+            // Moving more than 2 squares while hidden needs a new Stealth check (01 §3 "Stealth (RC pp. 152–154)").
+            if (!_hiding && c == Encounter.Active)
+                foreach (var line in Stealth.Moved(Grid, Combatants, c, taken.Count, _moveRan, _random)) Say(line);
         }
+
+        private bool _moveRan;
+        private bool _hiding;
 
         /// <summary>Asks an enemy about an opportunity attack; resolves it. Null if declined; true if it stops the move.</summary>
         private bool? OpportunityAttack(ProvokedAttack oa, Combatant mover)
@@ -880,6 +956,8 @@ namespace DnD4e.Core.Play
             Result = partyUp ? CombatResult.PartyWins : CombatResult.MonstersWin;
             Encounter.End();
             Grid.Zones.Clear();
+            // Disease exposure: a saving throw at the end of the encounter (01 §7 "Disease (RC pp. 184–185)").
+            foreach (var line in Diseases.EndOfEncounter(Combatants, _random)) Say(line);
             var text = Result == CombatResult.PartyWins ? "Victory: the monsters are defeated." : "Defeat: the party is down.";
             _log.Add(text);
             Emit(new CombatEvent { Kind = CombatEventKind.Ended, Text = text });

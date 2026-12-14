@@ -1,4 +1,54 @@
 {
+  "diseases": [
+    {
+      "id": "dire-rat-filth-fever",
+      "name": "Dire Rat Filth Fever",
+      "level": 1,
+      "startStage": 1,
+      "finalStage": 3,
+      "checkSkill": "Endurance",
+      "improveDc": 12,
+      "maintainDc": 8,
+      "stages": [
+        {
+          "stage": 1,
+          "text": "While affected by stage 1, the target loses a healing surge.",
+          "surgesLost": 1
+        },
+        {
+          "stage": 2,
+          "text": "While affected by stage 2, the target loses a healing surge. The target also takes a –2 penalty to AC, Fortitude, and Reflex.",
+          "surgesLost": 1,
+          "defensePenalty": 2,
+          "defenses": [
+            "AC",
+            "Fortitude",
+            "Reflex"
+          ]
+        },
+        {
+          "stage": 3,
+          "text": "While affected by stage 3, the target loses all healing surges and cannot regain hit points. The target also takes a –2 penalty to AC, Fortitude, and Reflex.",
+          "surgesLost": -1,
+          "cannotRegainHitPoints": true,
+          "defensePenalty": 2,
+          "defenses": [
+            "AC",
+            "Fortitude",
+            "Reflex"
+          ]
+        }
+      ],
+      "text": [
+        "Stage 0: The target recovers from the disease.",
+        "Check: At the end of each extended rest, the target makes an Endurance check if it is at stage 1 or 2. 7 or lower: the stage increases by 1. 8-11: no change. 12 or higher: the stage decreases by 1."
+      ],
+      "source": {
+        "file": "07_monsters_and_traps/10_heroic_part2of10.md",
+        "heading": "Dire Rat Filth Fever — Level 1 Disease (MV p. 298) [MM3/MV Updated Math]"
+      }
+    }
+  ],
   "monsters": [
     {
       "id": "gray-wolf",
@@ -95,6 +145,90 @@
               "kind": "Shift",
               "applies": "User",
               "distance": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dire-rat",
+      "name": "Dire Rat",
+      "level": 1,
+      "role": "Brute",
+      "size": "Small",
+      "origin": "natural",
+      "type": "beast",
+      "keywords": [],
+      "xp": 100,
+      "hitPoints": 38,
+      "initiative": 2,
+      "defenses": {
+        "ac": 13,
+        "fortitude": 13,
+        "reflex": 11,
+        "will": 9
+      },
+      "perception": 5,
+      "speed": 6,
+      "senses": [
+        "low-light vision"
+      ],
+      "skills": {
+        "Stealth": 7
+      },
+      "abilityScores": {
+        "Strength": 14,
+        "Dexterity": 15,
+        "Wisdom": 10,
+        "Constitution": 18,
+        "Intelligence": 2,
+        "Charisma": 6
+      },
+      "alignment": "unaligned",
+      "languages": [],
+      "mathEra": "MM3/MV",
+      "source": {
+        "file": "07_monsters_and_traps/10_heroic_part2of10.md",
+        "heading": "Dire Rat — Level 1 Brute (MV p. 298) [MM3/MV Updated Math]"
+      },
+      "traits": [
+        {
+          "name": "Climb 3",
+          "text": "Speed 6, climb 3.",
+          "note": "The game has no climbing yet; the rat walks."
+        }
+      ],
+      "powers": [
+        {
+          "id": "bite",
+          "name": "Bite",
+          "usage": "AtWill",
+          "keywords": [
+            "disease"
+          ],
+          "action": "Standard",
+          "basicAttack": true,
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 6,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "1d10",
+              "flat": 5
+            },
+            {
+              "kind": "Disease",
+              "disease": "dire-rat-filth-fever"
             }
           ]
         }
