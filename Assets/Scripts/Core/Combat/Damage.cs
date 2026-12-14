@@ -69,6 +69,8 @@ namespace DnD4e.Core.Combat
         /// <summary>If this drops a monster or DM character to 0 hit points, knock it unconscious instead of killing it.
         /// Ref: Docs/RulesCorpus/02_combat_and_conditions.md §11 "Dying and Death"; Brief 02 §4 D6.</summary>
         public bool KnockOutIfDropped { get; set; }
+        /// <summary>Vulnerability that applies to this damage whatever its types (cascade of light: "vulnerability 5 to all your attacks").</summary>
+        public int ExtraVulnerability { get; set; }
 
         public DamageInstance() { }
 
@@ -215,7 +217,8 @@ namespace DnD4e.Core.Combat
                 return r;
             }
 
-            r.Vulnerability = traits.VulnerabilityAgainst(damage.Types);
+            // "Vulnerability to all your attacks" isn't a damage type, so it adds to any type vulnerability (Brief 08 §4.3).
+            r.Vulnerability = traits.VulnerabilityAgainst(damage.Types) + Math.Max(0, damage.ExtraVulnerability);
             r.Resistance = traits.ResistanceAgainst(damage.Types, extraResistAll);
             int amount = Math.Max(0, damage.Amount + r.Vulnerability - r.Resistance);
 

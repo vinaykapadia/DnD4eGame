@@ -65,6 +65,13 @@ namespace DnD4e.Tests.EditMode
 
         private static GridRect At(int x, int y) => new GridRect(x, y, 1, 1);
 
+        private static void Learn(Combatant c, string power)
+        {
+            var p = Lib.Power(power);
+            c.PowerDefinitions.Add(p);
+            c.Powers.Register(p.Id, p.Usage);
+        }
+
         [Test]
         public void HellishRebuke_TheFirstDamageToTheWarlockBurnsTheTarget()
         {
@@ -183,6 +190,143 @@ namespace DnD4e.Tests.EditMode
             Use(g, r, "rogue-trick-strike", k);
             Assert.AreEqual(1, EffectHooks.SlideOnHit(r, k));
             Assert.AreEqual(0, EffectHooks.SlideOnHit(r, other));
+        }
+
+        // ---- Other riders (Brief 08 step 3c) ----
+
+        [Test]
+        public void Eyebite_TheTargetCantSeeTheWarlock()
+        {
+            var g = new BattleGrid(12, 12);
+            var w = Hero(g, "example-warlock", "W", 1, 1);
+            var k = Kobold(g, "K", 2, 1);
+            Assert.IsTrue(Movement.Validate(g, w, new[] { new GridPos(0, 1) }, MoveMode.Walk).Provoked.Count == 1, "before: leaving provokes");
+            Use(g, w, "warlock-eyebite", k);
+            Assert.IsFalse(k.CanSeeCreature(w));
+            Assert.IsTrue(w.CanSeeCreature(k));
+            Assert.AreEqual(ConcealmentLevel.Total, Targeting.Concealment(g, k, w, AttackKind.Melee), "total concealment");
+            Assert.AreEqual(ConcealmentLevel.None, Targeting.Concealment(g, k, w, AttackKind.Close), "not against close attacks");
+            Assert.IsTrue(AttackContext.HasCombatAdvantage(g, w, k, AttackKind.Ranged));
+            Assert.IsEmpty(Movement.Validate(g, w, new[] { new GridPos(0, 1) }, MoveMode.Walk).Provoked, "no opportunity attack from K");
+            TurnBoundaries.StartOfTurn(w, new[] { w, k });
+            Assert.IsTrue(k.CanSeeCreature(w), "until the start of the warlock's next turn");
+        }
+
+        [Test]
+        public void CascadeOfLight_TheClericsAttacksDealFiveMore()
+        {
+            var g = new BattleGrid(12, 12);
+            var c = Hero(g, "example-cleric", "C", 1, 1);
+            var f = Hero(g, "example-fighter", "F", 3, 2);
+            var k = Kobold(g, "K", 3, 1);
+            Use(g, c, "cleric-cascade-of-light", k);
+            Assert.AreEqual(5, k.AttackVulnerabilityTo(c.Id));
+            Assert.AreEqual(0, k.AttackVulnerabilityTo(f.Id));
+            k.HitPoints.Heal(100);
+            int hp = k.HitPoints.Current;
+            var o = Use(g, c, "cleric-lance-of-faith", k, dice: 4);
+            int lance = 4 + c.AbilityModifier(Ability.Wisdom);
+            Assert.AreEqual(hp - lance - 5, k.HitPoints.Current, o.ToString());
+            hp = k.HitPoints.Current;
+            Use(g, f, "melee-basic-attack", k, dice: 4);
+            var plain = Kobold(g, "Plain", 4, 2);
+            int plainHp = plain.HitPoints.Current;
+            Use(g, f, "melee-basic-attack", plain, dice: 4);
+            Assert.AreEqual(plainHp - plain.HitPoints.Current, hp - k.HitPoints.Current, "only the cleric's attacks");
+        }
+
+        [Test]
+        public void BeaconOfHope_HealsTheBurst_AndBoostsLaterHealing()
+        {
+            var g = new BattleGrid(12, 12);
+            var c = Hero(g, "example-cleric", "C", 4, 4);
+            var f = Hero(g, "example-fighter", "F", 5, 4);
+            var far = Hero(g, "example-rogue", "R", 10, 10);
+            var k = Kobold(g, "K", 3, 4);
+            foreach (var h in new[] { c, f, far }) h.TakeDamage(new DamageInstance(12, DamageTypes.None, DamageSource.Other));
+            int cBefore = c.HitPoints.Current, fBefore = f.HitPoints.Current, rBefore = far.HitPoints.Current;
+            var power = Lib.Power("cleric-beacon-of-hope");
+            var area = PowerResolver.AreaChoices(g, c, power).First();
+            var o = PowerResolver.Resolve(g, c, power, PowerResolver.AreaTargets(g, c, power, area), new HitWith(3), new TestChoices(), c.Id,
+                new ResolveOptions { Area = area });
+            Assert.IsTrue(o.Used, o.Reason);
+            int regain = 5 + c.AbilityModifier(Ability.Wisdom); // Healer's Lore
+            Assert.AreEqual(cBefore + regain, c.HitPoints.Current, o.ToString());
+            Assert.AreEqual(fBefore + regain, f.HitPoints.Current);
+            Assert.AreEqual(rBefore, far.HitPoints.Current, "outside the burst");
+            Assert.IsTrue(k.Conditions.IsWeakened);
+            Assert.AreEqual(5, c.HealingPowerBonus);
+            Assert.AreEqual(1, c.Effects.Count(e => e.HealingPowerBonus > 0));
+            // Weakened until the end of the kobold's next turn, not the cleric's.
+            TurnBoundaries.EndOfTurn(c, new[] { c, f, k }, new Rolls(10));
+            Assert.IsTrue(k.Conditions.IsWeakened);
+            TurnBoundaries.EndOfTurn(k, new[] { c, f, k }, new Rolls(10));
+            Assert.IsFalse(k.Conditions.IsWeakened);
+        }
+
+        [Test]
+        public void FleePath_EveryStepFartherAway_AvoidingDifficultTerrain()
+        {
+            var g = new BattleGrid(12, 12);
+            var c = Hero(g, "example-cleric", "C", 1, 5);
+            var k = Kobold(g, "K", 2, 5);
+            g[new GridPos(3, 5)] = new TerrainCell { Difficult = true };
+            var path = Movement.FleePath(g, k, g.SpaceOf(c), 2);
+            Assert.AreEqual(k.Speed + 2, path.Count);
+            var me = g.SpaceOf(c);
+            int last = GridGeometry.PlainDistance(me, g.SpaceOf(k));
+            foreach (var p in path)
+            {
+                int d = GridGeometry.PlainDistance(me, BattleGrid.SpaceAt(k, p));
+                Assert.Greater(d, last);
+                last = d;
+                Assert.IsFalse(g[p].Difficult);
+            }
+        }
+
+        [Test]
+        public void CauseFear_TheTargetFlees_AndProvokes()
+        {
+            var g = new BattleGrid(12, 12);
+            var c = Hero(g, "example-cleric", "C", 1, 5);
+            var k = Kobold(g, "K", 2, 5);
+            var f = Hero(g, "example-fighter", "F", 2, 6);
+            Learn(c, "cleric-cause-fear");
+            var (s, party, monsters) = Session(g, new Rolls(15, 20, 1, 1), c, f, k);
+            s.Start();
+            Assert.AreEqual(c, s.Encounter.Initiative.Order[0]);
+            party.Commands.Enqueue(CombatCommand.Power("cleric-cause-fear", k));
+            s.RunTurn();
+            var log = string.Join("\n", s.Log);
+            StringAssert.Contains("K flees", log);
+            StringAssert.Contains("F makes an opportunity attack against K", log);
+            StringAssert.Contains("K's move stops", log, "the fighter's hit stops the flight (Combat Superiority)");
+            Assert.IsTrue(f.OpportunityActionUsedThisTurn, "the fighter gets its opportunity attack\n" + log);
+        }
+
+        [Test]
+        public void CurseOfTheDarkDream_SlideAsAMinorAction_FromTheNextTurn()
+        {
+            var g = new BattleGrid(12, 12);
+            var w = Hero(g, "example-warlock", "W", 1, 1);
+            var k = Kobold(g, "K", 4, 4);
+            Learn(w, "warlock-curse-of-the-dark-dream");
+            var (s, party, monsters) = Session(g, new Rolls(5, 20, 1), w, k);
+            s.Start();
+            party.Commands.Enqueue(CombatCommand.Power("warlock-curse-of-the-dark-dream", k));
+            party.Commands.Enqueue(CombatCommand.Dream(k));
+            party.Forced = (t, kind, d) => new[] { g.PositionOf(t).Offset(1, 0) };
+            s.RunTurn();
+            Assert.IsNotNull(EffectHooks.DreamSlide(w, k));
+            Assert.IsTrue(party.Refusals.Any(r => r.Contains("already used")), string.Join("\n", party.Refusals));
+            s.RunTurn(); // the kobold
+            var before = g.PositionOf(k);
+            party.Forced = (t, kind, d) => new[] { before.Offset(1, 0) };
+            party.Commands.Enqueue(CombatCommand.Dream(k));
+            party.Commands.Enqueue(CombatCommand.Dream(k));
+            s.RunTurn();
+            Assert.AreEqual(before.Offset(1, 0), g.PositionOf(k), string.Join("\n", s.Log));
+            Assert.IsTrue(party.Refusals.Count(r => r.Contains("already used")) >= 2, "once per round");
         }
 
         private static (CombatSession s, ScriptedDecisions party, ScriptedDecisions monsters) Session(BattleGrid g, IRandomProvider random,

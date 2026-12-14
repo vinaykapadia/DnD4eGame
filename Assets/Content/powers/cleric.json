@@ -486,13 +486,22 @@
         "ability": "Wisdom",
         "defense": "Will"
       },
+      "hit": [
+        {
+          "kind": "Flee",
+          "applies": "Target",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter ✦ Divine, Fear, Implement · Standard Action · Ranged 10",
         "Target: One creature",
         "Attack: Wisdom vs. Will",
         "Hit: The target moves its speed + your Charisma modifier away from you. The fleeing target avoids unsafe squares and difficult terrain if it can. This movement provokes opportunity attacks."
       ],
-      "unsupported": "hit: 'The target moves its speed + your Charisma modifier away from you'; hit: 'The fleeing target avoids unsafe squares and difficult terrain if it can'; hit: 'This movement provokes opportunity attacks'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Cause Fear — Cleric Attack 1 (PHB p. 63)"
@@ -781,6 +790,37 @@
         "ability": "Wisdom",
         "defense": "Will"
       },
+      "hit": [
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "targetsTurn": true,
+          "types": "None",
+          "conditions": [
+            "Weakened"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "RegainHitPoints",
+          "applies": "UserAndAlliesInArea",
+          "hook": "None",
+          "types": "None",
+          "amount": 5,
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "User",
+          "hook": "None",
+          "healingPowerBonus": 5,
+          "types": "None",
+          "duration": "EndOfEncounter"
+        }
+      ],
       "text": [
         "Daily ✦ Divine, Healing, Implement · Standard Action · Close burst 3",
         "Target: Each enemy in burst",
@@ -788,7 +828,6 @@
         "Hit: The target is weakened until the end of its next turn.",
         "Effect: You and all your allies in the burst regain 5 hit points, and your healing powers restore +5 hit points until the end of the encounter."
       ],
-      "unsupported": "hit: 'The target is weakened until the end of its next turn'; effect: 'You and all your allies in the burst regain 5 hit points'; effect: 'your healing powers restore +5 hit points until the end of the encounter'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Beacon of Hope — Cleric Attack 1 (PHB p. 64)"
@@ -831,6 +870,14 @@
           "hook": "None",
           "types": "Radiant",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "attackVulnerability": 5,
+          "types": "None",
+          "duration": "SaveEnds"
         }
       ],
       "miss": [
@@ -849,7 +896,6 @@
         "Hit: 3d8 + Wisdom modifier radiant damage, and the target gains vulnerability 5 to all your attacks (save ends).",
         "Miss: Half damage, and the target gains no vulnerability."
       ],
-      "unsupported": "hit: 'the target gains vulnerability 5 to all your attacks (save ends)'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Cascade of Light — Cleric Attack 1 (PHB p. 64)"

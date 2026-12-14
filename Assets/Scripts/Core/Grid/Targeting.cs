@@ -226,7 +226,7 @@ namespace DnD4e.Core.Grid
             if (kind == AttackKind.Close || kind == AttackKind.Area) return ConcealmentLevel.None;
             var from = grid.SpaceOf(attacker);
             var to = grid.SpaceOf(target);
-            if (!attacker.Conditions.CanSee || !GridGeometry.LineOfSight(grid, from, to)) return ConcealmentLevel.Total;
+            if (!attacker.CanSeeCreature(target) || !GridGeometry.LineOfSight(grid, from, to)) return ConcealmentLevel.Total;
             bool adjacent = GridGeometry.Adjacent(from, to);
             var best = ConcealmentLevel.Total;
             foreach (var p in to.Squares())
@@ -264,8 +264,9 @@ namespace DnD4e.Core.Grid
             bool melee = kind == AttackKind.Melee;
             bool ca = target.GrantsCombatAdvantage(melee, attacker)
                       || (melee && Targeting.IsFlanking(grid, attacker, target))
-                      || (attacker.Has(Content.ClassFeature.FirstStrike) && !target.HasActed);
-            return ca && attacker.Conditions.CanSee && GridGeometry.LineOfSight(grid, grid.SpaceOf(attacker), grid.SpaceOf(target));
+                      || (attacker.Has(Content.ClassFeature.FirstStrike) && !target.HasActed)
+                      || !target.CanSeeCreature(attacker); // invisible to the target (02 §6 "Invisible")
+            return ca && attacker.CanSeeCreature(target) && GridGeometry.LineOfSight(grid, grid.SpaceOf(attacker), grid.SpaceOf(target));
         }
 
         public static ModifierSet Build(BattleGrid grid, Combatant attacker, Combatant target, AttackKind kind,

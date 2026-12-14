@@ -54,6 +54,7 @@
             "Constitution"
           ],
           "hook": "MovesCloserDamage",
+          "targetsTurn": true,
           "types": "None",
           "duration": "EndOfNextTurn"
         }
@@ -179,6 +180,14 @@
           "hook": "None",
           "types": "Psychic",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "invisibleToTarget": true,
+          "types": "None",
+          "duration": "StartOfNextTurn"
         }
       ],
       "scaling": [
@@ -194,7 +203,6 @@
         "Hit: 1d6 + Charisma modifier psychic damage, and you are invisible to the target until the start of your next turn.",
         "Scaling: Increase damage to 2d6 + Charisma modifier at 21st level."
       ],
-      "unsupported": "hit: 'you are invisible to the target until the start of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Eyebite — Warlock (Fey) Attack 1 (PHB p. 132)"
@@ -635,6 +643,16 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Hook",
+          "applies": "Target",
+          "hook": "MinorActionSlide",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1
+        }
+      ],
       "text": [
         "Daily ✦ Arcane, Charm, Implement, Psychic · Standard Action · Ranged 10",
         "Target: One creature",
@@ -643,7 +661,6 @@
         "Miss: Half damage.",
         "Effect: The target is subjected to the dark dream (save ends). Until this effect ends, you can slide the target 1 square as a minor action once per round, starting on your next turn."
       ],
-      "unsupported": "effect: 'The target is subjected to the dark dream (save ends)'; effect: 'Until this effect ends, you can slide the target 1 square as a minor action once per round, starting on your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Curse of the Dark Dream — Warlock (Fey) Attack 1 (PHB p. 133)"

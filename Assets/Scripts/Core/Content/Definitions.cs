@@ -371,6 +371,13 @@ namespace DnD4e.Core.Content
         /// step's dice, flat amount and ability; a slide uses <see cref="EffectStep.Distance"/>.
         /// </summary>
         Hook,
+        /// <summary>Regain <see cref="EffectStep.Amount"/> hit points, no healing surge spent ("you and all your allies in the burst regain 5 hit points").</summary>
+        RegainHitPoints,
+        /// <summary>
+        /// Cause fear: "The target moves its speed + your Charisma modifier away from you" (cleric.md PHB p. 63). The extra
+        /// squares are the step's ability modifier; the path is the game's choice (Brief 08 G7).
+        /// </summary>
+        Flee,
     }
 
     /// <summary>Who an effect step applies to.</summary>
@@ -398,6 +405,8 @@ namespace DnD4e.Core.Content
         AlliesInArea,
         /// <summary>"A number of enemies adjacent to you equal to your X modifier", other than the target (chosen by the user).</summary>
         AdjacentEnemiesOtherThanTarget,
+        /// <summary>"You and all your allies in the burst": the user and each of its allies in the power's area.</summary>
+        UserAndAlliesInArea,
     }
 
     /// <summary>Conditions an effect step can test.</summary>
@@ -467,6 +476,14 @@ namespace DnD4e.Core.Content
         public EffectHook Hook { get; set; }
         /// <summary>No saving throw against the effect at the end of a turn in which the creature attacked (avenging flame).</summary>
         public bool NoSaveIfAttacked { get; set; }
+        /// <summary>"Until the end of its next turn": the timed duration follows the affected creature's turns, not the user's.</summary>
+        public bool TargetsTurn { get; set; }
+        /// <summary>For a <see cref="StepKind.Condition"/> step: the creature can't see the user ("you are invisible to the target").</summary>
+        public bool InvisibleToTarget { get; set; }
+        /// <summary>For a <see cref="StepKind.Condition"/> step: "vulnerability N to all your attacks".</summary>
+        public int AttackVulnerability { get; set; }
+        /// <summary>For a <see cref="StepKind.Condition"/> step on the user: "your healing powers restore +N hit points".</summary>
+        public int HealingPowerBonus { get; set; }
         public DamageTypes Types { get; set; }
         /// <summary>Extra damage per square the user has shifted since the start of its turn (Brief 05 §4 D4).</summary>
         public int PerSquareShifted { get; set; }

@@ -55,6 +55,9 @@ namespace DnD4e.Core.Play
                     if ((current == null || !nearest.Contains(current)) && nearest.Count > 0)
                         return CombatCommand.Quarry(nearest.OrderBy(e => e.HitPoints.Current).First());
                 }
+                // Curse of the dark dream: slide a dreaming enemy out of reach.
+                var dreamer = EffectHooks.DreamSlideTargets(grid, me).FirstOrDefault(e => Adjacent(grid, me, e) && e.Conditions.CanBeForceMoved);
+                if (dreamer != null) return CombatCommand.Dream(dreamer);
                 if (me.Has(ClassFeature.WarlocksCurse) && !me.Feature.CurseDesignatedThisTurn)
                 {
                     var nearest = ClassFeatures.NearestVisibleEnemies(grid, me, e => !ClassFeatures.IsCursed(e));

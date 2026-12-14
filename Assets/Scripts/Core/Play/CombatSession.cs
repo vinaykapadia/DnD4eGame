@@ -73,6 +73,7 @@ namespace DnD4e.Core.Play
             var c = Encounter.Active;
             Emit(new CombatEvent { Kind = CombatEventKind.TurnStarted, Actor = c, Text = $"{c.Id}'s turn." });
             foreach (var line in EffectHooks.StartOfTurn(Grid, c, _random)) Say(line); // armor of agathys
+            EffectHooks.TurnStarts(Combatants, c); // curse of the dark dream
             Announce();
             if (CheckEnd()) return;
 
@@ -131,6 +132,8 @@ namespace DnD4e.Core.Play
                 case CommandKind.HuntersQuarry:
                 case CommandKind.WarlocksCurse:
                     return Designate(c, cmd);
+                case CommandKind.DreamSlide:
+                    return DreamSlide(c, cmd);
                 case CommandKind.DrawWeapon:
                 case CommandKind.SheatheWeapon:
                 case CommandKind.DropWeapon:
@@ -550,7 +553,43 @@ namespace DnD4e.Core.Play
                 if (path.Count == 0 || !check.Legal) continue;
                 Say($"{user.Id} slides {t.Id} to {ForcedMovement.Apply(Grid, t, check, path, _random)} (trick strike).");
             }
+            // Cause fear: the target flees (Brief 08 G7), provoking opportunity attacks.
+            foreach (var (mover, extra) in outcome.Flees)
+            {
+                if (!IsUp(mover) || !Grid.IsPlaced(mover) || !Grid.IsPlaced(user)) continue;
+                var path = Movement.FleePath(Grid, mover, Grid.SpaceOf(user), extra);
+                if (path.Count == 0)
+                {
+                    Say($"{mover.Id} has nowhere to flee.");
+                    continue;
+                }
+                var from = Grid.PositionOf(mover);
+                var result = Encounter.MoveOther(mover, path, extra, oa => OpportunityAttack(oa, mover));
+                if (!result.Legal) continue;
+                Say($"{mover.Id} flees.");
+                EmitMove(mover, from, path, result);
+                HandleTriggers(result.Triggers);
+            }
             foreach (var f in outcome.FollowUps) Report(f.User, f.Outcome);
+        }
+
+        // ---- Curse of the dark dream: slide the target as a minor action (warlock.md PHB p. 133) ----
+
+        private string DreamSlide(Combatant c, CombatCommand cmd)
+        {
+            var target = cmd.Targets.FirstOrDefault();
+            var e = target == null ? null : EffectHooks.DreamSlide(c, target);
+            if (e == null) return "nothing lets you slide that creature";
+            if (e.HookCount > 0) return "already used this round";
+            if (!target.Conditions.CanBeForceMoved || !Grid.IsPlaced(target)) return "can't be moved";
+            if (!Encounter.Budget.CanTake(ActionType.Minor)) return "no minor action left";
+            var path = DecisionsFor(c).ForcedMovePath(c, target, ForcedMoveKind.Slide, e.HookFlat) ?? Array.Empty<GridPos>();
+            var check = ForcedMovement.Validate(Grid, target, ForcedMoveKind.Slide, Grid.SpaceOf(c), e.HookFlat, path);
+            if (path.Count == 0 || !check.Legal) return check.Legal ? "no square chosen" : check.Reason;
+            Encounter.TakeAction(ActionType.Minor);
+            e.HookCount = 1;
+            Say($"{c.Id} slides {target.Id} to {ForcedMovement.Apply(Grid, target, check, path, _random)} ({e.Name}).");
+            return null;
         }
 
         private (bool, LifeState, string) Snapshot(Combatant c) =>

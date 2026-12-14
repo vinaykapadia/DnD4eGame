@@ -29,6 +29,11 @@ namespace DnD4e.Core.Combat
         PinnedByTwoEnemies,
         /// <summary>Trick strike: each time the holder hits the hook creature, it slides it <see cref="Effect.HookFlat"/> squares.</summary>
         SlideOnHit,
+        /// <summary>
+        /// Curse of the dark dream: the hook creature can slide the holder <see cref="Effect.HookFlat"/> squares as a minor
+        /// action once per round, from its next turn (warlock.md PHB p. 133). <see cref="Effect.HookCount"/> 1: used this round.
+        /// </summary>
+        MinorActionSlide,
     }
 
     /// <summary>
@@ -158,6 +163,12 @@ namespace DnD4e.Core.Combat
         public Content.PowerDefinition HookPower { get; set; }
         /// <summary>Avenging flame: no saving throw against this effect at the end of a turn in which the creature attacked.</summary>
         public bool NoSaveIfAttacked { get; set; }
+        /// <summary>The holder can't see this creature: it is invisible to the holder (eyebite, warlock.md PHB p. 132).</summary>
+        public string CannotSeeId { get; set; }
+        /// <summary>"Vulnerability 5 to all your attacks" (cascade of light, cleric.md PHB p. 64): extra damage from the source's attacks.</summary>
+        public int AttackVulnerability { get; set; }
+        /// <summary>"Your healing powers restore +5 hit points" (beacon of hope, cleric.md PHB p. 64).</summary>
+        public int HealingPowerBonus { get; set; }
         /// <summary>The creature can't shift while the effect lasts.</summary>
         public bool CannotShift { get; set; }
         /// <summary>The effect helps its target (Brief 03 §4 D4). Used when a creature delays.</summary>

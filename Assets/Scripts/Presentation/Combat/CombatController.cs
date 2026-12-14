@@ -674,6 +674,11 @@ namespace DnD4e.Presentation.Combat
                 Add("Warlock's Curse", "Minor action, once per turn: curse the nearest uncursed enemy you can see. Your first hit on a cursed enemy each turn deals +"
                         + ClassFeatures.CurseDice(me.Level) + " damage. When a cursed enemy drops, you gain your pact boon.",
                     ClassFeatures.NearestVisibleEnemies(Grid, me, e => !ClassFeatures.IsCursed(e)), me.Feature.CurseDesignatedThisTurn, CombatCommand.Curse);
+            var dreaming = Grid.Combatants.Where(t => EffectHooks.DreamSlide(me, t) != null).ToList();
+            if (dreaming.Count > 0)
+                Add("Dark dream slide", "Minor action, once per round: slide a creature under your curse of the dark dream 1 square.",
+                    dreaming.Where(t => EffectHooks.DreamSlide(me, t).HookCount == 0).ToList(),
+                    dreaming.All(t => EffectHooks.DreamSlide(me, t).HookCount > 0), CombatCommand.Dream);
         }
 
         /// <summary>Weapons in hand (Brief 08 G11): draw, put away, drop, pick up and load.</summary>

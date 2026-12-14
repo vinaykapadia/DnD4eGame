@@ -79,6 +79,8 @@ namespace DnD4e.Core.Content
         public List<Combatant> ProvokedOpportunityAttacks { get; } = new List<Combatant>();
         /// <summary>Attacks allies made as part of the power (commander's strike, hammer and anvil).</summary>
         public List<FollowUpAttack> FollowUps { get; } = new List<FollowUpAttack>();
+        /// <summary>Creatures the power makes move away from the user (cause fear), and how many squares; the session moves them.</summary>
+        public List<(Combatant Mover, int Distance)> Flees { get; } = new List<(Combatant, int)>();
 
         internal static PowerOutcome Fail(string reason) => new PowerOutcome { Used = false, Reason = reason };
         public override string ToString() => Used ? Log.ToString() : $"not used: {Reason}";
@@ -808,6 +810,13 @@ namespace DnD4e.Core.Content
                         list.AddRange(AreaTargets(_grid, _user, _power, _options.Area.Value, includeAllies: true)
                             .Where(c => c != _user && c.IsAllyOf(_user)));
                         break;
+                    case StepTarget.UserAndAlliesInArea:
+                        if (!_appliedOnce.Add(step)) break;
+                        list.Add(_user);
+                        if (_options?.Area != null)
+                            list.AddRange(AreaTargets(_grid, _user, _power, _options.Area.Value, includeAllies: true)
+                                .Where(c => c != _user && c.IsAllyOf(_user)));
+                        break;
                     case StepTarget.AdjacentEnemiesOtherThanTarget:
                     {
                         if (target != null) list.Add(target);
@@ -901,6 +910,7 @@ namespace DnD4e.Core.Content
                         FromMiss = fromMiss,
                         HalfDamage = kv.Value.half,
                         AttackerWeakened = _user.Conditions.IsWeakened && _power.Attack != null,
+                        ExtraVulnerability = _power.Attack != null ? kv.Key.AttackVulnerabilityTo(_user.Id) : 0,
                     };
                     var dr = kv.Key.TakeDamage(inst);
                     if (kv.Key == target) result?.Damage.Add(dr);
@@ -1100,13 +1110,25 @@ namespace DnD4e.Core.Content
 
             private string EffectName(string what) => $"{_power.Name} ({what})";
 
+            /// <summary>Healer's Lore (cleric.md PHB p. 62, errata) and beacon of hope's +5, for the user's healing powers.</summary>
+            private int HealingExtra()
+            {
+                if (!_power.HasKeyword("Healing")) return 0;
+                int extra = _user.HealingPowerBonus;
+                if (_user.Has(ClassFeature.HealersLore) && _power.Owner == "cleric") extra += _user.AbilityModifier(Ability.Wisdom);
+                return extra;
+            }
+
+            /// <summary>The creature whose turn ends a timed effect: the target for "until the end of its next turn".</summary>
+            private string Holder(EffectStep step, Combatant who) => step.TargetsTurn && who != null ? who.Id : _user.Id;
+
             private void ApplyOther(EffectStep step, Combatant who, Combatant target)
             {
                 switch (step.Kind)
                 {
                     case StepKind.OngoingDamage:
                     {
-                        var ongoing = new Effect(EffectName("ongoing"), _user.Id, step.Duration, _user.Id).WithOngoing(step.Amount, step.Types);
+                        var ongoing = new Effect(EffectName("ongoing"), _user.Id, step.Duration, Holder(step, who)).WithOngoing(step.Amount, step.Types);
                         ongoing.NoSaveIfAttacked = step.NoSaveIfAttacked;
                         who.AddEffect(ongoing, _turnId);
                         Log.Add($"{who.Id} takes ongoing {step.Amount} damage ({step.Duration}).");
@@ -1115,6 +1137,7 @@ namespace DnD4e.Core.Content
                     }
                     case StepKind.Condition:
                     {
+                        if (step.HealingPowerBonus > 0 && !_appliedOnce.Add(step)) break; // once per power, not per target
                         // Prone lasts until the creature stands up (02 "Prone"; Brief 04), so it isn't a timed effect.
                         if (step.Conditions.Contains(Condition.Prone))
                         {
@@ -1122,13 +1145,21 @@ namespace DnD4e.Core.Content
                             Log.Add($"{who.Id} is knocked prone.");
                         }
                         var timed = step.Conditions.Where(c => c != Condition.Prone).ToArray();
-                        if (timed.Length == 0 && !step.CombatAdvantageToUser && step.Amount == 0) break;
+                        if (timed.Length == 0 && !step.CombatAdvantageToUser && step.Amount == 0 && !step.InvisibleToTarget
+                            && step.AttackVulnerability == 0 && step.HealingPowerBonus == 0) break;
                         var parts = timed.Select(c => c.ToString()).ToList();
                         if (step.CombatAdvantageToUser) parts.Add("combat advantage");
+                        if (step.InvisibleToTarget) parts.Add($"can't see {_user.Id}");
+                        if (step.AttackVulnerability > 0) parts.Add($"vulnerable {step.AttackVulnerability} to {_user.Id}'s attacks");
+                        if (step.HealingPowerBonus > 0) parts.Add($"healing powers restore +{step.HealingPowerBonus} hit points");
                         if (step.Amount > 0) parts.Add("ongoing");
-                        var effect = new Effect(EffectName(string.Join(", ", parts)), _user.Id, step.Duration, _user.Id).With(timed);
+                        var effect = new Effect(EffectName(string.Join(", ", parts)), _user.Id, step.Duration, Holder(step, who)).With(timed);
                         if (step.CombatAdvantageToUser) effect.GrantsCombatAdvantageTo = _user.Id;
                         effect.NoSaveIfAttacked = step.NoSaveIfAttacked;
+                        if (step.InvisibleToTarget) effect.CannotSeeId = _user.Id;
+                        effect.AttackVulnerability = step.AttackVulnerability;
+                        effect.HealingPowerBonus = step.HealingPowerBonus;
+                        effect.Beneficial = step.HealingPowerBonus > 0;
                         if (step.Amount > 0) effect.WithOngoing(step.Amount, step.Types);
                         // "If the target fails its first saving throw against this power, the target becomes unconscious"
                         // (sleep): a failed-save chain, convention R1 (10_runtime/01_gm_procedure.md §9).
@@ -1147,7 +1178,7 @@ namespace DnD4e.Core.Content
                     {
                         int v = ModifierAmount(step);
                         if (v == 0) break;
-                        who.AddEffect(new Effect(EffectName(v > 0 ? "attack bonus" : "attack"), _user.Id, step.Duration, _user.Id)
+                        who.AddEffect(new Effect(EffectName(v > 0 ? "attack bonus" : "attack"), _user.Id, step.Duration, Holder(step, who))
                         {
                             AttackModifier = v,
                             ModifierType = step.PowerBonus && v > 0 ? BonusType.Power : BonusType.Untyped,
@@ -1164,7 +1195,7 @@ namespace DnD4e.Core.Content
                     {
                         int v = ModifierAmount(step);
                         if (v == 0) break;
-                        who.AddEffect(new Effect(EffectName(v > 0 ? "defense bonus" : "defenses"), _user.Id, step.Duration, _user.Id)
+                        who.AddEffect(new Effect(EffectName(v > 0 ? "defense bonus" : "defenses"), _user.Id, step.Duration, Holder(step, who))
                         {
                             DefenseModifier = v,
                             DefenseOnly = step.Defense,
@@ -1180,7 +1211,7 @@ namespace DnD4e.Core.Content
                     {
                         int v = ModifierAmount(step);
                         if (v == 0) break;
-                        who.AddEffect(new Effect(EffectName("damage bonus"), _user.Id, step.Duration, _user.Id)
+                        who.AddEffect(new Effect(EffectName("damage bonus"), _user.Id, step.Duration, Holder(step, who))
                         {
                             DamageModifier = v,
                             ModifierType = step.PowerBonus && v > 0 ? BonusType.Power : BonusType.Untyped,
@@ -1206,15 +1237,14 @@ namespace DnD4e.Core.Content
                         }
                         int extra = string.IsNullOrEmpty(step.Dice) ? 0 : DiceExpression.Parse(step.Dice).Roll(_random).Total;
                         // Healer's Lore: a cleric healing power adds the cleric's Wisdom modifier (cleric.md PHB p. 62, errata).
-                        if (_user.Has(ClassFeature.HealersLore) && _power.Owner == "cleric" && _power.HasKeyword("Healing"))
-                            extra += _user.AbilityModifier(Ability.Wisdom);
+                        extra += HealingExtra();
                         int before = who.HitPoints.Current;
                         who.HitPoints.HealWithSurge(extra);
                         Log.Add($"{who.Id} spends a healing surge and regains {who.HitPoints.Current - Math.Max(0, before)} hit points.");
                         break;
                     }
                     case StepKind.PreventShift:
-                        who.AddEffect(new Effect(EffectName("can't shift"), _user.Id, step.Duration, _user.Id) { CannotShift = true }, _turnId);
+                        who.AddEffect(new Effect(EffectName("can't shift"), _user.Id, step.Duration, Holder(step, who)) { CannotShift = true }, _turnId);
                         Log.Add($"{who.Id} can't shift ({step.Duration}).");
                         break;
                     case StepKind.SecondaryAttack:
@@ -1230,7 +1260,7 @@ namespace DnD4e.Core.Content
                         AllyBasicAttack(step, target);
                         break;
                     case StepKind.SlideAllyAfterHit:
-                        who.AddEffect(new Effect(EffectName("slide an ally after a hit"), _user.Id, step.Duration, _user.Id)
+                        who.AddEffect(new Effect(EffectName("slide an ally after a hit"), _user.Id, step.Duration, Holder(step, who))
                             { SlideAllyAfterHit = Math.Max(1, step.Distance), SlideAllyAura = step.Amount, Beneficial = true }, _turnId);
                         Log.Add(step.Amount > 0
                             ? $"Until the end of the encounter, {who.Id} and its allies within {step.Amount} squares slide an adjacent ally after a successful attack."
@@ -1252,6 +1282,21 @@ namespace DnD4e.Core.Content
                     case StepKind.Hook:
                         AddHook(step, who, target);
                         break;
+                    case StepKind.RegainHitPoints:
+                    {
+                        if (who.HitPoints.State == LifeState.Dead) break;
+                        int before = Math.Max(0, who.HitPoints.Current);
+                        who.Heal(step.Amount + HealingExtra());
+                        Log.Add($"{who.Id} regains {who.HitPoints.Current - before} hit points.");
+                        break;
+                    }
+                    case StepKind.Flee:
+                    {
+                        if (who.HitPoints.State != LifeState.Conscious || !_grid.IsPlaced(who)) break;
+                        int extra = Math.Max(0, StepAbilityModifier(step));
+                        _outcome.Flees.Add((who, extra));
+                        break;
+                    }
                     case StepKind.AllyChoice:
                     {
                         // Sacred flame: the ally picks temporary hit points or a saving throw (Brief 08 G8: the ally's
@@ -1265,14 +1310,14 @@ namespace DnD4e.Core.Content
                         break;
                     }
                     case StepKind.NextRollBonus:
-                        who.AddEffect(new Effect(EffectName($"+{step.Amount} to the next roll"), _user.Id, step.Duration, _user.Id)
+                        who.AddEffect(new Effect(EffectName($"+{step.Amount} to the next roll"), _user.Id, step.Duration, Holder(step, who))
                             { NextRollBonus = step.Amount, Beneficial = true }, _turnId);
                         Log.Add($"{who.Id} gains +{step.Amount} to its next attack roll or saving throw.");
                         break;
                     case StepKind.NextAttackDamage:
                     {
                         int extra = step.Amount + (step.Ability != null ? _user.AbilityModifier(step.Ability.Value) : 0);
-                        who.AddEffect(new Effect(EffectName($"+{extra} damage"), _user.Id, step.Duration, _user.Id)
+                        who.AddEffect(new Effect(EffectName($"+{extra} damage"), _user.Id, step.Duration, Holder(step, who))
                             { NextAttackDamage = extra, Beneficial = true }, _turnId);
                         Log.Add($"{who.Id}'s next attack this turn deals {extra} extra damage.");
                         break;
@@ -1308,7 +1353,7 @@ namespace DnD4e.Core.Content
                         break;
                     }
                     case StepKind.Mark:
-                        who.AddEffect(new Effect(EffectName("mark"), _user.Id, step.Duration, _user.Id)
+                        who.AddEffect(new Effect(EffectName("mark"), _user.Id, step.Duration, Holder(step, who))
                             { MarkerId = _user.Id }.With(Condition.Marked), _turnId);
                         Log.Add($"{_user.Id} marks {who.Id}.");
                         break;
@@ -1349,17 +1394,17 @@ namespace DnD4e.Core.Content
                     case EffectHook.NoOpportunityAttackFrom: what = $"leaving {other.Id} doesn't provoke an opportunity attack from it"; break;
                     case EffectHook.PinnedByTwoEnemies: what = $"{who.Id} can't shift while two of {other.Id}'s side are adjacent to it"; break;
                     case EffectHook.SlideOnHit: what = $"each time {who.Id} hits {other.Id}, it slides it {Math.Max(1, step.Distance)} square"; break;
+                    case EffectHook.MinorActionSlide: what = $"{other.Id} can slide {who.Id} {Math.Max(1, step.Distance)} square as a minor action once per round, from its next turn"; break;
                     default: what = step.Hook.ToString(); break;
                 }
-                var effect = new Effect(_power.Name, _user.Id, step.Duration,
-                    step.Duration == DurationKind.EndOfNextTurn && who != _user && step.Hook == EffectHook.MovesCloserDamage ? who.Id : _user.Id)
+                var effect = new Effect(_power.Name, _user.Id, step.Duration, Holder(step, who))
                 {
                     Hook = step.Hook,
                     HookCreatureId = other?.Id,
                     HookDice = step.Dice,
-                    HookFlat = step.Hook == EffectHook.SlideOnHit ? Math.Max(1, step.Distance) : step.Flat + StepAbilityModifier(step),
+                    HookFlat = step.Hook == EffectHook.SlideOnHit || step.Hook == EffectHook.MinorActionSlide ? Math.Max(1, step.Distance) : step.Flat + StepAbilityModifier(step),
                     HookTypes = TypesOf(step),
-                    HookCount = who.TimesDamaged,
+                    HookCount = step.Hook == EffectHook.MinorActionSlide ? 1 : who.TimesDamaged,
                     Beneficial = who.IsAllyOf(_user),
                 };
                 if (step.Hook == EffectHook.Riposte)

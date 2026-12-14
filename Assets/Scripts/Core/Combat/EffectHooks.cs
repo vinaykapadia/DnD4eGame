@@ -22,7 +22,7 @@ namespace DnD4e.Core.Combat
         public static string Damage(Combatant victim, Effect e, IRandomProvider random, string why)
         {
             int rolled = (string.IsNullOrEmpty(e.HookDice) ? 0 : DiceExpression.Parse(e.HookDice).Roll(random).Total) + e.HookFlat;
-            var r = victim.TakeDamage(new DamageInstance(Math.Max(0, rolled), e.HookTypes));
+            var r = victim.TakeDamage(new DamageInstance(Math.Max(0, rolled), e.HookTypes, DamageSource.Other));
             return $"{victim.Id} takes {r.Final} damage ({why}).";
         }
 
@@ -108,6 +108,25 @@ namespace DnD4e.Core.Combat
             if (e == null) return false;
             mover.RemoveEffect(e);
             return true;
+        }
+
+        /// <summary>Curse of the dark dream on <paramref name="target"/> that <paramref name="warlock"/> controls, or null.</summary>
+        public static Effect DreamSlide(Combatant warlock, Combatant target) =>
+            target.Effects.FirstOrDefault(x => x.Hook == EffectHook.MinorActionSlide && x.HookCreatureId == warlock.Id);
+
+        /// <summary>The creatures <paramref name="warlock"/> can slide this turn with curse of the dark dream.</summary>
+        public static List<Combatant> DreamSlideTargets(BattleGrid grid, Combatant warlock) =>
+            grid.Combatants.Where(t => Alive(t) && DreamSlide(warlock, t)?.HookCount == 0).ToList();
+
+        /// <summary>
+        /// A new turn for <paramref name="active"/>: its curse of the dark dream slides can be used again ("once per round,
+        /// starting on your next turn").
+        /// </summary>
+        public static void TurnStarts(IEnumerable<Combatant> everyone, Combatant active)
+        {
+            foreach (var c in everyone)
+                foreach (var e in c.Effects.Where(x => x.Hook == EffectHook.MinorActionSlide && x.HookCreatureId == active.Id))
+                    e.HookCount = 0;
         }
 
         /// <summary>The slide distance of the attacker's trick strike against <paramref name="target"/>, or 0.</summary>

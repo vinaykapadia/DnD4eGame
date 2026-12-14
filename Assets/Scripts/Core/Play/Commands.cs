@@ -17,6 +17,8 @@ namespace DnD4e.Core.Play
         SpendActionPoint,
         /// <summary>Ranger Hunter's Quarry (minor action): the target is the nearest enemy you can see.</summary>
         HuntersQuarry,
+        /// <summary>Curse of the dark dream: slide its target as a minor action.</summary>
+        DreamSlide,
         /// <summary>Warlock's Curse (minor action): the target is the nearest uncursed enemy you can see.</summary>
         WarlocksCurse,
         EndTurn,
@@ -56,6 +58,7 @@ namespace DnD4e.Core.Play
         public static CombatCommand Drop(Combat.HandSlot hand) => new CombatCommand { Kind = CommandKind.DropWeapon, Hand = hand };
         public static CombatCommand PickUp(Combat.GroundItem item) => new CombatCommand { Kind = CommandKind.PickUp, Item = item };
         public static CombatCommand Load() => new CombatCommand { Kind = CommandKind.LoadWeapon };
+        public static CombatCommand Dream(Combatant target) => new CombatCommand { Kind = CommandKind.DreamSlide, Targets = new[] { target } };
         public static CombatCommand Quarry(Combatant target) => new CombatCommand { Kind = CommandKind.HuntersQuarry, Targets = new[] { target } };
         public static CombatCommand Curse(Combatant target) => new CombatCommand { Kind = CommandKind.WarlocksCurse, Targets = new[] { target } };
 

@@ -330,6 +330,18 @@ namespace DnD4e.Core.Combat
             return Carry(c, path, mode, result, opportunityAttack);
         }
 
+        /// <summary>
+        /// A creature's own movement that another creature's power causes (cause fear's flight): a walk of its speed +
+        /// <paramref name="extraSquares"/>, on anyone's turn, spending none of its actions; it provokes opportunity attacks.
+        /// </summary>
+        public MoveResult MoveOther(Combatant c, IReadOnlyList<GridPos> path, int extraSquares, Func<ProvokedAttack, bool?> opportunityAttack)
+        {
+            RequireGrid();
+            var result = Movement.Validate(Grid, c, path, MoveMode.Walk, null, extraSquares);
+            if (!result.Legal) return result;
+            return Carry(c, path, MoveMode.Walk, result, opportunityAttack);
+        }
+
         private MoveResult Carry(Combatant c, IReadOnlyList<GridPos> path, MoveMode mode, MoveResult result,
             Func<ProvokedAttack, bool?> opportunityAttack)
         {

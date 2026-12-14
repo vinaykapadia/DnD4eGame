@@ -165,7 +165,7 @@ namespace DnD4e.Core.Grid
                     foreach (var enemy in grid.Combatants)
                     {
                         if (enemy == mover || enemy.IsAllyOf(mover) || alreadyProvoked.Contains(enemy)) continue;
-                        if (!CanMakeOpportunityAttacks(enemy)) continue;
+                        if (!CanMakeOpportunityAttacks(enemy) || !enemy.CanSeeCreature(mover)) continue; // invisible: 02 §6
                         if (!left.Any(sq => Threatens(grid, enemy, GridRect.Square(sq)))) continue;
                         alreadyProvoked.Add(enemy);
                         provoked.Add(new ProvokedAttack(enemy, i));
@@ -240,6 +240,59 @@ namespace DnD4e.Core.Grid
         }
 
         /// <summary>
+        /// The path a creature takes when a power makes it move away from <paramref name="awayFrom"/> (cause fear: "The
+        /// target moves its speed + your Charisma modifier away from you. The fleeing target avoids unsafe squares and
+        /// difficult terrain if it can", cleric.md PHB p. 63). Brief 08 G7: every step ends farther from the user than the
+        /// one before; paths that keep out of difficult terrain come first, then the one that ends farthest, then the one
+        /// that provokes fewer opportunity attacks. Empty if it can't move.
+        /// </summary>
+        public static IReadOnlyList<GridPos> FleePath(BattleGrid grid, Combatant mover, GridRect awayFrom, int extraSquares)
+        {
+            int allowance = Allowance(mover, MoveMode.Walk) + extraSquares;
+            var start = grid.PositionOf(mover);
+            var candidates = new List<List<GridPos>>();
+            var path = new List<GridPos>();
+
+            void Walk(GridPos at, int cost)
+            {
+                if (path.Count > 0) candidates.Add(new List<GridPos>(path));
+                int here = GridGeometry.PlainDistance(awayFrom, BattleGrid.SpaceAt(mover, at));
+                for (int dx = -1; dx <= 1; dx++)
+                    for (int dy = -1; dy <= 1; dy++)
+                    {
+                        if (dx == 0 && dy == 0) continue;
+                        var next = at.Offset(dx, dy);
+                        var space = BattleGrid.SpaceAt(mover, next);
+                        if (!grid.InBounds(space) || grid.AnyBlocking(space)) continue;
+                        if (GridGeometry.PlainDistance(awayFrom, space) <= here) continue;
+                        int step = space.Squares().Any(p => grid[p].Difficult) && !mover.Phasing ? 2 : 1;
+                        if (cost + step > allowance) continue;
+                        path.Add(next);
+                        Walk(next, cost + step);
+                        path.RemoveAt(path.Count - 1);
+                    }
+            }
+            Walk(start, 0);
+
+            var ranked = candidates
+                .Select(p => new
+                {
+                    Path = p,
+                    Difficult = p.Any(q => BattleGrid.SpaceAt(mover, q).Squares().Any(s => grid[s].Difficult)),
+                    Distance = GridGeometry.PlainDistance(awayFrom, BattleGrid.SpaceAt(mover, p[p.Count - 1])),
+                })
+                .OrderBy(x => x.Difficult).ThenByDescending(x => x.Distance).ThenBy(x => x.Path.Count);
+            foreach (var x in ranked.GroupBy(x => (x.Difficult, x.Distance)))
+            {
+                // Among equally good ends, the legal path that provokes the fewest opportunity attacks.
+                var best = x.Select(c => (c.Path, Result: Validate(grid, mover, c.Path, MoveMode.Walk, null, extraSquares)))
+                    .Where(c => c.Result.Legal).OrderBy(c => c.Result.Provoked.Count).ThenBy(c => c.Path.Count).FirstOrDefault();
+                if (best.Path != null) return best.Path;
+            }
+            return Array.Empty<GridPos>();
+        }
+
+        /// <summary>
         /// Enemies that get an opportunity attack when <paramref name="attacker"/> uses a ranged or area power:
         /// those it is adjacent to (02 §9 Opportunity Attack).
         /// </summary>
@@ -247,7 +300,7 @@ namespace DnD4e.Core.Grid
         {
             var space = grid.SpaceOf(attacker);
             return grid.Combatants
-                .Where(e => e != attacker && !e.IsAllyOf(attacker) && CanMakeOpportunityAttacks(e)
+                .Where(e => e != attacker && !e.IsAllyOf(attacker) && CanMakeOpportunityAttacks(e) && e.CanSeeCreature(attacker)
                             && Threatens(grid, e, space))
                 .ToList();
         }

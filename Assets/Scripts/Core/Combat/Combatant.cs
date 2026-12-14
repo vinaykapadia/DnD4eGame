@@ -289,6 +289,19 @@ namespace DnD4e.Core.Combat
 
         public bool RemoveEffect(Effect effect) => _effects.Remove(effect);
 
+        /// <summary>
+        /// Whether this creature can see <paramref name="other"/>: not blinded, and <paramref name="other"/> isn't invisible to
+        /// it (eyebite: "you are invisible to the target", warlock.md PHB p. 132).
+        /// </summary>
+        public bool CanSeeCreature(Combatant other) => Conditions.CanSee && (other == null || !_effects.Any(e => e.CannotSeeId == other.Id));
+
+        /// <summary>Extra damage this creature takes from attacks by <paramref name="attackerId"/> (cascade of light's vulnerability).</summary>
+        public int AttackVulnerabilityTo(string attackerId) =>
+            _effects.Where(e => e.AttackVulnerability > 0 && e.SourceId == attackerId).Select(e => e.AttackVulnerability).DefaultIfEmpty(0).Max();
+
+        /// <summary>Extra hit points this creature's healing powers restore (beacon of hope).</summary>
+        public int HealingPowerBonus => _effects.Select(e => e.HealingPowerBonus).DefaultIfEmpty(0).Max();
+
         /// <summary>Uses up "+N to your next attack roll or saving throw" effects (divine fortune, Fate of the Void).</summary>
         public int UseNextRollBonus()
         {

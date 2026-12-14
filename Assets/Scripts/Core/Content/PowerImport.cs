@@ -542,7 +542,19 @@ namespace DnD4e.Core.Content
                         gaps.Add($"{what}: '{clause}'");
                         continue;
                     }
+                    // Curse of the dark dream: "Until this effect ends, you can slide the target 1 square as a minor action
+                    // once per round, starting on your next turn" says what the dark dream does.
+                    var dream = Regex.Match(clause, @"^until this effect ends, you can slide the target (?<n>\d+) squares? as a minor action once per round, starting on your next turn$", I);
+                    if (dream.Success && previous != null && previous.Kind == StepKind.Hook && previous.Hook == EffectHook.MinorActionSlide)
+                    {
+                        previous.Distance = Int(dream.Groups["n"]);
+                        continue;
+                    }
+                    // "Until the end of its next turn": timed by the target's turns (beacon of hope).
+                    bool itsTurn = Regex.IsMatch(clause, @" until the end of its next turn$", I);
+                    if (itsTurn) clause = Regex.Replace(clause, @" until the end of its next turn$", " until the end of your next turn", I);
                     var read = ReadClause(clause);
+                    if (read != null && itsTurn) foreach (var r in read.Where(r => r.Duration == DurationKind.EndOfNextTurn)) r.TargetsTurn = true;
                     if (read != null) steps.AddRange(read);
                     else gaps.Add($"{what}: '{clause}'");
                 }
@@ -610,6 +622,9 @@ namespace DnD4e.Core.Content
             Match m;
             // What a Miss line says doesn't happen: nothing to do ("the target is not blinded", "no ongoing fire damage").
             if (Regex.IsMatch(c, @"^(?:the target is not (?:blinded|dazed|slowed|immobilized|weakened|pushed|pushed or immobilized|knocked prone)|no ongoing(?: \w+)? damage|the target gains no vulnerability)$", I))
+                return new List<EffectStep>();
+            // How cause fear's flight goes, which Movement.FleePath follows (Brief 08 G7).
+            if (Regex.IsMatch(c, @"^(?:the fleeing target avoids unsafe squares and difficult terrain if it can|this movement provokes opportunity attacks)$", I))
                 return new List<EffectStep>();
             if (Regex.IsMatch(c, @"^make (?:a|the) secondary attack$", I))
                 return new List<EffectStep> { new EffectStep { Kind = StepKind.SecondaryAttack } };
@@ -789,7 +804,7 @@ namespace DnD4e.Core.Content
                 return new EffectStep { Kind = StepKind.Hook, Hook = EffectHook.DamagedRetaliation, Applies = StepTarget.User, Dice = m.Groups["d"].Value,
                     Ability = ParseAbility(m.Groups["a"].Value), Types = Types(m.Groups["t"]), Duration = DurationKind.EndOfNextTurn };
             if ((m = Regex.Match(c, $@"^the first time the target moves closer to you on its next turn, it takes an extra (?<d>\d+d\d+) \+ (?<a>{AbilityWord}) or (?<b>{AbilityWord}) modifier damage$", I)).Success)
-                return new EffectStep { Kind = StepKind.Hook, Hook = EffectHook.MovesCloserDamage, Applies = StepTarget.Target, Dice = m.Groups["d"].Value,
+                return new EffectStep { Kind = StepKind.Hook, Hook = EffectHook.MovesCloserDamage, Applies = StepTarget.Target, TargetsTurn = true, Dice = m.Groups["d"].Value,
                     AbilityOptions = { ParseAbility(m.Groups["a"].Value), ParseAbility(m.Groups["b"].Value) }, Duration = DurationKind.EndOfNextTurn };
             if ((m = Regex.Match(c, @"^once per round, the target takes (?<d>\d+d\d+) damage after making any attacks on its turn \(save ends\)$", I)).Success)
                 return new EffectStep { Kind = StepKind.Hook, Hook = EffectHook.AfterAttackingDamage, Applies = StepTarget.Target, Dice = m.Groups["d"].Value, Duration = DurationKind.SaveEnds };
@@ -802,6 +817,22 @@ namespace DnD4e.Core.Content
                 return new EffectStep { Kind = StepKind.Hook, Hook = EffectHook.NoOpportunityAttackFrom, Applies = StepTarget.User, Duration = DurationKind.EndOfTurn };
             if ((m = Regex.Match(c, $@"^the target cannot shift if at least two of your allies \(or you and one ally\) are adjacent to it {Duration}$", I)).Success)
                 return new EffectStep { Kind = StepKind.Hook, Hook = EffectHook.PinnedByTwoEnemies, Applies = StepTarget.Target, Duration = ParseDuration(m.Groups["dur"].Value) };
+            if (Regex.IsMatch(c, @"^the target is subjected to the dark dream \(save ends\)$", I))
+                return new EffectStep { Kind = StepKind.Hook, Hook = EffectHook.MinorActionSlide, Applies = StepTarget.Target, Distance = 1, Duration = DurationKind.SaveEnds };
+            // Eyebite (warlock.md PHB p. 132): invisible to the target.
+            if (Regex.IsMatch(c, @"^you are invisible to the target until the start of your next turn$", I))
+                return new EffectStep { Kind = StepKind.Condition, Applies = StepTarget.Target, InvisibleToTarget = true, Duration = DurationKind.StartOfNextTurn };
+            // Cascade of light (cleric.md PHB p. 64).
+            if ((m = Regex.Match(c, @"^the target gains vulnerability (?<n>\d+) to all your attacks \(save ends\)$", I)).Success)
+                return new EffectStep { Kind = StepKind.Condition, Applies = StepTarget.Target, AttackVulnerability = Int(m.Groups["n"]), Duration = DurationKind.SaveEnds };
+            // Beacon of hope (cleric.md PHB p. 64).
+            if ((m = Regex.Match(c, @"^you and all your allies in the burst regain (?<n>\d+) hit points$", I)).Success)
+                return new EffectStep { Kind = StepKind.RegainHitPoints, Applies = StepTarget.UserAndAlliesInArea, Amount = Int(m.Groups["n"]) };
+            if ((m = Regex.Match(c, $@"^your healing powers restore \+(?<n>\d+) hit points {Duration}$", I)).Success)
+                return new EffectStep { Kind = StepKind.Condition, Applies = StepTarget.User, HealingPowerBonus = Int(m.Groups["n"]), Duration = ParseDuration(m.Groups["dur"].Value) };
+            // Cause fear (cleric.md PHB p. 63; Brief 08 G7).
+            if ((m = Regex.Match(c, $@"^the target moves its speed \+ your (?<a>{AbilityWord}) modifier away from you$", I)).Success)
+                return new EffectStep { Kind = StepKind.Flee, Applies = StepTarget.Target, Ability = ParseAbility(m.Groups["a"].Value) };
             if ((m = Regex.Match(c, $@"^each time you hit the target you slide it (?<n>\d+) squares? {Duration}$", I)).Success)
                 return new EffectStep { Kind = StepKind.Hook, Hook = EffectHook.SlideOnHit, Applies = StepTarget.User, Distance = Int(m.Groups["n"]), Duration = ParseDuration(m.Groups["dur"].Value) };
             return null;

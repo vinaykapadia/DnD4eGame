@@ -164,3 +164,21 @@ thrown weapon uses Strength. Readings the corpus leaves open, taken as plain def
   size, so a Small and a Medium creature can swap.
 - **Sacred flame:** the ally is asked only when it has a save-ends effect to save against; otherwise it takes the
   temporary hit points.
+
+### 4.3 Defaults taken while building step 3 (2026-12-14)
+
+- **Event riders.** Damage from hellish rebuke, dire radiance, on pain of death and armor of agathys isn't attack damage
+  (a weakened warlock still deals it in full). Riposte strike's riposte is offered when the target makes an attack power
+  that includes the rogue. Viper's strike's opportunity attack comes from an ally the warlord picks.
+- **Eyebite.** "Invisible to the target": the target has total concealment (-5) against the warlock with melee and ranged
+  attacks, grants it combat advantage, and gets no opportunity attacks from it. The warlock isn't hidden, so the target
+  still knows its square.
+- **Cascade of light.** "Vulnerability 5 to all your attacks" isn't a damage type, so it adds to any vulnerability the
+  target has to the attack's damage type.
+- **Beacon of hope.** Healer's Lore adds to the 5 hit points it restores; its +5 to later healing powers starts after
+  that, so it doesn't boost its own healing.
+- **Cause fear (G7).** The path keeps out of difficult terrain if it can, then ends as far away as it can, then provokes
+  the fewest opportunity attacks. An opportunity attack that stops movement (Combat Superiority) ends the flight.
+- **Curse of the dark dream.** The slide is a "Dark dream slide" button (minor action), usable once in each of the
+  warlock's turns from its next turn while the effect lasts. The computer uses it to slide a dreaming enemy that's
+  next to its warlock.
