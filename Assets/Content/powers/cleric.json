@@ -26,6 +26,7 @@
         {
           "kind": "NextRollBonus",
           "applies": "User",
+          "hook": "None",
           "types": "None",
           "amount": 1,
           "duration": "EndOfNextTurn"
@@ -74,12 +75,14 @@
           "applies": "Target",
           "dice": "1d10",
           "ability": "Wisdom",
+          "hook": "None",
           "types": "Radiant",
           "duration": "SaveEnds"
         },
         {
           "kind": "Push",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
           "distance": 3,
@@ -88,6 +91,7 @@
         {
           "kind": "Condition",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "conditions": [
             "Immobilized"
@@ -99,6 +103,7 @@
         {
           "kind": "HalfDamage",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -151,6 +156,7 @@
           "kind": "SpendHealingSurge",
           "applies": "Target",
           "dice": "1d6",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -201,12 +207,14 @@
           "applies": "Target",
           "dice": "1d8",
           "ability": "Wisdom",
+          "hook": "None",
           "types": "Radiant",
           "duration": "SaveEnds"
         },
         {
           "kind": "AttackModifier",
           "applies": "OneAlly",
+          "hook": "None",
           "types": "None",
           "amount": 2,
           "duration": "EndOfEncounter",
@@ -265,12 +273,14 @@
           "applies": "Target",
           "weaponDice": 1,
           "ability": "Strength",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
         {
           "kind": "DefenseModifier",
           "applies": "UserAndOneAlly",
+          "hook": "None",
           "types": "None",
           "amount": 1,
           "duration": "EndOfNextTurn",
@@ -329,12 +339,14 @@
           "applies": "Target",
           "weaponDice": 1,
           "ability": "Strength",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
         {
           "kind": "AttackModifier",
           "applies": "OneAlly",
+          "hook": "None",
           "types": "None",
           "amount": 3,
           "duration": "EndOfNextTurn",
@@ -396,12 +408,14 @@
           "applies": "Target",
           "dice": "1d6",
           "ability": "Wisdom",
+          "hook": "None",
           "types": "Radiant",
           "duration": "SaveEnds"
         },
         {
           "kind": "AllyChoice",
           "applies": "OneAlly",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
           "steps": [
@@ -410,6 +424,7 @@
               "applies": "OneAlly",
               "ability": "Charisma",
               "halfLevel": true,
+              "hook": "None",
               "types": "None",
               "duration": "SaveEnds"
             }
@@ -418,6 +433,7 @@
             {
               "kind": "SavingThrow",
               "applies": "OneAlly",
+              "hook": "None",
               "types": "None",
               "duration": "SaveEnds"
             }
@@ -516,6 +532,7 @@
           "applies": "Target",
           "dice": "1d8",
           "ability": "Wisdom",
+          "hook": "None",
           "types": "Radiant",
           "duration": "SaveEnds"
         }
@@ -524,6 +541,7 @@
         {
           "kind": "AttackModifier",
           "applies": "AlliesInArea",
+          "hook": "None",
           "types": "None",
           "amount": 2,
           "duration": "EndOfNextTurn",
@@ -576,18 +594,21 @@
           "applies": "Target",
           "weaponDice": 2,
           "ability": "Strength",
+          "hook": "None",
           "types": "Radiant",
           "duration": "SaveEnds"
         },
         {
           "kind": "Mark",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "EndOfNextTurn"
         },
         {
           "kind": "SpendHealingSurge",
           "applies": "UserOrOneAlly",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
           "within": 5
@@ -637,12 +658,14 @@
           "applies": "Target",
           "weaponDice": 1,
           "ability": "Strength",
+          "hook": "None",
           "types": "Thunder",
           "duration": "SaveEnds"
         },
         {
           "kind": "Condition",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "conditions": [
             "Dazed"
@@ -694,12 +717,15 @@
           "applies": "Target",
           "weaponDice": 2,
           "ability": "Strength",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
         {
           "kind": "OngoingDamage",
           "applies": "Target",
+          "hook": "None",
+          "noSaveIfAttacked": true,
           "types": "Fire",
           "amount": 5,
           "duration": "SaveEnds"
@@ -709,6 +735,7 @@
         {
           "kind": "HalfDamage",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -721,7 +748,6 @@
         "Miss: Half damage, and no ongoing fire damage.",
         "Special: If the target attacks on its turn, it can't attempt a saving throw against the ongoing damage."
       ],
-      "unsupported": "special: 'If the target attacks on its turn, it can't attempt a saving throw against the ongoing damage'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Avenging Flame — Cleric Attack 1 (PHB p. 64)"
@@ -802,6 +828,7 @@
           "applies": "Target",
           "dice": "3d8",
           "ability": "Wisdom",
+          "hook": "None",
           "types": "Radiant",
           "duration": "SaveEnds"
         }
@@ -810,6 +837,7 @@
         {
           "kind": "HalfDamage",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }

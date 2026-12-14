@@ -27,6 +27,7 @@
           "kind": "SavingThrow",
           "applies": "Target",
           "ability": "Charisma",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -68,6 +69,7 @@
           "kind": "NextAttackDamage",
           "applies": "User",
           "ability": "Strength",
+          "hook": "None",
           "types": "None",
           "duration": "EndOfTurn"
         }
@@ -109,6 +111,7 @@
           "kind": "DivineChallenge",
           "applies": "Target",
           "ability": "Charisma",
+          "hook": "None",
           "types": "Radiant",
           "amount": 3,
           "duration": "SaveEnds"
@@ -154,6 +157,7 @@
         {
           "kind": "TransferSurge",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -201,6 +205,7 @@
           "applies": "Target",
           "weaponDice": 1,
           "ability": "Charisma",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
@@ -208,6 +213,7 @@
           "kind": "TemporaryHitPoints",
           "applies": "User",
           "ability": "Wisdom",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -262,12 +268,14 @@
           "applies": "Target",
           "weaponDice": 1,
           "ability": "Charisma",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
         {
           "kind": "Conditional",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
           "when": "TargetMarkedByUser",
@@ -275,6 +283,7 @@
             {
               "kind": "AttackModifier",
               "applies": "Target",
+              "hook": "None",
               "types": "None",
               "amount": -2,
               "duration": "EndOfNextTurn"
@@ -333,12 +342,14 @@
           "applies": "Target",
           "weaponDice": 1,
           "ability": "Strength",
+          "hook": "None",
           "types": "Radiant",
           "duration": "SaveEnds"
         },
         {
           "kind": "Conditional",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
           "when": "TargetMarkedByUser",
@@ -347,6 +358,7 @@
               "kind": "Damage",
               "applies": "Target",
               "ability": "Wisdom",
+              "hook": "None",
               "types": "None",
               "duration": "SaveEnds"
             }
@@ -404,6 +416,7 @@
           "applies": "Target",
           "weaponDice": 1,
           "ability": "Strength",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -459,6 +472,7 @@
           "applies": "Target",
           "weaponDice": 2,
           "ability": "Charisma",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
@@ -466,6 +480,7 @@
           "kind": "AttackModifier",
           "applies": "Target",
           "ability": "Wisdom",
+          "hook": "None",
           "types": "None",
           "duration": "EndOfNextTurn",
           "penalty": true
@@ -514,6 +529,7 @@
           "applies": "Target",
           "weaponDice": 2,
           "ability": "Strength",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
@@ -521,6 +537,7 @@
           "kind": "Mark",
           "applies": "AdjacentEnemiesOtherThanTarget",
           "ability": "Wisdom",
+          "hook": "None",
           "types": "None",
           "duration": "EndOfNextTurn"
         }
@@ -570,6 +587,7 @@
           "weaponDice": 2,
           "ability": "Strength",
           "extraAbility": "Wisdom",
+          "hook": "None",
           "types": "Radiant",
           "duration": "SaveEnds"
         }
@@ -617,6 +635,7 @@
           "applies": "Target",
           "weaponDice": 2,
           "ability": "Charisma",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -626,6 +645,7 @@
           "kind": "DefenseModifier",
           "applies": "OneAlly",
           "ability": "Wisdom",
+          "hook": "None",
           "types": "None",
           "duration": "EndOfNextTurn",
           "defense": "AC",
@@ -678,6 +698,15 @@
           "applies": "Target",
           "dice": "3d8",
           "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Hook",
+          "applies": "Target",
+          "dice": "1d8",
+          "hook": "AfterAttackingDamage",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -686,6 +715,15 @@
         {
           "kind": "HalfDamage",
           "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Hook",
+          "applies": "Target",
+          "dice": "1d4",
+          "hook": "AfterAttackingDamage",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -697,7 +735,6 @@
         "Hit: 3d8 + Charisma modifier damage. Once per round, the target takes 1d8 damage after making any attacks on its turn (save ends).",
         "Miss: Half damage. Once per round, the target takes 1d4 damage after making any attacks on its turn (save ends)."
       ],
-      "unsupported": "hit: 'Once per round, the target takes 1d8 damage after making any attacks on its turn (save ends)'; miss: 'Once per round, the target takes 1d4 damage after making any attacks on its turn (save ends)'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "On Pain of Death — Paladin Attack 1 (PHB p. 92)"
@@ -736,12 +773,14 @@
           "applies": "Target",
           "weaponDice": 3,
           "ability": "Strength",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
         {
           "kind": "SpendHealingSurge",
           "applies": "OneAlly",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
           "within": 5
@@ -751,6 +790,7 @@
         {
           "kind": "SpendHealingSurge",
           "applies": "OneAlly",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
           "within": 5
@@ -802,12 +842,14 @@
           "applies": "Target",
           "dice": "3d8",
           "ability": "Charisma",
+          "hook": "None",
           "types": "Radiant",
           "duration": "SaveEnds"
         },
         {
           "kind": "Condition",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "conditions": [
             "Dazed"
@@ -817,6 +859,7 @@
         {
           "kind": "DefenseModifier",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "amount": -2,
           "duration": "SaveEnds",
@@ -827,12 +870,14 @@
         {
           "kind": "HalfDamage",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
         {
           "kind": "Condition",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "conditions": [
             "Dazed"

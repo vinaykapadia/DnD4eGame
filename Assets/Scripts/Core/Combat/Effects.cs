@@ -5,6 +5,33 @@ using System.Linq;
 namespace DnD4e.Core.Combat
 {
     /// <summary>
+    /// Something an effect waits for (Brief 08 step 3): another creature's attack, damage, movement or turn start. The
+    /// effect's <see cref="Effect.HookCreatureId"/> is the other creature involved. Ref: the class files' power entries.
+    /// </summary>
+    public enum EffectHook
+    {
+        None,
+        /// <summary>Riposte strike: if the holder attacks the hook creature, it makes <see cref="Effect.HookPower"/> against the holder first (immediate interrupt).</summary>
+        Riposte,
+        /// <summary>Hellish rebuke: the first time the holder takes damage, the hook creature takes the hook damage.</summary>
+        DamagedRetaliation,
+        /// <summary>Dire radiance: the first time the holder moves nearer the hook creature on its turn, it takes the hook damage (Brief 08 G5).</summary>
+        MovesCloserDamage,
+        /// <summary>On pain of death: at the end of a turn in which the holder attacked, it takes the hook damage (Brief 08 G6).</summary>
+        AfterAttackingDamage,
+        /// <summary>Armor of agathys: an enemy that starts its turn adjacent to the holder takes the hook damage.</summary>
+        StartsTurnAdjacentDamage,
+        /// <summary>Viper's strike: if the holder shifts, it provokes an opportunity attack from an ally of the hook creature.</summary>
+        ProvokesOnShift,
+        /// <summary>Hit and run: the holder's next opportunity attack provoked from the hook creature by leaving a square doesn't happen.</summary>
+        NoOpportunityAttackFrom,
+        /// <summary>Pin the foe: the holder can't shift while two of the hook creature's side (it included) are adjacent to it.</summary>
+        PinnedByTwoEnemies,
+        /// <summary>Trick strike: each time the holder hits the hook creature, it slides it <see cref="Effect.HookFlat"/> squares.</summary>
+        SlideOnHit,
+    }
+
+    /// <summary>
     /// Ref: Docs/RulesCorpus/02_combat_and_conditions.md §7 "Durations (RC pp. 226–227)".
     /// Turn-based kinds name the creature whose turn ends them, which need not be the target.
     /// "End of encounter" ends when the encounter ends; the 5-minute limits come later (Brief 02 §4 D7).
@@ -117,6 +144,20 @@ namespace DnD4e.Core.Combat
         public int SlideAllyAfterHit { get; set; }
         /// <summary>With <see cref="SlideAllyAfterHit"/>: allies within this many squares of the creature do the same.</summary>
         public int SlideAllyAura { get; set; }
+        /// <summary>What the effect waits for (riposte, hellish rebuke...); see <see cref="EffectHook"/>.</summary>
+        public EffectHook Hook { get; set; }
+        /// <summary>The other creature a hook involves (the riposting rogue, the rebuked target...).</summary>
+        public string HookCreatureId { get; set; }
+        /// <summary>A hook's damage: dice, a flat amount (ability modifier included) and types; or a slide distance.</summary>
+        public string HookDice { get; set; }
+        public int HookFlat { get; set; }
+        public DamageTypes HookTypes { get; set; }
+        /// <summary>Hellish rebuke: how many times the holder had taken damage when the effect began.</summary>
+        public int HookCount { get; set; }
+        /// <summary>Riposte strike: the riposte attack.</summary>
+        public Content.PowerDefinition HookPower { get; set; }
+        /// <summary>Avenging flame: no saving throw against this effect at the end of a turn in which the creature attacked.</summary>
+        public bool NoSaveIfAttacked { get; set; }
         /// <summary>The creature can't shift while the effect lasts.</summary>
         public bool CannotShift { get; set; }
         /// <summary>The effect helps its target (Brief 03 §4 D4). Used when a creature delays.</summary>

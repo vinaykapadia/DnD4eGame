@@ -72,6 +72,7 @@ namespace DnD4e.Core.Play
             foreach (var line in Encounter.BeginTurn().Lines) Say(line);
             var c = Encounter.Active;
             Emit(new CombatEvent { Kind = CombatEventKind.TurnStarted, Actor = c, Text = $"{c.Id}'s turn." });
+            foreach (var line in EffectHooks.StartOfTurn(Grid, c, _random)) Say(line); // armor of agathys
             Announce();
             if (CheckEnd()) return;
 
@@ -94,6 +95,7 @@ namespace DnD4e.Core.Play
                     if (c.HitPoints.State != LifeState.Conscious || Encounter.Budget == null) break;
                 }
             }
+            foreach (var line in EffectHooks.EndOfTurn(c, _random)) Say(line); // on pain of death
             foreach (var line in Encounter.EndTurn().Lines) Say(line);
             Announce();
             CheckEnd();
@@ -260,12 +262,21 @@ namespace DnD4e.Core.Play
             if (taken.Count > 0)
                 Emit(new CombatEvent { Kind = CombatEventKind.Moved, Actor = c, Path = taken, Text = $"{c.Id} moves to {result.End}." });
             Say(result.Stopped ? $"{c.Id}'s move stops at {result.End}." : $"{c.Id} moves to {result.End}.");
+            // Dire radiance: moving nearer the warlock on its own turn.
+            var size = Grid.SpaceOf(c);
+            foreach (var line in EffectHooks.Moved(Grid, c, new GridRect(start.X, start.Y, size.Width, size.Height), c == Encounter.Active, _random)) Say(line);
         }
 
         /// <summary>Asks an enemy about an opportunity attack; resolves it. Null if declined; true if it stops the move.</summary>
         private bool? OpportunityAttack(ProvokedAttack oa, Combatant mover)
         {
             var attacker = oa.Attacker;
+            // Hit and run: leaving the first square next to the target doesn't provoke from it (ranger.md PHB p. 105).
+            if (EffectHooks.IgnoresOpportunityAttack(mover, attacker))
+            {
+                Say($"{mover.Id} leaves {attacker.Id} without provoking an opportunity attack (hit and run).");
+                return null;
+            }
             var mba = attacker.MeleeBasicAttack;
             if (mba == null || PowerResolver.CheckUse(Grid, attacker, mba, new[] { mover }) != null) return null;
             if (!DecisionsFor(attacker).TakeOpportunityAttack(this, attacker, mover)) return null;
@@ -408,6 +419,23 @@ namespace DnD4e.Core.Play
                 OfferCombatChallenge(fighter, attacker, "attacks someone else");
                 if (!CanStillAct(attacker)) return false;
             }
+            // Riposte strike: "If the target attacks you ..., you make your riposte against the target as an immediate
+            // interrupt" (rogue.md PHB p. 118).
+            foreach (var e in attacker.Effects.Where(x => x.Hook == EffectHook.Riposte && x.HookPower != null).ToList())
+            {
+                var rogue = Combatants.FirstOrDefault(x => x.Id == e.HookCreatureId);
+                if (rogue == null || !targets.Contains(rogue) || !IsUp(rogue) || !rogue.ImmediateActionAvailable
+                    || !rogue.Conditions.CanTakeImmediateOrOpportunityActions) continue;
+                if (PowerResolver.CheckUse(Grid, rogue, e.HookPower, new[] { attacker }) != null) continue;
+                if (!DecisionsFor(rogue).UseTrigger(this, new TriggerOffer(rogue, e.HookPower, attacker))) continue;
+                if (!Encounter.UseImmediateAction(rogue)) continue;
+                attacker.RemoveEffect(e);
+                Say($"{rogue.Id} ripostes as {attacker.Id} attacks.");
+                var outcome = PowerResolver.Resolve(Grid, rogue, e.HookPower, new[] { attacker }, _random, DecisionsFor(rogue),
+                    Encounter.Active?.Id, new ResolveOptions { ChoicesFor = DecisionsFor });
+                Report(rogue, outcome);
+                if (!CanStillAct(attacker)) return false;
+            }
             return true;
         }
 
@@ -416,6 +444,24 @@ namespace DnD4e.Core.Play
         {
             foreach (var fighter in ChallengersOf(mover).ToList())
                 OfferCombatChallenge(fighter, mover, "shifts");
+            // Viper's strike: the shift provokes an opportunity attack from an ally of the warlord's choice (warlord.md PHB p. 145).
+            foreach (var e in mover.Effects.Where(x => x.Hook == EffectHook.ProvokesOnShift).ToList())
+            {
+                if (!CanStillAct(mover)) break;
+                var warlord = Combatants.FirstOrDefault(x => x.Id == e.HookCreatureId);
+                if (warlord == null) continue;
+                var allies = Combatants.Where(a => a != warlord && a.IsAllyOf(warlord) && IsUp(a) && Grid.IsPlaced(a)
+                    && Encounter.CanUseOpportunityAction(a) && a.MeleeBasicAttack != null
+                    && PowerResolver.CheckUse(Grid, a, a.MeleeBasicAttack, new[] { mover }) == null).ToList();
+                if (allies.Count == 0) continue;
+                var ally = allies.Count == 1 ? allies[0] : DecisionsFor(warlord).ChooseCreature(warlord, allies);
+                if (ally == null || !DecisionsFor(ally).TakeOpportunityAttack(this, ally, mover)) continue;
+                Encounter.UseOpportunityAction(ally);
+                Say($"{mover.Id} shifts and provokes an opportunity attack from {ally.Id} ({e.Name}).");
+                var outcome = PowerResolver.Resolve(Grid, ally, ally.MeleeBasicAttack, new[] { mover }, _random, DecisionsFor(ally),
+                    Encounter.Active?.Id, new ResolveOptions { OpportunityAttack = true, ChoicesFor = DecisionsFor });
+                Report(ally, outcome);
+            }
             return CanStillAct(mover) && CanKeepMoving(mover);
         }
 
@@ -494,6 +540,16 @@ namespace DnD4e.Core.Play
             // White raven onslaught: a successful attack slides an adjacent ally.
             if (outcome.Targets.Any(t => t.Hit))
                 foreach (var line in ClassFeatures.AfterSuccessfulAttack(Grid, user, DecisionsFor(user), _random)) Say(line);
+            // Trick strike: each hit on the target slides it (rogue.md PHB p. 119).
+            foreach (var t in outcome.Targets.Where(t => t.Hit && Grid.IsPlaced(t.Target) && t.Target.HitPoints.State != LifeState.Dead).Select(t => t.Target).Distinct().ToList())
+            {
+                int slide = EffectHooks.SlideOnHit(user, t);
+                if (slide == 0 || !t.Conditions.CanBeForceMoved) continue;
+                var path = DecisionsFor(user).ForcedMovePath(user, t, ForcedMoveKind.Slide, slide) ?? Array.Empty<GridPos>();
+                var check = ForcedMovement.Validate(Grid, t, ForcedMoveKind.Slide, Grid.SpaceOf(user), slide, path);
+                if (path.Count == 0 || !check.Legal) continue;
+                Say($"{user.Id} slides {t.Id} to {ForcedMovement.Apply(Grid, t, check, path, _random)} (trick strike).");
+            }
             foreach (var f in outcome.FollowUps) Report(f.User, f.Outcome);
         }
 
@@ -507,6 +563,7 @@ namespace DnD4e.Core.Play
         /// </summary>
         private void Announce()
         {
+            foreach (var line in EffectHooks.CheckDamaged(Combatants, _random)) Say(line); // hellish rebuke
             CheckDefeated();
             foreach (var c in Combatants)
             {

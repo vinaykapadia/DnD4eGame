@@ -36,6 +36,7 @@
           "applies": "Target",
           "dice": "1d6",
           "ability": "Intelligence",
+          "hook": "None",
           "types": "Force",
           "duration": "SaveEnds"
         }
@@ -91,6 +92,7 @@
           "applies": "Target",
           "flat": 2,
           "ability": "Intelligence",
+          "hook": "None",
           "types": "Force",
           "duration": "SaveEnds"
         }
@@ -143,12 +145,14 @@
           "applies": "Target",
           "dice": "1d6",
           "ability": "Intelligence",
+          "hook": "None",
           "types": "Cold",
           "duration": "SaveEnds"
         },
         {
           "kind": "Condition",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "conditions": [
             "Slowed"
@@ -209,6 +213,7 @@
           "applies": "Target",
           "dice": "1d6",
           "ability": "Intelligence",
+          "hook": "None",
           "types": "Fire",
           "duration": "SaveEnds"
         }
@@ -265,12 +270,14 @@
           "applies": "Target",
           "dice": "1d6",
           "ability": "Intelligence",
+          "hook": "None",
           "types": "Thunder",
           "duration": "SaveEnds"
         },
         {
           "kind": "Push",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
           "distanceAbility": "Wisdom"
@@ -328,6 +335,7 @@
           "applies": "Target",
           "dice": "2d6",
           "ability": "Intelligence",
+          "hook": "None",
           "types": "Fire",
           "duration": "SaveEnds"
         }
@@ -336,6 +344,7 @@
         {
           "kind": "HalfDamage",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -386,12 +395,14 @@
           "applies": "Target",
           "dice": "2d8",
           "ability": "Intelligence",
+          "hook": "None",
           "types": "Cold",
           "duration": "SaveEnds"
         },
         {
           "kind": "Condition",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "conditions": [
             "Dazed"
@@ -403,6 +414,7 @@
         {
           "kind": "Condition",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "conditions": [
             "Slowed"
@@ -467,6 +479,7 @@
             "applies": "Target",
             "dice": "1d10",
             "ability": "Intelligence",
+            "hook": "None",
             "types": "Force",
             "duration": "SaveEnds"
           }
@@ -478,12 +491,14 @@
           "applies": "Target",
           "dice": "2d8",
           "ability": "Intelligence",
+          "hook": "None",
           "types": "Force",
           "duration": "SaveEnds"
         },
         {
           "kind": "SecondaryAttack",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -538,12 +553,14 @@
           "applies": "Target",
           "dice": "1d6",
           "ability": "Intelligence",
+          "hook": "None",
           "types": "Cold",
           "duration": "SaveEnds"
         },
         {
           "kind": "Condition",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "conditions": [
             "Prone"
@@ -598,12 +615,14 @@
           "applies": "Target",
           "dice": "1d10",
           "ability": "Intelligence",
+          "hook": "None",
           "types": "Necrotic",
           "duration": "SaveEnds"
         },
         {
           "kind": "Condition",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "conditions": [
             "Weakened"
@@ -615,6 +634,7 @@
         {
           "kind": "HalfDamage",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -676,12 +696,14 @@
             "applies": "Target",
             "dice": "1d8",
             "ability": "Intelligence",
+            "hook": "None",
             "types": "Acid",
             "duration": "SaveEnds"
           },
           {
             "kind": "OngoingDamage",
             "applies": "Target",
+            "hook": "None",
             "types": "Acid",
             "amount": 5,
             "duration": "SaveEnds"
@@ -694,12 +716,14 @@
           "applies": "Target",
           "dice": "2d8",
           "ability": "Intelligence",
+          "hook": "None",
           "types": "Acid",
           "duration": "SaveEnds"
         },
         {
           "kind": "OngoingDamage",
           "applies": "Target",
+          "hook": "None",
           "types": "Acid",
           "amount": 5,
           "duration": "SaveEnds"
@@ -709,12 +733,14 @@
         {
           "kind": "HalfDamage",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
         {
           "kind": "OngoingDamage",
           "applies": "Target",
+          "hook": "None",
           "types": "Acid",
           "amount": 2,
           "duration": "SaveEnds"
@@ -724,6 +750,7 @@
         {
           "kind": "SecondaryAttack",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -780,6 +807,7 @@
           "applies": "Target",
           "dice": "2d6",
           "ability": "Intelligence",
+          "hook": "None",
           "types": "Fire",
           "duration": "SaveEnds"
         }
@@ -834,6 +862,7 @@
           "applies": "Target",
           "dice": "2d8",
           "ability": "Intelligence",
+          "hook": "None",
           "types": "Cold",
           "duration": "SaveEnds"
         }
@@ -842,6 +871,7 @@
         {
           "kind": "HalfDamage",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -893,6 +923,7 @@
         {
           "kind": "Condition",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "conditions": [
             "Slowed"
@@ -907,6 +938,7 @@
         {
           "kind": "Condition",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "conditions": [
             "Slowed"

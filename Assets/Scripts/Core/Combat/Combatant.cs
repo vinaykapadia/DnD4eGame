@@ -160,6 +160,12 @@ namespace DnD4e.Core.Combat
             return all.Total - general.Total;
         }
 
+        /// <summary>How many times the creature has taken damage (hellish rebuke: "the first time you take damage").</summary>
+        public int TimesDamaged { get; private set; }
+
+        /// <summary>The creature made an attack roll on its own turn (on pain of death, avenging flame).</summary>
+        public bool AttackedThisTurn { get; set; }
+
         /// <summary>Ends effects that last until the creature's next attack against <paramref name="target"/> (furious smash).</summary>
         public void AttackMade(Combatant target)
         {
@@ -319,6 +325,7 @@ namespace DnD4e.Core.Combat
             var result = DamageCalculator.Calculate(damage, Traits, IsMinion, IsInsubstantial, conditions.ResistAll);
             if (result.Final > 0)
             {
+                TimesDamaged++;
                 var before = HitPoints.State;
                 var (absorbed, lost) = HitPoints.TakeDamage(result.Final, damage.KnockOutIfDropped);
                 result.AbsorbedByTemporaryHitPoints = absorbed;

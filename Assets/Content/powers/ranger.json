@@ -35,6 +35,7 @@
           "weaponDice": 1,
           "ability": "Strength",
           "rangedAbility": "Dexterity",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -90,8 +91,18 @@
           "applies": "Target",
           "weaponDice": 1,
           "ability": "Strength",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Hook",
+          "applies": "User",
+          "hook": "NoOpportunityAttackFrom",
+          "types": "None",
+          "duration": "EndOfTurn"
         }
       ],
       "scaling": [
@@ -108,7 +119,6 @@
         "Scaling: Increase damage to 2[W] + Strength modifier at 21st level.",
         "Effect: If you move in the same turn after this attack, leaving the first square adjacent to the target does not provoke an opportunity attack from the target."
       ],
-      "unsupported": "effect: 'If you move in the same turn after this attack, leaving the first square adjacent to the target does not provoke an opportunity attack from the target'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Hit and Run — Ranger Attack 1 (PHB p. 105)"
@@ -152,6 +162,7 @@
           "applies": "Target",
           "weaponDice": 1,
           "ability": "Dexterity",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -208,6 +219,7 @@
           "kind": "Damage",
           "applies": "Target",
           "weaponDice": 1,
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -264,6 +276,7 @@
           "applies": "Target",
           "weaponDice": 1,
           "ability": "Strength",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -321,6 +334,7 @@
           "weaponDice": 2,
           "ability": "Strength",
           "rangedAbility": "Dexterity",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -410,12 +424,14 @@
           "weaponDice": 1,
           "ability": "Strength",
           "rangedAbility": "Dexterity",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
         {
           "kind": "Conditional",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
           "when": "BothAttacksHit",
@@ -424,6 +440,7 @@
               "kind": "Damage",
               "applies": "Target",
               "ability": "Wisdom",
+              "hook": "None",
               "types": "None",
               "duration": "SaveEnds"
             }
@@ -476,12 +493,14 @@
           "weaponDice": 2,
           "ability": "Strength",
           "rangedAbility": "Dexterity",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
         {
           "kind": "Condition",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "amount": 5,
           "conditions": [
@@ -494,12 +513,14 @@
         {
           "kind": "HalfDamage",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
         {
           "kind": "Condition",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "conditions": [
             "Slowed"
@@ -552,6 +573,7 @@
           "applies": "Target",
           "weaponDice": 2,
           "ability": "Strength",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -560,6 +582,7 @@
         {
           "kind": "HalfDamage",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -612,6 +635,7 @@
           "applies": "Target",
           "weaponDice": 2,
           "ability": "Dexterity",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -670,12 +694,14 @@
             "applies": "Target",
             "weaponDice": 2,
             "ability": "Strength",
+            "hook": "None",
             "types": "None",
             "duration": "SaveEnds"
           },
           {
             "kind": "Condition",
             "applies": "Target",
+            "hook": "None",
             "types": "None",
             "conditions": [
               "Weakened"
@@ -689,6 +715,7 @@
           "kind": "Damage",
           "applies": "Target",
           "weaponDice": 1,
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -697,6 +724,7 @@
         {
           "kind": "Shift",
           "applies": "User",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
           "distance": 1
@@ -704,6 +732,7 @@
         {
           "kind": "SecondaryAttack",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }

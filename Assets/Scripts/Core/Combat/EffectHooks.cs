@@ -1,0 +1,117 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using DnD4e.Core.Grid;
+using DnD4e.Core.Rules;
+
+namespace DnD4e.Core.Combat
+{
+    /// <summary>
+    /// Effects that wait for something to happen (Brief 08 step 3, "event riders"): damage, movement, attacks and turn
+    /// starts. The session calls these at the matching moments; see <see cref="EffectHook"/>. Ref: the power entries in
+    /// Docs/RulesCorpus/04_character_creation_and_classes (warlock.md "Hellish Rebuke", "Dire Radiance", "Armor of
+    /// Agathys"; paladin.md "On Pain of Death"; warlord.md "Pin the Foe"; rogue.md "Trick Strike").
+    /// </summary>
+    public static class EffectHooks
+    {
+        private static bool Alive(Combatant c) => c != null && c.HitPoints.State != LifeState.Dead;
+
+        private static Combatant Find(IEnumerable<Combatant> everyone, string id) => everyone.FirstOrDefault(c => c.Id == id);
+
+        /// <summary>Rolls a hook's damage and deals it (not an attack: no attack roll, no extra damage).</summary>
+        public static string Damage(Combatant victim, Effect e, IRandomProvider random, string why)
+        {
+            int rolled = (string.IsNullOrEmpty(e.HookDice) ? 0 : DiceExpression.Parse(e.HookDice).Roll(random).Total) + e.HookFlat;
+            var r = victim.TakeDamage(new DamageInstance(Math.Max(0, rolled), e.HookTypes));
+            return $"{victim.Id} takes {r.Final} damage ({why}).";
+        }
+
+        /// <summary>Hellish rebuke: each holder that took damage since the effect began deals its damage to the hook creature, once.</summary>
+        public static List<string> CheckDamaged(IEnumerable<Combatant> everyone, IRandomProvider random)
+        {
+            var all = everyone.ToList();
+            var log = new List<string>();
+            foreach (var holder in all)
+                foreach (var e in holder.Effects.Where(x => x.Hook == EffectHook.DamagedRetaliation && holder.TimesDamaged > x.HookCount).ToList())
+                {
+                    holder.RemoveEffect(e);
+                    var target = Find(all, e.HookCreatureId);
+                    if (Alive(target)) log.Add(Damage(target, e, random, e.Name));
+                }
+            return log;
+        }
+
+        /// <summary>
+        /// Dire radiance: the mover ended a move on its own turn nearer the hook creature than it started (Brief 08 G5).
+        /// </summary>
+        public static List<string> Moved(BattleGrid grid, Combatant mover, GridRect startSpace, bool ownTurn, IRandomProvider random)
+        {
+            var log = new List<string>();
+            if (!ownTurn || !grid.IsPlaced(mover)) return log;
+            foreach (var e in mover.Effects.Where(x => x.Hook == EffectHook.MovesCloserDamage).ToList())
+            {
+                var source = Find(grid.Combatants, e.HookCreatureId);
+                if (!Alive(source) || !grid.IsPlaced(source)) continue;
+                var there = grid.SpaceOf(source);
+                if (Targeting.Range(grid, grid.SpaceOf(mover), there) >= Targeting.Range(grid, startSpace, there)) continue;
+                mover.RemoveEffect(e);
+                log.Add(Damage(mover, e, random, e.Name));
+            }
+            return log;
+        }
+
+        /// <summary>On pain of death: damage at the end of a turn in which the creature attacked (Brief 08 G6).</summary>
+        public static List<string> EndOfTurn(Combatant active, IRandomProvider random)
+        {
+            var log = new List<string>();
+            if (!active.AttackedThisTurn || !Alive(active)) return log;
+            foreach (var e in active.Effects.Where(x => x.Hook == EffectHook.AfterAttackingDamage).ToList())
+                log.Add(Damage(active, e, random, e.Name));
+            return log;
+        }
+
+        /// <summary>Armor of agathys: an enemy of a holder starts its turn adjacent to that holder.</summary>
+        public static List<string> StartOfTurn(BattleGrid grid, Combatant active, IRandomProvider random)
+        {
+            var log = new List<string>();
+            if (!Alive(active) || !grid.IsPlaced(active)) return log;
+            foreach (var holder in grid.Combatants.Where(h => h != active && !h.IsAllyOf(active) && Alive(h)
+                         && GridGeometry.Adjacent(grid.SpaceOf(h), grid.SpaceOf(active))).ToList())
+                foreach (var e in holder.Effects.Where(x => x.Hook == EffectHook.StartsTurnAdjacentDamage).ToList())
+                    log.Add(Damage(active, e, random, e.Name));
+            return log;
+        }
+
+        /// <summary>
+        /// Pin the foe: "the target cannot shift if at least two of your allies (or you and one ally) are adjacent to it"
+        /// (warlord.md PHB p. 146).
+        /// </summary>
+        public static bool Pinned(BattleGrid grid, Combatant c)
+        {
+            if (grid == null || !grid.IsPlaced(c)) return false;
+            foreach (var e in c.Effects.Where(x => x.Hook == EffectHook.PinnedByTwoEnemies))
+            {
+                var warlord = Find(grid.Combatants, e.HookCreatureId);
+                if (warlord == null) continue;
+                var me = grid.SpaceOf(c);
+                int adjacent = grid.Combatants.Count(x => (x == warlord || x.IsAllyOf(warlord)) && x != c && Alive(x)
+                    && x.HitPoints.State == LifeState.Conscious && GridGeometry.Adjacent(me, grid.SpaceOf(x)));
+                if (adjacent >= 2) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Hit and run: uses up the holder's immunity to an opportunity attack from <paramref name="attacker"/>.</summary>
+        public static bool IgnoresOpportunityAttack(Combatant mover, Combatant attacker)
+        {
+            var e = mover.Effects.FirstOrDefault(x => x.Hook == EffectHook.NoOpportunityAttackFrom && x.HookCreatureId == attacker.Id);
+            if (e == null) return false;
+            mover.RemoveEffect(e);
+            return true;
+        }
+
+        /// <summary>The slide distance of the attacker's trick strike against <paramref name="target"/>, or 0.</summary>
+        public static int SlideOnHit(Combatant attacker, Combatant target) =>
+            attacker.Effects.Where(x => x.Hook == EffectHook.SlideOnHit && x.HookCreatureId == target.Id).Select(x => x.HookFlat).DefaultIfEmpty(0).Max();
+    }
+}

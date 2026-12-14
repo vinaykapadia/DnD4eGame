@@ -32,6 +32,7 @@
           "applies": "Target",
           "weaponDice": 1,
           "ability": "Strength",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
@@ -39,6 +40,7 @@
           "kind": "Damage",
           "applies": "AdjacentEnemyOtherThanTarget",
           "ability": "Strength",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -94,6 +96,7 @@
           "applies": "Target",
           "weaponDice": 1,
           "ability": "Strength",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -102,6 +105,7 @@
         {
           "kind": "Conditional",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
           "when": "WieldingTwoHandedWeapon",
@@ -110,6 +114,7 @@
               "kind": "Damage",
               "applies": "Target",
               "ability": "Strength",
+              "hook": "None",
               "types": "None",
               "duration": "SaveEnds"
             }
@@ -120,6 +125,7 @@
               "applies": "Target",
               "ability": "Strength",
               "halfAbility": true,
+              "hook": "None",
               "types": "None",
               "duration": "SaveEnds"
             }
@@ -178,6 +184,7 @@
           "kind": "Damage",
           "applies": "Target",
           "weaponDice": 1,
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -233,12 +240,14 @@
           "applies": "Target",
           "weaponDice": 1,
           "ability": "Strength",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
         {
           "kind": "Conditional",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
           "when": "TargetAtMostOneSizeLarger",
@@ -246,6 +255,7 @@
             {
               "kind": "Push",
               "applies": "Target",
+              "hook": "None",
               "types": "None",
               "duration": "SaveEnds",
               "distance": 1
@@ -253,6 +263,7 @@
             {
               "kind": "Shift",
               "applies": "User",
+              "hook": "None",
               "types": "None",
               "duration": "SaveEnds",
               "intoVacatedSquare": true,
@@ -313,12 +324,14 @@
           "applies": "Target",
           "weaponDice": 2,
           "ability": "Strength",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
         {
           "kind": "Shift",
           "applies": "AllyAdjacentToTarget",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
           "distance": 2,
@@ -379,6 +392,7 @@
             "applies": "Target",
             "weaponDice": 1,
             "ability": "Strength",
+            "hook": "None",
             "types": "None",
             "duration": "SaveEnds"
           }
@@ -390,12 +404,14 @@
           "applies": "Target",
           "weaponDice": 1,
           "ability": "Strength",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
         {
           "kind": "Shift",
           "applies": "User",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
           "distance": 1,
@@ -404,6 +420,7 @@
         {
           "kind": "SecondaryAttack",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -454,12 +471,14 @@
           "applies": "Target",
           "weaponDice": 1,
           "ability": "Strength",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
         {
           "kind": "Condition",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "conditions": [
             "Prone"
@@ -510,12 +529,14 @@
           "applies": "Target",
           "weaponDice": 2,
           "ability": "Strength",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
         {
           "kind": "Condition",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "conditions": [
             "Slowed"
@@ -525,6 +546,7 @@
         {
           "kind": "PreventShift",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "EndOfNextTurn"
         }
@@ -573,6 +595,7 @@
           "applies": "Target",
           "weaponDice": 3,
           "ability": "Strength",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -622,12 +645,14 @@
           "applies": "Target",
           "weaponDice": 2,
           "ability": "Strength",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
         {
           "kind": "SpendHealingSurge",
           "applies": "User",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -675,12 +700,14 @@
           "applies": "Target",
           "weaponDice": 2,
           "ability": "Strength",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
         {
           "kind": "AttackModifier",
           "applies": "User",
+          "hook": "None",
           "types": "None",
           "amount": 2,
           "duration": "EndOfEncounter",
@@ -690,6 +717,7 @@
         {
           "kind": "DamageModifier",
           "applies": "User",
+          "hook": "None",
           "types": "None",
           "amount": 4,
           "duration": "EndOfEncounter",
@@ -701,6 +729,7 @@
         {
           "kind": "AttackModifier",
           "applies": "User",
+          "hook": "None",
           "types": "None",
           "amount": 1,
           "duration": "EndOfEncounter",
@@ -710,6 +739,7 @@
         {
           "kind": "DamageModifier",
           "applies": "User",
+          "hook": "None",
           "types": "None",
           "amount": 2,
           "duration": "EndOfEncounter",

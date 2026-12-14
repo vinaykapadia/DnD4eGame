@@ -135,9 +135,21 @@ namespace DnD4e.Tests.EditMode
         [Test]
         public void HeroFactory_SkipsUnsupportedPowers()
         {
-            var c = HeroFactory.Create(Lib.Hero("example-cleric"), Lib);
-            Assert.IsNotNull(Lib.Power("cleric-avenging-flame").Unsupported);
-            Assert.IsFalse(c.Powers.IsRegistered("cleric-avenging-flame"), "its saving throw rule isn't modelled yet");
+            // A copy of the example cleric whose daily is one the rules code can't run yet (a conjuration, step 5).
+            var source = Lib.Hero("example-cleric");
+            var build = new CharacterBuild
+            {
+                Id = "test-cleric", Name = source.Name, Race = source.Race, Class = source.Class,
+                AbilityScores = new Dictionary<Ability, int>(source.AbilityScores), RacialAbility = source.RacialAbility,
+                RaceOption = source.RaceOption, ClassOptions = new Dictionary<string, string>(source.ClassOptions),
+                Skills = source.Skills.ToList(), Feats = source.Feats.ToList(), PowerChoices = source.PowerChoices,
+                Powers = source.Powers.Where(p => p != "cleric-avenging-flame").Append("cleric-guardian-of-faith").ToList(),
+                Armor = source.Armor, Shield = source.Shield, MainWeapon = source.MainWeapon, Implement = source.Implement,
+                Deity = source.Deity, Alignment = source.Alignment,
+            };
+            var c = HeroFactory.Create(build, Lib);
+            Assert.IsNotNull(Lib.Power("cleric-guardian-of-faith").Unsupported);
+            Assert.IsFalse(c.Powers.IsRegistered("cleric-guardian-of-faith"), "conjurations aren't modelled yet");
             Assert.IsTrue(c.Powers.IsRegistered("cleric-lance-of-faith"));
             Assert.IsTrue(c.Powers.IsRegistered("cleric-wrathful-thunder"));
         }

@@ -365,6 +365,12 @@ namespace DnD4e.Core.Content
         /// hit points or a saving throw).
         /// </summary>
         AllyChoice,
+        /// <summary>
+        /// An effect that waits for something (<see cref="EffectStep.Hook"/>): riposte strike, hellish rebuke, dire radiance,
+        /// on pain of death, armor of agathys, viper's strike, hit and run, pin the foe, trick strike. Its damage is the
+        /// step's dice, flat amount and ability; a slide uses <see cref="EffectStep.Distance"/>.
+        /// </summary>
+        Hook,
     }
 
     /// <summary>Who an effect step applies to.</summary>
@@ -457,6 +463,10 @@ namespace DnD4e.Core.Content
         public bool HalfAbility { get; set; }
         /// <summary>Add one-half the user's level (temporary hit points "equal to your Charisma modifier + one-half your level").</summary>
         public bool HalfLevel { get; set; }
+        /// <summary>For a <see cref="StepKind.Hook"/> step: what the effect waits for.</summary>
+        public EffectHook Hook { get; set; }
+        /// <summary>No saving throw against the effect at the end of a turn in which the creature attacked (avenging flame).</summary>
+        public bool NoSaveIfAttacked { get; set; }
         public DamageTypes Types { get; set; }
         /// <summary>Extra damage per square the user has shifted since the start of its turn (Brief 05 §4 D4).</summary>
         public int PerSquareShifted { get; set; }

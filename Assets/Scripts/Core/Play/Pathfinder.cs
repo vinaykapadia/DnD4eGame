@@ -28,7 +28,7 @@ namespace DnD4e.Core.Play
         public static Dictionary<GridPos, PathOption> Reachable(BattleGrid grid, Combatant mover, MoveMode mode,
             int extraAllowance = 0, Combatant chargeTarget = null)
         {
-            if (mode == MoveMode.Shift && !mover.CanShift) return new Dictionary<GridPos, PathOption>();
+            if (mode == MoveMode.Shift && (!mover.CanShift || EffectHooks.Pinned(grid, mover))) return new Dictionary<GridPos, PathOption>();
             int allowance = Movement.Allowance(mover, mode) + extraAllowance;
             var start = grid.PositionOf(mover);
             bool provokes = mode != MoveMode.Shift;

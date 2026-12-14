@@ -469,6 +469,13 @@ namespace DnD4e.Core.Content
                     };
                     continue;
                 }
+                // Avenging flame (cleric.md PHB p. 64).
+                if (Regex.IsMatch(plain, @"^If the target attacks on its turn, it can['’]t attempt a saving throw against the ongoing damage$", I)
+                    && def.Hit.Any(s => s.Kind == StepKind.OngoingDamage))
+                {
+                    foreach (var s in def.Hit.Where(s => s.Kind == StepKind.OngoingDamage)) s.NoSaveIfAttacked = true;
+                    continue;
+                }
                 // Wolf pack tactics: "Before you attack, you let one ally adjacent to either you or the target shift 1 square as
                 // a free action" (warlord.md PHB p. 145).
                 var before = Regex.Match(plain, @"^Before you attack, you let one ally adjacent to either you or the target shift (?<n>\d+) squares? as a free action$", I);
@@ -760,8 +767,44 @@ namespace DnD4e.Core.Content
                     },
                 };
 
+            var hook = ReadHook(c);
+            if (hook != null) return new List<EffectStep> { hook };
+
             var single = ReadSingle(c);
             return single == null ? null : new List<EffectStep> { single };
+        }
+
+        /// <summary>
+        /// Lines that wait for an event (Brief 08 step 3): rogue.md "Riposte Strike", "Trick Strike"; warlock.md "Hellish
+        /// Rebuke", "Dire Radiance", "Armor of Agathys"; paladin.md "On Pain of Death"; warlord.md "Viper's Strike", "Pin
+        /// the Foe"; ranger.md "Hit and Run".
+        /// </summary>
+        private static EffectStep ReadHook(string c)
+        {
+            Match m;
+            if ((m = Regex.Match(c, $@"^if the target attacks you before the start of your next turn, you make your riposte against the target as an immediate interrupt: a (?<a>{AbilityWord}) vs\. (?<d>AC|Fortitude|Reflex|Will) attack that deals (?<w>\d)\[W\] \+ (?<a2>{AbilityWord}) modifier damage$", I)).Success)
+                return new EffectStep { Kind = StepKind.Hook, Hook = EffectHook.Riposte, Applies = StepTarget.Target, Ability = ParseAbility(m.Groups["a"].Value),
+                    Defense = ParseDefense(m.Groups["d"].Value), WeaponDice = Int(m.Groups["w"]), Duration = DurationKind.StartOfNextTurn };
+            if ((m = Regex.Match(c, $@"^the first time you take damage before the end of your next turn, the target takes (?<d>\d+d\d+) \+ (?<a>{AbilityWord}) modifier(?: (?<t>{TypeWord}))? damage$", I)).Success)
+                return new EffectStep { Kind = StepKind.Hook, Hook = EffectHook.DamagedRetaliation, Applies = StepTarget.User, Dice = m.Groups["d"].Value,
+                    Ability = ParseAbility(m.Groups["a"].Value), Types = Types(m.Groups["t"]), Duration = DurationKind.EndOfNextTurn };
+            if ((m = Regex.Match(c, $@"^the first time the target moves closer to you on its next turn, it takes an extra (?<d>\d+d\d+) \+ (?<a>{AbilityWord}) or (?<b>{AbilityWord}) modifier damage$", I)).Success)
+                return new EffectStep { Kind = StepKind.Hook, Hook = EffectHook.MovesCloserDamage, Applies = StepTarget.Target, Dice = m.Groups["d"].Value,
+                    AbilityOptions = { ParseAbility(m.Groups["a"].Value), ParseAbility(m.Groups["b"].Value) }, Duration = DurationKind.EndOfNextTurn };
+            if ((m = Regex.Match(c, @"^once per round, the target takes (?<d>\d+d\d+) damage after making any attacks on its turn \(save ends\)$", I)).Success)
+                return new EffectStep { Kind = StepKind.Hook, Hook = EffectHook.AfterAttackingDamage, Applies = StepTarget.Target, Dice = m.Groups["d"].Value, Duration = DurationKind.SaveEnds };
+            if ((m = Regex.Match(c, $@"^an enemy that starts its turn adjacent to you takes (?<d>\d+d\d+) \+ (?<a>{AbilityWord}) modifier(?: (?<t>{TypeWord}))? damage {Duration}$", I)).Success)
+                return new EffectStep { Kind = StepKind.Hook, Hook = EffectHook.StartsTurnAdjacentDamage, Applies = StepTarget.User, Dice = m.Groups["d"].Value,
+                    Ability = ParseAbility(m.Groups["a"].Value), Types = Types(m.Groups["t"]), Duration = ParseDuration(m.Groups["dur"].Value) };
+            if (Regex.IsMatch(c, @"^if the target shifts before the start of your next turn, it provokes an opportunity attack from an ally of your choice$", I))
+                return new EffectStep { Kind = StepKind.Hook, Hook = EffectHook.ProvokesOnShift, Applies = StepTarget.Target, Duration = DurationKind.StartOfNextTurn };
+            if (Regex.IsMatch(c, @"^if you move in the same turn after this attack, leaving the first square adjacent to the target does not provoke an opportunity attack from the target$", I))
+                return new EffectStep { Kind = StepKind.Hook, Hook = EffectHook.NoOpportunityAttackFrom, Applies = StepTarget.User, Duration = DurationKind.EndOfTurn };
+            if ((m = Regex.Match(c, $@"^the target cannot shift if at least two of your allies \(or you and one ally\) are adjacent to it {Duration}$", I)).Success)
+                return new EffectStep { Kind = StepKind.Hook, Hook = EffectHook.PinnedByTwoEnemies, Applies = StepTarget.Target, Duration = ParseDuration(m.Groups["dur"].Value) };
+            if ((m = Regex.Match(c, $@"^each time you hit the target you slide it (?<n>\d+) squares? {Duration}$", I)).Success)
+                return new EffectStep { Kind = StepKind.Hook, Hook = EffectHook.SlideOnHit, Applies = StepTarget.User, Distance = Int(m.Groups["n"]), Duration = ParseDuration(m.Groups["dur"].Value) };
+            return null;
         }
 
         private static EffectStep ReadSingle(string c)

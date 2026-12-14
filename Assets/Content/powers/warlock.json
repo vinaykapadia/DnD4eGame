@@ -41,8 +41,21 @@
             "Charisma",
             "Constitution"
           ],
+          "hook": "None",
           "types": "Radiant",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Hook",
+          "applies": "Target",
+          "dice": "1d6",
+          "abilityOptions": [
+            "Charisma",
+            "Constitution"
+          ],
+          "hook": "MovesCloserDamage",
+          "types": "None",
+          "duration": "EndOfNextTurn"
         }
       ],
       "scaling": [
@@ -58,7 +71,6 @@
         "Hit: 1d6 + Charisma or Constitution modifier radiant damage. The first time the target moves closer to you on its next turn, it takes an extra 1d6 + Charisma or Constitution modifier damage.",
         "Scaling: Level 21: 2d6 + Charisma or Constitution modifier damage."
       ],
-      "unsupported": "hit: 'The first time the target moves closer to you on its next turn, it takes an extra 1d6 + Charisma or Constitution modifier damage'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Dire Radiance — Warlock (Star) Attack 1 (PHB p. 131)"
@@ -105,6 +117,7 @@
             "Charisma",
             "Constitution"
           ],
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -163,6 +176,7 @@
           "applies": "Target",
           "dice": "1d6",
           "ability": "Charisma",
+          "hook": "None",
           "types": "Psychic",
           "duration": "SaveEnds"
         }
@@ -220,8 +234,18 @@
           "applies": "Target",
           "dice": "1d6",
           "ability": "Constitution",
+          "hook": "None",
           "types": "Fire",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Hook",
+          "applies": "User",
+          "dice": "1d6",
+          "ability": "Constitution",
+          "hook": "DamagedRetaliation",
+          "types": "Fire",
+          "duration": "EndOfNextTurn"
         }
       ],
       "scaling": [
@@ -237,7 +261,6 @@
         "Hit: 1d6 + Constitution modifier fire damage. The first time you take damage before the end of your next turn, the target takes 1d6 + Constitution modifier fire damage.",
         "Scaling: Level 21: 2d6 + Constitution modifier damage and extra damage."
       ],
-      "unsupported": "hit: 'The first time you take damage before the end of your next turn, the target takes 1d6 + Constitution modifier fire damage'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Hellish Rebuke — Warlock (Infernal) Attack 1 (PHB p. 132)"
@@ -277,12 +300,14 @@
           "applies": "Target",
           "dice": "2d8",
           "ability": "Constitution",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
         {
           "kind": "Slide",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
           "distance": 2,
@@ -340,12 +365,14 @@
           "applies": "Target",
           "dice": "2d8",
           "ability": "Charisma",
+          "hook": "None",
           "types": "Psychic",
           "duration": "SaveEnds"
         },
         {
           "kind": "DefenseModifier",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "amount": -1,
           "duration": "EndOfNextTurn",
@@ -404,12 +431,14 @@
           "applies": "Target",
           "dice": "2d8",
           "ability": "Constitution",
+          "hook": "None",
           "types": "Necrotic",
           "duration": "SaveEnds"
         },
         {
           "kind": "TemporaryHitPoints",
           "applies": "User",
+          "hook": "None",
           "types": "None",
           "amount": 5,
           "duration": "SaveEnds",
@@ -466,12 +495,14 @@
           "applies": "Target",
           "dice": "2d6",
           "ability": "Charisma",
+          "hook": "None",
           "types": "Fire",
           "duration": "SaveEnds"
         },
         {
           "kind": "AttackModifier",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "amount": -2,
           "duration": "EndOfNextTurn",
@@ -523,16 +554,25 @@
           "kind": "TemporaryHitPoints",
           "applies": "User",
           "ability": "Intelligence",
+          "hook": "None",
           "types": "None",
           "amount": 10,
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Hook",
+          "applies": "User",
+          "dice": "1d6",
+          "ability": "Constitution",
+          "hook": "StartsTurnAdjacentDamage",
+          "types": "Cold",
+          "duration": "EndOfEncounter"
         }
       ],
       "text": [
         "Daily ✦ Arcane, Cold · Standard Action · Personal",
         "Effect: You gain temporary hit points equal to 10 + your Intelligence modifier. Until the end of the encounter, an enemy that starts its turn adjacent to you takes 1d6 + Constitution modifier cold damage."
       ],
-      "unsupported": "effect: 'an enemy that starts its turn adjacent to you takes 1d6 + Constitution modifier cold damage Until the end of the encounter'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Armor of Agathys — Warlock (Infernal) Attack 1 (PHB p. 132)"
@@ -573,12 +613,14 @@
           "applies": "Target",
           "dice": "3d10",
           "ability": "Charisma",
+          "hook": "None",
           "types": "Psychic",
           "duration": "SaveEnds"
         },
         {
           "kind": "Slide",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
           "distance": 3
@@ -588,6 +630,7 @@
         {
           "kind": "HalfDamage",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -641,12 +684,14 @@
           "applies": "Target",
           "dice": "3d6",
           "ability": "Charisma",
+          "hook": "None",
           "types": "Radiant",
           "duration": "SaveEnds"
         },
         {
           "kind": "Condition",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "conditions": [
             "Immobilized"
@@ -658,12 +703,14 @@
         {
           "kind": "HalfDamage",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
         {
           "kind": "Condition",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "conditions": [
             "Slowed"
@@ -675,6 +722,7 @@
         {
           "kind": "DefenseModifier",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "amount": -2,
           "duration": "SaveEnds",
@@ -728,6 +776,7 @@
           "applies": "Target",
           "dice": "3d10",
           "ability": "Constitution",
+          "hook": "None",
           "types": "Fire",
           "duration": "SaveEnds"
         }
@@ -736,6 +785,7 @@
         {
           "kind": "OngoingDamage",
           "applies": "Target",
+          "hook": "None",
           "types": "Fire",
           "amount": 5,
           "duration": "SaveEnds"

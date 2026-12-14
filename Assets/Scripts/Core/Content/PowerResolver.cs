@@ -695,6 +695,7 @@ namespace DnD4e.Core.Content
                 tr.Roll = roll;
                 if (attackIndex == 0) _firstAttackHit = roll.IsHit;
                 _user.AttackRollMade(target, kind == AttackKind.Melee); // "next attack roll" bonuses are used up
+                if (_turnId == _user.Id) _user.AttackedThisTurn = true;
                 Log.Add($"{_user.Id} attacks {target.Id}: {roll}.");
                 bool crit = roll.Outcome == AttackOutcome.CriticalHit;
                 var previous = _hitSteps;
@@ -1106,6 +1107,7 @@ namespace DnD4e.Core.Content
                     case StepKind.OngoingDamage:
                     {
                         var ongoing = new Effect(EffectName("ongoing"), _user.Id, step.Duration, _user.Id).WithOngoing(step.Amount, step.Types);
+                        ongoing.NoSaveIfAttacked = step.NoSaveIfAttacked;
                         who.AddEffect(ongoing, _turnId);
                         Log.Add($"{who.Id} takes ongoing {step.Amount} damage ({step.Duration}).");
                         OfferOrb(ongoing, who);
@@ -1126,6 +1128,7 @@ namespace DnD4e.Core.Content
                         if (step.Amount > 0) parts.Add("ongoing");
                         var effect = new Effect(EffectName(string.Join(", ", parts)), _user.Id, step.Duration, _user.Id).With(timed);
                         if (step.CombatAdvantageToUser) effect.GrantsCombatAdvantageTo = _user.Id;
+                        effect.NoSaveIfAttacked = step.NoSaveIfAttacked;
                         if (step.Amount > 0) effect.WithOngoing(step.Amount, step.Types);
                         // "If the target fails its first saving throw against this power, the target becomes unconscious"
                         // (sleep): a failed-save chain, convention R1 (10_runtime/01_gm_procedure.md §9).
@@ -1246,6 +1249,9 @@ namespace DnD4e.Core.Content
                         Log.Add($"{who.Id} gains +{v} to the attack roll and damage roll of its next attack against {target.Id}.");
                         break;
                     }
+                    case StepKind.Hook:
+                        AddHook(step, who, target);
+                        break;
                     case StepKind.AllyChoice:
                     {
                         // Sacred flame: the ally picks temporary hit points or a saving throw (Brief 08 G8: the ally's
@@ -1322,6 +1328,53 @@ namespace DnD4e.Core.Content
                         Shift(step, target, step.Applies == StepTarget.User || step.Applies == StepTarget.Target ? _user : who);
                         break;
                 }
+            }
+
+            /// <summary>
+            /// An effect that waits for an event (<see cref="EffectHook"/>). The holder is <paramref name="who"/>; the other
+            /// creature is the user when the holder is the target, and the target when the holder is the user.
+            /// </summary>
+            private void AddHook(EffectStep step, Combatant who, Combatant target)
+            {
+                var other = who == _user ? target : _user;
+                if (other == null && step.Hook != EffectHook.StartsTurnAdjacentDamage) return; // armor of agathys has no other creature
+                string what;
+                switch (step.Hook)
+                {
+                    case EffectHook.Riposte: what = $"{who.Id} faces {_user.Id}'s riposte if it attacks {_user.Id}"; break;
+                    case EffectHook.DamagedRetaliation: what = $"the first time {who.Id} takes damage, {other.Id} takes damage"; break;
+                    case EffectHook.MovesCloserDamage: what = $"{who.Id} takes damage if it moves closer to {other.Id}"; break;
+                    case EffectHook.AfterAttackingDamage: what = $"{who.Id} takes damage after a turn in which it attacks"; break;
+                    case EffectHook.ProvokesOnShift: what = $"if {who.Id} shifts, an ally of {other.Id} can make an opportunity attack"; break;
+                    case EffectHook.NoOpportunityAttackFrom: what = $"leaving {other.Id} doesn't provoke an opportunity attack from it"; break;
+                    case EffectHook.PinnedByTwoEnemies: what = $"{who.Id} can't shift while two of {other.Id}'s side are adjacent to it"; break;
+                    case EffectHook.SlideOnHit: what = $"each time {who.Id} hits {other.Id}, it slides it {Math.Max(1, step.Distance)} square"; break;
+                    default: what = step.Hook.ToString(); break;
+                }
+                var effect = new Effect(_power.Name, _user.Id, step.Duration,
+                    step.Duration == DurationKind.EndOfNextTurn && who != _user && step.Hook == EffectHook.MovesCloserDamage ? who.Id : _user.Id)
+                {
+                    Hook = step.Hook,
+                    HookCreatureId = other?.Id,
+                    HookDice = step.Dice,
+                    HookFlat = step.Hook == EffectHook.SlideOnHit ? Math.Max(1, step.Distance) : step.Flat + StepAbilityModifier(step),
+                    HookTypes = TypesOf(step),
+                    HookCount = who.TimesDamaged,
+                    Beneficial = who.IsAllyOf(_user),
+                };
+                if (step.Hook == EffectHook.Riposte)
+                    effect.HookPower = new PowerDefinition
+                    {
+                        Id = _power.Id + "-riposte", Name = _power.Name + " (riposte)", Owner = _power.Owner, Kind = PowerKind.Attack,
+                        Usage = PowerUsage.AtWill, Action = PowerAction.ImmediateInterrupt, Keywords = _power.Keywords.ToList(),
+                        Range = _power.Range, Requirement = _power.Requirement,
+                        Target = new TargetDefinition { Kind = TargetKind.Creature, Count = 1 },
+                        Attack = new AttackDefinition { Ability = step.Ability, Defense = step.Defense ?? DefenseKind.AC },
+                        Hit = { new EffectStep { Kind = StepKind.Damage, WeaponDice = Math.Max(1, step.WeaponDice), Ability = step.Ability } },
+                        Source = _power.Source,
+                    };
+                who.AddEffect(effect, _turnId);
+                Log.Add($"{_power.Name}: {what} ({step.Duration}).");
             }
 
             private int TemporaryHitPointsOf(EffectStep step) =>

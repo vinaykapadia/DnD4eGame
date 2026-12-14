@@ -36,6 +36,7 @@
           "applies": "Target",
           "weaponDice": 1,
           "ability": "Dexterity",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -92,6 +93,7 @@
           "applies": "Target",
           "weaponDice": 1,
           "ability": "Dexterity",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -147,8 +149,19 @@
           "applies": "Target",
           "weaponDice": 1,
           "ability": "Dexterity",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Hook",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "hook": "Riposte",
+          "types": "None",
+          "duration": "StartOfNextTurn",
+          "defense": "AC"
         }
       ],
       "scaling": [
@@ -165,7 +178,6 @@
         "Hit: 1[W] + Dexterity modifier damage. If the target attacks you before the start of your next turn, you make your riposte against the target as an immediate interrupt: a Strength vs. AC attack that deals 1[W] + Strength modifier damage.",
         "Scaling: Increase damage to 2[W] + Dexterity modifier and riposte to 2[W] + Strength modifier at 21st level."
       ],
-      "unsupported": "hit: 'If the target attacks you before the start of your next turn, you make your riposte against the target as an immediate interrupt: a Strength vs. AC attack that deals 1[W] + Strength modifier damage'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Riposte Strike — Rogue Attack 1 (PHB p. 118)"
@@ -204,6 +216,7 @@
           "weaponDice": 1,
           "ability": "Dexterity",
           "extraAbility": "Charisma",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -259,12 +272,14 @@
           "applies": "Target",
           "weaponDice": 1,
           "ability": "Dexterity",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
         {
           "kind": "Condition",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "conditions": [
             "Dazed"
@@ -316,6 +331,7 @@
           "applies": "Target",
           "weaponDice": 2,
           "ability": "Dexterity",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -324,6 +340,7 @@
         {
           "kind": "SwapWithAlly",
           "applies": "User",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -373,12 +390,14 @@
           "applies": "Target",
           "weaponDice": 1,
           "ability": "Dexterity",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
         {
           "kind": "Slide",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
           "distance": 1,
@@ -433,6 +452,7 @@
           "applies": "Target",
           "weaponDice": 2,
           "ability": "Dexterity",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
           "rider": {
@@ -486,12 +506,14 @@
           "kind": "Damage",
           "applies": "Target",
           "ability": "Dexterity",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
         {
           "kind": "Condition",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "conditions": [
             "Blinded"
@@ -504,6 +526,7 @@
           "kind": "Damage",
           "applies": "Target",
           "ability": "Dexterity",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -553,12 +576,14 @@
           "applies": "Target",
           "weaponDice": 2,
           "ability": "Dexterity",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
         {
           "kind": "Condition",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "conditions": [
             "Slowed"
@@ -571,12 +596,14 @@
         {
           "kind": "HalfDamage",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
         {
           "kind": "Condition",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "combatAdvantageToUser": true,
           "duration": "EndOfNextTurn"
@@ -627,14 +654,26 @@
           "applies": "Target",
           "weaponDice": 3,
           "ability": "Dexterity",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
         },
         {
           "kind": "Slide",
           "applies": "Target",
+          "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
+          "distance": 1
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Hook",
+          "applies": "User",
+          "hook": "SlideOnHit",
+          "types": "None",
+          "duration": "EndOfEncounter",
           "distance": 1
         }
       ],
@@ -646,7 +685,6 @@
         "Hit: 3[W] + Dexterity modifier damage, and you slide the target 1 square.",
         "Effect: Until the end of the encounter, each time you hit the target you slide it 1 square."
       ],
-      "unsupported": "effect: 'each time you hit the target you slide it 1 square Until the end of the encounter'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Trick Strike — Rogue Attack 1 (PHB p. 119)"

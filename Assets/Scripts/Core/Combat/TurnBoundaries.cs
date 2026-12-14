@@ -69,6 +69,12 @@ namespace DnD4e.Core.Combat
             foreach (var e in active.EffectList.Where(x => x.Duration == DurationKind.SaveEnds).ToList())
             {
                 if (active.HitPoints.IsDead) break;
+                // Avenging flame: "If the target attacks on its turn, it can't attempt a saving throw" (cleric.md PHB p. 64).
+                if (e.NoSaveIfAttacked && active.AttackedThisTurn)
+                {
+                    log.Add($"{active.Id} attacked this turn, so it can't save against {e.Name}.");
+                    continue;
+                }
                 MakeSavingThrow(active, e, Dice.RollD20(random), log);
             }
 

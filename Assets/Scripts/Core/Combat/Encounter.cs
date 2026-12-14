@@ -113,6 +113,7 @@ namespace DnD4e.Core.Combat
                 c.ImmediateActionAvailable = true;
                 c.HasReadiedAction = false; // an unused readied action lapses
                 c.SquaresShiftedThisTurn = 0;
+                c.AttackedThisTurn = false;
                 foreach (var line in TurnBoundaries.StartOfTurn(c, _combatants).Lines) log.Add(line);
                 foreach (var p in c.Powers.RollRecharges(_random)) log.Add($"{c.Id} recharges {p}.");
             }
