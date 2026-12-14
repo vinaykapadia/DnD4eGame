@@ -34,6 +34,26 @@ namespace DnD4e.Core.Play
         public void CommandRefused(CombatSession s, Combatant active, CombatCommand command, string reason) =>
             _refused.Add(command.ToString());
 
+        /// <summary>The computer keeps the initiative order as rolled.</summary>
+        public Combatant ChooseTurn(CombatSession s, IReadOnlyList<Combatant> candidates) => candidates[0];
+
+        /// <summary>The computer never delays; a creature handed to it mid-delay steps back in at once.</summary>
+        public bool ReturnFromDelay(CombatSession s, Combatant delayer) => true;
+
+        /// <summary>
+        /// First aid on an adjacent dying ally (Brief 09 P6): its second wind if it has one (DC 10, and it gets back up),
+        /// otherwise stabilize it.
+        /// </summary>
+        private static CombatCommand FirstAidForDying(BattleGrid grid, Combatant me)
+        {
+            if (me.HealSkill == null) return null;
+            var dying = grid.Combatants.Where(a => a != me && a.IsAllyOf(me) && a.HitPoints.NeedsDeathSave && FirstAid.Problem(grid, me, a) == null)
+                .OrderByDescending(a => a.HitPoints.DeathSaveFailures).FirstOrDefault();
+            if (dying == null) return null;
+            var tasks = FirstAid.Tasks(dying);
+            return CombatCommand.FirstAid(dying, tasks.Contains(FirstAidTask.SecondWind) ? FirstAidTask.SecondWind : FirstAidTask.Stabilize);
+        }
+
         private CombatCommand Decide(CombatSession s, Combatant me)
         {
             var grid = s.Grid;
@@ -92,6 +112,8 @@ namespace DnD4e.Core.Play
                     }
                 }
 
+                var aid = FirstAidForDying(grid, me);
+                if (aid != null) return aid;
                 var zones = UseZones(s, me, enemies);
                 if (zones != null) return zones;
                 var attack = BestAttack(s, me, enemies, artillery);

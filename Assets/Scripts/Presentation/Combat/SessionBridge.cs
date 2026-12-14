@@ -177,6 +177,21 @@ namespace DnD4e.Presentation.Combat
 
         public void CommandRefused(CombatSession s, Combatant active, CombatCommand command, string reason) => _lastRefusal = reason;
 
+        public Combatant ChooseTurn(CombatSession s, IReadOnlyList<Combatant> candidates)
+        {
+            var names = new List<string>();
+            foreach (var c in candidates) names.Add(c.Id);
+            int i = (int)_bridge.Ask(new Request
+            {
+                Kind = RequestKind.Option, Actor = candidates[0], Choices = candidates, Options = names,
+                Text = "These heroes are next in the turn order together. Who acts first?",
+            });
+            return candidates[Math.Max(0, Math.Min(candidates.Count - 1, i))];
+        }
+
+        public bool ReturnFromDelay(CombatSession s, Combatant delayer) =>
+            (bool)_bridge.Ask(new Request { Kind = RequestKind.YesNo, Actor = delayer, Text = $"{delayer.Id} is delaying. Act now?" });
+
         public bool UseTrigger(CombatSession s, TriggerOffer offer) =>
             (bool)_bridge.Ask(new Request
             {
@@ -257,12 +272,17 @@ namespace DnD4e.Presentation.Combat
             }) ?? Array.Empty<GridPos>();
     }
 
-    /// <summary>Monster decisions: the computer, or the player when the test toggle is on (Brief 06 D8).</summary>
+    /// <summary>
+    /// Decisions for one side, made by the computer or the player: monsters by the computer unless the test toggle is on
+    /// (Brief 06 D8); heroes by the player unless a hero is handed to the computer (Brief 09 P7). Every question goes to
+    /// whoever runs the creature it is about.
+    /// </summary>
     public sealed class SwitchableDecisions : ICombatDecisions
     {
         private readonly ICombatDecisions _computer;
         private readonly ICombatDecisions _player;
         private volatile bool _manual;
+        private readonly HashSet<Combatant> _flipped = new HashSet<Combatant>();
 
         public SwitchableDecisions(ICombatDecisions computer, ICombatDecisions player)
         {
@@ -276,19 +296,56 @@ namespace DnD4e.Presentation.Combat
             set => _manual = value;
         }
 
-        private ICombatDecisions D => _manual ? _player : _computer;
-        public CombatCommand ChooseCommand(CombatSession s, Combatant a) => D.ChooseCommand(s, a);
-        public void CommandRefused(CombatSession s, Combatant a, CombatCommand c, string r) => D.CommandRefused(s, a, c, r);
-        public bool UseTrigger(CombatSession s, TriggerOffer o) => D.UseTrigger(s, o);
-        public bool TakeOpportunityAttack(CombatSession s, Combatant a, Combatant t) => D.TakeOpportunityAttack(s, a, t);
-        public IReadOnlyList<GridPos> ShiftPath(Combatant m, int d) => D.ShiftPath(m, d);
-        public IReadOnlyList<GridPos> ForcedMovePath(Combatant u, Combatant t, ForcedMoveKind k, int d) => D.ForcedMovePath(u, t, k, d);
-        public Combatant ChooseCreature(Combatant u, IReadOnlyList<Combatant> c) => D.ChooseCreature(u, c);
-        public bool TakeOptional(Combatant u, EffectStep s) => D.TakeOptional(u, s);
-        public IReadOnlyList<GridPos> ManeuverPath(Combatant m, PowerDefinition p, IReadOnlyList<Combatant> t, int d, bool b) => D.ManeuverPath(m, p, t, d, b);
-        public GridPos? TeleportDestination(Combatant m, int d, string w) => D.TeleportDestination(m, d, w);
-        public bool UseFeature(Combatant u, string q) => D.UseFeature(u, q);
-        public int ChooseOption(Combatant u, string q, IReadOnlyList<string> o) => D.ChooseOption(u, q, o);
-        public GridPos? ChooseSquare(Combatant u, PowerDefinition p, IReadOnlyList<GridPos> s, string q) => D.ChooseSquare(u, p, s, q);
+        /// <summary>Whether the player runs <paramref name="c"/>: the side's setting, unless flipped for this creature.</summary>
+        public bool PlayerRuns(Combatant c)
+        {
+            lock (_flipped) return _manual != (c != null && _flipped.Contains(c));
+        }
+
+        /// <summary>Hands one creature to the other controller (Brief 09 P7: a hero run by the computer).</summary>
+        public void SetPlayerRuns(Combatant c, bool player)
+        {
+            lock (_flipped)
+            {
+                if (player == _manual) _flipped.Remove(c);
+                else _flipped.Add(c);
+            }
+        }
+
+        /// <summary>The player's answer when they hand the hero whose command is awaited to the computer.</summary>
+        public static readonly CombatCommand Handover = CombatCommand.EndTurn();
+
+        private ICombatDecisions D(Combatant c) => PlayerRuns(c) ? _player : _computer;
+
+        public CombatCommand ChooseCommand(CombatSession s, Combatant a)
+        {
+            var cmd = D(a).ChooseCommand(s, a);
+            while (ReferenceEquals(cmd, Handover)) cmd = D(a).ChooseCommand(s, a);
+            return cmd;
+        }
+        public void CommandRefused(CombatSession s, Combatant a, CombatCommand c, string r) => D(a).CommandRefused(s, a, c, r);
+        public bool UseTrigger(CombatSession s, TriggerOffer o) => D(o.Owner).UseTrigger(s, o);
+        public bool TakeOpportunityAttack(CombatSession s, Combatant a, Combatant t) => D(a).TakeOpportunityAttack(s, a, t);
+        public IReadOnlyList<GridPos> ShiftPath(Combatant m, int d) => D(m).ShiftPath(m, d);
+        public IReadOnlyList<GridPos> ForcedMovePath(Combatant u, Combatant t, ForcedMoveKind k, int d) => D(u).ForcedMovePath(u, t, k, d);
+        public Combatant ChooseCreature(Combatant u, IReadOnlyList<Combatant> c) => D(u).ChooseCreature(u, c);
+        public bool TakeOptional(Combatant u, EffectStep s) => D(u).TakeOptional(u, s);
+        public IReadOnlyList<GridPos> ManeuverPath(Combatant m, PowerDefinition p, IReadOnlyList<Combatant> t, int d, bool b) => D(m).ManeuverPath(m, p, t, d, b);
+        public GridPos? TeleportDestination(Combatant m, int d, string w) => D(m).TeleportDestination(m, d, w);
+        public bool UseFeature(Combatant u, string q) => D(u).UseFeature(u, q);
+        public int ChooseOption(Combatant u, string q, IReadOnlyList<string> o) => D(u).ChooseOption(u, q, o);
+        public GridPos? ChooseSquare(Combatant u, PowerDefinition p, IReadOnlyList<GridPos> s, string q) => D(u).ChooseSquare(u, p, s, q);
+
+        /// <summary>The player picks when any of the heroes in line is theirs; otherwise the computer keeps the order.</summary>
+        public Combatant ChooseTurn(CombatSession s, IReadOnlyList<Combatant> candidates)
+        {
+            var mine = new List<Combatant>();
+            foreach (var c in candidates) if (PlayerRuns(c)) mine.Add(c);
+            if (mine.Count == 0) return _computer.ChooseTurn(s, candidates);
+            // Computer-run heroes keep their place: only the player's heroes at the front of the line are offered.
+            return mine.Count == 1 ? candidates[0] : _player.ChooseTurn(s, candidates);
+        }
+
+        public bool ReturnFromDelay(CombatSession s, Combatant d) => D(d).ReturnFromDelay(s, d);
     }
 }

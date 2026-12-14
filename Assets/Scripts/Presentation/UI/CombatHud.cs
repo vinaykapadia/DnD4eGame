@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -24,6 +25,9 @@ namespace DnD4e.Presentation.UI
         public bool Active;
         public bool Party;
         public bool Down;
+        /// <summary>For a hero: whether the computer runs it, and how to switch (Brief 09 P7). Null Toggle: no switch.</summary>
+        public bool Computer;
+        public Action Toggle;
     }
 
     /// <summary>
@@ -272,16 +276,41 @@ namespace DnD4e.Presentation.UI
 
         // ---- Content ----
 
+        private string _orderShown;
+
         public void SetTurnOrder(IEnumerable<HudCreature> rows)
         {
+            var list = rows.ToList();
+            // Rebuilt only when something changed, so its buttons survive between frames and can be clicked.
+            string key = string.Join("|", list.Select(r => $"{r.Name};{r.Info};{r.Active};{r.Down};{r.Computer};{r.Toggle != null}"));
+            if (key == _orderShown) return;
+            _orderShown = key;
             while (_order.childCount > 1) _order.RemoveAt(1);
-            foreach (var r in rows)
+            foreach (var r in list)
             {
+                var row = new VisualElement();
+                row.style.flexDirection = FlexDirection.Row;
+                row.style.alignItems = Align.Center;
                 var l = new Label((r.Active ? "▶ " : "   ") + r.Name + (string.IsNullOrEmpty(r.Info) ? "" : "  " + r.Info));
                 l.style.color = r.Down ? Muted : r.Party ? new Color(0.6f, 0.8f, 1f) : new Color(1f, 0.62f, 0.55f);
                 if (r.Active) l.style.unityFontStyleAndWeight = FontStyle.Bold;
                 l.style.whiteSpace = WhiteSpace.Normal;
-                _order.Add(l);
+                l.style.flexShrink = 1;
+                l.style.flexGrow = 1;
+                row.Add(l);
+                if (r.Toggle != null)
+                {
+                    var toggle = r.Toggle;
+                    var b = new Button(() => toggle()) { text = r.Computer ? "Computer" : "You" };
+                    b.tooltip = r.Computer ? "The computer runs this hero. Click to take it back." : "You run this hero. Click to let the computer run it.";
+                    b.style.fontSize = 10;
+                    b.style.height = 18;
+                    b.style.minWidth = 58;
+                    b.style.marginLeft = 6;
+                    if (r.Computer) b.style.color = Muted;
+                    row.Add(b);
+                }
+                _order.Add(row);
             }
         }
 

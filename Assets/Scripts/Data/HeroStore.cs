@@ -50,6 +50,30 @@ namespace DnD4e.Data
             if (File.Exists(path)) File.Delete(path);
         }
 
+        private static string PartyFile => Path.Combine(Application.persistentDataPath, "party.txt");
+
+        /// <summary>The ids of the last party that fought, in order (Brief 09 §3.1). Empty if none was saved.</summary>
+        public static List<string> LoadParty()
+        {
+            try
+            {
+                return File.Exists(PartyFile)
+                    ? File.ReadAllLines(PartyFile).Select(l => l.Trim()).Where(l => l.Length > 0).ToList()
+                    : new List<string>();
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"Couldn't read the last party: {e.Message}");
+                return new List<string>();
+            }
+        }
+
+        public static void SaveParty(IEnumerable<string> ids)
+        {
+            Directory.CreateDirectory(Application.persistentDataPath);
+            File.WriteAllLines(PartyFile, ids);
+        }
+
         /// <summary>A deep copy, so editing never changes the original until it is saved.</summary>
         public static CharacterBuild Copy(CharacterBuild hero) =>
             ContentLoader.Parse(ContentWriter.Serialize(new { heroes = new[] { hero } })).Heroes[0];

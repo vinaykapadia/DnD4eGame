@@ -70,8 +70,17 @@ namespace DnD4e.Core.Play
         public void RunTurn()
         {
             if (Result != CombatResult.Ongoing) return;
-            foreach (var line in Encounter.BeginTurn().Lines) Say(line);
+            // Consecutive allies pick who goes first (Brief 03 D1; Brief 09 P4).
+            var candidates = Encounter.CandidatesForNextTurn();
+            Combatant chosen = null;
+            if (candidates.Count > 1)
+            {
+                chosen = DecisionsFor(candidates[0]).ChooseTurn(this, candidates);
+                if (chosen != null && !candidates.Contains(chosen)) chosen = null;
+            }
+            foreach (var line in Encounter.BeginTurn(chosen).Lines) Say(line);
             var c = Encounter.Active;
+            _delayed = false;
             Emit(new CombatEvent { Kind = CombatEventKind.TurnStarted, Actor = c, Text = $"{c.Id}'s turn." });
             foreach (var line in EffectHooks.StartOfTurn(Grid, c, _random)) Say(line); // armor of agathys
             EffectHooks.TurnStarts(Combatants, c); // curse of the dark dream
@@ -95,14 +104,37 @@ namespace DnD4e.Core.Play
                         decider.CommandRefused(this, c, cmd, why);
                         if (++refusals >= 5) break;
                     }
-                    if (c.HitPoints.State != LifeState.Conscious || Encounter.Budget == null) break;
+                    if (_delayed || c.HitPoints.State != LifeState.Conscious || Encounter.Budget == null) break;
                 }
             }
-            foreach (var line in EffectHooks.EndOfTurn(c, _random)) Say(line); // on pain of death
-            ZonesAtEndOfTurn(c);
-            foreach (var line in Encounter.EndTurn().Lines) Say(line);
-            Announce();
-            CheckEnd();
+            if (!_delayed)
+            {
+                foreach (var line in EffectHooks.EndOfTurn(c, _random)) Say(line); // on pain of death
+                ZonesAtEndOfTurn(c);
+                foreach (var line in Encounter.EndTurn().Lines) Say(line);
+                Announce();
+            }
+            if (CheckEnd()) return;
+            AskDelayers(_delayed ? c : null);
+        }
+
+        /// <summary>Set when the active creature delays: its turn stops without ending (02 §9 Delay).</summary>
+        private bool _delayed;
+
+        /// <summary>
+        /// After a turn, each creature that is delaying (in initiative order) may step back in and act next; the first
+        /// that does takes the next turn (02 §9 Delay). The creature that has just delayed isn't asked yet.
+        /// </summary>
+        private void AskDelayers(Combatant justDelayed)
+        {
+            foreach (var d in Encounter.Initiative.Order.ToList())
+            {
+                if (d == justDelayed || !Encounter.Initiative.IsDelaying(d) || !IsUp(d)) continue;
+                if (!DecisionsFor(d).ReturnFromDelay(this, d)) continue;
+                Encounter.ReturnFromDelay(d);
+                Say($"{d.Id} stops delaying and acts now.");
+                return;
+            }
         }
 
         /// <summary>Carries out one command for the active creature. Returns null if done, or why it was refused.</summary>
@@ -126,6 +158,13 @@ namespace DnD4e.Core.Play
                     if (!Encounter.TotalDefense()) return "no standard action left";
                     Say($"{c.Id} takes total defense.");
                     return null;
+                case CommandKind.Delay:
+                    if (Encounter.Budget == null || Encounter.Budget.ActionsTaken > 0) return "delay only before taking any action";
+                    foreach (var line in Encounter.Delay().Lines) Say(line);
+                    _delayed = true;
+                    return null;
+                case CommandKind.FirstAid:
+                    return GiveFirstAid(c, cmd);
                 case CommandKind.SpendActionPoint:
                     if (!Encounter.SpendActionPoint(cmd.ExtraAction)) return "can't spend an action point now";
                     Say($"{c.Id} spends an action point for an extra {cmd.ExtraAction.ToString().ToLowerInvariant()} action.");
@@ -597,6 +636,33 @@ namespace DnD4e.Core.Play
                 Report(z.Owner, outcome);
             }
             foreach (var line in Zones.OwnerTurnEnds(Grid, c)) Say(line);
+        }
+
+        /// <summary>First aid (Brief 09 P6): standard action, Heal check; asks which task when more than one would help.</summary>
+        private string GiveFirstAid(Combatant c, CombatCommand cmd)
+        {
+            var subject = cmd.Targets.Count > 0 ? cmd.Targets[0] : null;
+            if (subject == null) return "no one to help";
+            var problem = FirstAid.Problem(Grid, c, subject);
+            if (problem != null) return problem;
+            var tasks = FirstAid.Tasks(subject);
+            FirstAidTask task;
+            if (cmd.Task != null)
+            {
+                if (!tasks.Contains(cmd.Task.Value)) return $"{subject.Id} doesn't need that";
+                task = cmd.Task.Value;
+            }
+            else if (tasks.Count == 1) task = tasks[0];
+            else
+            {
+                int pick = DecisionsFor(c).ChooseOption(c, $"First aid for {subject.Id}:", tasks.Select(FirstAid.Describe).ToList());
+                task = tasks[Math.Max(0, Math.Min(tasks.Count - 1, pick))];
+            }
+            if (!Encounter.TakeAction(ActionType.Standard)) return "no standard action left";
+            var lines = new List<string>();
+            FirstAid.Apply(c, subject, task, Dice.RollD20(_random), _random, lines, (who, q) => DecisionsFor(who).UseFeature(who, q));
+            foreach (var line in lines) Say(line);
+            return null;
         }
 
         private string OrderZone(Combatant c, CombatCommand cmd)

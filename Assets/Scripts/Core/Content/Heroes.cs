@@ -64,6 +64,7 @@ namespace DnD4e.Core.Content
             }
             Hands.Regrip(c);
             foreach (var kv in sheet.Scores) c.AbilityScores[kv.Key] = kv.Value;
+            c.HealSkill = sheet.Skills.FirstOrDefault(s => s.Skill.Id == "heal")?.Value.Total;
             c.BaseDefenses = new DefenseValues
             {
                 AC = sheet.Defenses[DefenseKind.AC].Total,

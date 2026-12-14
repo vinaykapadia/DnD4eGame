@@ -55,7 +55,7 @@ namespace DnD4e.Core.Content
 
     public sealed class Placement
     {
-        /// <summary>A hero or monster definition id.</summary>
+        /// <summary>A hero or monster definition id. A hero start square may leave it out: a slot for a party's extra hero.</summary>
         public string Id { get; set; }
         /// <summary>The creature's name in this fight (defaults to the definition id with a number).</summary>
         public string Instance { get; set; }
@@ -96,7 +96,20 @@ namespace DnD4e.Core.Content
         /// Builds an encounter. With <paramref name="hero"/>, that character takes the place of the encounter's first hero
         /// (the player's own hero, Brief 07 §3.4).
         /// </summary>
-        public static Scenario Build(ContentLibrary library, string encounterId, CharacterBuild hero = null)
+        public static Scenario Build(ContentLibrary library, string encounterId, CharacterBuild hero) =>
+            Build(library, encounterId, hero == null ? null : new[] { hero });
+
+        /// <summary>The monsters' total XP (Brief 09 §2, the encounter budget).</summary>
+        public static int MonsterXp(ContentLibrary library, EncounterDefinition def) => def.Monsters.Sum(p => library.Monster(p.Id).Xp);
+
+        /// <summary>The most heroes the encounter has start squares for.</summary>
+        public static int PartySlots(EncounterDefinition def) => def.Heroes.Count;
+
+        /// <summary>
+        /// Builds an encounter with a party (Brief 09 §3.1, P8): each hero starts on the encounter's hero squares in the
+        /// order given. Without a party, the heroes the encounter names fight (its slots without a hero stay empty).
+        /// </summary>
+        public static Scenario Build(ContentLibrary library, string encounterId, IReadOnlyList<CharacterBuild> party = null)
         {
             if (library == null) throw new ArgumentNullException(nameof(library));
             var def = library.Encounter(encounterId);
@@ -111,11 +124,25 @@ namespace DnD4e.Core.Content
                 counts[p.Id] = ++n;
                 return $"{baseName} {n}";
             }
-            for (int i = 0; i < def.Heroes.Count; i++)
+            var heroes = party != null && party.Count > 0
+                ? party.ToList()
+                : def.Heroes.Where(p => p.Id != null).Select(p => library.Hero(p.Id)).ToList();
+            if (heroes.Count > def.Heroes.Count)
+                throw new ArgumentException($"encounter {def.Id} has room for {def.Heroes.Count} heroes, not {heroes.Count}");
+            var names = new HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i < heroes.Count; i++)
             {
                 var p = def.Heroes[i];
-                var h = i == 0 && hero != null ? hero : library.Hero(p.Id);
-                var c = HeroFactory.Create(h, library, PartySide, p.Instance ?? h.Name);
+                var h = heroes[i];
+                string name = party == null && p.Instance != null ? p.Instance : string.IsNullOrWhiteSpace(h.Name) ? h.Id : h.Name;
+                // Two heroes with the same name get numbers, so the log and the turn order can tell them apart.
+                if (!names.Add(name))
+                {
+                    int n = 2;
+                    while (!names.Add($"{name} {n}")) n++;
+                    name = $"{name} {n}";
+                }
+                var c = HeroFactory.Create(h, library, PartySide, name);
                 grid.Place(c, new GridPos(p.X, p.Y));
                 list.Add(c);
             }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using DnD4e.Core.Combat;
 using DnD4e.Core.Content;
+using DnD4e.Core.Rules;
 using DnD4e.Data;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -767,12 +768,14 @@ namespace DnD4e.Presentation.UI
     }
 
     /// <summary>
-    /// The screen before a fight (Brief 07 §3.4): pick a hero (yours or an example), create, edit or delete one, choose the
-    /// fight, and for a wizard the daily spell prepared for it (Brief 07 G4).
+    /// The screen before a fight (Brief 07 §3.4, Brief 09 §3.1): pick the party (up to five of your heroes or the examples,
+    /// in starting order), create, edit or delete a hero, choose the fight and see how hard it is for that party, and for
+    /// a wizard the daily spell prepared for it (Brief 07 G4).
     /// </summary>
     public sealed class HeroSelectScreen
     {
-        public Action<CharacterBuild, string> Fight;
+        public const int MaxParty = 5; // Brief 09 P1
+        public Action<IReadOnlyList<CharacterBuild>, string> Fight;
         public Action<CharacterBuild> Edit;
         public Action Create;
         public Action Quit;
@@ -780,6 +783,7 @@ namespace DnD4e.Presentation.UI
         private VisualElement _root;
         private ContentLibrary _lib;
         private CharacterBuild _selected;
+        private readonly List<CharacterBuild> _party = new List<CharacterBuild>();
         private string _encounter;
         private VisualElement _list;
         private VisualElement _detail;
@@ -797,8 +801,19 @@ namespace DnD4e.Presentation.UI
             parent.Add(_root);
             var all = Heroes();
             _selected = all.FirstOrDefault(h => h.Id == selectedId) ?? all.FirstOrDefault();
+            // The last party comes back (Brief 09 §3.1); heroes deleted since are left out.
+            _party.Clear();
+            foreach (var id in HeroStore.LoadParty())
+            {
+                var h = all.FirstOrDefault(x => x.Id == id);
+                if (h != null && !_party.Contains(h) && _party.Count < MaxParty) _party.Add(h);
+            }
+            if (_party.Count == 0 && _selected != null) _party.Add(_selected);
             Refresh();
         }
+
+        /// <summary>The hero objects are reloaded on every Show; match party members by id.</summary>
+        private int PartyIndex(CharacterBuild h) => _party.FindIndex(p => p.Id == h.Id);
 
         public void Hide() => _root?.RemoveFromHierarchy();
 
@@ -807,7 +822,8 @@ namespace DnD4e.Presentation.UI
         private void Refresh()
         {
             _list.Clear();
-            _list.Add(Ui.Heading("Choose a hero", 18));
+            _list.Add(Ui.Heading("Choose your party", 18));
+            _list.Add(Ui.Line($"Pick a hero to see it; add up to {MaxParty} to the party.", Ui.Muted, 11));
             var create = Ui.Choice("Create a new hero", false, true, () => Create?.Invoke());
             create.style.height = 34;
             _list.Add(create);
@@ -826,7 +842,9 @@ namespace DnD4e.Presentation.UI
         {
             string race = _lib.TryRace(h.Race)?.Name ?? h.Race;
             string cls = _lib.TryClass(h.Class)?.Name ?? h.Class;
-            var b = Ui.Choice($"{h.Name}\n<size=11>{race} {cls}</size>", _selected?.Id == h.Id, true, () => { _selected = h; Refresh(); });
+            int at = PartyIndex(h);
+            string mark = at >= 0 ? $"<b>{at + 1}.</b> " : "";
+            var b = Ui.Choice($"{mark}{h.Name}\n<size=11>{race} {cls}{(at >= 0 ? " · in the party" : "")}</size>", _selected?.Id == h.Id, true, () => { _selected = h; Refresh(); });
             b.style.unityTextAlign = TextAnchor.MiddleLeft;
             return b;
         }
@@ -869,6 +887,21 @@ namespace DnD4e.Presentation.UI
                 _detail.Add(row);
             }
 
+            int at = PartyIndex(_selected);
+            var member = Ui.Wrap();
+            member.style.marginTop = 8;
+            if (at >= 0)
+                member.Add(Ui.Choice("Remove from the party", false, true, () => { _party.RemoveAt(at); Refresh(); }));
+            else
+                member.Add(Ui.Choice(_party.Count >= MaxParty ? $"The party is full ({MaxParty})" : "Add to the party", false,
+                    _party.Count < MaxParty && problems.Count == 0, () => { _party.Add(_selected); Refresh(); }));
+            if (at > 0)
+                member.Add(Ui.Choice("Move up", false, true, () => { var h = _party[at]; _party.RemoveAt(at); _party.Insert(at - 1, h); Refresh(); }));
+            _detail.Add(member);
+
+            _detail.Add(Ui.Heading($"Party ({_party.Count} of {MaxParty})", 14));
+            _detail.Add(Ui.Line(_party.Count == 0 ? "No one yet." : string.Join(", ", _party.Select((h, i) => $"{i + 1}. {h.Name}")), Ui.Text, 12));
+
             _detail.Add(Ui.Heading("Fight", 14));
             var fights = Ui.Wrap();
             foreach (var e in _lib.Encounters)
@@ -877,7 +910,27 @@ namespace DnD4e.Presentation.UI
                 fights.Add(Ui.Choice(e.Name, _encounter == e.Id, true, () => { _encounter = id; Refresh(); }));
             }
             _detail.Add(fights);
-            var go = Ui.Choice("Fight!", false, problems.Count == 0, () => Fight?.Invoke(_selected, _encounter));
+            var fight = _lib.Encounters.FirstOrDefault(e => e.Id == _encounter);
+            string why = null;
+            if (_party.Count == 0) why = "Add at least one hero to the party.";
+            else if (fight != null && _party.Count > Scenario.PartySlots(fight)) why = $"This fight has room for {Scenario.PartySlots(fight)} heroes.";
+            else if (_party.Any(h => CharacterRules.Validate(h, _lib).Count > 0)) why = "A hero in the party isn't finished.";
+            if (fight != null && _party.Count > 0)
+            {
+                // Brief 09 §3.1: how hard the fight is for this party, from the XP budget (RC pp. 285–288).
+                int xp = Scenario.MonsterXp(_lib, fight);
+                int level = EncounterBudget.EncounterLevel(xp, _party.Count);
+                var difficulty = EncounterBudget.Difficulty(level, EncounterBudget.PartyLevel(_party.Select(h => h.Level)));
+                _detail.Add(Ui.Line($"{xp} XP: {(level == 0 ? "below a level 1 encounter" : $"a level {level} encounter")} for {_party.Count} " +
+                                    $"hero{(_party.Count == 1 ? "" : "es")}, so {EncounterBudget.Describe(difficulty)}.",
+                    difficulty >= EncounterDifficulty.Hard ? Ui.Bad : Ui.Muted, 12));
+            }
+            if (why != null) _detail.Add(Ui.Line(why, Ui.Bad, 12));
+            var go = Ui.Choice("Fight!", false, why == null, () =>
+            {
+                HeroStore.SaveParty(_party.Select(h => h.Id));
+                Fight?.Invoke(_party.ToList(), _encounter);
+            });
             go.style.height = 40;
             go.style.width = 200;
             go.style.marginTop = 8;
@@ -890,6 +943,8 @@ namespace DnD4e.Presentation.UI
                 row2.Add(Ui.Choice("Delete", false, true, () =>
                 {
                     HeroStore.Delete(_selected);
+                    int gone = PartyIndex(_selected);
+                    if (gone >= 0) _party.RemoveAt(gone);
                     _selected = Heroes().FirstOrDefault();
                     Refresh();
                 }));

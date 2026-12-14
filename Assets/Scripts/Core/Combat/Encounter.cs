@@ -212,11 +212,12 @@ namespace DnD4e.Core.Combat
         public static bool SecondWindAllowed(Combatant c) => c.CanSecondWind && !c.SecondWindUsed && c.HitPoints.SurgesRemaining > 0;
 
         /// <summary>Second wind's effect: spend a surge, +2 to all defenses until the start of your next turn (02 §9).</summary>
-        public static void ApplySecondWind(Combatant c)
+        public static void ApplySecondWind(Combatant c, bool defenseBonus = true)
         {
             c.HitPoints.HealWithSurge();
             c.SecondWindUsed = true;
-            c.AddEffect(new Effect(SecondWindEffectName, c.Id, DurationKind.StartOfNextTurn)
+            // Granted by first aid, second wind gives no defense bonus (01 §3 Heal, Brief 09).
+            if (defenseBonus) c.AddEffect(new Effect(SecondWindEffectName, c.Id, DurationKind.StartOfNextTurn)
                 { DefenseModifier = 2, Beneficial = true }, c.Id);
         }
 

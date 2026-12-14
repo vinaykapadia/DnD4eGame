@@ -34,6 +34,10 @@ namespace DnD4e.Core.Play
         LoadWeapon,
         /// <summary>An order to one of your zones or conjurations: sustain, dismiss, move or attack with it.</summary>
         Zone,
+        /// <summary>Delay (free action, before any other action): step out of the initiative order for now (02 §9).</summary>
+        Delay,
+        /// <summary>First aid on an adjacent ally (standard action, Heal check; Brief 09 P6).</summary>
+        FirstAid,
     }
 
     /// <summary>What a <see cref="CommandKind.Zone"/> command does with the zone or conjuration.</summary>
@@ -67,6 +71,12 @@ namespace DnD4e.Core.Play
         public Combat.PowerZone Zone { get; private set; }
         public ZoneOrder Order { get; private set; }
         public GridPos Destination { get; private set; }
+        /// <summary>For <see cref="CommandKind.FirstAid"/>: the task, or null to be asked when more than one would help.</summary>
+        public Combat.FirstAidTask? Task { get; private set; }
+
+        public static CombatCommand Delay() => new CombatCommand { Kind = CommandKind.Delay };
+        public static CombatCommand FirstAid(Combatant subject, Combat.FirstAidTask? task = null) =>
+            new CombatCommand { Kind = CommandKind.FirstAid, Targets = new[] { subject }, Task = task };
 
         public static CombatCommand Sustain(Combat.PowerZone z) => new CombatCommand { Kind = CommandKind.Zone, Zone = z, Order = ZoneOrder.Sustain };
         public static CombatCommand Dismiss(Combat.PowerZone z) => new CombatCommand { Kind = CommandKind.Zone, Zone = z, Order = ZoneOrder.Dismiss };
@@ -111,6 +121,7 @@ namespace DnD4e.Core.Play
             CommandKind.SheatheWeapon => $"sheathe ({Hand} hand)",
             CommandKind.DropWeapon => $"drop ({Hand} hand)",
             CommandKind.PickUp => $"pick up {Item?.Weapon.Name}",
+            CommandKind.FirstAid => $"first aid on {Targets[0].Id}" + (Task != null ? $" ({Task})" : ""),
             CommandKind.Zone => Order == ZoneOrder.Move ? $"move {Zone?.Name} to {Destination}" : $"{Order} {Zone?.Name}" + (Targets.Count > 0 ? $" on {Targets[0].Id}" : ""),
             _ => Kind.ToString(),
         };
@@ -133,6 +144,15 @@ namespace DnD4e.Core.Play
 
         /// <summary>Called when a command was refused, so the decider can try something else.</summary>
         void CommandRefused(CombatSession session, Combatant active, CombatCommand command, string reason);
+
+        /// <summary>
+        /// Allies next to each other in the initiative order take their turns in the order their side picks (Brief 03 D1).
+        /// Asked only when there is more than one <paramref name="candidates"/>; return one of them (the first by default).
+        /// </summary>
+        Combatant ChooseTurn(CombatSession session, IReadOnlyList<Combatant> candidates);
+
+        /// <summary>Asked after each turn while <paramref name="delayer"/> delays: whether it steps back in and acts now.</summary>
+        bool ReturnFromDelay(CombatSession session, Combatant delayer);
     }
 
     public enum CombatEventKind

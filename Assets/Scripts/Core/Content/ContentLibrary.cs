@@ -126,14 +126,14 @@ namespace DnD4e.Core.Content
                     _errors.Add($"{w}: unknown map '{e.Map}'");
                     continue;
                 }
-                foreach (var p in e.Heroes.Where(p => !_heroes.ContainsKey(p.Id))) _errors.Add($"{w}: unknown hero '{p.Id}'");
+                foreach (var p in e.Heroes.Where(p => p.Id != null && !_heroes.ContainsKey(p.Id))) _errors.Add($"{w}: unknown hero '{p.Id}'");
                 foreach (var p in e.Monsters.Where(p => !_monsters.ContainsKey(p.Id))) _errors.Add($"{w}: unknown monster '{p.Id}'");
                 var used = new HashSet<(int, int)>();
                 foreach (var p in e.Heroes.Concat(e.Monsters))
                 {
                     bool inside = p.Y >= 0 && p.Y < map.Height && p.X >= 0 && p.X < map.Rows[p.Y].Length;
                     if (!inside || MapDefinition.Cell(map.Rows[p.Y][p.X]).Blocking)
-                        _errors.Add($"{w}: {p.Id} at ({p.X},{p.Y}) is off the map or in a wall");
+                        _errors.Add($"{w}: {p.Id ?? "hero slot"} at ({p.X},{p.Y}) is off the map or in a wall");
                     else if (!used.Add((p.X, p.Y)))
                         _errors.Add($"{w}: two creatures at ({p.X},{p.Y})");
                 }

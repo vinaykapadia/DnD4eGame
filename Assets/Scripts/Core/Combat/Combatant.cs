@@ -18,6 +18,8 @@ namespace DnD4e.Core.Combat
         public bool IsMinion { get; }
         /// <summary>A permanent insubstantial trait (effects can also grant it).</summary>
         public bool InsubstantialTrait { get; set; }
+        /// <summary>Heal skill check modifier, for first aid (Brief 09 P6). Null: the creature doesn't give first aid (monsters).</summary>
+        public int? HealSkill { get; set; }
         /// <summary>Bonus to saving throws (racial, feat, item...).</summary>
         public int SaveBonus { get; set; }
         /// <summary>Regeneration from the creature's own traits.</summary>

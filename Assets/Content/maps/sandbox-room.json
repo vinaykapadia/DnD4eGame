@@ -16,6 +16,27 @@
         "############"
       ],
       "design": "Brief 06 §3.5: a small test room with a wall stub, two pillars for cover, rubble and patches of difficult terrain."
+    },
+    {
+      "id": "party-hall",
+      "name": "Kobold Hall",
+      "rows": [
+        "##################",
+        "#........#.......#",
+        "#........#...~~..#",
+        "#..o.............#",
+        "#.......rr.....o.#",
+        "#................#",
+        "#..~~.......o....#",
+        "#................#",
+        "#.....o..........#",
+        "#.........rr.....#",
+        "#..o.............#",
+        "#.......~~....#..#",
+        "#.............#..#",
+        "##################"
+      ],
+      "design": "Brief 09 §3.2: a hall of 16 × 12 squares inside its walls (the rules ask at least about 10 × 16 for seven or more characters, DMG p. 31), room for five heroes and up to nine monsters, with pillars, rubble and difficult ground to fight around."
     }
   ]
 }

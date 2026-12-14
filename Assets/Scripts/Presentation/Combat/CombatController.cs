@@ -33,7 +33,7 @@ namespace DnD4e.Presentation.Combat
         private static readonly Color PathColor = new Color(1f, 0.9f, 0.3f);
         private static readonly Color TargetColor = new Color(1f, 0.2f, 0.2f);
 
-        private enum Mode { Walk, Shift, Run, DoubleMove, Charge, Power, ZoneMove, ZoneAttack }
+        private enum Mode { Walk, Shift, Run, DoubleMove, Charge, Power, ZoneMove, ZoneAttack, FirstAid }
 
         private ContentLibrary _library;
         private CombatHud _hud;
@@ -50,6 +50,8 @@ namespace DnD4e.Presentation.Combat
         private readonly Dictionary<Combatant, CreatureView> _views = new Dictionary<Combatant, CreatureView>();
         private SessionBridge _bridge;
         private SwitchableDecisions _monsterDecisions;
+        /// <summary>The heroes: the player's, except any handed to the computer (Brief 09 P7).</summary>
+        private SwitchableDecisions _partyDecisions;
         private Scenario _scenario;
         private bool _autoplay;
         private bool _playing;
@@ -69,7 +71,8 @@ namespace DnD4e.Presentation.Combat
         private readonly Dictionary<Combatant, List<GridPos>> _chargePaths = new Dictionary<Combatant, List<GridPos>>();
         private bool _barDirty;
         private VisualElement _uiRoot;
-        private CharacterBuild _hero;
+        /// <summary>The party chosen on the hero screen, in starting order (Brief 09 §3.1); null: the encounter's own heroes.</summary>
+        private List<CharacterBuild> _party;
         private string _heroArg;
         private readonly HeroSelectScreen _select = new HeroSelectScreen();
         private readonly CreationScreen _creation = new CreationScreen();
@@ -122,7 +125,7 @@ namespace DnD4e.Presentation.Combat
                 _hud.ShowBanner("Content errors:\n" + string.Join("\n", _library.Errors.Take(6)));
                 return;
             }
-            _select.Fight = (hero, encounter) => { _select.Hide(); _hero = hero; Setup(encounter); };
+            _select.Fight = (party, encounter) => { _select.Hide(); _party = party.ToList(); Setup(encounter); };
             _select.Create = () =>
             {
                 // A new hero starts from the first example build, unnamed (Brief 07 D7: suggested kits).
@@ -137,7 +140,7 @@ namespace DnD4e.Presentation.Combat
             _creation.Cancelled = () => { _creation.Hide(); ShowHeroSelect(); };
             // -encounter or -autoplay go straight into the fight with the encounter's own hero; otherwise the hero list comes first.
             bool direct = _autoplay || Environment.GetCommandLineArgs().Contains("-encounter");
-            if (_heroArg != null) _hero = _library.Hero(_heroArg);
+            if (_heroArg != null) _party = _heroArg.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(id => _library.Hero(id.Trim())).ToList();
             if (direct) Setup(EncounterId);
             else ShowHeroSelect();
             if (_clicks != null) StartCoroutine(Clicks(_clicks));
@@ -205,7 +208,7 @@ namespace DnD4e.Presentation.Combat
             Application.Quit();
         }
 
-        private void ShowHeroSelect() => ShowHeroSelect(_hero?.Id);
+        private void ShowHeroSelect() => ShowHeroSelect(_party?.FirstOrDefault()?.Id);
 
         private void ShowHeroSelect(string selectedId)
         {
@@ -225,7 +228,7 @@ namespace DnD4e.Presentation.Combat
         {
             Teardown();
             EncounterId = encounterId;
-            _scenario = Scenario.Build(_library, encounterId, _hero);
+            _scenario = Scenario.Build(_library, encounterId, (IReadOnlyList<CharacterBuild>)_party);
 
             _board = new GameObject("Board").AddComponent<BoardView>();
             _board.Build(_scenario.Map, Style);
@@ -247,7 +250,8 @@ namespace DnD4e.Presentation.Combat
             // The bridge needs the session and the player's decisions need the bridge: build in two steps.
             var holder = new BridgeHolder();
             var player = new DeferredPlayer(holder);
-            party = _autoplay ? (ICombatDecisions)new TacticalAI() : player;
+            _partyDecisions = new SwitchableDecisions(new TacticalAI(), player) { Manual = !_autoplay };
+            party = _partyDecisions;
             _monsterDecisions = new SwitchableDecisions(new TacticalAI(), player) { Manual = _hud.ManualMonstersToggle.value };
             session = CombatSession.FromScenario(_scenario, random, party, _monsterDecisions);
             _bridge = new SessionBridge(session);
@@ -385,7 +389,22 @@ namespace DnD4e.Presentation.Combat
                 Active = c == _active,
                 Party = c.Side == Scenario.PartySide,
                 Down = c.HitPoints.State != LifeState.Conscious,
+                Computer = c.Side == Scenario.PartySide && _partyDecisions != null && !_partyDecisions.PlayerRuns(c),
+                Toggle = c.Side == Scenario.PartySide && _partyDecisions != null && !_autoplay ? () => ToggleComputer(c) : (Action)null,
             }));
+        }
+
+        /// <summary>
+        /// Hands a hero to the computer or takes it back (Brief 09 P7). If the hero is waiting for your command right now,
+        /// the computer takes over this turn at once.
+        /// </summary>
+        private void ToggleComputer(Combatant c)
+        {
+            bool toComputer = _partyDecisions.PlayerRuns(c);
+            _partyDecisions.SetPlayerRuns(c, !toComputer);
+            var pending = _bridge?.Pending;
+            if (toComputer && pending != null && pending.Kind == RequestKind.Command && pending.Actor == c)
+                Answer(pending, SwitchableDecisions.Handover);
         }
 
         /// <summary>
@@ -586,6 +605,9 @@ namespace DnD4e.Presentation.Combat
                 case Mode.ZoneAttack:
                     _targets = _zone == null ? new List<Combatant>() : Zones.AttackTargets(Grid, _zone);
                     break;
+                case Mode.FirstAid:
+                    _targets = Grid.Combatants.Where(a => FirstAid.Problem(Grid, me, a) == null).ToList();
+                    break;
                 case Mode.Power:
                     _areas = new List<GridRect>();
                     if (_power != null && PowerResolver.UsesArea(_power))
@@ -671,6 +693,26 @@ namespace DnD4e.Presentation.Combat
                     Label = "Action point", Enabled = me.ActionPoints.CanSpend(enc.Round, enc.InSurpriseRound) && budget.CanAct && !budget.OnlyFreeActions,
                     Tooltip = "Free action: gain an extra standard action.",
                     OnClick = () => Answer(r, CombatCommand.ActionPoint(ActionType.Standard)),
+                });
+            if (me.HealSkill != null)
+            {
+                bool anyone = Grid.Combatants.Any(a => FirstAid.Problem(Grid, me, a) == null);
+                buttons.Add(new HudButton
+                {
+                    Label = "First aid", Enabled = standard && anyone, Selected = _mode == Mode.FirstAid,
+                    Tooltip = $"Standard action, Heal {me.HealSkill.Value:+0;-0} against an adjacent ally: DC 10 lets it use its second wind; " +
+                              "DC 15 grants a saving throw (or +2 to its next one), or stabilizes it if it is dying." + (anyone ? "" : " No adjacent ally needs it."),
+                    OnClick = () => SetMode(r, Mode.FirstAid),
+                });
+            }
+            if (me.Side == Scenario.PartySide)
+                buttons.Add(new HudButton
+                {
+                    Label = "Delay", Enabled = budget.ActionsTaken == 0,
+                    Tooltip = budget.ActionsTaken == 0
+                        ? "Free action, before doing anything else: step out of the turn order and act later this round, after any other creature's turn."
+                        : "Only before taking any action this turn.",
+                    OnClick = () => Answer(r, CombatCommand.Delay()),
                 });
             buttons.Add(new HudButton { Label = "End turn", Tooltip = "Enter", OnClick = () => Answer(r, CombatCommand.EndTurn()) });
             _hud.SetActionBar(title, buttons);
@@ -884,6 +926,17 @@ namespace DnD4e.Presentation.Combat
                 else _hud.SetHint(_zoneSquares.Count == 0 ? $"The {_zone.Name} has nowhere to go." : $"Click where the {_zone.Name} goes.");
                 return;
             }
+            if (_mode == Mode.FirstAid)
+            {
+                foreach (var t in _targets)
+                    foreach (var sq in Grid.SpaceOf(t).Squares()) _board.Highlight(sq, MoveColor * 0.9f, 0.1f);
+                var patient = hover == null ? null : _targets.FirstOrDefault(t => Grid.SpaceOf(t).Contains(hover.Value));
+                _hud.SetHint(_targets.Count == 0 ? "No adjacent ally needs first aid." :
+                    patient == null ? "Click an adjacent ally to give first aid." :
+                    $"First aid for {patient.Id}: " + string.Join(", ", FirstAid.Tasks(patient).Select(FirstAid.Describe)));
+                if (click && patient != null) Answer(r, CombatCommand.FirstAid(patient));
+                return;
+            }
             if (_mode == Mode.ZoneAttack && _zone != null)
             {
                 foreach (var t in _targets)
@@ -1068,6 +1121,8 @@ namespace DnD4e.Presentation.Combat
             public bool UseFeature(Combatant u, string q) => P.UseFeature(u, q);
         public int ChooseOption(Combatant u, string q, IReadOnlyList<string> o) => P.ChooseOption(u, q, o);
         public GridPos? ChooseSquare(Combatant u, PowerDefinition p, IReadOnlyList<GridPos> s, string q) => P.ChooseSquare(u, p, s, q);
+            public Combatant ChooseTurn(CombatSession s, IReadOnlyList<Combatant> c) => P.ChooseTurn(s, c);
+            public bool ReturnFromDelay(CombatSession s, Combatant d) => P.ReturnFromDelay(s, d);
         }
     }
 }
