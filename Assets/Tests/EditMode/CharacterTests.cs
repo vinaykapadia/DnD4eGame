@@ -135,7 +135,7 @@ namespace DnD4e.Tests.EditMode
         [Test]
         public void HeroFactory_SkipsUnsupportedPowers()
         {
-            // A copy of the example cleric whose daily is one the rules code can't run yet (a conjuration, step 5).
+            // Every PHB power runs now (Brief 08 step 5), so the guardian is marked unsupported for this test only.
             var source = Lib.Hero("example-cleric");
             var build = new CharacterBuild
             {
@@ -147,9 +147,20 @@ namespace DnD4e.Tests.EditMode
                 Armor = source.Armor, Shield = source.Shield, MainWeapon = source.MainWeapon, Implement = source.Implement,
                 Deity = source.Deity, Alignment = source.Alignment,
             };
-            var c = HeroFactory.Create(build, Lib);
-            Assert.IsNotNull(Lib.Power("cleric-guardian-of-faith").Unsupported);
-            Assert.IsFalse(c.Powers.IsRegistered("cleric-guardian-of-faith"), "conjurations aren't modelled yet");
+            var guardian = Lib.Power("cleric-guardian-of-faith");
+            Assert.IsNull(guardian.Unsupported);
+            Assert.IsTrue(HeroFactory.Create(build, Lib).Powers.IsRegistered("cleric-guardian-of-faith"));
+            Combatant c;
+            try
+            {
+                guardian.Unsupported = "test";
+                c = HeroFactory.Create(build, Lib);
+            }
+            finally
+            {
+                guardian.Unsupported = null;
+            }
+            Assert.IsFalse(c.Powers.IsRegistered("cleric-guardian-of-faith"), "unsupported powers are skipped");
             Assert.IsTrue(c.Powers.IsRegistered("cleric-lance-of-faith"));
             Assert.IsTrue(c.Powers.IsRegistered("cleric-wrathful-thunder"));
         }

@@ -32,6 +32,17 @@ namespace DnD4e.Core.Play
         PickUp,
         /// <summary>Minor action: load a crossbow.</summary>
         LoadWeapon,
+        /// <summary>An order to one of your zones or conjurations: sustain, dismiss, move or attack with it.</summary>
+        Zone,
+    }
+
+    /// <summary>What a <see cref="CommandKind.Zone"/> command does with the zone or conjuration.</summary>
+    public enum ZoneOrder
+    {
+        Sustain,
+        Dismiss,
+        Move,
+        Attack,
     }
 
     /// <summary>One thing the active creature does on its turn, chosen by the player or by the monster turn logic.</summary>
@@ -52,6 +63,16 @@ namespace DnD4e.Core.Play
         public Combat.HandSlot Hand { get; private set; }
         /// <summary>The weapon on the ground to pick up.</summary>
         public Combat.GroundItem Item { get; private set; }
+        /// <summary>For <see cref="CommandKind.Zone"/>: which zone, what to do, and where it moves.</summary>
+        public Combat.PowerZone Zone { get; private set; }
+        public ZoneOrder Order { get; private set; }
+        public GridPos Destination { get; private set; }
+
+        public static CombatCommand Sustain(Combat.PowerZone z) => new CombatCommand { Kind = CommandKind.Zone, Zone = z, Order = ZoneOrder.Sustain };
+        public static CombatCommand Dismiss(Combat.PowerZone z) => new CombatCommand { Kind = CommandKind.Zone, Zone = z, Order = ZoneOrder.Dismiss };
+        public static CombatCommand MoveZone(Combat.PowerZone z, GridPos to) => new CombatCommand { Kind = CommandKind.Zone, Zone = z, Order = ZoneOrder.Move, Destination = to };
+        public static CombatCommand ZoneAttack(Combat.PowerZone z, Combatant target) =>
+            new CombatCommand { Kind = CommandKind.Zone, Zone = z, Order = ZoneOrder.Attack, Targets = new[] { target } };
 
         public static CombatCommand Draw(WeaponDefinition w) => new CombatCommand { Kind = CommandKind.DrawWeapon, Weapon = w };
         public static CombatCommand Sheathe(Combat.HandSlot hand) => new CombatCommand { Kind = CommandKind.SheatheWeapon, Hand = hand };
@@ -90,6 +111,7 @@ namespace DnD4e.Core.Play
             CommandKind.SheatheWeapon => $"sheathe ({Hand} hand)",
             CommandKind.DropWeapon => $"drop ({Hand} hand)",
             CommandKind.PickUp => $"pick up {Item?.Weapon.Name}",
+            CommandKind.Zone => Order == ZoneOrder.Move ? $"move {Zone?.Name} to {Destination}" : $"{Order} {Zone?.Name}" + (Targets.Count > 0 ? $" on {Targets[0].Id}" : ""),
             _ => Kind.ToString(),
         };
     }

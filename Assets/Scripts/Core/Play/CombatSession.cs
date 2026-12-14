@@ -75,6 +75,7 @@ namespace DnD4e.Core.Play
             Emit(new CombatEvent { Kind = CombatEventKind.TurnStarted, Actor = c, Text = $"{c.Id}'s turn." });
             foreach (var line in EffectHooks.StartOfTurn(Grid, c, _random)) Say(line); // armor of agathys
             EffectHooks.TurnStarts(Combatants, c); // curse of the dark dream
+            foreach (var line in Zones.TurnStarts(Grid, c, _random)) Say(line); // cloud of daggers, flaming sphere
             Announce();
             if (CheckEnd()) return;
 
@@ -98,6 +99,7 @@ namespace DnD4e.Core.Play
                 }
             }
             foreach (var line in EffectHooks.EndOfTurn(c, _random)) Say(line); // on pain of death
+            ZonesAtEndOfTurn(c);
             foreach (var line in Encounter.EndTurn().Lines) Say(line);
             Announce();
             CheckEnd();
@@ -135,6 +137,8 @@ namespace DnD4e.Core.Play
                     return Designate(c, cmd);
                 case CommandKind.DreamSlide:
                     return DreamSlide(c, cmd);
+                case CommandKind.Zone:
+                    return OrderZone(c, cmd);
                 case CommandKind.DrawWeapon:
                 case CommandKind.SheatheWeapon:
                 case CommandKind.DropWeapon:
@@ -266,6 +270,8 @@ namespace DnD4e.Core.Play
             if (taken.Count > 0)
                 Emit(new CombatEvent { Kind = CombatEventKind.Moved, Actor = c, Path = taken, Text = $"{c.Id} moves to {result.End}." });
             Say(result.Stopped ? $"{c.Id}'s move stops at {result.End}." : $"{c.Id} moves to {result.End}.");
+            // Cloud of daggers, freezing cloud: entering the zone, even passing through it.
+            foreach (var line in Zones.CheckEntered(Grid, _random, c, taken)) Say(line);
             // Dire radiance: moving nearer the warlock on its own turn.
             var size = Grid.SpaceOf(c);
             foreach (var line in EffectHooks.Moved(Grid, c, new GridRect(start.X, start.Y, size.Width, size.Height), c == Encounter.Active, _random)) Say(line);
@@ -574,6 +580,75 @@ namespace DnD4e.Core.Play
             foreach (var f in outcome.FollowUps) Report(f.User, f.Outcome);
         }
 
+        // ---- Zones and conjurations (02 §5 "Conjuration (RC p. 117)", "Zone (RC p. 121)"; Brief 08 §4.5) ----
+
+        /// <summary>
+        /// The end of <paramref name="c"/>'s turn: guardians attack it if it is their owner's enemy and next to them; then its
+        /// own zones run out, end unsustained, or end out of range or line of effect.
+        /// </summary>
+        private void ZonesAtEndOfTurn(Combatant c)
+        {
+            foreach (var z in Zones.EndOfTurnAttackers(Grid, c))
+            {
+                if (!IsUp(c) || !Grid.IsPlaced(c)) break;
+                Say($"{c.Id} ends its turn next to {z.Owner.Id}'s {z.Name}.");
+                var outcome = PowerResolver.Resolve(Grid, z.Owner, Zones.EndAdjacentPower(z), new[] { c }, _random, DecisionsFor(z.Owner), c.Id,
+                    new ResolveOptions { Zone = z, ChoicesFor = DecisionsFor });
+                Report(z.Owner, outcome);
+            }
+            foreach (var line in Zones.OwnerTurnEnds(Grid, c)) Say(line);
+        }
+
+        private string OrderZone(Combatant c, CombatCommand cmd)
+        {
+            var z = cmd.Zone;
+            if (z == null || !Grid.Zones.Contains(z) || z.Owner != c) return "that isn't one of your zones";
+            ActionType action;
+            switch (cmd.Order)
+            {
+                case ZoneOrder.Sustain:
+                    if (z.Def.Lasts != ZoneLasts.Sustained || z.Def.SustainAction == null) return $"the {z.Name} isn't sustained";
+                    if (z.CreatedThisTurn) return "you can't sustain it on the turn you create it";
+                    if (z.SustainedThisTurn) return "already sustained this turn";
+                    action = Encounter.ToActionType(z.Def.SustainAction.Value);
+                    if (!Encounter.TakeAction(action)) return $"no {action.ToString().ToLowerInvariant()} action left";
+                    z.Sustain();
+                    Say($"{c.Id} sustains the {z.Name}.");
+                    return null;
+                case ZoneOrder.Dismiss:
+                    if (!z.Def.DismissAsMinor) return $"the {z.Name} can't be ended early";
+                    if (!Encounter.TakeAction(ActionType.Minor)) return "no minor action left";
+                    Zones.End(Grid, z);
+                    Say($"{c.Id} ends the {z.Name}.");
+                    return null;
+                case ZoneOrder.Move:
+                {
+                    if (!z.CanMove) return z.Def.MoveDistance > 0 ? $"the {z.Name} has already moved this round" : $"the {z.Name} can't move";
+                    if (!Zones.MoveDestinations(Grid, z).Contains(cmd.Destination)) return $"the {z.Name} can't move there";
+                    action = Encounter.ToActionType(z.Def.MoveAction);
+                    if (!Encounter.Budget.CanTake(action)) return $"no {action.ToString().ToLowerInvariant()} action left";
+                    var why = Zones.Move(Grid, z, cmd.Destination);
+                    if (why != null) return why;
+                    Encounter.TakeAction(action);
+                    Say($"{c.Id} moves the {z.Name} to ({cmd.Destination.X},{cmd.Destination.Y}).");
+                    return null;
+                }
+                default:
+                {
+                    if (!z.CanAttack) return $"the {z.Name} can't attack";
+                    var target = cmd.Targets.FirstOrDefault();
+                    var why = target == null ? "no target" : Zones.AttackProblem(Grid, z, target);
+                    if (why != null) return why;
+                    action = Encounter.ToActionType(z.Def.AttackAction.Value);
+                    if (!Encounter.TakeAction(action)) return $"no {action.ToString().ToLowerInvariant()} action left";
+                    var outcome = PowerResolver.Resolve(Grid, c, z.Power, new[] { target }, _random, DecisionsFor(c), c.Id,
+                        new ResolveOptions { Zone = z, BeforeShift = BeforeShift, ChoicesFor = DecisionsFor });
+                    Report(c, outcome);
+                    return null;
+                }
+            }
+        }
+
         // ---- Curse of the dark dream: slide the target as a minor action (warlock.md PHB p. 133) ----
 
         private string DreamSlide(Combatant c, CombatCommand cmd)
@@ -603,7 +678,9 @@ namespace DnD4e.Core.Play
         /// </summary>
         private void Announce()
         {
+            foreach (var line in Zones.CheckEntered(Grid, _random)) Say(line); // pushed or slid into a zone
             foreach (var line in EffectHooks.CheckDamaged(Combatants, _random)) Say(line); // hellish rebuke
+            foreach (var line in Zones.Prune(Grid)) Say(line);
             CheckDefeated();
             foreach (var c in Combatants)
             {
@@ -645,6 +722,7 @@ namespace DnD4e.Core.Play
             if (partyUp && monstersUp) return false;
             Result = partyUp ? CombatResult.PartyWins : CombatResult.MonstersWin;
             Encounter.End();
+            Grid.Zones.Clear();
             var text = Result == CombatResult.PartyWins ? "Victory: the monsters are defeated." : "Defeat: the party is down.";
             _log.Add(text);
             Emit(new CombatEvent { Kind = CombatEventKind.Ended, Text = text });

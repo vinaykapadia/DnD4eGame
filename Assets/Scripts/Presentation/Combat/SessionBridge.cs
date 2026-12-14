@@ -43,6 +43,8 @@ namespace DnD4e.Presentation.Combat
         public bool Before { get; internal set; }
         /// <summary>A Squares request for a teleport destination (any square in range and sight).</summary>
         public bool Teleport { get; internal set; }
+        /// <summary>A Squares request with a fixed list of squares to pick from (where a conjuration appears or moves).</summary>
+        public IReadOnlyList<GridPos> Candidates { get; internal set; }
         public string LastRefusal { get; internal set; }
 
         internal object Answer;
@@ -227,6 +229,15 @@ namespace DnD4e.Presentation.Combat
         public int ChooseOption(Combatant user, string question, IReadOnlyList<string> options) =>
             (int)_bridge.Ask(new Request { Kind = RequestKind.Option, Actor = user, Text = question, Options = options });
 
+        public GridPos? ChooseSquare(Combatant user, PowerDefinition power, IReadOnlyList<GridPos> squares, string question)
+        {
+            var path = (IReadOnlyList<GridPos>)_bridge.Ask(new Request
+            {
+                Kind = RequestKind.Squares, Actor = user, Power = power, Candidates = squares, Text = question,
+            });
+            return path != null && path.Count > 0 ? path[path.Count - 1] : (GridPos?)null;
+        }
+
         public GridPos? TeleportDestination(Combatant mover, int distance, string why)
         {
             var path = (IReadOnlyList<GridPos>)_bridge.Ask(new Request
@@ -278,5 +289,6 @@ namespace DnD4e.Presentation.Combat
         public GridPos? TeleportDestination(Combatant m, int d, string w) => D.TeleportDestination(m, d, w);
         public bool UseFeature(Combatant u, string q) => D.UseFeature(u, q);
         public int ChooseOption(Combatant u, string q, IReadOnlyList<string> o) => D.ChooseOption(u, q, o);
+        public GridPos? ChooseSquare(Combatant u, PowerDefinition p, IReadOnlyList<GridPos> s, string q) => D.ChooseSquare(u, p, s, q);
     }
 }

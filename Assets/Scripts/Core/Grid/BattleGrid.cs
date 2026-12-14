@@ -146,10 +146,16 @@ namespace DnD4e.Core.Grid
         public bool InBounds(GridPos p) => p.X >= 0 && p.Y >= 0 && p.X < Width && p.Y < Height;
         public bool InBounds(GridRect r) => r.X >= 0 && r.Y >= 0 && r.Right < Width && r.Bottom < Height;
 
-        /// <summary>Terrain of a square. Off the grid counts as blocking.</summary>
+        /// <summary>Terrain of a square. Off the grid counts as blocking. A zone of difficult terrain (icy terrain) makes its squares difficult.</summary>
         public TerrainCell this[GridPos p]
         {
-            get => InBounds(p) ? _cells[p.X, p.Y] : new TerrainCell { Blocking = true };
+            get
+            {
+                if (!InBounds(p)) return new TerrainCell { Blocking = true };
+                var cell = _cells[p.X, p.Y];
+                if (!cell.Difficult && Zones.Count > 0 && Zones.Any(z => z.Def.DifficultTerrain && z.Area.Contains(p))) cell.Difficult = true;
+                return cell;
+            }
             set
             {
                 if (!InBounds(p)) throw new ArgumentOutOfRangeException(nameof(p));
@@ -159,12 +165,16 @@ namespace DnD4e.Core.Grid
 
         public void SetTerrain(GridRect area, Func<TerrainCell, TerrainCell> change)
         {
-            foreach (var p in area.Squares()) this[p] = change(this[p]);
+            foreach (var p in area.Squares())
+                if (InBounds(p)) _cells[p.X, p.Y] = change(_cells[p.X, p.Y]);
+                else throw new ArgumentOutOfRangeException(nameof(area));
         }
 
         public IEnumerable<Combatant> Combatants => _positions.Keys;
         /// <summary>Weapons lying on the grid (dropped or thrown).</summary>
         public List<Combat.GroundItem> Items { get; } = new List<Combat.GroundItem>();
+        /// <summary>Zones and conjurations in play (see <see cref="Combat.Zones"/>).</summary>
+        public List<Combat.PowerZone> Zones { get; } = new List<Combat.PowerZone>();
         public bool IsPlaced(Combatant c) => _positions.ContainsKey(c);
         public GridPos PositionOf(Combatant c) => _positions.TryGetValue(c, out var p)
             ? p : throw new InvalidOperationException($"{c.Id} isn't on the grid.");

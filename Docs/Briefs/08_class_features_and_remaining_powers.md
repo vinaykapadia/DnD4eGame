@@ -197,3 +197,23 @@ thrown weapon uses Strength. Readings the corpus leaves open, taken as plain def
   1-square shift, then a melee basic attack if the enemy is in reach, otherwise a ranged basic attack.
 - The computer uses dwarven resilience when bloodied, and fey step to get out of melee when bloodied or when it's a
   controller or artillery.
+
+### 4.5 Defaults taken while building step 5 (2026-12-14)
+
+Zones and conjurations follow 02 §5 "Conjuration (RC p. 117)" and "Zone (RC p. 121)" and §8 "Durations" (Sustain). Readings
+the corpus leaves open, taken as plain defaults:
+- **Conjurations don't block.** The rules say a conjuration occupies no squares; the flaming sphere and guardian say they
+  occupy a square. The game shows them on that square, never lets a creature be blocked by them, and won't put or move
+  one into a creature's space or onto another conjuration.
+- **The flaming sphere appears next to its target.** The player picks the square (within 10 squares of the wizard, in
+  line of effect, next to the target); the computer picks the square next to the most enemies and fewest allies. Using
+  the power provokes like any ranged power; the sphere's later attacks (a standard action each) don't.
+- **"Enters the zone"** counts any way in: walking, shifting, being pushed, pulled or slid, or teleporting, and walking
+  through it without stopping. Damage happens after the move.
+- **Moving a conjuration** goes square by square up to its distance (diagonals allowed), around blocking terrain but
+  past creatures. The guardian moves at most once between the start of one of the cleric's turns and the next.
+- **"Until the end of your next turn"** zones made on your own turn last through your next turn; the sphere ends at the
+  end of any of your turns (after the one it appeared in) in which you didn't sustain it.
+- The computer sustains its sphere, attacks with it when an enemy is next to it, moves it or the guardian toward more
+  enemies after attacking, and conjures the guardian next to an enemy. It now also uses blasts and bursts that catch two
+  or more enemies and no allies.

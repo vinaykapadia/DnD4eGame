@@ -41,6 +41,30 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "EndOfYourNextTurn",
+            "dismissAsMinor": true,
+            "moveAction": "Move",
+            "enterOrStartDamage": {
+              "kind": "Damage",
+              "applies": "Target",
+              "ability": "Wisdom",
+              "hook": "None",
+              "types": "Force",
+              "duration": "SaveEnds"
+            },
+            "oncePerTurn": true,
+            "damageMinimum": 1
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "scaling": [
         {
           "level": 21,
@@ -55,7 +79,6 @@
         "Scaling: Level 21: 2d6 + Intelligence modifier force damage.",
         "Effect: The power's area becomes a zone that lasts until the end of your next turn or until you end it as a minor action. Any creature that enters the zone or starts its turn there takes force damage equal to your Wisdom modifier (minimum 1). A creature can take this damage only once per turn."
       ],
-      "unsupported": "effect: 'The power's area becomes a zone that lasts until the end of your next turn or until you end it as a minor action'; effect: 'Any creature that enters the zone or starts its turn there takes force damage equal to your Wisdom modifier (minimum 1)'; effect: 'A creature can take this damage only once per turn'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Cloud of Daggers — Wizard Attack 1 (PHB p. 159)"
@@ -568,6 +591,21 @@
           "duration": "UntilRemoved"
         }
       ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "EndOfYourNextTurn",
+            "dismissAsMinor": true,
+            "difficultTerrain": true,
+            "moveAction": "Move"
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter ✦ Arcane, Cold, Implement, Zone · Standard Action · Area burst 1 within 10 squares",
         "Target: Each creature in burst",
@@ -575,7 +613,6 @@
         "Hit: 1d6 + Intelligence modifier cold damage, and the target is knocked prone.",
         "Effect: The burst creates a zone that lasts until the end of your next turn or until you end it as a minor action. The ground of the zone is difficult terrain."
       ],
-      "unsupported": "effect: 'The burst creates a zone that lasts until the end of your next turn or until you end it as a minor action'; effect: 'The ground of the zone is difficult terrain'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Icy Terrain — Wizard Attack 1 (PHB p. 160)"
@@ -793,7 +830,8 @@
       },
       "target": {
         "kind": "Creature",
-        "count": 1
+        "count": 1,
+        "adjacentToConjuration": true
       },
       "requirement": "None",
       "trigger": "None",
@@ -812,6 +850,34 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "conjuration": true,
+            "name": "flaming sphere",
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "attacksWhenCreated": true,
+            "attackAction": "Standard",
+            "moveDistance": 6,
+            "moveAction": "Move",
+            "startAdjacentDamage": {
+              "kind": "Damage",
+              "applies": "Target",
+              "dice": "1d4",
+              "ability": "Intelligence",
+              "hook": "None",
+              "types": "Fire",
+              "duration": "SaveEnds"
+            }
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Arcane, Conjuration, Fire, Implement · Standard Action · Ranged 10",
         "Effect: You conjure a Medium flaming sphere that occupies a square within range, and the sphere attacks. Any creature that starts its turn adjacent to the sphere takes 1d4 + Intelligence modifier fire damage. As a move action, you can move the sphere 6 squares.",
@@ -820,7 +886,6 @@
         "Hit: 2d6 + Intelligence modifier fire damage.",
         "Sustain Minor: You can sustain this power until the end of the encounter. As a standard action, you can make another attack with the sphere."
       ],
-      "unsupported": "effect: 'You conjure a Medium flaming sphere that occupies a square within range'; effect: 'the sphere attacks'; effect: 'Any creature that starts its turn adjacent to the sphere takes 1d4 + Intelligence modifier fire damage'; effect: 'As a move action, you can move the sphere 6 squares'; target: 'One creature adjacent to the flaming sphere'; sustain",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Flaming Sphere — Wizard Attack 1 (PHB p. 160)"
@@ -876,6 +941,29 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "EndOfYourNextTurn",
+            "dismissAsMinor": true,
+            "moveAction": "Move",
+            "enterOrStartDamage": {
+              "kind": "Damage",
+              "applies": "Target",
+              "flat": 5,
+              "hook": "None",
+              "types": "Cold",
+              "duration": "SaveEnds"
+            },
+            "oncePerTurn": true
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Arcane, Cold, Implement, Zone · Standard Action · Area burst 2 within 10 squares",
         "Target: Each creature in burst",
@@ -884,7 +972,6 @@
         "Miss: Half damage.",
         "Effect: The burst creates a zone that lasts until the end of your next turn or until you dismiss it as a minor action. Any creature that enters the zone or starts its turn there takes 5 cold damage (a creature can take this damage only once per turn)."
       ],
-      "unsupported": "effect: 'The burst creates a zone that lasts until the end of your next turn or until you dismiss it as a minor action'; effect: 'Any creature that enters the zone or starts its turn there takes 5 cold damage (a creature can take this damage only once per turn)'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Freezing Cloud — Wizard Attack 1 (PHB p. 160)"

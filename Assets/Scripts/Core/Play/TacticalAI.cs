@@ -92,6 +92,8 @@ namespace DnD4e.Core.Play
                     }
                 }
 
+                var zones = UseZones(s, me, enemies);
+                if (zones != null) return zones;
                 var attack = BestAttack(s, me, enemies, artillery);
                 if (attack != null) return attack;
 
@@ -99,6 +101,9 @@ namespace DnD4e.Core.Play
                 return null;
             }
 
+            // Sustaining zones needs no standard action.
+            var sustain = UseZones(s, me, enemies);
+            if (sustain != null) return sustain;
             // After attacking: artillery that is still in melee moves away when it safely can.
             if (artillery && adjacentToEnemy && budget.CanTake(ActionType.Move))
             {
@@ -107,7 +112,7 @@ namespace DnD4e.Core.Play
                     .OrderByDescending(o => NearestEnemy(grid, me, o.Destination, enemies)).FirstOrDefault();
                 if (options != null) return CombatCommand.Move(options.Path);
             }
-            return null;
+            return MoveZones(s, me);
         }
 
         /// <summary>
@@ -215,9 +220,82 @@ namespace DnD4e.Core.Play
                 .ThenBy(e => GridGeometry.PlainDistance(s.Grid.SpaceOf(me), s.Grid.SpaceOf(e)))
                 .ThenBy(e => e.Id, StringComparer.Ordinal).ToList();
             foreach (var p in powers)
-            foreach (var t in ordered)
-                if (PowerResolver.CheckUse(s.Grid, me, p, new[] { t }) == null)
-                    return CombatCommand.Power(p.Id, t);
+            {
+                if (PowerResolver.UsesArea(p))
+                {
+                    var area = BestArea(s.Grid, me, p);
+                    if (area != null) return CombatCommand.PowerInArea(p.Id, area.Value);
+                    continue;
+                }
+                foreach (var t in ordered)
+                    if (PowerResolver.CheckUse(s.Grid, me, p, new[] { t }) == null)
+                        return CombatCommand.Power(p.Id, t);
+            }
+            return null;
+        }
+
+        /// <summary>A blast or burst worth using: one that catches at least two enemies and no ally (the most enemies first).</summary>
+        private static GridRect? BestArea(BattleGrid grid, Combatant me, PowerDefinition p)
+        {
+            GridRect? best = null;
+            int bestCount = 1;
+            foreach (var area in PowerResolver.AreaChoices(grid, me, p))
+            {
+                var caught = PowerResolver.AreaTargets(grid, me, p, area);
+                if (caught.Any(c => c.IsAllyOf(me))) continue;
+                int count = caught.Count(c => c.HitPoints.State == LifeState.Conscious);
+                if (count > bestCount && PowerResolver.CheckUse(grid, me, p, caught, area) == null)
+                {
+                    best = area;
+                    bestCount = count;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>
+        /// The computer's zones and conjurations: sustain them (minor action); attack with a flaming sphere when an enemy is
+        /// next to it (standard action); conjure a guardian next to an enemy (standard action).
+        /// </summary>
+        private CombatCommand UseZones(CombatSession s, Combatant me, List<Combatant> enemies)
+        {
+            var grid = s.Grid;
+            var budget = s.Encounter.Budget;
+            foreach (var z in grid.Zones.Where(z => z.Owner == me).ToList())
+            {
+                if (z.CanSustain && budget.CanTake(Encounter.ToActionType(z.Def.SustainAction.Value))) return CombatCommand.Sustain(z);
+                if (z.CanAttack && budget.CanTake(Encounter.ToActionType(z.Def.AttackAction.Value)))
+                {
+                    var target = Zones.AttackTargets(grid, z).Where(t => !t.IsAllyOf(me) && t.HitPoints.State == LifeState.Conscious)
+                        .OrderBy(t => t.HitPoints.Current).FirstOrDefault();
+                    if (target != null) return CombatCommand.ZoneAttack(z, target);
+                }
+            }
+            if (budget.CanTake(ActionType.Standard))
+                foreach (var p in me.PowerDefinitions.Where(p => p.Target.Kind == TargetKind.None && !p.IsTriggered && me.Powers.IsAvailable(p.Id)
+                                                                 && PowerResolver.ConjurationOf(p) != null && Encounter.ToActionType(p.Action) == ActionType.Standard))
+                {
+                    var def = PowerResolver.ConjurationOf(p);
+                    if (Zones.PlacementSquares(grid, me, p).Any(q => SquareScore(grid, me, def, q) >= 2)
+                        && PowerResolver.CheckUse(grid, me, p, Array.Empty<Combatant>()) == null)
+                        return CombatCommand.Power(p.Id);
+                }
+            return null;
+        }
+
+        /// <summary>After its attack, the computer moves a conjuration next to more enemies (move action).</summary>
+        private static CombatCommand MoveZones(CombatSession s, Combatant me)
+        {
+            var grid = s.Grid;
+            foreach (var z in grid.Zones.Where(z => z.Owner == me && z.CanMove).ToList())
+            {
+                if (!s.Encounter.Budget.CanTake(Encounter.ToActionType(z.Def.MoveAction))) continue;
+                int now = SquareScore(grid, me, z.Def, z.Area.Origin);
+                var best = Zones.MoveDestinations(grid, z).Where(q => Targeting.Range(grid, grid.SpaceOf(me), GridRect.Square(q)) <= Math.Max(1, z.Power.Range.Distance)
+                                                                       && GridGeometry.LineOfEffect(grid, grid.SpaceOf(me), GridRect.Square(q)))
+                    .OrderByDescending(q => SquareScore(grid, me, z.Def, q)).ThenBy(q => q.Y).ThenBy(q => q.X).FirstOrDefault();
+                if (SquareScore(grid, me, z.Def, best) > now) return CombatCommand.MoveZone(z, best);
+            }
             return null;
         }
 
@@ -316,6 +394,27 @@ namespace DnD4e.Core.Play
             bool needsSave = grid != null && grid.Combatants.Any(c => c.IsAllyOf(user) && c.Effects.Any(e => e.Duration == DurationKind.SaveEnds && !e.Beneficial));
             if (needsSave && save >= 0) return save;
             return attack >= 0 ? attack : 0;
+        }
+
+        /// <summary>A conjuration's square: next to the most enemies (and the fewest allies, for a flaming sphere that burns them too).</summary>
+        public GridPos? ChooseSquare(Combatant user, PowerDefinition power, IReadOnlyList<GridPos> squares, string question)
+        {
+            var grid = _lastGrid;
+            if (squares.Count == 0) return null;
+            if (grid == null) return squares[0];
+            var def = PowerResolver.ConjurationOf(power);
+            return squares.OrderByDescending(p => SquareScore(grid, user, def, p))
+                .ThenBy(p => Enemies(grid, user).Select(e => Targeting.Range(grid, GridRect.Square(p), grid.SpaceOf(e))).DefaultIfEmpty(99).Min())
+                .ThenBy(p => p.Y).ThenBy(p => p.X).First();
+        }
+
+        private static int SquareScore(BattleGrid grid, Combatant user, ZoneDefinition def, GridPos p)
+        {
+            var sq = GridRect.Square(p);
+            int enemies = Enemies(grid, user).Count(e => GridGeometry.Adjacent(sq, grid.SpaceOf(e)));
+            int allies = def?.StartAdjacentDamage == null ? 0
+                : grid.Combatants.Count(a => a.IsAllyOf(user) && a.HitPoints.State != LifeState.Dead && grid.IsPlaced(a) && GridGeometry.Adjacent(sq, grid.SpaceOf(a)));
+            return enemies * 2 - allies * 3;
         }
 
         /// <summary>Teleports away only when an enemy is adjacent: to the square farthest from the nearest enemy.</summary>

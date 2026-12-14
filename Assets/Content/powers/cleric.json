@@ -921,16 +921,46 @@
         "attackKind": "Ranged"
       },
       "target": {
-        "kind": "Creature",
+        "kind": "None",
         "count": 1
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "conjuration": true,
+            "name": "guardian",
+            "lasts": "Encounter",
+            "passThrough": true,
+            "moveDistance": 3,
+            "moveAction": "Move",
+            "moveOncePerRound": true,
+            "endAdjacentAttack": {
+              "ability": "Wisdom",
+              "defense": "Fortitude"
+            },
+            "endAdjacentHit": {
+              "kind": "Damage",
+              "applies": "Target",
+              "dice": "1d8",
+              "ability": "Wisdom",
+              "hook": "None",
+              "types": "Radiant",
+              "duration": "SaveEnds"
+            }
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Conjuration, Divine, Implement, Radiant · Standard Action · Ranged 5",
         "Effect: You conjure a guardian that occupies 1 square within range. Every round, you can move the guardian 3 squares as a move action. The guardian lasts until the end of the encounter. Creatures can move through the space occupied by the guardian. Any enemy that ends its turn next to the conjured guardian is subject to a Wisdom vs. Fortitude attack. On a hit, the attack deals 1d8 + Wisdom modifier radiant damage."
       ],
-      "unsupported": "effect: 'You conjure a guardian that occupies 1 square within range'; effect: 'Every round, you can move the guardian 3 squares as a move action'; effect: 'The guardian lasts until the end of the encounter'; effect: 'Creatures can move through the space occupied by the guardian'; effect: 'Any enemy that ends its turn next to the conjured guardian is subject to a Wisdom vs. Fortitude attack'; effect: 'On a hit, the attack deals 1d8 + Wisdom modifier radiant damage'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Guardian of Faith — Cleric Attack 1 (PHB p. 64)"

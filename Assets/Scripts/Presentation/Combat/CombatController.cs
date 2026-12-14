@@ -33,7 +33,7 @@ namespace DnD4e.Presentation.Combat
         private static readonly Color PathColor = new Color(1f, 0.9f, 0.3f);
         private static readonly Color TargetColor = new Color(1f, 0.2f, 0.2f);
 
-        private enum Mode { Walk, Shift, Run, DoubleMove, Charge, Power }
+        private enum Mode { Walk, Shift, Run, DoubleMove, Charge, Power, ZoneMove, ZoneAttack }
 
         private ContentLibrary _library;
         private CombatHud _hud;
@@ -59,6 +59,9 @@ namespace DnD4e.Presentation.Combat
         private Request _shownRequest;
         private Mode _mode;
         private PowerDefinition _power;
+        /// <summary>The zone being moved or attacked with (<see cref="Mode.ZoneMove"/>, <see cref="Mode.ZoneAttack"/>).</summary>
+        private PowerZone _zone;
+        private List<GridPos> _zoneSquares = new List<GridPos>();
         private Dictionary<GridPos, PathOption> _reach = new Dictionary<GridPos, PathOption>();
         private Dictionary<GridPos, List<GridPos>> _squareChoices = new Dictionary<GridPos, List<GridPos>>();
         private List<Combatant> _targets = new List<Combatant>();
@@ -340,10 +343,24 @@ namespace DnD4e.Presentation.Combat
             else if (pending == null || pending.Kind == RequestKind.Event) _board?.ClearHighlights();
         }
 
+        /// <summary>Ice blue for icy and freezing zones, violet for force, orange for fire, pale gold for a guardian.</summary>
+        private static Color ZoneColor(PowerZone z)
+        {
+            var types = z.Def.EnterOrStartDamage?.Types ?? z.Def.StartAdjacentDamage?.Types ?? z.Def.EndAdjacentHit?.Types ?? DamageTypes.None;
+            if (z.Def.DifficultTerrain || (types & DamageTypes.Cold) != 0) return new Color(0.55f, 0.85f, 1f);
+            if ((types & DamageTypes.Fire) != 0) return new Color(1f, 0.55f, 0.15f);
+            if ((types & DamageTypes.Force) != 0) return new Color(0.7f, 0.5f, 1f);
+            return new Color(1f, 0.92f, 0.6f);
+        }
+
         /// <summary>Safe only while the rules thread waits (or has finished).</summary>
         private void RefreshViews()
         {
-            if (_board != null && Grid != null) _board.ShowItems(Grid.Items.Select(i => i.Position).ToList());
+            if (_board != null && Grid != null)
+            {
+                _board.ShowItems(Grid.Items.Select(i => i.Position).ToList());
+                _board.ShowZones(Grid.Zones.Select(z => (z.Area, z.Conjuration, ZoneColor(z))).ToList());
+            }
             var cam = _rig.Camera;
             foreach (var kv in _views)
             {
@@ -562,6 +579,13 @@ namespace DnD4e.Presentation.Combat
                         _targets.Add(e);
                     }
                     break;
+                case Mode.ZoneMove:
+                    _zoneSquares = _zone == null ? new List<GridPos>() : Zones.MoveDestinations(Grid, _zone)
+                        .Where(p => Targeting.Range(Grid, Grid.SpaceOf(me), GridRect.Square(p)) <= System.Math.Max(1, _zone.Power.Range.Distance)).ToList();
+                    break;
+                case Mode.ZoneAttack:
+                    _targets = _zone == null ? new List<Combatant>() : Zones.AttackTargets(Grid, _zone);
+                    break;
                 case Mode.Power:
                     _areas = new List<GridRect>();
                     if (_power != null && PowerResolver.UsesArea(_power))
@@ -624,12 +648,13 @@ namespace DnD4e.Presentation.Combat
                               + Describe(me, p) + "\n" + PowerText.Full(p),
                     OnClick = () =>
                     {
-                        if (pp.Range.IsPersonal || pp.Target.Kind == TargetKind.Self) Answer(r, CombatCommand.Power(pp.Id));
+                        if (pp.Range.IsPersonal || pp.Target.Kind == TargetKind.Self || pp.Target.Kind == TargetKind.None) Answer(r, CombatCommand.Power(pp.Id));
                         else SetMode(r, Mode.Power, pp);
                     },
                 });
             }
             AddFeatureButtons(r, me, budget, buttons);
+            AddZoneButtons(r, me, budget, buttons);
             AddWeaponButtons(r, me, budget, buttons);
             if (prone) buttons.Add(new HudButton { Label = "Stand up", Enabled = move, OnClick = () => Answer(r, CombatCommand.StandUp()) });
             if (me.CanSecondWind)
@@ -649,6 +674,53 @@ namespace DnD4e.Presentation.Combat
                 });
             buttons.Add(new HudButton { Label = "End turn", Tooltip = "Enter", OnClick = () => Answer(r, CombatCommand.EndTurn()) });
             _hud.SetActionBar(title, buttons);
+        }
+
+        /// <summary>Your zones and conjurations: sustain, end, move, attack (Brief 08 step 5).</summary>
+        private void AddZoneButtons(Request r, Combatant me, ActionBudget budget, List<HudButton> buttons)
+        {
+            foreach (var z in Grid.Zones.Where(z => z.Owner == me).ToList())
+            {
+                var zz = z;
+                string title = char.ToUpperInvariant(z.Name[0]) + z.Name.Substring(1);
+                if (z.Def.Lasts == ZoneLasts.Sustained && z.Def.SustainAction != null && !z.CreatedThisTurn)
+                {
+                    var action = Encounter.ToActionType(z.Def.SustainAction.Value);
+                    buttons.Add(new HudButton
+                    {
+                        Label = $"Sustain {z.Name}", Enabled = !z.SustainedThisTurn && budget.CanTake(action),
+                        Tooltip = z.SustainedThisTurn ? "Already sustained this turn." : $"{action} action: keep the {z.Name} until the end of your next turn. Otherwise it ends at the end of this turn.",
+                        OnClick = () => Answer(r, CombatCommand.Sustain(zz)),
+                    });
+                }
+                if (z.Def.DismissAsMinor)
+                    buttons.Add(new HudButton
+                    {
+                        Label = $"End {z.Name}", Enabled = budget.CanTake(ActionType.Minor),
+                        Tooltip = $"Minor action: end the {z.Name} now.", OnClick = () => Answer(r, CombatCommand.Dismiss(zz)),
+                    });
+                if (z.Def.MoveDistance > 0)
+                {
+                    var action = Encounter.ToActionType(z.Def.MoveAction);
+                    buttons.Add(new HudButton
+                    {
+                        Label = $"Move {z.Name}", Enabled = z.CanMove && budget.CanTake(action), Selected = _mode == Mode.ZoneMove && _zone == z,
+                        Tooltip = !z.CanMove ? "Already moved this round." : $"{action} action: move the {z.Name} up to {z.Def.MoveDistance} squares.",
+                        OnClick = () => { _zone = zz; SetMode(r, Mode.ZoneMove); },
+                    });
+                }
+                if (z.CanAttack)
+                {
+                    var action = Encounter.ToActionType(z.Def.AttackAction.Value);
+                    bool any = Zones.AttackTargets(Grid, z).Count > 0;
+                    buttons.Add(new HudButton
+                    {
+                        Label = $"{title} attack", Enabled = any && budget.CanTake(action), Selected = _mode == Mode.ZoneAttack && _zone == z,
+                        Tooltip = !any ? $"No creature next to the {z.Name}." : $"{action} action: the {z.Name} attacks a creature next to it ({z.Power.Name}).",
+                        OnClick = () => { _zone = zz; SetMode(r, Mode.ZoneAttack); },
+                    });
+                }
+            }
         }
 
         /// <summary>Hunter's Quarry and Warlock's Curse: a minor action on the nearest enemy you can see.</summary>
@@ -800,6 +872,27 @@ namespace DnD4e.Presentation.Combat
                 AreaInput(r, me, hover, click);
                 return;
             }
+            if (_mode == Mode.ZoneMove && _zone != null)
+            {
+                foreach (var p in _zoneSquares) _board.Highlight(p, MoveColor * 0.8f, 0.12f);
+                if (hover != null && _zoneSquares.Contains(hover.Value))
+                {
+                    _board.Highlight(hover.Value, PathColor, 0.3f, 0.02f);
+                    _hud.SetHint($"Move the {_zone.Name} here.");
+                    if (click) Answer(r, CombatCommand.MoveZone(_zone, hover.Value));
+                }
+                else _hud.SetHint(_zoneSquares.Count == 0 ? $"The {_zone.Name} has nowhere to go." : $"Click where the {_zone.Name} goes.");
+                return;
+            }
+            if (_mode == Mode.ZoneAttack && _zone != null)
+            {
+                foreach (var t in _targets)
+                    foreach (var sq in Grid.SpaceOf(t).Squares()) _board.Highlight(sq, TargetColor * 0.85f, 0.1f);
+                var victim = hover == null ? null : _targets.FirstOrDefault(t => Grid.SpaceOf(t).Contains(hover.Value));
+                _hud.SetHint(victim == null ? $"Click a creature next to the {_zone.Name}." : $"The {_zone.Name} attacks {victim.Id}");
+                if (click && victim != null) Answer(r, CombatCommand.ZoneAttack(_zone, victim));
+                return;
+            }
             foreach (var t in _targets)
                 foreach (var sq in Grid.SpaceOf(t).Squares()) _board.Highlight(sq, TargetColor * 0.85f, 0.1f);
             var under = hover == null ? null : _targets.FirstOrDefault(t => Grid.SpaceOf(t).Contains(hover.Value));
@@ -874,6 +967,7 @@ namespace DnD4e.Presentation.Combat
         /// </summary>
         private Dictionary<GridPos, List<GridPos>> ShiftDestinations(Request r)
         {
+            if (r.Candidates != null) return r.Candidates.Distinct().ToDictionary(p => p, p => new List<GridPos> { p });
             if (r.Teleport)
             {
                 var result = new Dictionary<GridPos, List<GridPos>>();
@@ -973,6 +1067,7 @@ namespace DnD4e.Presentation.Combat
             public GridPos? TeleportDestination(Combatant m, int d, string w) => P.TeleportDestination(m, d, w);
             public bool UseFeature(Combatant u, string q) => P.UseFeature(u, q);
         public int ChooseOption(Combatant u, string q, IReadOnlyList<string> o) => P.ChooseOption(u, q, o);
+        public GridPos? ChooseSquare(Combatant u, PowerDefinition p, IReadOnlyList<GridPos> s, string q) => P.ChooseSquare(u, p, s, q);
         }
     }
 }

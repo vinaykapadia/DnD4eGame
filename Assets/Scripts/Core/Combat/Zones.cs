@@ -1,0 +1,279 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using DnD4e.Core.Content;
+using DnD4e.Core.Grid;
+using DnD4e.Core.Rules;
+
+namespace DnD4e.Core.Combat
+{
+    /// <summary>A zone or conjuration in play: what made it, where it is, and how long it has left.</summary>
+    public sealed class PowerZone
+    {
+        private static int _next;
+
+        public string Id { get; } = "zone" + System.Threading.Interlocked.Increment(ref _next);
+        public ZoneDefinition Def { get; internal set; }
+        public PowerDefinition Power { get; internal set; }
+        public Combatant Owner { get; internal set; }
+        /// <summary>The zone's squares, or the conjuration's square.</summary>
+        public GridRect Area { get; internal set; }
+        public bool Conjuration => Def.Conjuration;
+        /// <summary>"cloud of daggers", "flaming sphere".</summary>
+        public string Name => Def.Name ?? Power.Name.ToLowerInvariant();
+        /// <summary>The owner's turn ends left before it ends (<see cref="ZoneLasts.EndOfYourNextTurn"/>).</summary>
+        internal int OwnerTurnEndsLeft;
+        /// <summary>Created during the owner's current turn: it can't be sustained yet, and it doesn't end for lack of it.</summary>
+        public bool CreatedThisTurn { get; internal set; }
+        public bool SustainedThisTurn { get; internal set; }
+        /// <summary>Moved since the owner's turn started ("every round, you can move the guardian").</summary>
+        public bool MovedThisRound { get; internal set; }
+        internal readonly HashSet<Combatant> DamagedThisTurn = new HashSet<Combatant>();
+        internal readonly HashSet<Combatant> Inside = new HashSet<Combatant>();
+
+        /// <summary>Marks it sustained for this turn (the action is the caller's).</summary>
+        public void Sustain() => SustainedThisTurn = true;
+
+        public bool CanSustain => Def.Lasts == ZoneLasts.Sustained && Def.SustainAction != null && !CreatedThisTurn && !SustainedThisTurn;
+        public bool CanMove => Def.MoveDistance > 0 && !(Def.MoveOncePerRound && MovedThisRound);
+        public bool CanAttack => Def.AttackAction != null && Power.Attack != null;
+
+        public override string ToString() => $"{Owner.Id}'s {Name} at {Area}";
+    }
+
+    /// <summary>
+    /// Zones and conjurations. Ref: Docs/RulesCorpus/02_combat_and_conditions.md §5 "Conjuration (RC p. 117)" (not a
+    /// creature; you attack from it, with line of effect from it; a movable one ends at the end of your turn if you have no
+    /// line of effect to it or it is out of the power's range; it ends if you die) and "Zone (RC p. 121)"; §8 "Durations"
+    /// (Sustain). The powers: wizard_part1of2.md (cloud of daggers, icy terrain, flaming sphere, freezing cloud), cleric.md
+    /// (guardian of faith). Defaults: Docs/Briefs/08 §4.5.
+    /// </summary>
+    public static class Zones
+    {
+        private static bool Alive(Combatant c) => c != null && c.HitPoints.State != LifeState.Dead;
+
+        /// <summary>Puts a zone (the power's area) or a conjuration (one square) into play.</summary>
+        public static PowerZone Create(BattleGrid grid, Combatant owner, PowerDefinition power, ZoneDefinition def, GridRect area, bool ownersTurn)
+        {
+            var z = new PowerZone
+            {
+                Def = def, Power = power, Owner = owner, Area = area,
+                OwnerTurnEndsLeft = ownersTurn ? 2 : 1,
+                CreatedThisTurn = ownersTurn,
+            };
+            // Creatures already there didn't enter it.
+            foreach (var c in grid.Combatants.Where(c => Alive(c) && grid.SpaceOf(c).Overlaps(area))) z.Inside.Add(c);
+            grid.Zones.Add(z);
+            return z;
+        }
+
+        public static void End(BattleGrid grid, PowerZone z) => grid.Zones.Remove(z);
+
+        /// <summary>
+        /// Squares a conjuration can be put in: within the power's range of the owner, in line of effect, not blocked and
+        /// not holding a creature; next to <paramref name="target"/> when the power attacks it from there.
+        /// </summary>
+        public static List<GridPos> PlacementSquares(BattleGrid grid, Combatant owner, PowerDefinition power, Combatant target = null)
+        {
+            var me = grid.SpaceOf(owner);
+            int range = Math.Max(1, power.Range.Distance);
+            var list = new List<GridPos>();
+            for (int y = me.Y - range; y <= me.Bottom + range; y++)
+            for (int x = me.X - range; x <= me.Right + range; x++)
+            {
+                var p = new GridPos(x, y);
+                var sq = GridRect.Square(p);
+                if (!grid.InBounds(p) || grid[p].Blocking || grid.OccupantsOf(sq).Any()) continue;
+                if (grid.Zones.Any(z => z.Conjuration && z.Area.Contains(p))) continue;
+                if (Targeting.Range(grid, me, sq) > range || !GridGeometry.LineOfEffect(grid, me, sq)) continue;
+                if (target != null && !GridGeometry.Adjacent(sq, grid.SpaceOf(target))) continue;
+                list.Add(p);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// Where a conjuration can be moved: up to its move distance, square by square (diagonals allowed), never through
+        /// blocking terrain; it can pass creatures but can't end in a creature's space or another conjuration's.
+        /// </summary>
+        public static List<GridPos> MoveDestinations(BattleGrid grid, PowerZone z)
+        {
+            var start = z.Area.Origin;
+            var seen = new Dictionary<GridPos, int> { [start] = 0 };
+            var queue = new Queue<GridPos>();
+            queue.Enqueue(start);
+            while (queue.Count > 0)
+            {
+                var p = queue.Dequeue();
+                if (seen[p] == z.Def.MoveDistance) continue;
+                for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    var q = p.Offset(dx, dy);
+                    if ((dx == 0 && dy == 0) || seen.ContainsKey(q) || !grid.InBounds(q) || grid[q].Blocking) continue;
+                    seen[q] = seen[p] + 1;
+                    queue.Enqueue(q);
+                }
+            }
+            return seen.Keys.Where(p => p != start && !grid.OccupantsOf(GridRect.Square(p)).Any()
+                                        && !grid.Zones.Any(o => o != z && o.Conjuration && o.Area.Contains(p)))
+                .OrderBy(p => p.Y).ThenBy(p => p.X).ToList();
+        }
+
+        /// <summary>Creatures a conjuration that attacks (flaming sphere) can attack: adjacent to it, in its line of effect and the owner's sight.</summary>
+        public static List<Combatant> AttackTargets(BattleGrid grid, PowerZone z) =>
+            grid.Combatants.Where(c => Alive(c) && c != z.Owner && AttackProblem(grid, z, c) == null).ToList();
+
+        /// <summary>Null if the conjuration can attack <paramref name="target"/>, otherwise why not.</summary>
+        public static string AttackProblem(BattleGrid grid, PowerZone z, Combatant target)
+        {
+            if (!grid.IsPlaced(target) || !Alive(target)) return "no target";
+            var to = grid.SpaceOf(target);
+            if (!GridGeometry.Adjacent(z.Area, to)) return $"{target.Id} isn't adjacent to the {z.Name}";
+            if (!GridGeometry.LineOfEffect(grid, z.Area, to)) return $"no line of effect from the {z.Name} to {target.Id}";
+            if (grid.IsPlaced(z.Owner) && (!z.Owner.Conditions.CanSee || !GridGeometry.LineOfSight(grid, grid.SpaceOf(z.Owner), to)))
+                return $"{z.Owner.Id} can't see {target.Id}";
+            return null;
+        }
+
+        /// <summary>
+        /// The attack a guardian makes against an enemy ending its turn next to it, as a power of its owner: the
+        /// conjuration power's keywords, its attack and its hit damage.
+        /// </summary>
+        public static PowerDefinition EndAdjacentPower(PowerZone z) => new PowerDefinition
+        {
+            Id = z.Power.Id + "-attack", Name = z.Power.Name, Owner = z.Power.Owner, Kind = PowerKind.Attack, Level = z.Power.Level,
+            Usage = PowerUsage.AtWill, Keywords = z.Power.Keywords.ToList(), Action = PowerAction.NoAction,
+            Range = new RangeDefinition { Kind = RangeKind.Ranged, Distance = z.Power.Range.Distance },
+            Target = new TargetDefinition { Kind = TargetKind.Enemy, Count = 1, AdjacentToConjuration = true },
+            Attack = z.Def.EndAdjacentAttack,
+            Hit = { z.Def.EndAdjacentHit },
+            Source = z.Power.Source,
+        };
+
+        /// <summary>Damage with no attack roll (a zone's or a sphere's), as the step says, from the owner's modifiers.</summary>
+        private static string Damage(PowerZone z, EffectStep step, Combatant victim, IRandomProvider random)
+        {
+            int amount = step.Flat;
+            if (!string.IsNullOrEmpty(step.Dice)) amount += DiceExpression.Parse(step.Dice).Roll(random).Total;
+            if (step.Ability != null) amount += z.Owner.AbilityModifier(step.Ability.Value);
+            amount = Math.Max(z.Def.DamageMinimum, Math.Max(0, amount));
+            var r = victim.TakeDamage(new DamageInstance(amount, step.Types, DamageSource.Other));
+            return $"{victim.Id} takes {r.Final} damage from {z.Owner.Id}'s {z.Name}.";
+        }
+
+        private static bool CanBeDamagedNow(PowerZone z, Combatant c) => !z.Def.OncePerTurn || !z.DamagedThisTurn.Contains(c);
+
+        /// <summary>
+        /// A creature's turn starts: once-per-turn damage can happen again; the owner's conjurations can be sustained and
+        /// moved again; a creature starting its turn in a damaging zone or next to a flaming sphere takes its damage.
+        /// </summary>
+        public static List<string> TurnStarts(BattleGrid grid, Combatant active, IRandomProvider random)
+        {
+            var log = new List<string>();
+            foreach (var z in grid.Zones.ToList())
+            {
+                z.DamagedThisTurn.Clear();
+                if (z.Owner == active)
+                {
+                    z.SustainedThisTurn = false;
+                    z.CreatedThisTurn = false;
+                    z.MovedThisRound = false;
+                }
+            }
+            if (!Alive(active) || !grid.IsPlaced(active)) return log;
+            var me = grid.SpaceOf(active);
+            foreach (var z in grid.Zones.ToList())
+            {
+                if (!Alive(active)) break;
+                if (z.Def.EnterOrStartDamage != null && me.Overlaps(z.Area) && CanBeDamagedNow(z, active))
+                {
+                    z.DamagedThisTurn.Add(active);
+                    log.Add(Damage(z, z.Def.EnterOrStartDamage, active, random));
+                }
+                if (z.Def.StartAdjacentDamage != null && GridGeometry.Adjacent(me, z.Area))
+                    log.Add(Damage(z, z.Def.StartAdjacentDamage, active, random));
+            }
+            return log;
+        }
+
+        /// <summary>
+        /// "Any creature that enters the zone ... takes damage": every creature now in a zone it wasn't in before (or that
+        /// passed through one along <paramref name="path"/>) takes the damage, at most once per turn.
+        /// </summary>
+        public static List<string> CheckEntered(BattleGrid grid, IRandomProvider random, Combatant mover = null, IReadOnlyList<GridPos> path = null)
+        {
+            var log = new List<string>();
+            foreach (var z in grid.Zones.ToList())
+                foreach (var c in grid.Combatants.ToList())
+                {
+                    bool inside = Alive(c) && grid.SpaceOf(c).Overlaps(z.Area);
+                    bool passed = c == mover && path != null && path.Any(p => BattleGrid.SpaceAt(c, p).Overlaps(z.Area));
+                    bool entered = (inside || passed) && !z.Inside.Contains(c);
+                    if (inside) z.Inside.Add(c);
+                    else z.Inside.Remove(c);
+                    if (!entered || z.Def.EnterOrStartDamage == null || !Alive(c) || !CanBeDamagedNow(z, c)) continue;
+                    z.DamagedThisTurn.Add(c);
+                    log.Add(Damage(z, z.Def.EnterOrStartDamage, c, random));
+                }
+            return log;
+        }
+
+        /// <summary>The guardians whose owners' enemies end their turn next to them: each makes its attack against <paramref name="active"/>.</summary>
+        public static List<PowerZone> EndOfTurnAttackers(BattleGrid grid, Combatant active)
+        {
+            if (!Alive(active) || !grid.IsPlaced(active)) return new List<PowerZone>();
+            var me = grid.SpaceOf(active);
+            return grid.Zones.Where(z => z.Def.EndAdjacentAttack != null && z.Def.EndAdjacentHit != null && !active.IsAllyOf(z.Owner)
+                                         && Alive(z.Owner) && GridGeometry.Adjacent(me, z.Area)).ToList();
+        }
+
+        /// <summary>
+        /// The owner's turn ends: zones lasting "until the end of your next turn" run out, an unsustained one ends, and a
+        /// movable conjuration ends if the owner has no line of effect to it or it is beyond the power's range.
+        /// </summary>
+        public static List<string> OwnerTurnEnds(BattleGrid grid, Combatant owner)
+        {
+            var log = new List<string>();
+            foreach (var z in grid.Zones.Where(x => x.Owner == owner).ToList())
+            {
+                string why = null;
+                if (z.Def.Lasts == ZoneLasts.EndOfYourNextTurn && --z.OwnerTurnEndsLeft <= 0) why = "it runs out";
+                else if (z.Def.Lasts == ZoneLasts.Sustained && !z.CreatedThisTurn && !z.SustainedThisTurn) why = "it wasn't sustained";
+                else if (z.Conjuration && z.Def.MoveDistance > 0 && grid.IsPlaced(owner))
+                {
+                    var me = grid.SpaceOf(owner);
+                    if (!GridGeometry.LineOfEffect(grid, me, z.Area)) why = $"{owner.Id} has no line of effect to it";
+                    else if (Targeting.Range(grid, me, z.Area) > Math.Max(1, z.Power.Range.Distance)) why = "it is out of range";
+                }
+                z.CreatedThisTurn = false;
+                if (why == null) continue;
+                End(grid, z);
+                log.Add($"{owner.Id}'s {z.Name} ends ({why}).");
+            }
+            return log;
+        }
+
+        /// <summary>Zones and conjurations whose owner died end (RC p. 117, p. 121).</summary>
+        public static List<string> Prune(BattleGrid grid)
+        {
+            var log = new List<string>();
+            foreach (var z in grid.Zones.Where(z => !Alive(z.Owner)).ToList())
+            {
+                End(grid, z);
+                log.Add($"{z.Owner.Id}'s {z.Name} ends.");
+            }
+            return log;
+        }
+
+        /// <summary>Moves a conjuration (the action is the caller's).</summary>
+        public static string Move(BattleGrid grid, PowerZone z, GridPos to)
+        {
+            if (!z.CanMove) return z.Def.MoveDistance > 0 ? $"the {z.Name} has already moved this round" : $"the {z.Name} can't move";
+            if (!MoveDestinations(grid, z).Contains(to)) return $"the {z.Name} can't move there";
+            z.Area = GridRect.Square(to);
+            z.MovedThisRound = true;
+            return null;
+        }
+    }
+}

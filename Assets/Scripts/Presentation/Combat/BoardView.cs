@@ -140,6 +140,70 @@ namespace DnD4e.Presentation.Combat
             for (int i = squares.Count; i < _items.Count; i++) _items[i].gameObject.SetActive(false);
         }
 
+        // ---- Zones and conjurations (Brief 08 step 5) ----
+
+        private readonly List<Renderer> _zoneTiles = new List<Renderer>();
+        private readonly List<Renderer> _conjured = new List<Renderer>();
+        private Transform _zoneRoot;
+
+        /// <summary>Tints each zone's squares and shows each conjuration as a glowing ball over its square.</summary>
+        public void ShowZones(IReadOnlyList<(GridRect Area, bool Conjuration, Color Color)> zones)
+        {
+            if (_zoneRoot == null)
+            {
+                _zoneRoot = new GameObject("Zones").transform;
+                _zoneRoot.SetParent(transform, false);
+            }
+            int tiles = 0, balls = 0;
+            foreach (var z in zones)
+            {
+                if (z.Conjuration)
+                {
+                    if (balls == _conjured.Count)
+                    {
+                        var g = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                        g.name = "Conjuration";
+                        g.transform.SetParent(_zoneRoot, false);
+                        g.transform.localScale = Vector3.one * 0.55f;
+                        Destroy(g.GetComponent<Collider>());
+                        var rend = g.GetComponent<Renderer>();
+                        rend.sharedMaterial = _style.Creature;
+                        rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                        _conjured.Add(rend);
+                    }
+                    var r = _conjured[balls++];
+                    r.gameObject.SetActive(true);
+                    r.transform.position = ToWorld(z.Area.Origin, 0.5f);
+                    _block.SetColor("_BaseColor", z.Color);
+                    r.SetPropertyBlock(_block);
+                }
+                foreach (var p in z.Area.Squares())
+                {
+                    if (!InBounds(p)) continue;
+                    if (tiles == _zoneTiles.Count)
+                    {
+                        var g = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                        g.name = "Zone";
+                        g.transform.SetParent(_zoneRoot, false);
+                        g.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+                        Destroy(g.GetComponent<Collider>());
+                        var rend = g.GetComponent<Renderer>();
+                        rend.sharedMaterial = _style.Highlight;
+                        rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                        _zoneTiles.Add(rend);
+                    }
+                    var t = _zoneTiles[tiles++];
+                    t.gameObject.SetActive(true);
+                    t.transform.position = ToWorld(p, 0.004f);
+                    t.transform.localScale = new Vector3(0.98f, 0.98f, 1f);
+                    _block.SetColor("_BaseColor", new Color(z.Color.r, z.Color.g, z.Color.b, z.Conjuration ? 0.25f : 0.4f));
+                    t.SetPropertyBlock(_block);
+                }
+            }
+            for (int i = tiles; i < _zoneTiles.Count; i++) _zoneTiles[i].gameObject.SetActive(false);
+            for (int i = balls; i < _conjured.Count; i++) _conjured[i].gameObject.SetActive(false);
+        }
+
         // ---- Highlights: rebuilt every frame from what the HUD wants shown ----
 
         public void ClearHighlights()

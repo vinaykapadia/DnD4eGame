@@ -264,6 +264,7 @@ namespace DnD4e.Core.Content
                         def.Miss.AddRange(ReadSteps("miss", text, def, gaps));
                         break;
                     case "Effect":
+                        if (ReadZone(text, def, gaps)) break;
                         var whole = WholeEffect(text);
                         if (whole != null) def.Effect.Add(whole);
                         else def.Effect.AddRange(ReadSteps("effect", text, def, gaps));
@@ -286,11 +287,18 @@ namespace DnD4e.Core.Content
                         else gaps.Add($"trigger: '{text}'");
                         break;
                     default:
-                        if (label.StartsWith("Sustain", StringComparison.Ordinal)) gaps.Add("sustain");
+                        if (label.StartsWith("Sustain", StringComparison.Ordinal))
+                        {
+                            if (!ReadSustain(label, text, def, gaps)) gaps.Add("sustain");
+                        }
                         else if (!ReadFeatureRider(label, text, def)) gaps.Add($"{label.ToLowerInvariant()} rider");
                         break;
                 }
             }
+            // A conjuration with no attack and no Target line affects squares, not creatures (guardian of faith).
+            if (def.Attack == null && def.Effect.Any(s => s.Kind == StepKind.Zone && s.Zone.Conjuration)
+                && !p.Entries.Any(e => e.Key == "Target" || e.Key == "Targets"))
+                def.Target = new TargetDefinition { Kind = TargetKind.None };
             // The chosen damage type of dragon breath ("Varies") goes on its damage steps.
             if (def.ChooseAtCreation && def.DamageTypeOptions.Count > 0)
                 foreach (var s in def.Hit.Concat(def.Miss).Concat(def.Effect).Where(s => s.Kind == StepKind.Damage)) s.ChosenType = true;
@@ -370,6 +378,9 @@ namespace DnD4e.Core.Content
             if (Regex.IsMatch(t, @"^Each enemy in (?:the )?(?:burst|blast)(?: you can see)?$", I)) return new TargetDefinition { Kind = TargetKind.EachEnemy };
             if (Regex.IsMatch(t, @"^You or one ally(?: in (?:the )?burst)?$", I)) return new TargetDefinition { Kind = TargetKind.SelfOrAlly };
             if (Regex.IsMatch(t, @"^Each undead creature in (?:the )?burst$", I)) return new TargetDefinition { Kind = TargetKind.EachUndead };
+            // Flaming sphere: "One creature adjacent to the flaming sphere".
+            if (Regex.IsMatch(t, @"^One creature adjacent to the [a-z ]+$", I))
+                return new TargetDefinition { Kind = TargetKind.Creature, Count = 1, AdjacentToConjuration = true };
             // Infernal wrath: the enemy that hit you.
             if (Regex.IsMatch(t, @"^The triggering enemy in (?:the )?burst$", I)) return new TargetDefinition { Kind = TargetKind.Enemy, Count = 1 };
             gaps.Add($"target: '{text}'");
@@ -377,6 +388,80 @@ namespace DnD4e.Core.Content
         }
 
         private static readonly string AbilityWord = "(?:Strength|Constitution|Dexterity|Intelligence|Wisdom|Charisma)";
+
+        // ------------------------------------------------------------------ Zones and conjurations
+
+        /// <summary>
+        /// An Effect line that creates a zone or a conjuration (cloud of daggers, icy terrain, freezing cloud, flaming sphere,
+        /// guardian of faith): one <see cref="StepKind.Zone"/> step holding what the zone does. False if the line doesn't
+        /// start by creating one. Ref: 02 §5 "Conjuration (RC p. 117)", "Zone (RC p. 121)".
+        /// </summary>
+        private static bool ReadZone(string text, PowerDefinition def, List<string> gaps)
+        {
+            var sentences = Sentences(text).ToList();
+            if (sentences.Count == 0) return false;
+            var zone = new ZoneDefinition();
+            Match m;
+            if ((m = Regex.Match(sentences[0], @"^The (?:power's area becomes|burst creates) a zone that lasts until the end of your next turn or until you (?:end|dismiss) it as a minor action$", I)).Success)
+                zone.DismissAsMinor = true;
+            else if ((m = Regex.Match(sentences[0], @"^You conjure an? (?:Medium )?(?<n>[a-z ]+?) that occupies (?:1|a) square within range(?<att>, and the [a-z ]+ attacks)?$", I)).Success)
+            {
+                zone.Conjuration = true;
+                zone.Name = m.Groups["n"].Value.ToLowerInvariant();
+                zone.AttacksWhenCreated = m.Groups["att"].Success;
+            }
+            else return false;
+            def.Effect.Add(new EffectStep { Kind = StepKind.Zone, Applies = StepTarget.User, Zone = zone });
+            string ability = AbilityWord, type = TypeWord;
+            foreach (var s in sentences.Skip(1))
+            {
+                if (Regex.IsMatch(s, @"^The ground of the zone is difficult terrain$", I)) zone.DifficultTerrain = true;
+                else if ((m = Regex.Match(s, $@"^Any creature that enters the zone or starts its turn there takes (?:(?<f>\d+) (?<t>{type}) damage|(?<t2>{type}) damage equal to your (?<a>{ability}) modifier(?: \(minimum (?<min>\d+)\))?)(?<once> \(a creature can take this damage only once per turn\))?$", I)).Success)
+                {
+                    zone.EnterOrStartDamage = m.Groups["f"].Success
+                        ? new EffectStep { Kind = StepKind.Damage, Flat = Int(m.Groups["f"]), Types = Types(m.Groups["t"]) }
+                        : new EffectStep { Kind = StepKind.Damage, Ability = ParseAbility(m.Groups["a"].Value), Types = Types(m.Groups["t2"]) };
+                    if (m.Groups["min"].Success) zone.DamageMinimum = Int(m.Groups["min"]);
+                    if (m.Groups["once"].Success) zone.OncePerTurn = true;
+                }
+                else if (Regex.IsMatch(s, @"^A creature can take this damage only once per turn$", I)) zone.OncePerTurn = true;
+                else if ((m = Regex.Match(s, $@"^Any creature that starts its turn adjacent to the [a-z ]+ takes (?<d>\d+d\d+) \+ (?<a>{ability}) modifier (?<t>{type}) damage$", I)).Success)
+                    zone.StartAdjacentDamage = new EffectStep { Kind = StepKind.Damage, Dice = m.Groups["d"].Value, Ability = ParseAbility(m.Groups["a"].Value), Types = Types(m.Groups["t"]) };
+                else if ((m = Regex.Match(s, @"^As a move action, you can move the [a-z ]+ (?<n>\d+) squares$", I)).Success)
+                    zone.MoveDistance = Int(m.Groups["n"]);
+                else if ((m = Regex.Match(s, @"^Every round, you can move the [a-z ]+ (?<n>\d+) squares as a move action$", I)).Success)
+                {
+                    zone.MoveDistance = Int(m.Groups["n"]);
+                    zone.MoveOncePerRound = true;
+                }
+                else if (Regex.IsMatch(s, @"^The [a-z ]+ lasts until the end of the encounter$", I)) zone.Lasts = ZoneLasts.Encounter;
+                else if (Regex.IsMatch(s, @"^Creatures can move through the space occupied by the [a-z ]+$", I)) zone.PassThrough = true;
+                else if ((m = Regex.Match(s, $@"^Any enemy that ends its turn next to the (?:conjured )?[a-z ]+ is subject to an? (?<a>{ability}) vs\. (?<d>AC|Fortitude|Reflex|Will) attack$", I)).Success)
+                    zone.EndAdjacentAttack = new AttackDefinition { Ability = ParseAbility(m.Groups["a"].Value), Defense = (DefenseKind)Enum.Parse(typeof(DefenseKind), m.Groups["d"].Value, true) };
+                else if ((m = Regex.Match(s, $@"^On a hit, the attack deals (?<d>\d+d\d+) \+ (?<a>{ability}) modifier (?<t>{type}) damage$", I)).Success && zone.EndAdjacentAttack != null)
+                    zone.EndAdjacentHit = new EffectStep { Kind = StepKind.Damage, Dice = m.Groups["d"].Value, Ability = ParseAbility(m.Groups["a"].Value), Types = Types(m.Groups["t"]) };
+                else gaps.Add($"effect: '{s}'");
+            }
+            return true;
+        }
+
+        /// <summary>"Sustain Minor: You can sustain this power until the end of the encounter. As a standard action, you can make another attack with the sphere."</summary>
+        private static bool ReadSustain(string label, string text, PowerDefinition def, List<string> gaps)
+        {
+            var zone = def.Effect.FirstOrDefault(s => s.Kind == StepKind.Zone)?.Zone;
+            var action = Regex.Match(label, @"^Sustain (?<a>Minor|Move|Standard)$", I);
+            if (zone == null || !action.Success) return false;
+            zone.Lasts = ZoneLasts.Sustained;
+            zone.SustainAction = (PowerAction)Enum.Parse(typeof(PowerAction), action.Groups["a"].Value, true);
+            foreach (var s in Sentences(text))
+            {
+                if (Regex.IsMatch(s, @"^You can sustain this power until the end of the encounter$", I)) continue;
+                var again = Regex.Match(s, @"^As an? (?<a>standard|move|minor) action, you can make another attack with the [a-z ]+$", I);
+                if (again.Success) zone.AttackAction = (PowerAction)Enum.Parse(typeof(PowerAction), again.Groups["a"].Value, true);
+                else gaps.Add($"sustain: '{s}'");
+            }
+            return true;
+        }
 
         private static Ability ParseAbility(string s) => (Ability)Enum.Parse(typeof(Ability), s, ignoreCase: true);
 

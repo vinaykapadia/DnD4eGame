@@ -41,6 +41,12 @@ namespace DnD4e.Core.Content
 
         /// <summary>Which of <paramref name="options"/> to take ("choose one of the following", knack for success).</summary>
         int ChooseOption(Combatant user, string question, IReadOnlyList<string> options);
+
+        /// <summary>
+        /// Where to put or move a power's conjuration (<paramref name="power"/>'s guardian or flaming sphere): one of
+        /// <paramref name="squares"/>, or null for none.
+        /// </summary>
+        GridPos? ChooseSquare(Combatant user, PowerDefinition power, IReadOnlyList<GridPos> squares, string question);
     }
 
     /// <summary>A triggered power a creature could use now (Brief 05 §4 D7).</summary>
@@ -84,6 +90,8 @@ namespace DnD4e.Core.Content
         public List<FollowUpAttack> FollowUps { get; } = new List<FollowUpAttack>();
         /// <summary>Creatures the power makes move away from the user (cause fear), and how many squares; the session moves them.</summary>
         public List<(Combatant Mover, int Distance)> Flees { get; } = new List<(Combatant, int)>();
+        /// <summary>The zone or conjuration the power created, if any.</summary>
+        public PowerZone Zone { get; internal set; }
 
         internal static PowerOutcome Fail(string reason) => new PowerOutcome { Used = false, Reason = reason };
         public override string ToString() => Used ? Log.ToString() : $"not used: {Reason}";
@@ -114,6 +122,11 @@ namespace DnD4e.Core.Content
         public bool? Ranged { get; set; }
         /// <summary>A bonus to the attack's damage roll from another creature's power (commander's strike).</summary>
         public int DamageBonus { get; set; }
+        /// <summary>
+        /// The attack is made from this conjuration (a flaming sphere's later attacks, a guardian's): targets adjacent to it,
+        /// line of effect from it; the power's Zone step doesn't happen again. Ref: 02 §5 "Conjuration (RC p. 117)".
+        /// </summary>
+        public PowerZone Zone { get; set; }
     }
 
     /// <summary>An attack another creature makes because of the power (commander's strike), reported after it.</summary>
@@ -142,14 +155,18 @@ namespace DnD4e.Core.Content
             if (random == null) throw new ArgumentNullException(nameof(random));
             targets = targets ?? Array.Empty<Combatant>();
 
-            var reason = CheckUse(grid, user, power, targets, options.Area, options.Ranged);
+            var reason = options.Zone != null
+                ? (targets.Count != 1 ? "one target" : Zones.AttackProblem(grid, options.Zone, targets[0]))
+                : CheckUse(grid, user, power, targets, options.Area, options.Ranged);
             if (reason != null) return PowerOutcome.Fail(reason);
 
             var outcome = new PowerOutcome { Used = true };
-            outcome.Log.Add($"{user.Id} uses {power.Name}" + (targets.Count > 0 ? $" on {string.Join(", ", targets.Select(t => t.Id))}." : "."));
+            outcome.Log.Add(options.Zone != null
+                ? $"{user.Id}'s {options.Zone.Name} attacks {string.Join(", ", targets.Select(t => t.Id))} ({power.Name})."
+                : $"{user.Id} uses {power.Name}" + (targets.Count > 0 ? $" on {string.Join(", ", targets.Select(t => t.Id))}." : "."));
             bool ranged = options.Ranged ?? RangedMode(grid, user, power, targets) ?? false;
             var kind = AttackKindOf(power, ranged);
-            if (!power.Range.IsPersonal && (kind == AttackKind.Ranged || kind == AttackKind.Area) && power.Attack != null)
+            if (!power.Range.IsPersonal && (kind == AttackKind.Ranged || kind == AttackKind.Area) && power.Attack != null && options.Zone == null)
                 outcome.ProvokedOpportunityAttacks.AddRange(Movement.ProvokedByRangedOrArea(grid, user));
 
             var ctx = new Context(grid, user, power, random, choices, currentTurnId, outcome, options, ranged);
@@ -161,6 +178,14 @@ namespace DnD4e.Core.Content
 
             // "Before you attack, you let one ally ... shift 1 square" (wolf pack tactics).
             if (power.BeforeAttack.Count > 0) ctx.Apply(power.BeforeAttack, targets[0], crit: false, fromMiss: false);
+            // Flaming sphere: "You conjure a Medium flaming sphere ..., and the sphere attacks" (next to its target).
+            var attackFrom = options.Zone;
+            var conjured = attackFrom == null ? power.Effect.FirstOrDefault(s => s.Kind == StepKind.Zone && s.Zone?.AttacksWhenCreated == true) : null;
+            if (conjured != null)
+            {
+                attackFrom = ctx.Conjure(conjured, targets[0]);
+                if (attackFrom == null) return outcome;
+            }
 
             var a = power.Attack;
             // Split the tree: two d20s, the higher one is the roll against every target.
@@ -189,7 +214,7 @@ namespace DnD4e.Core.Content
                 if (a != null)
                 {
                     bool offHand = a.OffHand || (attacks > 1 && i == 1 && !ranged);
-                    ctx.AttackTarget(target, tr, a, power.Hit, power.Miss, kind, origin: null, offHand: offHand, natural: natural, attackIndex: i);
+                    ctx.AttackTarget(target, tr, a, power.Hit, power.Miss, kind, origin: attackFrom?.Area, offHand: offHand, natural: natural, attackIndex: i);
                 }
                 results[target] = tr;
             }
@@ -384,6 +409,23 @@ namespace DnD4e.Core.Content
             if (power.Effect.Any(s => s.Kind == StepKind.SecondWind) && !Encounter.SecondWindAllowed(user)) return "second wind already used";
             if (power.Range.IsPersonal || power.Target.Kind == TargetKind.Self)
                 return targets.Count == 0 || (targets.Count == 1 && targets[0] == user) ? null : "a personal power has no other targets";
+            // A conjuration placed on a square (guardian of faith).
+            if (power.Target.Kind == TargetKind.None)
+            {
+                if (targets.Count > 0) return "the power has no targets";
+                var conj = ConjurationOf(power);
+                return conj == null || Zones.PlacementSquares(grid, user, power).Count > 0 ? null : $"no square within range for the {conj.Name}";
+            }
+            // Flaming sphere: the target must be next to a square where the sphere can appear.
+            if (power.Target.AdjacentToConjuration)
+            {
+                if (targets.Count != 1) return "one target";
+                var t = targets[0];
+                if (!grid.IsPlaced(t) || t.HitPoints.State == LifeState.Dead) return "no target";
+                var problem = TargetKindProblem(power, user, t);
+                if (problem != null) return problem;
+                return Zones.PlacementSquares(grid, user, power, t).Count > 0 ? null : $"no square within range next to {t.Id} for the {ConjurationOf(power)?.Name ?? "conjuration"}";
+            }
             bool each = IsEach(power.Target.Kind);
             if (power.Range.Kind == RangeKind.CloseBlast || power.Range.Kind == RangeKind.AreaBurst)
             {
@@ -438,6 +480,10 @@ namespace DnD4e.Core.Content
             }
             return null;
         }
+
+        /// <summary>The conjuration a power creates, or null.</summary>
+        public static ZoneDefinition ConjurationOf(PowerDefinition power) =>
+            power.Effect.FirstOrDefault(s => s.Kind == StepKind.Zone && s.Zone != null && s.Zone.Conjuration)?.Zone;
 
         private static string TargetKindProblem(PowerDefinition power, Combatant user, Combatant t)
         {
@@ -900,6 +946,40 @@ namespace DnD4e.Core.Content
             }
 
             private readonly HashSet<EffectStep> _appliedOnce = new HashSet<EffectStep>();
+
+            /// <summary>The zone or conjuration this use of the power created.</summary>
+            public PowerZone Created { get; private set; }
+
+            /// <summary>
+            /// Creates the power's zone (in the chosen area) or conjuration (on a square the user picks: within range, next
+            /// to <paramref name="nextTo"/> if the conjuration attacks it). Null if there is nowhere to put it.
+            /// </summary>
+            public PowerZone Conjure(EffectStep step, Combatant nextTo)
+            {
+                if (Created != null) return Created;
+                var def = step.Zone;
+                bool ownTurn = _turnId == _user.Id;
+                if (!def.Conjuration)
+                {
+                    if (_options?.Area == null) return null;
+                    Created = Zones.Create(_grid, _user, _power, def, _options.Area.Value, ownTurn);
+                    Log.Add($"{_power.Name} becomes a zone" + (def.DifficultTerrain ? " of difficult terrain." : "."));
+                    _outcome.Zone = Created;
+                    return Created;
+                }
+                var squares = Zones.PlacementSquares(_grid, _user, _power, nextTo);
+                var at = squares.Count == 0 ? (GridPos?)null : squares.Count == 1 ? squares[0]
+                    : _choices?.ChooseSquare(_user, _power, squares, $"{_power.Name}: where does the {def.Name} appear?") ?? squares[0];
+                if (at == null || !squares.Contains(at.Value))
+                {
+                    Log.Add($"{_power.Name}: there is no square for the {def.Name}.");
+                    return null;
+                }
+                Created = Zones.Create(_grid, _user, _power, def, GridRect.Square(at.Value), ownTurn);
+                Log.Add($"{_user.Id} conjures a {def.Name} at ({at.Value.X},{at.Value.Y}).");
+                _outcome.Zone = Created;
+                return Created;
+            }
 
             /// <summary>The user's living allies adjacent to the target ("one ally adjacent to the target"), or to the user or the target.</summary>
             private List<Combatant> AlliesAdjacent(StepTarget who, Combatant target)
@@ -1431,6 +1511,9 @@ namespace DnD4e.Core.Content
                         break;
                     case StepKind.Shift:
                         Shift(step, target, step.Applies == StepTarget.User || step.Applies == StepTarget.Target ? _user : who);
+                        break;
+                    case StepKind.Zone:
+                        if (_options.Zone == null && Created == null) Conjure(step, null);
                         break;
                     case StepKind.SecondWind:
                         // Dwarven resilience (01a_races.md, HOFL p. 248): the second wind, as a minor action.

@@ -209,6 +209,8 @@ namespace DnD4e.Core.Content
         SelfOrAlly,
         /// <summary>"Each undead creature in burst" (turn undead): creatures with the undead keyword.</summary>
         EachUndead,
+        /// <summary>No Target line: the power affects squares, not creatures (guardian of faith's conjuration).</summary>
+        None,
     }
 
     /// <summary>The second attack of a power with a Secondary Attack (passing attack, force orb, acid arrow).</summary>
@@ -237,6 +239,62 @@ namespace DnD4e.Core.Content
         public int WithinEachOther { get; set; }
         /// <summary>"One creature of size Large or smaller": the largest size a target can be.</summary>
         public CreatureSize? MaxSize { get; set; }
+        /// <summary>"One creature adjacent to the flaming sphere": the target must be adjacent to the power's conjuration.</summary>
+        public bool AdjacentToConjuration { get; set; }
+    }
+
+    /// <summary>How long a zone or conjuration lasts. Ref: 02 §5 "Conjuration (RC p. 117)", "Zone (RC p. 121)"; §8 "Durations".</summary>
+    public enum ZoneLasts
+    {
+        /// <summary>"Lasts until the end of your next turn".</summary>
+        EndOfYourNextTurn,
+        /// <summary>"Lasts until the end of the encounter".</summary>
+        Encounter,
+        /// <summary>"Sustain minor": it ends at the end of your turn unless you sustained it that turn (not on the turn you create it).</summary>
+        Sustained,
+    }
+
+    /// <summary>
+    /// A zone or a conjuration a power creates: where it is, how long it lasts, and what it does to creatures around it.
+    /// Ref: 02 §5 "Conjuration (RC p. 117)", "Zone (RC p. 121)"; the power entries in wizard_part1of2.md (cloud of daggers,
+    /// icy terrain, flaming sphere, freezing cloud) and cleric.md (guardian of faith).
+    /// </summary>
+    public sealed class ZoneDefinition
+    {
+        /// <summary>A conjuration (one square, placed within the power's range); otherwise a zone filling the power's area.</summary>
+        public bool Conjuration { get; set; }
+        /// <summary>What the conjuration is called ("guardian", "flaming sphere").</summary>
+        public string Name { get; set; }
+        public ZoneLasts Lasts { get; set; }
+        /// <summary>The action that sustains it (<see cref="ZoneLasts.Sustained"/>).</summary>
+        public PowerAction? SustainAction { get; set; }
+        /// <summary>"Until you end it as a minor action".</summary>
+        public bool DismissAsMinor { get; set; }
+        /// <summary>"The ground of the zone is difficult terrain".</summary>
+        public bool DifficultTerrain { get; set; }
+        /// <summary>"Creatures can move through the space occupied by the guardian".</summary>
+        public bool PassThrough { get; set; }
+        /// <summary>"The sphere attacks": the power's attack is made from the conjuration when it appears.</summary>
+        public bool AttacksWhenCreated { get; set; }
+        /// <summary>"As a standard action, you can make another attack with the sphere": the action, if it can attack again.</summary>
+        public PowerAction? AttackAction { get; set; }
+        /// <summary>Squares it can be moved, and the action that moves it (0: it can't move).</summary>
+        public int MoveDistance { get; set; }
+        public PowerAction MoveAction { get; set; } = PowerAction.Move;
+        /// <summary>"Every round, you can move the guardian": at most once per round.</summary>
+        public bool MoveOncePerRound { get; set; }
+        /// <summary>"Any creature that enters the zone or starts its turn there takes ... damage".</summary>
+        public EffectStep EnterOrStartDamage { get; set; }
+        /// <summary>"A creature can take this damage only once per turn".</summary>
+        public bool OncePerTurn { get; set; }
+        /// <summary>"Any creature that starts its turn adjacent to the sphere takes ... damage".</summary>
+        public EffectStep StartAdjacentDamage { get; set; }
+        /// <summary>The least damage an ability-modifier amount deals ("(minimum 1)").</summary>
+        public int DamageMinimum { get; set; }
+        /// <summary>"Any enemy that ends its turn next to the conjured guardian is subject to a Wisdom vs. Fortitude attack".</summary>
+        public AttackDefinition EndAdjacentAttack { get; set; }
+        /// <summary>"On a hit, the attack deals ... damage" for <see cref="EndAdjacentAttack"/>.</summary>
+        public EffectStep EndAdjacentHit { get; set; }
     }
 
     /// <summary>
@@ -392,6 +450,8 @@ namespace DnD4e.Core.Content
         /// the bonus; 0 for a reroll.
         /// </summary>
         RollReaction,
+        /// <summary>Creates a zone or a conjuration (<see cref="EffectStep.Zone"/>); applied once per use of the power.</summary>
+        Zone,
     }
 
     /// <summary>Who an effect step applies to.</summary>
@@ -494,6 +554,8 @@ namespace DnD4e.Core.Content
         public bool TargetsTurn { get; set; }
         /// <summary>For a <see cref="StepKind.ChooseOne"/> step: the choices, one step each.</summary>
         public List<EffectStep> Options { get; set; } = new List<EffectStep>();
+        /// <summary>For a <see cref="StepKind.Zone"/> step: the zone or conjuration the power creates.</summary>
+        public ZoneDefinition Zone { get; set; }
         /// <summary>For a <see cref="StepKind.Condition"/> step: the creature can't see the user ("you are invisible to the target").</summary>
         public bool InvisibleToTarget { get; set; }
         /// <summary>For a <see cref="StepKind.Condition"/> step: "vulnerability N to all your attacks".</summary>
