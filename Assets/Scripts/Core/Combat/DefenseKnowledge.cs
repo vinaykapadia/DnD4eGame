@@ -39,14 +39,14 @@ namespace DnD4e.Core.Combat
         public (int Min, int Max) Bounds(Combatant target, DefenseKind kind) =>
             _known.TryGetValue((Key(target), kind), out var b) ? b : (int.MinValue, int.MaxValue);
 
-        /// <summary>"??", "&gt;12", "&lt;18", "13–17" or "15".</summary>
+        /// <summary>"??", "&gt;12", "≤17", "13–17" or "15".</summary>
         public string Describe(Combatant target, DefenseKind kind)
         {
             var (min, max) = Bounds(target, kind);
             bool low = min != int.MinValue, high = max != int.MaxValue;
             if (low && high) return min >= max ? max.ToString() : $"{min}–{max}";
             if (low) return $">{min - 1}";
-            if (high) return $"<{max + 1}";
+            if (high) return $"≤{max}"; // a tie hits, so a hit with 17 means 17 or less (user's request)
             return "??";
         }
     }

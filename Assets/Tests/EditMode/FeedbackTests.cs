@@ -87,7 +87,7 @@ namespace DnD4e.Tests.EditMode
             Assert.AreEqual("??", g.Knowledge.Describe(k, DefenseKind.AC));
             Attack(g, f, k, 20); // a critical hit: the total hits
             int total = 20 + PowerResolver.AttackBonus(f, f.MeleeBasicAttack);
-            Assert.AreEqual($"<{total + 1}", g.Knowledge.Describe(k, DefenseKind.AC));
+            Assert.AreEqual($"≤{total}", g.Knowledge.Describe(k, DefenseKind.AC));
         }
 
         [Test]

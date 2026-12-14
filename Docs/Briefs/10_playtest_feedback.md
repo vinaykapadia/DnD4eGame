@@ -34,7 +34,7 @@ Each item, what was done, and the readings taken where the corpus or the request
 - **F8. Monster defenses are never shown.** Attack rolls against a monster read "d20 9 + 7 = 16: hit"; against a hero
   the defense is still shown. The roll's parts are listed (combat advantage, cover, concealment and other modifiers).
   Target hints and the monster panel show what the party has learned instead (the user's idea): `??` until attacked,
-  `>12` after a miss with a total of 12, `<18` after a hit with 17, `13–17` with both, and the exact number once the
+  `>12` after a miss with a total of 12, `≤17` after a hit with 17 (a tie hits), `13–17` with both, and the exact number once the
   range closes. Readings (`DefenseKnowledge`):
   - a natural 1 misses whatever the total, so it teaches nothing; a natural 20 always hits, but it is a critical hit only
     if the total would hit (02 §6 "Making Attacks"), so a critical hit teaches "at most" and a plain natural-20 hit
