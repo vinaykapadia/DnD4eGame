@@ -182,3 +182,18 @@ thrown weapon uses Strength. Readings the corpus leaves open, taken as plain def
 - **Curse of the dark dream.** The slide is a "Dark dream slide" button (minor action), usable once in each of the
   warlock's turns from its next turn while the effect lasts. The computer uses it to slide a dreaming enemy that's
   next to its warlock.
+
+### 4.4 Defaults taken while building step 4 (2026-12-14)
+
+- **Dwarven resilience** is the hero's second wind taken as a minor action, so it uses up the second wind (and can't be
+  used once the second wind is spent).
+- **Knack for success** offers its three combat options (G3 leaves out the skill check). The player picks; the computer
+  picks the saving throw when an ally has a save-ends effect, otherwise the attack bonus.
+- **Rerolls (G2).** After a miss, heroic effort is offered first when +4 would hit, then elven accuracy (any miss). Second
+  chance is offered on every hit while the halfling has its immediate action. Heroic effort is also offered after a failed
+  saving throw against an effect when +4 would pass it; death saving throws don't offer it yet.
+- **Infernal wrath** is a free action offered when an enemy within 10 squares hits the tiefling; it deals its damage with
+  no attack roll. **Fox's cunning** is offered after any melee attack against the ranger (hit or miss): an optional
+  1-square shift, then a melee basic attack if the enemy is in reach, otherwise a ranged basic attack.
+- The computer uses dwarven resilience when bloodied, and fey step to get out of melee when bloodied or when it's a
+  controller or artillery.

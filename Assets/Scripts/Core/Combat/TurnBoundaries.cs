@@ -58,7 +58,9 @@ namespace DnD4e.Core.Combat
             return log;
         }
 
-        public static TurnLog EndOfTurn(Combatant active, IEnumerable<Combatant> everyone, IRandomProvider random)
+        /// <param name="ask">Asks a creature a yes/no question (heroic effort after a failed save); null: never.</param>
+        public static TurnLog EndOfTurn(Combatant active, IEnumerable<Combatant> everyone, IRandomProvider random,
+            Func<Combatant, string, bool> ask = null)
         {
             if (active == null) throw new ArgumentNullException(nameof(active));
             if (random == null) throw new ArgumentNullException(nameof(random));
@@ -75,7 +77,7 @@ namespace DnD4e.Core.Combat
                     log.Add($"{active.Id} attacked this turn, so it can't save against {e.Name}.");
                     continue;
                 }
-                MakeSavingThrow(active, e, Dice.RollD20(random), log);
+                MakeSavingThrow(active, e, Dice.RollD20(random), log, ask: ask);
             }
 
             // b. Death saving throw.
@@ -134,13 +136,22 @@ namespace DnD4e.Core.Combat
         /// Success ends the effect and starts its aftereffect. Failure at the end of the target's turn applies the
         /// next Failed Saving Throw line (corpus convention R1); pass <paramref name="endOfTurn"/> false for other saves.
         /// </summary>
-        public static bool MakeSavingThrow(Combatant target, Effect effect, int natural, TurnLog log = null, bool endOfTurn = true)
+        public static bool MakeSavingThrow(Combatant target, Effect effect, int natural, TurnLog log = null, bool endOfTurn = true,
+            Func<Combatant, string, bool> ask = null)
         {
             if (natural < 1 || natural > 20) throw new ArgumentOutOfRangeException(nameof(natural));
             int total = natural + target.SaveBonus + effect.NextSaveModifier + target.UseNextRollBonus();
             effect.NextSaveModifier = 0;
             bool saved = total >= 10;
             log?.Add($"{target.Id} saves against {effect.Name}: d20 {natural} = {total}: {(saved ? "success" : "failure")}.");
+            // Heroic effort: +4 to a failed saving throw (01a_races.md, HOFL p. 272).
+            int effort = saved ? 0 : RollReactions.SaveBonus(target, total, effect.Name, ask);
+            if (effort > 0)
+            {
+                total += effort;
+                saved = true;
+                log?.Add($"{target.Id} uses heroic effort: {total}, success.");
+            }
 
             if (saved)
             {

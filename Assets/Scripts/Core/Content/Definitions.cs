@@ -378,6 +378,20 @@ namespace DnD4e.Core.Content
         /// squares are the step's ability modifier; the path is the game's choice (Brief 08 G7).
         /// </summary>
         Flee,
+        /// <summary>"You use your second wind" (dwarven resilience): as the second wind action, without its standard action.</summary>
+        SecondWind,
+        /// <summary>"You teleport up to N squares" (fey step): the user teleports up to <see cref="EffectStep.Distance"/> squares.</summary>
+        Teleport,
+        /// <summary>"Choose one of the following" (knack for success): the user picks one of <see cref="EffectStep.Options"/>.</summary>
+        ChooseOne,
+        /// <summary>"Make a basic attack against the enemy" (fox's cunning): the user's basic attack, + the step's ability modifier to the roll.</summary>
+        BasicAttack,
+        /// <summary>
+        /// A reroll or bonus that a triggered power gives an attack roll or saving throw (elven accuracy, second chance,
+        /// heroic effort): the attack roll and saving throw code offers it at its trigger (Brief 08 G2). <see cref="EffectStep.Amount"/>:
+        /// the bonus; 0 for a reroll.
+        /// </summary>
+        RollReaction,
     }
 
     /// <summary>Who an effect step applies to.</summary>
@@ -478,6 +492,8 @@ namespace DnD4e.Core.Content
         public bool NoSaveIfAttacked { get; set; }
         /// <summary>"Until the end of its next turn": the timed duration follows the affected creature's turns, not the user's.</summary>
         public bool TargetsTurn { get; set; }
+        /// <summary>For a <see cref="StepKind.ChooseOne"/> step: the choices, one step each.</summary>
+        public List<EffectStep> Options { get; set; } = new List<EffectStep>();
         /// <summary>For a <see cref="StepKind.Condition"/> step: the creature can't see the user ("you are invisible to the target").</summary>
         public bool InvisibleToTarget { get; set; }
         /// <summary>For a <see cref="StepKind.Condition"/> step: "vulnerability N to all your attacks".</summary>
@@ -560,6 +576,16 @@ namespace DnD4e.Core.Content
         HitOrMissedByCloseOrAreaAttack,
         /// <summary>An enemy marked by the owner and adjacent to it shifts, or makes an attack that doesn't include the owner (Combat Challenge).</summary>
         MarkedAdjacentEnemyShiftsOrAttacksOther,
+        /// <summary>"An enemy within N squares of you hits you" (infernal wrath; N is the power's burst size).</summary>
+        EnemyHitsYouWithin,
+        /// <summary>"You make an attack roll and dislike the result" (elven accuracy): offered after a miss (Brief 08 G2).</summary>
+        OwnAttackRoll,
+        /// <summary>"You are hit by an attack" (second chance).</summary>
+        HitByAttack,
+        /// <summary>"You miss with an attack or fail a saving throw" (heroic effort): offered when the bonus would change it (G2).</summary>
+        MissOrFailedSave,
+        /// <summary>"An enemy makes a melee attack against you" (fox's cunning).</summary>
+        EnemyMeleeAttacksYou,
     }
 
     /// <summary>Named requirements a power checks before use.</summary>
@@ -663,7 +689,7 @@ namespace DnD4e.Core.Content
             Keywords.Any(k => string.Equals(k, keyword, StringComparison.OrdinalIgnoreCase));
 
         public bool IsTriggered => Action == PowerAction.ImmediateInterrupt || Action == PowerAction.ImmediateReaction
-                                   || Action == PowerAction.Opportunity;
+                                   || Action == PowerAction.Opportunity || Trigger != TriggerKind.None;
     }
 
     // ---------------------------------------------------------------- Monsters

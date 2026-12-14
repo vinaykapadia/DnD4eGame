@@ -145,6 +145,20 @@ namespace DnD4e.Core.Play
                     .OrderBy(a => a.HitPoints.Current).FirstOrDefault();
                 if (hurt != null && me.HitPoints.SurgesRemaining > 1 && Ready(layOnHands, ActionType.Minor, hurt)) return CombatCommand.Power(layOnHands, hurt);
             }
+            // Racial utilities (01a_races.md): dwarven resilience when bloodied, fey step out of melee, knack for success
+            // for an ally under a save-ends effect.
+            const string resilience = "dwarf-dwarven-resilience";
+            if (me.HitPoints.IsBloodied && Ready(resilience, ActionType.Minor)) return CombatCommand.Power(resilience);
+            const string feyStep = "eladrin-fey-step";
+            bool artilleryMe = me.Role.IndexOf("Artillery", StringComparison.OrdinalIgnoreCase) >= 0 || me.Role.IndexOf("Controller", StringComparison.OrdinalIgnoreCase) >= 0;
+            if (adjacentToEnemy && (artilleryMe || me.HitPoints.IsBloodied) && Ready(feyStep, ActionType.Move)) return CombatCommand.Power(feyStep);
+            const string knack = "half-elf-knack-for-success";
+            if (me.Powers.IsRegistered(knack))
+            {
+                var stuck = grid.Combatants.FirstOrDefault(a => a.IsAllyOf(me) && CombatSession.IsUp(a)
+                    && a.Effects.Any(e => e.Duration == DurationKind.SaveEnds && !e.Beneficial) && Ready(knack, ActionType.Minor, a));
+                if (stuck != null) return CombatCommand.Power(knack, stuck);
+            }
             if (adjacentToEnemy && budget.CanTake(ActionType.Standard))
                 foreach (var id in new[] { "paladin-divine-strength", "cleric-divine-fortune" })
                 {
@@ -292,6 +306,17 @@ namespace DnD4e.Core.Play
 
         /// <summary>Uses a once-per-encounter feature whenever it is offered (it is offered only when it changes the result).</summary>
         public bool UseFeature(Combatant user, string question) => true;
+
+        /// <summary>Knack for success: a saving throw against a save-ends effect if there is one, else the attack bonus.</summary>
+        public int ChooseOption(Combatant user, string question, IReadOnlyList<string> options)
+        {
+            int save = options.ToList().FindIndex(o => o.Contains("saving throw"));
+            int attack = options.ToList().FindIndex(o => o.Contains("attack roll"));
+            var grid = _lastGrid;
+            bool needsSave = grid != null && grid.Combatants.Any(c => c.IsAllyOf(user) && c.Effects.Any(e => e.Duration == DurationKind.SaveEnds && !e.Beneficial));
+            if (needsSave && save >= 0) return save;
+            return attack >= 0 ? attack : 0;
+        }
 
         /// <summary>Teleports away only when an enemy is adjacent: to the square farthest from the nearest enemy.</summary>
         public GridPos? TeleportDestination(Combatant mover, int distance, string why)

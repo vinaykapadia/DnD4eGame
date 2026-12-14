@@ -19,6 +19,9 @@ namespace DnD4e.Core.Combat
         public const string SecondWindEffectName = "Second wind";
         public const string TotalDefenseEffectName = "Total defense";
 
+        /// <summary>Asks a creature's side a yes/no question outside a power (heroic effort after a failed saving throw).</summary>
+        public Func<Combatant, string, bool> AskFeature { get; set; }
+
         private readonly List<Combatant> _combatants;
         private readonly IRandomProvider _random;
 
@@ -199,13 +202,22 @@ namespace DnD4e.Core.Combat
         {
             RequireTurn();
             var c = Active;
-            if (!c.CanSecondWind || c.SecondWindUsed || c.HitPoints.SurgesRemaining <= 0) return false;
+            if (!SecondWindAllowed(c)) return false;
             if (!Budget.TryTake(ActionType.Standard)) return false;
+            ApplySecondWind(c);
+            return true;
+        }
+
+        /// <summary>Once per encounter, with a healing surge left (02 §9 Second Wind).</summary>
+        public static bool SecondWindAllowed(Combatant c) => c.CanSecondWind && !c.SecondWindUsed && c.HitPoints.SurgesRemaining > 0;
+
+        /// <summary>Second wind's effect: spend a surge, +2 to all defenses until the start of your next turn (02 §9).</summary>
+        public static void ApplySecondWind(Combatant c)
+        {
             c.HitPoints.HealWithSurge();
             c.SecondWindUsed = true;
             c.AddEffect(new Effect(SecondWindEffectName, c.Id, DurationKind.StartOfNextTurn)
                 { DefenseModifier = 2, Beneficial = true }, c.Id);
-            return true;
         }
 
         /// <summary>Total defense: standard action; +2 to all defenses until the start of your next turn (02 §9).</summary>
@@ -452,7 +464,10 @@ namespace DnD4e.Core.Combat
             targets = targets ?? Array.Empty<Combatant>();
             var why = PowerResolver.CheckUse(Grid, offer.Owner, power, targets, options?.Area);
             if (why != null) return Refused(why);
-            if (!UseTriggeredPower(offer.Owner, power.Id, action)) return Refused("no triggered action available");
+            // A triggered free action (infernal wrath) needs only an unexpended use.
+            bool free = power.Action == PowerAction.Free;
+            if (free ? !offer.Owner.Powers.TryUse(power.Id) : !UseTriggeredPower(offer.Owner, power.Id, action))
+                return Refused("no triggered action available");
             return PowerResolver.Resolve(Grid, offer.Owner, power, targets, _random, choices, Active?.Id, options);
         }
 
@@ -495,7 +510,7 @@ namespace DnD4e.Core.Combat
                 log.Add($"{me.Id} has concealment (Shadow Walk).");
             }
             foreach (var line in ClassFeatures.EndOfChallengerTurn(Grid, me)) log.Add(line);
-            foreach (var line in TurnBoundaries.EndOfTurn(Active, _combatants, _random).Lines) log.Add(line);
+            foreach (var line in TurnBoundaries.EndOfTurn(Active, _combatants, _random, AskFeature).Lines) log.Add(line);
             Budget = null;
             Initiative.EndTurn();
             SyncRound(log);

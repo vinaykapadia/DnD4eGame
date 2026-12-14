@@ -372,17 +372,32 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
-      "attack": {
-        "defense": "AC"
-      },
+      "trigger": "EnemyMeleeAttacksYou",
+      "effect": [
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "optional": true
+        },
+        {
+          "kind": "BasicAttack",
+          "applies": "Target",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter ✦ Martial, Weapon · Immediate Reaction · Melee or Ranged weapon",
         "Trigger: An enemy makes a melee attack against you",
         "Attack: You can shift 1 square, then make a basic attack against the enemy.",
         "Special: Gain a power bonus to your basic attack roll equal to your Wisdom modifier."
       ],
-      "unsupported": "trigger: 'An enemy makes a melee attack against you'; attack: 'You can shift 1 square, then make a basic attack against the enemy.'; special: 'Gain a power bonus to your basic attack roll equal to your Wisdom modifier'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Fox's Cunning — Ranger Attack 1 (PHB p. 105)"

@@ -510,6 +510,10 @@ namespace DnD4e.Presentation.Combat
                     _hud.SetActionBar("", Array.Empty<HudButton>());
                     _hud.ShowPrompt(r.Text, ("Yes", () => Answer(r, true)), ("No", () => Answer(r, false)));
                     break;
+                case RequestKind.Option:
+                    _hud.SetActionBar("", Array.Empty<HudButton>());
+                    _hud.ShowPrompt(r.Text, r.Options.Select((o, i) => (o, (Action)(() => Answer(r, i)))).ToArray());
+                    break;
                 case RequestKind.Creature:
                     _hud.SetActionBar("", Array.Empty<HudButton>());
                     _hud.ShowPrompt(r.Text, r.Choices.Select(c => (c.Id, (Action)(() => Answer(r, c))))
@@ -968,6 +972,7 @@ namespace DnD4e.Presentation.Combat
             public IReadOnlyList<GridPos> ManeuverPath(Combatant m, PowerDefinition p, IReadOnlyList<Combatant> t, int d, bool b) => P.ManeuverPath(m, p, t, d, b);
             public GridPos? TeleportDestination(Combatant m, int d, string w) => P.TeleportDestination(m, d, w);
             public bool UseFeature(Combatant u, string q) => P.UseFeature(u, q);
+        public int ChooseOption(Combatant u, string q, IReadOnlyList<string> o) => P.ChooseOption(u, q, o);
         }
     }
 }

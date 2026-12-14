@@ -36,6 +36,7 @@ namespace DnD4e.Core.Play
             _random = random ?? throw new ArgumentNullException(nameof(random));
             _deciders = new Dictionary<string, ICombatDecisions>(deciders ?? throw new ArgumentNullException(nameof(deciders)));
             Encounter = new Encounter(combatants, random) { Grid = grid ?? throw new ArgumentNullException(nameof(grid)) };
+            Encounter.AskFeature = (c, q) => DecisionsFor(c).UseFeature(c, q);
         }
 
         public static CombatSession FromScenario(Scenario s, IRandomProvider random, ICombatDecisions party, ICombatDecisions monsters) =>

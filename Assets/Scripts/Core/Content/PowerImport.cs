@@ -247,6 +247,14 @@ namespace DnD4e.Core.Content
                         break;
                     case "Attack":
                     case "Primary Attack":
+                        // Fox's cunning: the attack is a basic attack, after an optional shift (ranger.md PHB p. 105).
+                        var basic = Regex.Match(text.Trim(), @"^You can shift (?<n>\d+) squares?, then make a basic attack against the enemy\.?$", I);
+                        if (basic.Success)
+                        {
+                            def.Effect.Add(new EffectStep { Kind = StepKind.Shift, Applies = StepTarget.User, Distance = Int(basic.Groups["n"]), Optional = true });
+                            def.Effect.Add(new EffectStep { Kind = StepKind.BasicAttack, Applies = StepTarget.Target });
+                            break;
+                        }
                         def.Attack = ReadAttack(text, gaps);
                         break;
                     case "Hit":
@@ -274,7 +282,8 @@ namespace DnD4e.Core.Content
                         ReadSpecial(text, def, gaps);
                         break;
                     case "Trigger":
-                        gaps.Add($"trigger: '{text}'");
+                        if (TriggerTexts.TryGetValue(text.Trim().TrimEnd('.'), out var trig)) def.Trigger = trig;
+                        else gaps.Add($"trigger: '{text}'");
                         break;
                     default:
                         if (label.StartsWith("Sustain", StringComparison.Ordinal)) gaps.Add("sustain");
@@ -320,6 +329,31 @@ namespace DnD4e.Core.Content
             }
         }
 
+        /// <summary>The options of knack for success (01a_races.md "Knack for Success").</summary>
+        private static EffectStep ReadOption(string s)
+        {
+            s = s.Trim().TrimEnd('.');
+            Match m;
+            if (Regex.IsMatch(s, @"^The target makes a saving throw$", I))
+                return new EffectStep { Kind = StepKind.SavingThrow, Applies = StepTarget.Target };
+            if ((m = Regex.Match(s, @"^The target shifts up to (?<n>\d+) squares as a free action$", I)).Success)
+                return new EffectStep { Kind = StepKind.Shift, Applies = StepTarget.Target, Distance = Int(m.Groups["n"]) };
+            if ((m = Regex.Match(s, @"^The target gains a \+(?<n>\d+) power bonus to his or her next attack roll made before the end of his or her next turn$", I)).Success)
+                return new EffectStep { Kind = StepKind.AttackModifier, Applies = StepTarget.Target, Amount = Int(m.Groups["n"]), PowerBonus = true,
+                    NextAttackOnly = true, Duration = DurationKind.EndOfNextTurn, TargetsTurn = true };
+            return null;
+        }
+
+        /// <summary>Trigger lines of the imported powers (Brief 08 step 4): 01a_races.md, ranger.md "Fox's Cunning".</summary>
+        private static readonly Dictionary<string, TriggerKind> TriggerTexts = new Dictionary<string, TriggerKind>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["An enemy within 10 squares of you hits you"] = TriggerKind.EnemyHitsYouWithin,
+            ["You make an attack roll and dislike the result"] = TriggerKind.OwnAttackRoll,
+            ["You are hit by an attack"] = TriggerKind.HitByAttack,
+            ["You miss with an attack or fail a saving throw"] = TriggerKind.MissOrFailedSave,
+            ["An enemy makes a melee attack against you"] = TriggerKind.EnemyMeleeAttacksYou,
+        };
+
         private static TargetDefinition ReadTarget(string text, List<string> gaps)
         {
             string t = text.TrimEnd('.').Trim();
@@ -336,6 +370,8 @@ namespace DnD4e.Core.Content
             if (Regex.IsMatch(t, @"^Each enemy in (?:the )?(?:burst|blast)(?: you can see)?$", I)) return new TargetDefinition { Kind = TargetKind.EachEnemy };
             if (Regex.IsMatch(t, @"^You or one ally(?: in (?:the )?burst)?$", I)) return new TargetDefinition { Kind = TargetKind.SelfOrAlly };
             if (Regex.IsMatch(t, @"^Each undead creature in (?:the )?burst$", I)) return new TargetDefinition { Kind = TargetKind.EachUndead };
+            // Infernal wrath: the enemy that hit you.
+            if (Regex.IsMatch(t, @"^The triggering enemy in (?:the )?burst$", I)) return new TargetDefinition { Kind = TargetKind.Enemy, Count = 1 };
             gaps.Add($"target: '{text}'");
             return new TargetDefinition();
         }
@@ -421,7 +457,7 @@ namespace DnD4e.Core.Content
                             if (Enum.TryParse<DamageTypes>(w.Trim(), true, out var dt)) def.DamageTypeOptions.Add(dt);
                     continue;
                 }
-                if (Regex.IsMatch(sentence, @"^(?:Once you make that choice, you can't change it later|These two choices remain throughout your character's life|This choice remains throughout)", I)) continue;
+                if (Regex.IsMatch(sentence, @"^(?:Once you make that choice, you can't change it later|These two choices remain throughout your character's life|This choice remains throughout|You also choose the power's damage type: )", I)) continue;
                 // "counts as a ranged basic attack", "you can use this power as a ranged basic attack".
                 if (Regex.IsMatch(sentence, @"^(?:This power counts as a ranged basic attack|In addition, you can use this power as a ranged basic attack|When a power allows you to make a ranged basic attack, you can use this power)$", I))
                 {
@@ -434,6 +470,14 @@ namespace DnD4e.Core.Content
                     continue;
                 }
                 string plain = sentence.Replace("**", "");
+                // Fox's cunning: "Gain a power bonus to your basic attack roll equal to your Wisdom modifier".
+                var basicBonus = Regex.Match(plain, $@"^Gain a power bonus to your basic attack roll equal to your (?<a>{AbilityWord}) modifier$", I);
+                var basicStep = def.Effect.FirstOrDefault(s => s.Kind == StepKind.BasicAttack);
+                if (basicBonus.Success && basicStep != null)
+                {
+                    basicStep.Ability = ParseAbility(basicBonus.Groups["a"].Value);
+                    continue;
+                }
                 // Lay on hands: "per day" is per encounter here (Brief 08 G9).
                 var per = Regex.Match(plain, $@"^You can use this power a number of times per day equal to your (?<a>{AbilityWord}) modifier \(minimum 1\), but only once per round$", I);
                 if (per.Success)
@@ -503,8 +547,25 @@ namespace DnD4e.Core.Content
             var steps = new List<EffectStep>();
             // "Choose one ally within 10 squares." names the ally that later clauses call "the ally" or "this ally".
             (StepTarget applies, int within)? chosen = null;
+            // "Choose one of the following." (knack for success): the clauses after it are the options.
+            EffectStep choosing = null;
             foreach (var s in Sentences(text))
             {
+                if (Regex.IsMatch(s, @"^Choose one of the following\.?$", I))
+                {
+                    choosing = new EffectStep { Kind = StepKind.ChooseOne };
+                    steps.Add(choosing);
+                    continue;
+                }
+                if (choosing != null)
+                {
+                    // Skill checks aren't part of fights yet, so that option is left out (Brief 08 G3).
+                    if (Regex.IsMatch(s, @"^The target gains a \+\d+ power bonus to his or her next skill check\b", I)) continue;
+                    var option = ReadOption(s);
+                    if (option != null) choosing.Options.Add(option);
+                    else gaps.Add($"{what}: '{s}'");
+                    continue;
+                }
                 // Higher-level amounts ("The amount of additional hit points regained is 2d6 at 6th level..."): heroes are
                 // 1st level for now (Brief 07 D1).
                 if (Regex.IsMatch(s, @"^The amount of additional hit points regained is ", I)) continue;
@@ -622,6 +683,9 @@ namespace DnD4e.Core.Content
             Match m;
             // What a Miss line says doesn't happen: nothing to do ("the target is not blinded", "no ongoing fire damage").
             if (Regex.IsMatch(c, @"^(?:the target is not (?:blinded|dazed|slowed|immobilized|weakened|pushed|pushed or immobilized|knocked prone)|no ongoing(?: \w+)? damage|the target gains no vulnerability)$", I))
+                return new List<EffectStep>();
+            // Elven accuracy: "Use the second roll, even if it is lower" (how every reroll here works).
+            if (Regex.IsMatch(c, @"^use the second roll, even if it['\u2019]s lower$", I))
                 return new List<EffectStep>();
             // How cause fear's flight goes, which Movement.FleePath follows (Brief 08 G7).
             if (Regex.IsMatch(c, @"^(?:the fleeing target avoids unsafe squares and difficult terrain if it can|this movement provokes opportunity attacks)$", I))
@@ -817,6 +881,15 @@ namespace DnD4e.Core.Content
                 return new EffectStep { Kind = StepKind.Hook, Hook = EffectHook.NoOpportunityAttackFrom, Applies = StepTarget.User, Duration = DurationKind.EndOfTurn };
             if ((m = Regex.Match(c, $@"^the target cannot shift if at least two of your allies \(or you and one ally\) are adjacent to it {Duration}$", I)).Success)
                 return new EffectStep { Kind = StepKind.Hook, Hook = EffectHook.PinnedByTwoEnemies, Applies = StepTarget.Target, Duration = ParseDuration(m.Groups["dur"].Value) };
+            // Elven accuracy, second chance, heroic effort (01a_races.md): see StepKind.RollReaction.
+            if (Regex.IsMatch(c, @"^(?:reroll the attack roll|the attacker must reroll the attack and use the second roll, even if it is lower)$", I))
+                return new EffectStep { Kind = StepKind.RollReaction };
+            if ((m = Regex.Match(c, @"^you gain a \+(?<n>\d+) racial bonus to the attack roll or the saving throw$", I)).Success)
+                return new EffectStep { Kind = StepKind.RollReaction, Amount = Int(m.Groups["n"]) };
+            if (Regex.IsMatch(c, @"^you use your second wind$", I))
+                return new EffectStep { Kind = StepKind.SecondWind, Applies = StepTarget.User };
+            if ((m = Regex.Match(c, @"^you teleport up to (?<n>\d+) squares?$", I)).Success)
+                return new EffectStep { Kind = StepKind.Teleport, Applies = StepTarget.User, Distance = Int(m.Groups["n"]) };
             if (Regex.IsMatch(c, @"^the target is subjected to the dark dream \(save ends\)$", I))
                 return new EffectStep { Kind = StepKind.Hook, Hook = EffectHook.MinorActionSlide, Applies = StepTarget.Target, Distance = 1, Duration = DurationKind.SaveEnds };
             // Eyebite (warlock.md PHB p. 132): invisible to the target.

@@ -200,7 +200,8 @@ namespace DnD4e.Tests.EditMode
             var r = Hero(g, "example-ranger", "R", 1, 1);
             var a = Kobold(g, "A", 6, 1);
             // First attack: natural 1 (misses), d10 not rolled; second: natural 19, d10 = 10.
-            var o = Use(g, r, "ranger-two-fanged-strike", new ScriptedRandomProvider(1, 19, 10), null, a);
+            // The elf ranger keeps its elven accuracy for later.
+            var o = Use(g, r, "ranger-two-fanged-strike", new ScriptedRandomProvider(1, 19, 10), new TestChoices { UseFeatures = false }, a);
             Assert.IsFalse(o.Targets[0].Hit);
             Assert.IsTrue(o.Targets[1].Hit);
             Assert.AreEqual(10 + Mod(r, Ability.Dexterity), o.Targets[1].Damage.Sum(d => d.Final));

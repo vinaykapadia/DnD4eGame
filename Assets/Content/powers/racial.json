@@ -58,7 +58,6 @@
         "Level 21: 3d6 + Constitution modifier damage.",
         "Special: When you create your character, choose Strength, Constitution, or Dexterity as the ability score you use when making attack rolls with this power. You also choose the power's damage type: acid, cold, fire, lightning, or poison. These two choices remain throughout your character's life and do not change the power's other effects."
       ],
-      "unsupported": "special: 'You also choose the power's damage type: acid, cold, fire, lightning, or poison'",
       "source": {
         "file": "04_character_creation_and_classes/01a_races.md",
         "heading": "Dragon Breath — Dragonborn Racial Attack (HOFK p. 240)"
@@ -82,11 +81,19 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "SecondWind",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter · Minor Action · Personal",
         "Effect: You use your second wind."
       ],
-      "unsupported": "effect: 'You use your second wind'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/01a_races.md",
         "heading": "Dwarven Resilience — Dwarf Racial Utility (HOFL p. 248)"
@@ -113,11 +120,20 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "Teleport",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 5
+        }
+      ],
       "text": [
         "Encounter ✦ Teleportation · Move Action · Personal",
         "Effect: You teleport up to 5 squares."
       ],
-      "unsupported": "effect: 'You teleport up to 5 squares'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/01a_races.md",
         "heading": "Fey Step — Eladrin Racial Utility (HOFL p. 254)"
@@ -140,17 +156,26 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "OwnAttackRoll",
+      "effect": [
+        {
+          "kind": "RollReaction",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter · Free Action · Personal",
         "Trigger: You make an attack roll and dislike the result.",
         "Effect: Reroll the attack roll. Use the second roll, even if it's lower."
       ],
-      "unsupported": "trigger: 'You make an attack roll and dislike the result.'; effect: 'Reroll the attack roll'; effect: 'Use the second roll, even if it's lower'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/01a_races.md",
         "heading": "Elven Accuracy — Elf Racial Utility (HOFL p. 260)"
-      }
+      },
+      "isTriggered": true
     },
     {
       "id": "half-elf-knack-for-success",
@@ -172,9 +197,37 @@
       "trigger": "None",
       "effect": [
         {
-          "kind": "SavingThrow",
+          "kind": "ChooseOne",
           "applies": "Target",
           "hook": "None",
+          "options": [
+            {
+              "kind": "SavingThrow",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds"
+            },
+            {
+              "kind": "Shift",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds",
+              "distance": 2
+            },
+            {
+              "kind": "AttackModifier",
+              "applies": "Target",
+              "hook": "None",
+              "targetsTurn": true,
+              "types": "None",
+              "amount": 2,
+              "duration": "EndOfNextTurn",
+              "powerBonus": true,
+              "nextAttackOnly": true
+            }
+          ],
           "types": "None",
           "duration": "SaveEnds"
         }
@@ -184,7 +237,6 @@
         "Target: You or one ally in the burst",
         "Effect: Choose one of the following. The target makes a saving throw. The target shifts up to 2 squares as a free action. The target gains a +2 power bonus to his or her next attack roll made before the end of his or her next turn. The target gains a +4 power bonus to his or her next skill check made before the end of his or her next turn."
       ],
-      "unsupported": "effect: 'Choose one of the following'; effect: 'The target shifts up to 2 squares as a free action'; effect: 'The target gains a +2 power bonus to his or her next attack roll made before the end of his or her next turn'; effect: 'The target gains a +4 power bonus to his or her next skill check made before the end of his or her next turn'",
       "source": {
         "file": "04_character_creation_and_classes/01a_races.md",
         "heading": "Knack for Success — Half-Elf Racial Utility (HOFK p. 252)"
@@ -207,13 +259,21 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "HitByAttack",
+      "effect": [
+        {
+          "kind": "RollReaction",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter · Immediate Interrupt · Personal",
         "Trigger: You are hit by an attack.",
         "Effect: The attacker must reroll the attack and use the second roll, even if it is lower."
       ],
-      "unsupported": "trigger: 'You are hit by an attack.'; effect: 'The attacker must reroll the attack and use the second roll, even if it is lower'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/01a_races.md",
         "heading": "Second Chance — Halfling Racial Utility (HOFL p. 266)"
@@ -237,17 +297,27 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "MissOrFailedSave",
+      "effect": [
+        {
+          "kind": "RollReaction",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 4,
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter · No Action · Personal",
         "Trigger: You miss with an attack or fail a saving throw.",
         "Effect: You gain a +4 racial bonus to the attack roll or the saving throw."
       ],
-      "unsupported": "trigger: 'You miss with an attack or fail a saving throw.'; effect: 'You gain a +4 racial bonus to the attack roll or the saving throw'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/01a_races.md",
         "heading": "Heroic Effort — Human Racial Utility (HOFL p. 272)"
-      }
+      },
+      "isTriggered": true
     },
     {
       "id": "tiefling-infernal-wrath",
@@ -265,11 +335,11 @@
         "attackKind": "Close"
       },
       "target": {
-        "kind": "Creature",
+        "kind": "Enemy",
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "EnemyHitsYouWithin",
       "effect": [
         {
           "kind": "Damage",
@@ -292,11 +362,11 @@
         "Level 11: 2d6 + Intelligence or Charisma modifier fire damage.",
         "Level 21: 3d6 + Intelligence or Charisma modifier fire damage."
       ],
-      "unsupported": "trigger: 'An enemy within 10 squares of you hits you.'; target: 'The triggering enemy in the burst'",
       "source": {
         "file": "04_character_creation_and_classes/01a_races.md",
         "heading": "Infernal Wrath — Tiefling Racial Attack (HOFK p. 270)"
-      }
+      },
+      "isTriggered": true
     }
   ]
 }

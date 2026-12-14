@@ -20,6 +20,8 @@ namespace DnD4e.Presentation.Combat
         Squares,
         /// <summary>Pick one creature from a list.</summary>
         Creature,
+        /// <summary>Pick one of <see cref="Request.Options"/> (answer: its index).</summary>
+        Option,
     }
 
     /// <summary>Something the rules thread is waiting for the screen to do or answer.</summary>
@@ -35,6 +37,7 @@ namespace DnD4e.Presentation.Combat
         public bool Forced { get; internal set; }
         public int Distance { get; internal set; }
         public IReadOnlyList<Combatant> Choices { get; internal set; }
+        public IReadOnlyList<string> Options { get; internal set; }
         /// <summary>For a power's maneuver: the power, and whether the movement comes before its attack.</summary>
         public PowerDefinition Power { get; internal set; }
         public bool Before { get; internal set; }
@@ -221,6 +224,9 @@ namespace DnD4e.Presentation.Combat
         public bool UseFeature(Combatant user, string question) =>
             (bool)_bridge.Ask(new Request { Kind = RequestKind.YesNo, Actor = user, Text = question });
 
+        public int ChooseOption(Combatant user, string question, IReadOnlyList<string> options) =>
+            (int)_bridge.Ask(new Request { Kind = RequestKind.Option, Actor = user, Text = question, Options = options });
+
         public GridPos? TeleportDestination(Combatant mover, int distance, string why)
         {
             var path = (IReadOnlyList<GridPos>)_bridge.Ask(new Request
@@ -271,5 +277,6 @@ namespace DnD4e.Presentation.Combat
         public IReadOnlyList<GridPos> ManeuverPath(Combatant m, PowerDefinition p, IReadOnlyList<Combatant> t, int d, bool b) => D.ManeuverPath(m, p, t, d, b);
         public GridPos? TeleportDestination(Combatant m, int d, string w) => D.TeleportDestination(m, d, w);
         public bool UseFeature(Combatant u, string q) => D.UseFeature(u, q);
+        public int ChooseOption(Combatant u, string q, IReadOnlyList<string> o) => D.ChooseOption(u, q, o);
     }
 }

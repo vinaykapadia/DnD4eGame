@@ -38,6 +38,9 @@ namespace DnD4e.Core.Content
 
         /// <summary>Whether <paramref name="user"/> uses a once-per-encounter class feature now (wand of accuracy...).</summary>
         bool UseFeature(Combatant user, string question);
+
+        /// <summary>Which of <paramref name="options"/> to take ("choose one of the following", knack for success).</summary>
+        int ChooseOption(Combatant user, string question, IReadOnlyList<string> options);
     }
 
     /// <summary>A triggered power a creature could use now (Brief 05 §4 D7).</summary>
@@ -91,6 +94,8 @@ namespace DnD4e.Core.Content
     {
         /// <summary>Who decides for a creature other than the user (a defender's staff of defense); null: the user's choices for its allies.</summary>
         public Func<Combatant, IPowerChoices> ChoicesFor { get; set; }
+        /// <summary>A bonus to the attack roll from the power that grants the attack (fox's cunning).</summary>
+        public int AttackBonus { get; set; }
         /// <summary>An opportunity attack (Combat Superiority adds the Wisdom modifier).</summary>
         public bool OpportunityAttack { get; set; }
         /// <summary>The attack at the end of a charge: +1 to the attack roll (02 "Charge (RC pp. 240–241)").</summary>
@@ -376,6 +381,7 @@ namespace DnD4e.Core.Content
             else if (power.Range.Kind != RangeKind.MeleeOrRangedWeapon) ranged = null;
             var unmet = RequirementUnmet(user, power.Requirement, ranged);
             if (unmet != null) return unmet;
+            if (power.Effect.Any(s => s.Kind == StepKind.SecondWind) && !Encounter.SecondWindAllowed(user)) return "second wind already used";
             if (power.Range.IsPersonal || power.Target.Kind == TargetKind.Self)
                 return targets.Count == 0 || (targets.Count == 1 && targets[0] == user) ? null : "a personal power has no other targets";
             bool each = IsEach(power.Target.Kind);
@@ -516,6 +522,7 @@ namespace DnD4e.Core.Content
         {
             int situational = 0;
             if (options != null && options.Charge) situational += 1;
+            if (options != null) situational += options.AttackBonus; // fox's cunning: + Wisdom modifier to the basic attack
             if (options != null && options.OpportunityAttack && user.Has(ClassFeature.CombatSuperiority))
                 situational += user.AbilityModifier(Ability.Wisdom); // Combat Superiority (fighter.md PHB p. 76)
             if (a.Bonus != null) return a.Bonus.Value + a.PowerBonus + situational;
@@ -682,6 +689,30 @@ namespace DnD4e.Core.Content
                     roll = AttackRolls.Resolve(roll.Natural, tr.AttackBonus, tr.Defense);
                     Log.Add($"{_user.Id} uses the wand of accuracy (+{dex}).");
                 }
+                // Heroic effort, then elven accuracy, after a miss (01a_races.md; Brief 08 G2).
+                if (!roll.IsHit && !roll.AutomaticMiss && _choices != null)
+                {
+                    var effort = RollReactions.Available(_user, TriggerKind.MissOrFailedSave);
+                    int plus = RollReactions.Bonus(effort);
+                    if (plus > 0 && roll.Total + plus >= roll.Defense
+                        && _choices.UseFeature(_user, $"{effort.Name}: +{plus} to the attack roll against {target.Id} (once per encounter)? It would hit."))
+                    {
+                        RollReactions.Use(_user, effort);
+                        tr.AttackBonus += plus;
+                        roll = AttackRolls.Resolve(roll.Natural, tr.AttackBonus, tr.Defense);
+                        Log.Add($"{_user.Id} uses {effort.Name} (+{plus}).");
+                    }
+                }
+                if (!roll.IsHit && _choices != null)
+                {
+                    var accuracy = RollReactions.Available(_user, TriggerKind.OwnAttackRoll);
+                    if (accuracy != null && _choices.UseFeature(_user, $"{accuracy.Name}: reroll the attack roll against {target.Id} ({roll.Natural} missed; once per encounter, and the second roll stands)?"))
+                    {
+                        RollReactions.Use(_user, accuracy);
+                        roll = AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense);
+                        Log.Add($"{_user.Id} uses {accuracy.Name} and rerolls.");
+                    }
+                }
                 // Staff of defense: once per encounter, immediate interrupt, +Constitution to the defense against one attack.
                 int con = target.AbilityModifier(Ability.Constitution);
                 if (roll.IsHit && !roll.AutomaticHit && con > 0 && roll.Total < roll.Defense + con && target.ImmediateActionAvailable
@@ -693,6 +724,19 @@ namespace DnD4e.Core.Content
                     tr.Defense += con;
                     roll = AttackRolls.Resolve(roll.Natural, tr.AttackBonus, tr.Defense);
                     Log.Add($"{target.Id} uses the staff of defense (+{con}): {roll}.");
+                }
+                // Second chance: "The attacker must reroll the attack and use the second roll" (01a_races.md, HOFL p. 266).
+                if (roll.IsHit && target != _user && target.Id != _turnId && target.ImmediateActionAvailable
+                    && target.Conditions.CanTakeImmediateOrOpportunityActions && ChoicesOf(target) is IPowerChoices dodger)
+                {
+                    var chance = RollReactions.Available(target, TriggerKind.HitByAttack);
+                    if (chance != null && dodger.UseFeature(target, $"{chance.Name}: make {_user.Id} reroll its attack against {target.Id} ({roll}; immediate interrupt, once per encounter)?"))
+                    {
+                        RollReactions.Use(target, chance);
+                        target.ImmediateActionAvailable = false;
+                        roll = AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense);
+                        Log.Add($"{target.Id} uses {chance.Name}: {_user.Id} rerolls.");
+                    }
                 }
                 tr.Roll = roll;
                 if (attackIndex == 0) _firstAttackHit = roll.IsHit;
@@ -718,6 +762,16 @@ namespace DnD4e.Core.Content
                 if (kind == AttackKind.Close || kind == AttackKind.Area)
                     foreach (var p in target.PowerDefinitions.Where(p => p.Trigger == TriggerKind.HitOrMissedByCloseOrAreaAttack))
                         if (CanOffer(target, p)) _outcome.Triggers.Add(new TriggerOffer(target, p, _user));
+                if (!target.IsAllyOf(_user))
+                    foreach (var p in target.PowerDefinitions)
+                    {
+                        // Infernal wrath: "An enemy within 10 squares of you hits you" (01a_races.md, HOFK p. 270).
+                        bool wrath = p.Trigger == TriggerKind.EnemyHitsYouWithin && roll.IsHit && _grid.IsPlaced(target)
+                                     && Targeting.Range(_grid, _grid.SpaceOf(target), _grid.SpaceOf(_user)) <= p.Range.Size;
+                        // Fox's cunning: "An enemy makes a melee attack against you" (ranger.md PHB p. 105).
+                        bool fox = p.Trigger == TriggerKind.EnemyMeleeAttacksYou && kind == AttackKind.Melee;
+                        if ((wrath || fox) && CanOffer(target, p)) _outcome.Triggers.Add(new TriggerOffer(target, p, _user));
+                    }
             }
 
             /// <summary>
@@ -951,6 +1005,7 @@ namespace DnD4e.Core.Content
                         case StepKind.SwapWithAlly:
                         case StepKind.SwapWithTarget:
                         case StepKind.AllyBasicAttack:
+                        case StepKind.BasicAttack:
                             later.Add((step, target));
                             break;
                         default:
@@ -1259,6 +1314,9 @@ namespace DnD4e.Core.Content
                     case StepKind.AllyBasicAttack:
                         AllyBasicAttack(step, target);
                         break;
+                    case StepKind.BasicAttack:
+                        UserBasicAttack(step, target);
+                        break;
                     case StepKind.SlideAllyAfterHit:
                         who.AddEffect(new Effect(EffectName("slide an ally after a hit"), _user.Id, step.Duration, Holder(step, who))
                             { SlideAllyAfterHit = Math.Max(1, step.Distance), SlideAllyAura = step.Amount, Beneficial = true }, _turnId);
@@ -1332,7 +1390,9 @@ namespace DnD4e.Core.Content
                             break;
                         }
                         effect.NextSaveModifier += bonus;
-                        TurnBoundaries.MakeSavingThrow(who, effect, Dice.RollD20(_random), Log, endOfTurn: false);
+                        var asker = ChoicesOf(who) ?? _choices;
+                        TurnBoundaries.MakeSavingThrow(who, effect, Dice.RollD20(_random), Log, endOfTurn: false,
+                            ask: asker == null ? null : (Func<Combatant, string, bool>)((c, q) => asker.UseFeature(c, q)));
                         break;
                     }
                     case StepKind.DivineChallenge:
@@ -1372,6 +1432,57 @@ namespace DnD4e.Core.Content
                     case StepKind.Shift:
                         Shift(step, target, step.Applies == StepTarget.User || step.Applies == StepTarget.Target ? _user : who);
                         break;
+                    case StepKind.SecondWind:
+                        // Dwarven resilience (01a_races.md, HOFL p. 248): the second wind, as a minor action.
+                        if (!Encounter.SecondWindAllowed(who))
+                        {
+                            Log.Add($"{who.Id} can't use its second wind.");
+                            break;
+                        }
+                        int had = Math.Max(0, who.HitPoints.Current);
+                        Encounter.ApplySecondWind(who);
+                        Log.Add($"{who.Id} uses its second wind: regains {who.HitPoints.Current - had} hit points and gains +2 to all defenses until the start of its next turn.");
+                        break;
+                    case StepKind.Teleport:
+                    {
+                        // Fey step (01a_races.md, HOFL p. 254). Ref: 02 §3 "Teleportation".
+                        if (!_grid.IsPlaced(who) || _choices == null) break;
+                        var dest = _choices.TeleportDestination(who, step.Distance, _power.Name);
+                        if (dest == null) break;
+                        if (Targeting.Range(_grid, _grid.SpaceOf(who), BattleGrid.SpaceAt(who, dest.Value)) > step.Distance
+                            || !Teleport.CanTeleport(_grid, who, who, dest.Value, out var why))
+                        {
+                            Log.Add($"{who.Id} can't teleport there.");
+                            break;
+                        }
+                        _grid.Place(who, dest.Value);
+                        Log.Add($"{who.Id} teleports to ({dest.Value.X},{dest.Value.Y}).");
+                        break;
+                    }
+                    case StepKind.ChooseOne:
+                    {
+                        if (step.Options.Count == 0) break;
+                        var labels = step.Options.Select(o => DescribeOption(o, who)).ToList();
+                        int pick = step.Options.Count == 1 ? 0 : _choices?.ChooseOption(_user, $"{_power.Name} for {who.Id}", labels) ?? 0;
+                        pick = Math.Max(0, Math.Min(step.Options.Count - 1, pick));
+                        var chosen = step.Options[pick];
+                        Log.Add($"{_power.Name}: {labels[pick].ToLowerInvariant()}.");
+                        if (chosen.Kind == StepKind.Shift) Shift(chosen, target, who);
+                        else ApplyOther(chosen, who, target);
+                        break;
+                    }
+                }
+            }
+
+            /// <summary>How a <see cref="StepKind.ChooseOne"/> option reads to the player.</summary>
+            private static string DescribeOption(EffectStep o, Combatant who)
+            {
+                switch (o.Kind)
+                {
+                    case StepKind.SavingThrow: return $"{who.Id} makes a saving throw";
+                    case StepKind.Shift: return $"{who.Id} shifts up to {o.Distance} squares";
+                    case StepKind.AttackModifier: return $"{who.Id} gains +{o.Amount} to its next attack roll";
+                    default: return o.Kind.ToString();
                 }
             }
 
@@ -1456,6 +1567,28 @@ namespace DnD4e.Core.Content
             /// bonus to the damage roll equal to your Intelligence modifier" (warlord.md "Commander's Strike"; "Hammer and
             /// Anvil"). The ally must be able to act and reach the target; the user picks it (Brief 08 G8).
             /// </summary>
+            /// <summary>
+            /// "Make a basic attack against the enemy" (fox's cunning, ranger.md PHB p. 105): a melee basic attack if the
+            /// target is in reach, otherwise a ranged basic attack, with the step's ability modifier as a bonus to the roll.
+            /// </summary>
+            private void UserBasicAttack(EffectStep step, Combatant target)
+            {
+                if (target == null || target.HitPoints.State == LifeState.Dead || !_grid.IsPlaced(target)) return;
+                var basic = new[] { _user.MeleeBasicAttack, _user.PowerDefinitions.FirstOrDefault(p => p.BasicAttack && p.Range?.AttackKind == AttackKind.Ranged) }
+                    .FirstOrDefault(p => p != null && CheckUse(_grid, _user, p, new[] { target }) == null);
+                if (basic == null)
+                {
+                    Log.Add($"{_power.Name}: {_user.Id} can't make a basic attack against {target.Id} from there.");
+                    return;
+                }
+                int bonus = step.Amount + (step.Ability != null ? Math.Max(0, _user.AbilityModifier(step.Ability.Value)) : 0);
+                var sub = Resolve(_grid, _user, basic, new[] { target }, _random, _choices, _turnId,
+                    new ResolveOptions { AttackBonus = bonus, ChoicesFor = _options?.ChoicesFor, BeforeShift = _options?.BeforeShift });
+                if (!sub.Used) return;
+                sub.Log.Insert(0, $"{_user.Id} makes a {basic.Name.ToLowerInvariant()} (+{bonus} to the attack roll).");
+                _outcome.FollowUps.Add(new FollowUpAttack { User = _user, Outcome = sub });
+            }
+
             private void AllyBasicAttack(EffectStep step, Combatant target)
             {
                 if (target == null || target.HitPoints.State == LifeState.Dead) return;
