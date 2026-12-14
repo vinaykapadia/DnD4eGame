@@ -236,7 +236,7 @@ namespace DnD4e.Tests.EditMode
             var hero = Hero(g, "H", 3, 3);
             var goon = Monster(g, "human-goon", "G", 4, 3);
             var guard = Monster(g, "hobgoblin-battle-guard", "B", 5, 3);
-            guard.ImmediateActionAvailable = true;
+            Assert.IsTrue(guard.ImmediateActionAvailable); // a new creature has its immediate action (the setter is internal to Core)
             var power = Lib.Power("melee-basic-attack");
             // The fighter's melee basic attack bonus against the goon's AC 15: find a d20 that hits by 1 or 2.
             var probe = PowerResolver.Resolve(g, hero, power, new[] { goon }, new Fixed(1, 1), new TestChoices(), hero.Id);

@@ -748,15 +748,15 @@ namespace DnD4e.Presentation.Combat
             if (mates.Count > 0) title += $"\nAlso up now: {string.Join(", ", mates.Select(m => m.Id))}. Click a name in the turn order to switch.";
             var buttons = new List<HudButton>();
             bool prone = me.Conditions.Has(Condition.Prone);
-            HudButton ModeButton(string label, Mode m, bool enabled, string tip) => new HudButton
+            HudButton ModeButton(string label, Mode m, bool enabled, string tip, string act) => new HudButton
             {
-                Label = label, Enabled = enabled, Selected = _mode == m, Tooltip = tip, OnClick = () => SetMode(r, m),
+                Label = label, Enabled = enabled, Selected = _mode == m, Tooltip = tip, OnClick = () => SetMode(r, m), Action = act,
             };
-            buttons.Add(ModeButton("Walk", Mode.Walk, move && !prone, "Move action: move up to your speed."));
-            buttons.Add(ModeButton("Shift", Mode.Shift, move && !prone, "Move action: move 1 square without provoking opportunity attacks."));
-            buttons.Add(ModeButton("Run", Mode.Run, move && !prone, "Move action: speed + 2; −5 to attack rolls and you grant combat advantage until your next turn."));
-            buttons.Add(ModeButton("Double move", Mode.DoubleMove, move && standard && !prone, "Two move actions: move up to twice your speed."));
-            buttons.Add(ModeButton("Charge", Mode.Charge, standard && !prone && me.MeleeBasicAttack != null, "Standard action: move and make a melee basic attack with +1."));
+            buttons.Add(ModeButton("Walk", Mode.Walk, move && !prone, "Move action: move up to your speed.", "Move"));
+            buttons.Add(ModeButton("Shift", Mode.Shift, move && !prone, "Move action: move 1 square without provoking opportunity attacks.", "Move"));
+            buttons.Add(ModeButton("Run", Mode.Run, move && !prone, "Move action: speed + 2; −5 to attack rolls and you grant combat advantage until your next turn.", "Move"));
+            buttons.Add(ModeButton("Double move", Mode.DoubleMove, move && standard && !prone, "Two move actions: move up to twice your speed.", "Move ×2"));
+            buttons.Add(ModeButton("Charge", Mode.Charge, standard && !prone && me.MeleeBasicAttack != null, "Standard action: move and make a melee basic attack with +1.", "Standard"));
             foreach (var p in me.PowerDefinitions.Where(p => !p.IsTriggered))
             {
                 var action = Encounter.ToActionType(p.Action);
@@ -769,6 +769,7 @@ namespace DnD4e.Presentation.Combat
                 {
                     Label = p.Name,
                     Detail = $"{(p.Usage == PowerUsage.AtWill ? "At-will" : p.Usage.ToString())} · {p.Action}",
+                    Usage = UsageOf(p.Usage), Action = ActionTag(p.Action),
                     Enabled = available && canAct && requirement,
                     Selected = _mode == Mode.Power && _power == p,
                     Tooltip = (!available ? "<color=#ffb070>Expended.</color>\n" : !canAct ? $"<color=#ffb070>No {action.ToString().ToLowerInvariant()} action left.</color>\n"
@@ -784,20 +785,21 @@ namespace DnD4e.Presentation.Combat
             AddFeatureButtons(r, me, budget, buttons);
             AddZoneButtons(r, me, budget, buttons);
             AddWeaponButtons(r, me, budget, buttons);
-            if (prone) buttons.Add(new HudButton { Label = "Stand up", Enabled = move, OnClick = () => Answer(r, CombatCommand.StandUp()) });
+            if (prone) buttons.Add(new HudButton { Label = "Stand up", Enabled = move, Action = "Move", OnClick = () => Answer(r, CombatCommand.StandUp()) });
             if (me.CanSecondWind)
                 buttons.Add(new HudButton
                 {
                     Label = "Second wind", Enabled = standard && !me.SecondWindUsed && me.HitPoints.SurgesRemaining > 0,
+                    Action = "Standard", Usage = HudUsage.Encounter,
                     Tooltip = "Standard action, once per encounter: spend a healing surge and gain +2 to all defenses until your next turn.",
                     OnClick = () => Answer(r, CombatCommand.SecondWind()),
                 });
-            buttons.Add(new HudButton { Label = "Total defense", Enabled = standard, Tooltip = "Standard action: +2 to all defenses until your next turn.", OnClick = () => Answer(r, CombatCommand.TotalDefense()) });
+            buttons.Add(new HudButton { Label = "Total defense", Enabled = standard, Action = "Standard", Tooltip = "Standard action: +2 to all defenses until your next turn.", OnClick = () => Answer(r, CombatCommand.TotalDefense()) });
             if (me.HitPoints.IsAdventurer)
                 buttons.Add(new HudButton
                 {
                     Label = "Action point", Enabled = me.ActionPoints.CanSpend(enc.Round, enc.InSurpriseRound) && budget.CanAct && !budget.OnlyFreeActions,
-                    Tooltip = "Free action: gain an extra standard action.",
+                    Tooltip = "Free action: gain an extra standard action.", Action = "Free",
                     OnClick = () => Answer(r, CombatCommand.ActionPoint(ActionType.Standard)),
                 });
             if (me.HealSkill != null)
@@ -805,7 +807,7 @@ namespace DnD4e.Presentation.Combat
                 bool anyone = Grid.Combatants.Any(a => FirstAid.Problem(Grid, me, a) == null);
                 buttons.Add(new HudButton
                 {
-                    Label = "First aid", Enabled = standard && anyone, Selected = _mode == Mode.FirstAid,
+                    Label = "First aid", Enabled = standard && anyone, Selected = _mode == Mode.FirstAid, Action = "Standard",
                     Tooltip = $"Standard action, Heal {me.HealSkill.Value:+0;-0} against an adjacent ally: DC 10 lets it use its second wind; " +
                               "DC 15 grants a saving throw (or +2 to its next one), or stabilizes it if it is dying." + (anyone ? "" : " No adjacent ally needs it."),
                     OnClick = () => SetMode(r, Mode.FirstAid),
@@ -814,7 +816,7 @@ namespace DnD4e.Presentation.Combat
             if (me.Side == Scenario.PartySide)
                 buttons.Add(new HudButton
                 {
-                    Label = "Delay", Enabled = budget.ActionsTaken == 0,
+                    Label = "Delay", Enabled = budget.ActionsTaken == 0, Action = "Free",
                     Tooltip = budget.ActionsTaken == 0
                         ? "Free action, before doing anything else: step out of the turn order and act later this round, after any other creature's turn."
                         : "Only before taking any action this turn.",
@@ -836,7 +838,7 @@ namespace DnD4e.Presentation.Combat
                     var action = Encounter.ToActionType(z.Def.SustainAction.Value);
                     buttons.Add(new HudButton
                     {
-                        Label = $"Sustain {z.Name}", Enabled = !z.SustainedThisTurn && budget.CanTake(action),
+                        Label = $"Sustain {z.Name}", Enabled = !z.SustainedThisTurn && budget.CanTake(action), Action = action.ToString(),
                         Tooltip = z.SustainedThisTurn ? "Already sustained this turn." : $"{action} action: keep the {z.Name} until the end of your next turn. Otherwise it ends at the end of this turn.",
                         OnClick = () => Answer(r, CombatCommand.Sustain(zz)),
                     });
@@ -844,7 +846,7 @@ namespace DnD4e.Presentation.Combat
                 if (z.Def.DismissAsMinor)
                     buttons.Add(new HudButton
                     {
-                        Label = $"End {z.Name}", Enabled = budget.CanTake(ActionType.Minor),
+                        Label = $"End {z.Name}", Enabled = budget.CanTake(ActionType.Minor), Action = "Minor",
                         Tooltip = $"Minor action: end the {z.Name} now.", OnClick = () => Answer(r, CombatCommand.Dismiss(zz)),
                     });
                 if (z.Def.MoveDistance > 0)
@@ -852,7 +854,7 @@ namespace DnD4e.Presentation.Combat
                     var action = Encounter.ToActionType(z.Def.MoveAction);
                     buttons.Add(new HudButton
                     {
-                        Label = $"Move {z.Name}", Enabled = z.CanMove && budget.CanTake(action), Selected = _mode == Mode.ZoneMove && _zone == z,
+                        Label = $"Move {z.Name}", Enabled = z.CanMove && budget.CanTake(action), Selected = _mode == Mode.ZoneMove && _zone == z, Action = action.ToString(),
                         Tooltip = !z.CanMove ? "Already moved this round." : $"{action} action: move the {z.Name} up to {z.Def.MoveDistance} squares.",
                         OnClick = () => { _zone = zz; SetMode(r, Mode.ZoneMove); },
                     });
@@ -863,7 +865,7 @@ namespace DnD4e.Presentation.Combat
                     bool any = Zones.AttackTargets(Grid, z).Count > 0;
                     buttons.Add(new HudButton
                     {
-                        Label = $"{title} attack", Enabled = any && budget.CanTake(action), Selected = _mode == Mode.ZoneAttack && _zone == z,
+                        Label = $"{title} attack", Enabled = any && budget.CanTake(action), Selected = _mode == Mode.ZoneAttack && _zone == z, Action = action.ToString(),
                         Tooltip = !any ? $"No creature next to the {z.Name}." : $"{action} action: the {z.Name} attacks a creature next to it ({z.Power.Name}).",
                         OnClick = () => { _zone = zz; SetMode(r, Mode.ZoneAttack); },
                     });
@@ -880,7 +882,7 @@ namespace DnD4e.Presentation.Combat
                 string why = used ? "Already used this turn." : candidates.Count == 0 ? "No enemy in sight." : null;
                 buttons.Add(new HudButton
                 {
-                    Label = label, Detail = "Minor", Enabled = minor && why == null,
+                    Label = label, Detail = "Minor", Action = "Minor", Enabled = minor && why == null,
                     Tooltip = (why != null ? $"<color=#ffb070>{why}</color>\n" : "") + tip,
                     OnClick = () =>
                     {
@@ -917,7 +919,7 @@ namespace DnD4e.Presentation.Combat
                 var ww = w;
                 buttons.Add(new HudButton
                 {
-                    Label = $"Draw {Lower(w)}", Detail = "Minor", Enabled = minor && why == null,
+                    Label = $"Draw {Lower(w)}", Detail = "Minor", Action = "Minor", Enabled = minor && why == null,
                     Tooltip = (why != null ? $"<color=#ffb070>{Capital(why)}.</color>\n" : "") + "Minor action: draw a carried weapon. Needs a free hand (both for a two-handed weapon).",
                     OnClick = () => Answer(r, CombatCommand.Draw(ww)),
                 });
@@ -929,13 +931,13 @@ namespace DnD4e.Presentation.Combat
                 var h = hand;
                 buttons.Add(new HudButton
                 {
-                    Label = $"Put away {Lower(w)}", Detail = "Minor", Enabled = minor,
+                    Label = $"Put away {Lower(w)}", Detail = "Minor", Action = "Minor", Enabled = minor,
                     Tooltip = "Minor action: sheathe or sling the weapon. You can draw it again later.",
                     OnClick = () => Answer(r, CombatCommand.Sheathe(h)),
                 });
                 buttons.Add(new HudButton
                 {
-                    Label = $"Drop {Lower(w)}", Detail = "Free",
+                    Label = $"Drop {Lower(w)}", Detail = "Free", Action = "Free",
                     Tooltip = "Free action: drop the weapon in your square. Picking it up again is a minor action.",
                     OnClick = () => Answer(r, CombatCommand.Drop(h)),
                 });
@@ -947,7 +949,7 @@ namespace DnD4e.Presentation.Combat
                 var it = item;
                 buttons.Add(new HudButton
                 {
-                    Label = $"Pick up {Lower(item.Weapon)}", Detail = "Minor", Enabled = minor && why == null,
+                    Label = $"Pick up {Lower(item.Weapon)}", Detail = "Minor", Action = "Minor", Enabled = minor && why == null,
                     Tooltip = (why != null ? $"<color=#ffb070>{Capital(why)}.</color>\n" : "") + "Minor action: pick up a weapon in your square or within reach.",
                     OnClick = () => Answer(r, CombatCommand.PickUp(it)),
                 });
@@ -958,12 +960,20 @@ namespace DnD4e.Presentation.Combat
                 var why = Hands.WhyCannotLoad(me);
                 buttons.Add(new HudButton
                 {
-                    Label = $"Load {Lower(unloaded)}", Detail = "Minor", Enabled = minor && why == null,
+                    Label = $"Load {Lower(unloaded)}", Detail = "Minor", Action = "Minor", Enabled = minor && why == null,
                     Tooltip = (why != null ? $"<color=#ffb070>{Capital(why)}.</color>\n" : "") + "Minor action: load the crossbow before each power that shoots it.",
                     OnClick = () => Answer(r, CombatCommand.Load()),
                 });
             }
         }
+
+        private static HudUsage UsageOf(PowerUsage u) =>
+            u == PowerUsage.AtWill ? HudUsage.AtWill : u == PowerUsage.Encounter ? HudUsage.Encounter : u == PowerUsage.Daily ? HudUsage.Daily : HudUsage.None;
+
+        /// <summary>The action a power takes, as the button's tag (02 §2 "Action Types").</summary>
+        private static string ActionTag(PowerAction a) =>
+            a == PowerAction.ImmediateInterrupt ? "Interrupt" : a == PowerAction.ImmediateReaction ? "Reaction"
+            : a == PowerAction.NoAction ? null : a.ToString();
 
         private static string Capital(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
 

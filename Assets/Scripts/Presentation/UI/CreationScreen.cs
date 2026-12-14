@@ -306,8 +306,11 @@ namespace DnD4e.Presentation.UI
                                  .OrderBy(p => p.Owner).ThenBy(p => p.Name))
                     {
                         var power = p;
-                        ps.Add(Ui.Choice($"{p.Name} ({_lib.TryClass(p.Owner).Name}){(p.Unsupported != null ? " *" : "")}",
-                            _b.DilettantePower == p.Id, true, () => Set(() => SetDilettante(power.Id)), Tooltip(p)));
+                        // Dilettante: used once per encounter, so its bar is red.
+                        var dil = Ui.Choice($"{p.Name} ({_lib.TryClass(p.Owner).Name}){(p.Unsupported != null ? " *" : "")}",
+                            _b.DilettantePower == p.Id, true, () => Set(() => SetDilettante(power.Id)), Tooltip(p));
+                        CombatHud.Decorate(dil, HudUsage.Encounter, ActionName(p.Action));
+                        ps.Add(dil);
                     }
                     _content.Add(ps);
                     _content.Add(Ui.Line("* not playable in combat yet", Ui.Muted, 11));
@@ -566,7 +569,7 @@ namespace DnD4e.Presentation.UI
                 foreach (var id in _b.Powers.Where(id => _lib.TryPower(id)?.Usage == PowerUsage.Daily && _lib.TryPower(id)?.Owner == cls.Id))
                 {
                     var k = id;
-                    row.Add(Ui.Choice(_lib.TryPower(id).Name, _b.PreparedDaily == id, true, () => Set(() => _b.PreparedDaily = k), Tooltip(_lib.TryPower(id))));
+                    row.Add(Tagged(_lib.TryPower(id), Ui.Choice(_lib.TryPower(id).Name, _b.PreparedDaily == id, true, () => Set(() => _b.PreparedDaily = k), Tooltip(_lib.TryPower(id)))));
                 }
                 _content.Add(row);
             }
@@ -585,7 +588,7 @@ namespace DnD4e.Presentation.UI
             {
                 var power = p;
                 bool on = _b.Powers.Contains(p.Id);
-                row.Add(Ui.Choice(p.Name + (p.Unsupported != null ? " *" : ""), on, true, () => Set(() =>
+                row.Add(Tagged(p, Ui.Choice(p.Name + (p.Unsupported != null ? " *" : ""), on, true, () => Set(() =>
                 {
                     if (on)
                     {
@@ -599,7 +602,7 @@ namespace DnD4e.Presentation.UI
                             _b.PreparedDaily = power.Id;
                     }
                     DefaultPowerChoices();
-                }), Tooltip(p)));
+                }), Tooltip(p))));
             }
             _content.Add(row);
         }
@@ -652,6 +655,19 @@ namespace DnD4e.Presentation.UI
         }
 
         private static string Tooltip(PowerDefinition p) => PowerText.Full(p);
+
+        /// <summary>The usage bar and action tag, as on the combat screen (Brief 10 F10).</summary>
+        private static Button Tagged(PowerDefinition p, Button b)
+        {
+            CombatHud.Decorate(b, p.Usage == PowerUsage.AtWill ? HudUsage.AtWill : p.Usage == PowerUsage.Encounter ? HudUsage.Encounter
+                : p.Usage == PowerUsage.Daily ? HudUsage.Daily : HudUsage.None, ActionName(p.Action));
+            b.style.minHeight = 34;
+            return b;
+        }
+
+        private static string ActionName(PowerAction a) =>
+            a == PowerAction.ImmediateInterrupt ? "Interrupt" : a == PowerAction.ImmediateReaction ? "Reaction"
+            : a == PowerAction.NoAction ? null : a.ToString();
 
         // ---- Descriptions for the box under the choices (Brief 10 F3), built from the content entries ----
 

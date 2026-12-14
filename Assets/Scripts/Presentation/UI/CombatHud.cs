@@ -6,10 +6,16 @@ using UnityEngine.UIElements;
 
 namespace DnD4e.Presentation.UI
 {
+    /// <summary>How often a power can be used: the colored bar along a button's bottom edge.</summary>
+    public enum HudUsage { None, AtWill, Encounter, Daily }
+
     /// <summary>A button on the action bar.</summary>
     public sealed class HudButton
     {
         public string Label;
+        public HudUsage Usage;
+        /// <summary>The action it takes ("Standard", "Move", "Minor", "Free", "Interrupt"...), shown as a tag; null: none.</summary>
+        public string Action;
         public string Detail;
         public string Tooltip;
         public bool Enabled = true;
@@ -375,10 +381,11 @@ namespace DnD4e.Presentation.UI
                     btn.RegisterCallback<PointerEnterEvent>(_ => { _barInfo.text = tip; _barInfo.style.display = DisplayStyle.Flex; });
                     btn.RegisterCallback<PointerLeaveEvent>(_ => _barInfo.style.display = DisplayStyle.None);
                 }
+                Decorate(btn, b.Usage, b.Action);
                 // Unavailable buttons stay hoverable so their description still shows; the click handler ignores them.
                 if (!b.Enabled) { btn.style.opacity = 0.45f; btn.AddToClassList("hud-unavailable"); }
                 btn.style.minWidth = 92;
-                btn.style.height = 40;
+                btn.style.height = 46;
                 btn.style.whiteSpace = WhiteSpace.Normal;
                 if (b.Selected)
                 {
@@ -389,6 +396,60 @@ namespace DnD4e.Presentation.UI
                 n++;
             }
             _bar.style.display = n > 0 || !string.IsNullOrEmpty(title) ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        public static readonly Color AtWillColor = new Color(0.2f, 0.72f, 0.3f);
+        public static readonly Color EncounterColor = new Color(0.85f, 0.18f, 0.15f);
+        public static readonly Color DailyColor = new Color(0.04f, 0.04f, 0.05f);
+
+        /// <summary>
+        /// A thin bar along the bottom for a power's usage (at-will green, encounter red, daily black), and a small tag in
+        /// the top corner for the action it takes, colored by kind (Brief 10 F10).
+        /// </summary>
+        public static void Decorate(VisualElement button, HudUsage usage, string action)
+        {
+            button.style.overflow = Overflow.Hidden;
+            if (usage != HudUsage.None)
+            {
+                var bar = new VisualElement { pickingMode = PickingMode.Ignore };
+                bar.style.position = Position.Absolute;
+                bar.style.left = 0;
+                bar.style.right = 0;
+                bar.style.bottom = 0;
+                bar.style.height = 4;
+                bar.style.backgroundColor = usage == HudUsage.AtWill ? AtWillColor : usage == HudUsage.Encounter ? EncounterColor : DailyColor;
+                button.Add(bar);
+                button.style.paddingBottom = 5;
+            }
+            if (string.IsNullOrEmpty(action)) return;
+            string tag;
+            Color color;
+            switch (action)
+            {
+                case "Standard": tag = "STD"; color = new Color(0.95f, 0.7f, 0.15f); break;
+                case "Move": tag = "MOVE"; color = new Color(0.25f, 0.55f, 0.95f); break;
+                case "Move ×2": tag = "MOVE×2"; color = new Color(0.25f, 0.55f, 0.95f); break;
+                case "Minor": tag = "MINOR"; color = new Color(0.6f, 0.4f, 0.85f); break;
+                case "Free": tag = "FREE"; color = new Color(0.5f, 0.52f, 0.55f); break;
+                case "Interrupt": tag = "INTERRUPT"; color = new Color(0.95f, 0.45f, 0.15f); break;
+                case "Reaction": tag = "REACTION"; color = new Color(0.95f, 0.45f, 0.15f); break;
+                case "Opportunity": tag = "OPPORTUNITY"; color = new Color(0.95f, 0.45f, 0.15f); break;
+                default: tag = action.ToUpperInvariant(); color = new Color(0.5f, 0.52f, 0.55f); break;
+            }
+            var chip = new Label(tag) { pickingMode = PickingMode.Ignore };
+            chip.style.position = Position.Absolute;
+            chip.style.top = 0;
+            chip.style.right = 0;
+            chip.style.fontSize = 8;
+            chip.style.unityFontStyleAndWeight = FontStyle.Bold;
+            chip.style.color = Color.white;
+            chip.style.backgroundColor = color;
+            chip.style.paddingLeft = chip.style.paddingRight = 3;
+            chip.style.paddingTop = chip.style.paddingBottom = 0;
+            chip.style.marginTop = chip.style.marginRight = 0;
+            chip.style.borderBottomLeftRadius = 3;
+            button.Add(chip);
+            button.style.paddingTop = 9;
         }
 
         public void SetHint(string text) => _hint.text = text ?? "";
