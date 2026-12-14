@@ -34,6 +34,7 @@ namespace DnD4e.Core.Content
                 },
             };
             foreach (var kv in m.AbilityScores) c.AbilityScores[kv.Key] = kv.Value;
+            foreach (var k in new[] { m.Origin, m.Type }.Concat(m.Keywords).Where(k => !string.IsNullOrWhiteSpace(k))) c.Keywords.Add(k.Trim());
             foreach (var p in m.Powers)
             {
                 c.PowerDefinitions.Add(p);

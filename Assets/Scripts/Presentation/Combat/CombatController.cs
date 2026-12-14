@@ -840,7 +840,7 @@ namespace DnD4e.Presentation.Combat
             foreach (var sq in area.Value.Squares())
                 if (Grid.InBounds(sq)) _board.Highlight(sq, PathColor * 0.6f, 0.08f);
             bool each = _power.Target.Kind == TargetKind.EachCreature || _power.Target.Kind == TargetKind.EachEnemy
-                        || _power.Target.Kind == TargetKind.EachAlly;
+                        || _power.Target.Kind == TargetKind.EachAlly || _power.Target.Kind == TargetKind.EachUndead;
             var inArea = PowerResolver.AreaTargets(Grid, me, _power, area.Value);
             foreach (var t in inArea)
                 foreach (var sq in Grid.SpaceOf(t).Squares()) _board.Highlight(sq, TargetColor * 0.85f, 0.12f);
@@ -962,6 +962,7 @@ namespace DnD4e.Presentation.Combat
             public bool TakeOptional(Combatant u, EffectStep s) => P.TakeOptional(u, s);
             public IReadOnlyList<GridPos> ManeuverPath(Combatant m, PowerDefinition p, IReadOnlyList<Combatant> t, int d, bool b) => P.ManeuverPath(m, p, t, d, b);
             public GridPos? TeleportDestination(Combatant m, int d, string w) => P.TeleportDestination(m, d, w);
+            public bool UseFeature(Combatant u, string q) => P.UseFeature(u, q);
         }
     }
 }

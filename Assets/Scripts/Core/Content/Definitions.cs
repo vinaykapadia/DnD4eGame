@@ -207,6 +207,8 @@ namespace DnD4e.Core.Content
         EachAlly,
         /// <summary>"You or one ally".</summary>
         SelfOrAlly,
+        /// <summary>"Each undead creature in burst" (turn undead): creatures with the undead keyword.</summary>
+        EachUndead,
     }
 
     /// <summary>The second attack of a power with a Secondary Attack (passing attack, force orb, acid arrow).</summary>
@@ -291,6 +293,19 @@ namespace DnD4e.Core.Content
     /// <summary>Kinds of effect step (Brief 05 §3.3).</summary>
     public enum StepKind
     {
+        /// <summary>"+N bonus to your next attack roll or saving throw before the end of your next turn" (divine fortune).</summary>
+        NextRollBonus,
+        /// <summary>"The target makes a saving throw [with a bonus equal to your X modifier]" (divine mettle): one save now.</summary>
+        SavingThrow,
+        /// <summary>"Apply your X modifier as extra damage on your next attack this turn" (divine strength).</summary>
+        NextAttackDamage,
+        /// <summary>
+        /// Divine challenge: mark the target until you use the power again; radiant damage (Amount + Ability) the first time
+        /// each round it attacks your allies without you; the mark ends if you don't engage it on your turn.
+        /// </summary>
+        DivineChallenge,
+        /// <summary>Lay on hands: you spend a healing surge and regain nothing; the target regains hit points as if it spent one.</summary>
+        TransferSurge,
         /// <summary>Dice, [W] multiples, a flat amount and an ability modifier, to the target or another creature.</summary>
         Damage,
         /// <summary>The power's Hit damage steps again, halved (a Miss line's "half damage").</summary>
@@ -545,6 +560,12 @@ namespace DnD4e.Core.Content
         public SecondaryAttackDefinition Secondary { get; set; }
         /// <summary>"Only once per round" (healing word, inspiring word).</summary>
         public bool OncePerRound { get; set; }
+        /// <summary>"You can use this power only once per turn" (divine challenge).</summary>
+        public bool OncePerTurn { get; set; }
+        /// <summary>"A number of times per day equal to your Wisdom modifier (minimum 1)" (lay on hands; per encounter, Brief 08 G9).</summary>
+        public Ability? UsesAbility { get; set; }
+        /// <summary>A Channel Divinity power: only one per encounter (cleric.md PHB p. 61; paladin.md PHB p. 91).</summary>
+        public bool ChannelDivinity { get; set; }
         /// <summary>Movement the user may make before or after the attack.</summary>
         public ManeuverDefinition Maneuver { get; set; }
         public List<EffectStep> Hit { get; set; } = new List<EffectStep>();

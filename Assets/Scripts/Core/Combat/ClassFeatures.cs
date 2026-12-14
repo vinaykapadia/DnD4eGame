@@ -23,10 +23,12 @@ namespace DnD4e.Core.Combat
         public bool SneakAttackThisTurn { get; set; }
         /// <summary>Fate of the Void: bonus to the next attack roll or saving throw during the warlock's next turn (G3).</summary>
         public int FateOfTheVoid { get; set; }
-        /// <summary>Fate of the Void bonuses earned before this turn, usable now.</summary>
-        public int FateOfTheVoidReady { get; set; }
         /// <summary>Where the creature started its turn (Shadow Walk).</summary>
         public GridPos? TurnStart { get; set; }
+        /// <summary>Arcane Implement Mastery used this encounter (orb, staff or wand; once per encounter).</summary>
+        public bool ImplementMasteryUsed { get; set; }
+        /// <summary>Divine challenge: the paladin attacked the marked creature this turn.</summary>
+        public bool ChallengeEngaged { get; set; }
         /// <summary>Warlord Tactical Presence: bonus to the attack roll of the extra attack bought with an action point.</summary>
         public int ActionPointAttackBonus { get; set; }
 
@@ -35,8 +37,9 @@ namespace DnD4e.Core.Combat
             QuarryId = null;
             QuarryDamageDealt = false;
             FateOfTheVoid = 0;
-            FateOfTheVoidReady = 0;
             TurnStart = null;
+            ChallengeEngaged = false;
+            ImplementMasteryUsed = false;
             ActionPointAttackBonus = 0;
             AnyTurnStarts();
         }
@@ -225,6 +228,85 @@ namespace DnD4e.Core.Combat
                 grid.Place(warlock, dest.Value);
                 log.Add($"Misty Step: {warlock.Id} teleports to ({dest.Value.X},{dest.Value.Y}).");
             }
+        }
+
+        /// <summary>Arcane Implement Mastery can be used: the feature, its implement held, not yet used this encounter.</summary>
+        public static bool CanUseMastery(Combatant wizard, ClassFeature mastery)
+        {
+            string implement = mastery == ClassFeature.OrbOfImposition ? "orb" : mastery == ClassFeature.StaffOfDefense ? "staff" : "wand";
+            return wizard.Has(mastery) && wizard.Implement == implement && !wizard.Feature.ImplementMasteryUsed
+                   && wizard.HitPoints.State == LifeState.Conscious;
+        }
+
+        /// <summary>
+        /// The save-ends effect a creature saves against when a power grants it one saving throw. The rules let the creature
+        /// choose (02 §7 "Saving Throws": "A granted single save: you choose the effect"); this picks the most hampering one
+        /// (Brief 08 G13).
+        /// </summary>
+        public static Effect WorstSaveEndsEffect(Combatant c)
+        {
+            int Weight(Condition k)
+            {
+                switch (k)
+                {
+                    case Condition.Stunned: case Condition.Dominated: case Condition.Unconscious: case Condition.Helpless: case Condition.Petrified: return 10;
+                    case Condition.Dazed: case Condition.Restrained: case Condition.Immobilized: case Condition.Blinded: case Condition.Weakened: return 5;
+                    default: return 2;
+                }
+            }
+            return c.Effects.Where(e => e.Duration == DurationKind.SaveEnds && !e.Beneficial)
+                .OrderByDescending(e => e.Conditions.Sum(Weight) + e.Ongoing.Sum(o => o.Amount))
+                .FirstOrDefault();
+        }
+
+        /// <summary>
+        /// Divine challenge (paladin.md "Divine Challenge", 08/2012 errata): marks the target until the paladin uses the power
+        /// again (the earlier challenge ends); see <see cref="ChallengeAttack"/> and <see cref="EndOfChallengerTurn"/>.
+        /// </summary>
+        public static void DivineChallenge(BattleGrid grid, Combatant paladin, Combatant target, int damage, string turnId)
+        {
+            foreach (var c in grid.Combatants)
+                foreach (var e in c.Effects.Where(e => e.ChallengeDamage > 0 && e.SourceId == paladin.Id).ToList())
+                    c.RemoveEffect(e);
+            target.AddEffect(new Effect("Divine Challenge (mark)", paladin.Id, DurationKind.UntilRemoved, paladin.Id)
+                { MarkerId = paladin.Id, ChallengeDamage = damage }.With(Condition.Marked), turnId);
+            paladin.Feature.ChallengeEngaged = false;
+        }
+
+        /// <summary>
+        /// After <paramref name="attacker"/> attacks: if a paladin challenged it and the attack power targeted any of the
+        /// paladin's allies but not the paladin, it takes the radiant damage, the first time each round.
+        /// </summary>
+        public static List<string> ChallengeAttack(BattleGrid grid, Combatant attacker, IReadOnlyList<Combatant> targets, int round)
+        {
+            var log = new List<string>();
+            foreach (var e in attacker.Effects.Where(e => e.ChallengeDamage > 0).ToList())
+            {
+                var paladin = grid.Combatants.FirstOrDefault(p => p.Id == e.SourceId);
+                if (paladin == null || targets.Contains(paladin) || e.ChallengeRound == round) continue;
+                if (!targets.Any(t => t != paladin && t.IsAllyOf(paladin))) continue;
+                e.ChallengeRound = round;
+                var dr = attacker.TakeDamage(new DamageInstance(e.ChallengeDamage, DamageTypes.Radiant));
+                log.Add($"Divine Challenge: {attacker.Id} ignored {paladin.Id} and takes {dr.Final} radiant damage.");
+            }
+            return log;
+        }
+
+        /// <summary>At the end of the paladin's turn the mark ends unless it attacked the target or is adjacent to it.</summary>
+        public static List<string> EndOfChallengerTurn(BattleGrid grid, Combatant paladin)
+        {
+            var log = new List<string>();
+            if (grid == null) return log;
+            foreach (var c in grid.Combatants)
+            foreach (var e in c.Effects.Where(e => e.ChallengeDamage > 0 && e.SourceId == paladin.Id).ToList())
+            {
+                bool adjacent = grid.IsPlaced(paladin) && GridGeometry.Adjacent(grid.SpaceOf(paladin), grid.SpaceOf(c));
+                if (paladin.Feature.ChallengeEngaged || adjacent) continue;
+                c.RemoveEffect(e);
+                log.Add($"{paladin.Id} didn't engage {c.Id}: the Divine Challenge ends.");
+            }
+            paladin.Feature.ChallengeEngaged = false;
+            return log;
         }
 
         /// <summary>

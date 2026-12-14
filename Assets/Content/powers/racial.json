@@ -169,12 +169,20 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "SavingThrow",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter · Minor Action · Close burst 5",
         "Target: You or one ally in the burst",
         "Effect: Choose one of the following. The target makes a saving throw. The target shifts up to 2 squares as a free action. The target gains a +2 power bonus to his or her next attack roll made before the end of his or her next turn. The target gains a +4 power bonus to his or her next skill check made before the end of his or her next turn."
       ],
-      "unsupported": "effect: 'Choose one of the following'; effect: 'The target makes a saving throw'; effect: 'The target shifts up to 2 squares as a free action'; effect: 'The target gains a +2 power bonus to his or her next attack roll made before the end of his or her next turn'; effect: 'The target gains a +4 power bonus to his or her next skill check made before the end of his or her next turn'; no attack or effect read",
+      "unsupported": "effect: 'Choose one of the following'; effect: 'The target shifts up to 2 squares as a free action'; effect: 'The target gains a +2 power bonus to his or her next attack roll made before the end of his or her next turn'; effect: 'The target gains a +4 power bonus to his or her next skill check made before the end of his or her next turn'",
       "source": {
         "file": "04_character_creation_and_classes/01a_races.md",
         "heading": "Knack for Success — Half-Elf Racial Utility (HOFK p. 252)"

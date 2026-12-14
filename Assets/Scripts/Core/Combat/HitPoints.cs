@@ -130,6 +130,14 @@ namespace DnD4e.Core.Combat
         /// With no surges left, a dying creature is restored to 1 hit point (RU12 p. 49); otherwise nothing happens.
         /// Returns true if any healing happened.
         /// </summary>
+        /// <summary>Spends a healing surge without regaining hit points (lay on hands). False if none is left.</summary>
+        public bool SpendSurgeOnly()
+        {
+            if (SurgesRemaining <= 0) return false;
+            SurgesRemaining--;
+            return true;
+        }
+
         public bool HealWithSurge(int bonus = 0)
         {
             if (State == LifeState.Dead) return false;

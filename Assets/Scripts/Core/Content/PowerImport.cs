@@ -118,13 +118,15 @@ namespace DnD4e.Core.Content
                 Kind = KindOf(p),
                 Level = p.Level,
                 Source = new SourceRef { File = file, Heading = p.Heading },
+                ChannelDivinity = p.Name.StartsWith("Channel Divinity: ", StringComparison.Ordinal),
             };
             def.Text.Add(Clean(p.HeaderLine ?? ""));
             foreach (var e in p.Entries) def.Text.Add($"{e.Key}: {e.Value}");
             ReadHeader(p.HeaderLine ?? "", def, gaps);
             ReadEntries(p, def, gaps);
             // "Encounter (Special)": the Special line must say how often (healing word: twice per encounter, once per round).
-            if (Regex.IsMatch(p.HeaderLine ?? "", @"\(Special\)") && def.UsesPerEncounter == 0) gaps.Add("special usage limits");
+            if (Regex.IsMatch(p.HeaderLine ?? "", @"\(Special\)") && def.UsesPerEncounter == 0 && def.UsesAbility == null && !def.OncePerTurn)
+                gaps.Add("special usage limits");
             return def;
         }
 
@@ -254,7 +256,9 @@ namespace DnD4e.Core.Content
                         def.Miss.AddRange(ReadSteps("miss", text, def, gaps));
                         break;
                     case "Effect":
-                        def.Effect.AddRange(ReadSteps("effect", text, def, gaps));
+                        var whole = WholeEffect(text);
+                        if (whole != null) def.Effect.Add(whole);
+                        else def.Effect.AddRange(ReadSteps("effect", text, def, gaps));
                         break;
                     case "Requirement":
                         if (Requirements.TryGetValue(text.TrimEnd('.'), out var req)) def.Requirement = req;
@@ -331,6 +335,7 @@ namespace DnD4e.Core.Content
             if (Regex.IsMatch(t, @"^Each creature in (?:the )?(?:burst|blast|area of effect)$", I)) return new TargetDefinition { Kind = TargetKind.EachCreature };
             if (Regex.IsMatch(t, @"^Each enemy in (?:the )?(?:burst|blast)(?: you can see)?$", I)) return new TargetDefinition { Kind = TargetKind.EachEnemy };
             if (Regex.IsMatch(t, @"^You or one ally(?: in (?:the )?burst)?$", I)) return new TargetDefinition { Kind = TargetKind.SelfOrAlly };
+            if (Regex.IsMatch(t, @"^Each undead creature in (?:the )?burst$", I)) return new TargetDefinition { Kind = TargetKind.EachUndead };
             gaps.Add($"target: '{text}'");
             return new TargetDefinition();
         }
@@ -429,6 +434,19 @@ namespace DnD4e.Core.Content
                     continue;
                 }
                 string plain = sentence.Replace("**", "");
+                // Lay on hands: "per day" is per encounter here (Brief 08 G9).
+                var per = Regex.Match(plain, $@"^You can use this power a number of times per day equal to your (?<a>{AbilityWord}) modifier \(minimum 1\), but only once per round$", I);
+                if (per.Success)
+                {
+                    def.UsesAbility = ParseAbility(per.Groups["a"].Value);
+                    def.OncePerRound = true;
+                    continue;
+                }
+                if (Regex.IsMatch(plain, @"^You can use this power only once per turn$", I))
+                {
+                    def.OncePerTurn = true;
+                    continue;
+                }
                 // Healing word, inspiring word.
                 if (Regex.IsMatch(plain, @"^(?:Usable|You can use this power) twice per encounter, but only once per round$", I))
                 {
@@ -683,6 +701,14 @@ namespace DnD4e.Core.Content
             if (m.Success)
                 return new EffectStep { Kind = StepKind.OngoingDamage, Amount = Int(m.Groups["n"]), Types = Types(m.Groups["t"]), Duration = DurationKind.SaveEnds };
 
+            // Channel Divinity effects (cleric.md "Cleric Feature Powers (PHB p. 62)"; paladin.md PHB p. 91).
+            m = Regex.Match(c, @"^you gain a \+(?<n>\d+) bonus to your next attack roll or saving throw before the end of your next turn$", I);
+            if (m.Success) return new EffectStep { Kind = StepKind.NextRollBonus, Applies = StepTarget.User, Amount = Int(m.Groups["n"]), Duration = DurationKind.EndOfNextTurn };
+            m = Regex.Match(c, $@"^the target makes a saving throw(?: with a bonus equal to your (?<a>{AbilityWord}) modifier)?$", I);
+            if (m.Success) return new EffectStep { Kind = StepKind.SavingThrow, Ability = m.Groups["a"].Success ? ParseAbility(m.Groups["a"].Value) : (Ability?)null };
+            m = Regex.Match(c, $@"^apply your (?<a>{AbilityWord}) modifier as extra damage on your next attack this turn$", I);
+            if (m.Success) return new EffectStep { Kind = StepKind.NextAttackDamage, Applies = StepTarget.User, Ability = ParseAbility(m.Groups["a"].Value), Duration = DurationKind.EndOfTurn };
+
             m = Regex.Match(c, $@"^you (?<k>push|pull|slide) the target (?:(?<n>\d+) squares?|a number of squares equal to (?:(?<base>\d+) \+ )?your (?<a>{AbilityWord}) modifier)$", I);
             if (m.Success)
             {
@@ -708,6 +734,21 @@ namespace DnD4e.Core.Content
             m = Regex.Match(c, $@"^the target takes a [–-](?<n>\d+) penalty to (?<d>AC|Fortitude|Reflex|Will)(?: defense)? {Duration}$", I);
             if (m.Success)
                 return new EffectStep { Kind = StepKind.DefenseModifier, Amount = -Int(m.Groups["n"]), Defense = ParseDefense(m.Groups["d"].Value), Duration = ParseDuration(m.Groups["dur"].Value) };
+            return null;
+        }
+
+        /// <summary>
+        /// Effect paragraphs read as one step, because their sentences only make sense together: divine challenge and lay on
+        /// hands (paladin.md "Paladin Feature Powers (PHB p. 91)").
+        /// </summary>
+        private static EffectStep WholeEffect(string text)
+        {
+            var t = Regex.Replace(text.Trim(), @"\s+", " ");
+            var m = Regex.Match(t, $@"^You mark the target\. The mark lasts until you use this power again\. The mark also ends at the end of your turn if you didn't engage the target, meaning you neither attacked it during your turn nor are adjacent to it at the end of your turn\. Until the mark ends, the target takes radiant damage the first time each round when it targets any of your allies with an attack power that doesn't include you as a target\. The damage equals (?<n>\d+) \+ your (?<a>{AbilityWord}) modifier\.?$", I);
+            if (m.Success)
+                return new EffectStep { Kind = StepKind.DivineChallenge, Amount = Int(m.Groups["n"]), Ability = ParseAbility(m.Groups["a"].Value), Types = DamageTypes.Radiant };
+            if (Regex.IsMatch(t, @"^You spend a healing surge but regain no hit points\. Instead, the target regains hit points as if it had spent a healing surge\. You must have at least one healing surge remaining to use this power\.?$", I))
+                return new EffectStep { Kind = StepKind.TransferSurge };
             return null;
         }
 

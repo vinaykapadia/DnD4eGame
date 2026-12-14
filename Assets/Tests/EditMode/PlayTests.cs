@@ -35,6 +35,8 @@ namespace DnD4e.Tests.EditMode
         public Combatant ChooseCreature(Combatant user, IReadOnlyList<Combatant> candidates) => candidates.FirstOrDefault();
         public bool TakeOptional(Combatant user, EffectStep step) => true;
         public Func<Combatant, int, bool, IReadOnlyList<GridPos>> Maneuver = (m, d, before) => Array.Empty<GridPos>();
+        public bool UseFeatures { get; set; } = true;
+        public bool UseFeature(Combatant user, string question) => UseFeatures;
         public GridPos? Teleport { get; set; }
         public GridPos? TeleportDestination(Combatant mover, int distance, string why) => Teleport;
         public IReadOnlyList<GridPos> ManeuverPath(Combatant mover, PowerDefinition power, IReadOnlyList<Combatant> targets, int distance, bool beforeAttack) =>

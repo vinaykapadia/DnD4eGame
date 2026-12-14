@@ -269,5 +269,179 @@ namespace DnD4e.Tests.EditMode
             int brutal = Dealt(Use(g, rogue, "rogue-torturous-strike", new HitWith(3), k));
             Assert.AreEqual(rogue.AbilityModifier(Ability.Strength), brutal - artful);
         }
+
+        // ---- Channel Divinity, divine challenge, lay on hands (cleric.md PHB p. 62; paladin.md PHB p. 91) ----
+
+        private static PowerOutcome UseOn(BattleGrid g, Combatant user, string power, IRandomProvider random, params Combatant[] targets)
+        {
+            var outcome = PowerResolver.Resolve(g, user, Lib.Power(power), targets, random, new TestChoices(), user.Id);
+            Assert.IsTrue(outcome.Used, outcome.Reason);
+            return outcome;
+        }
+
+        [Test]
+        public void ChannelDivinity_OnlyOnePowerPerEncounter()
+        {
+            var g = new BattleGrid(12, 12);
+            var p = Hero(g, "example-paladin", "P", 1, 1);
+            Assert.IsTrue(p.Powers.IsAvailable("paladin-divine-strength"));
+            Assert.IsTrue(p.Powers.TryUse("paladin-divine-mettle"));
+            Assert.IsFalse(p.Powers.IsAvailable("paladin-divine-strength"), "one Channel Divinity power per encounter");
+            p.Powers.ShortRest();
+            Assert.IsTrue(p.Powers.IsAvailable("paladin-divine-strength"));
+        }
+
+        [Test]
+        public void DivineFortune_PlusOneToTheNextAttackRollOnly()
+        {
+            var g = new BattleGrid(12, 12);
+            var c = Hero(g, "example-cleric", "C", 1, 1);
+            var k = Kobold(g, "K", 2, 1);
+            int plain = UseOn(g, c, "melee-basic-attack", new SameRoll(1), k).Targets[0].AttackBonus;
+            UseOn(g, c, "cleric-divine-fortune", new SameRoll(1));
+            Assert.AreEqual(plain + 1, UseOn(g, c, "melee-basic-attack", new SameRoll(1), k).Targets[0].AttackBonus);
+            Assert.AreEqual(plain, UseOn(g, c, "melee-basic-attack", new SameRoll(1), k).Targets[0].AttackBonus, "used up");
+        }
+
+        [Test]
+        public void TurnUndead_OnlyAffectsUndead()
+        {
+            var g = new BattleGrid(12, 12);
+            var c = Hero(g, "example-cleric", "C", 5, 5);
+            var zombie = Kobold(g, "Zombie", 6, 5);
+            zombie.Keywords.Add("Undead"); // a test undead creature (Brief 08 G10)
+            var k = Kobold(g, "K", 4, 5);
+            var area = PowerResolver.AreaChoices(g, c, Lib.Power("cleric-turn-undead")).First();
+            var o = PowerResolver.Resolve(g, c, Lib.Power("cleric-turn-undead"), PowerResolver.AreaTargets(g, c, Lib.Power("cleric-turn-undead"), area), new HitWith(4),
+                new TestChoices { Forced = (t, k, d) => Enumerable.Range(1, d).Select(i => new GridPos(6 + i, 5)).ToList() }, c.Id,
+                new ResolveOptions { Area = area });
+            Assert.IsTrue(o.Used, o.Reason);
+            Assert.AreEqual(new[] { zombie }, o.Targets.Select(t => t.Target).ToArray());
+            Assert.IsTrue(zombie.Conditions.Has(Condition.Immobilized));
+            Assert.AreEqual(6 + 3 + c.AbilityModifier(Ability.Charisma), g.PositionOf(zombie).X, "pushed 3 + Charisma squares");
+            Assert.AreEqual(new GridPos(4, 5), g.PositionOf(k), "the kobold isn't undead");
+        }
+
+        [Test]
+        public void DivineMettle_ASavingThrowWithCharisma()
+        {
+            var g = new BattleGrid(12, 12);
+            var p = Hero(g, "example-paladin", "P", 1, 1);
+            var f = Hero(g, "example-fighter", "F", 2, 1);
+            f.AddEffect(new Effect("Test (dazed)", "X", DurationKind.SaveEnds).With(Condition.Dazed), "X");
+            // A natural 8 fails alone but saves with +Charisma (the paladin's is at least +2).
+            UseOn(g, p, "paladin-divine-mettle", new SameRoll(8), f);
+            Assert.IsFalse(f.Conditions.Has(Condition.Dazed));
+        }
+
+        [Test]
+        public void DivineStrength_StrengthAsExtraDamageOnTheNextAttack()
+        {
+            var g = new BattleGrid(12, 12);
+            var p = Hero(g, "example-paladin", "P", 1, 1);
+            var k = Kobold(g, "K", 2, 1);
+            int plain = Dealt(UseOn(g, p, "melee-basic-attack", new HitWith(3), k));
+            UseOn(g, p, "paladin-divine-strength", new SameRoll(1));
+            Assert.AreEqual(plain + p.AbilityModifier(Ability.Strength), Dealt(UseOn(g, p, "melee-basic-attack", new HitWith(3), k)));
+            Assert.AreEqual(plain, Dealt(UseOn(g, p, "melee-basic-attack", new HitWith(3), k)), "only the next attack");
+        }
+
+        [Test]
+        public void DivineChallenge_DamagesTheTargetWhenItAttacksAnAllyInstead()
+        {
+            var g = new BattleGrid(12, 12);
+            var p = Hero(g, "example-paladin", "P", 1, 1);
+            var f = Hero(g, "example-fighter", "F", 5, 5);
+            var k = Kobold(g, "K", 2, 1);
+            UseOn(g, p, "paladin-divine-challenge", new SameRoll(1), k);
+            Assert.AreEqual(p.Id, k.MarkedBy);
+            int hp = k.HitPoints.Current;
+            var log = ClassFeatures.ChallengeAttack(g, k, new[] { f }, round: 1);
+            Assert.AreEqual(hp - (3 + p.AbilityModifier(Ability.Charisma)), k.HitPoints.Current, string.Join(" | ", log));
+            Assert.IsEmpty(ClassFeatures.ChallengeAttack(g, k, new[] { f }, round: 1), "the first time each round");
+            Assert.IsEmpty(ClassFeatures.ChallengeAttack(g, k, new[] { f, p }, round: 2), "not when the attack includes the paladin");
+            // Adjacent at the end of the paladin's turn: the mark stays; far away and not attacked: it ends.
+            Assert.IsEmpty(ClassFeatures.EndOfChallengerTurn(g, p));
+            g.Place(p, new GridPos(8, 8));
+            ClassFeatures.EndOfChallengerTurn(g, p);
+            Assert.IsNull(k.MarkedBy);
+        }
+
+        [Test]
+        public void LayOnHands_TheTargetRegainsASurgeValueFromThePaladinsSurge()
+        {
+            var g = new BattleGrid(12, 12);
+            var p = Hero(g, "example-paladin", "P", 1, 1);
+            var f = Hero(g, "example-fighter", "F", 2, 1);
+            f.TakeDamage(new DamageInstance(20, DamageTypes.None));
+            int hp = f.HitPoints.Current, mine = p.HitPoints.SurgesRemaining, theirs = f.HitPoints.SurgesRemaining;
+            UseOn(g, p, "paladin-lay-on-hands", new SameRoll(1), f);
+            Assert.AreEqual(hp + f.HitPoints.SurgeValue, f.HitPoints.Current);
+            Assert.AreEqual(mine - 1, p.HitPoints.SurgesRemaining);
+            Assert.AreEqual(theirs, f.HitPoints.SurgesRemaining);
+            Assert.AreEqual(Math.Max(1, p.AbilityModifier(Ability.Wisdom)), p.Powers.UsesLeftThisEncounter("paladin-lay-on-hands"));
+        }
+
+        // ---- Arcane Implement Mastery (wizard_part1of2.md "Wizard Class Features (PHB pp. 157–158)") ----
+
+        private static Combatant Wizard(BattleGrid g, ClassFeature mastery, string implement)
+        {
+            var w = Hero(g, "example-wizard", "W", 1, 1);
+            w.Features.Remove(ClassFeature.WandOfAccuracy);
+            w.Features.Add(mastery);
+            w.Implement = implement;
+            return w;
+        }
+
+        [Test]
+        public void WandOfAccuracy_TurnsANarrowMissIntoAHit_OncePerEncounter()
+        {
+            var g = new BattleGrid(12, 12);
+            var w = Wizard(g, ClassFeature.WandOfAccuracy, "wand");
+            var k = Kobold(g, "K", 5, 1);
+            var probe = UseOn(g, w, "wizard-ray-of-frost", new SameRoll(2), k).Targets[0];
+            int natural = probe.Defense - probe.AttackBonus - 1; // misses by one
+            Assume.That(natural >= 2 && natural <= 19 && w.AbilityModifier(Ability.Dexterity) > 0);
+            var o = UseOn(g, w, "wizard-ray-of-frost", new SameRoll(natural), k);
+            Assert.IsTrue(o.Targets[0].Hit, string.Join(" | ", o.Log.Lines));
+            Assert.IsFalse(UseOn(g, w, "wizard-ray-of-frost", new SameRoll(natural), k).Targets[0].Hit, "once per encounter");
+        }
+
+        [Test]
+        public void WandOfAccuracy_NeedsTheWandAndTheWizardsYes()
+        {
+            var g = new BattleGrid(12, 12);
+            var w = Wizard(g, ClassFeature.WandOfAccuracy, "staff");
+            Assert.IsFalse(ClassFeatures.CanUseMastery(w, ClassFeature.WandOfAccuracy), "the matching implement");
+            w.Implement = "wand";
+            Assert.IsTrue(ClassFeatures.CanUseMastery(w, ClassFeature.WandOfAccuracy));
+        }
+
+        [Test]
+        public void StaffOfDefense_TheWizardsDefenseRisesAgainstOneAttack()
+        {
+            var g = new BattleGrid(12, 12);
+            var w = Wizard(g, ClassFeature.StaffOfDefense, "staff");
+            var k = Kobold(g, "K", 2, 1);
+            var probe = UseOn(g, k, "melee-basic-attack", new SameRoll(1), w).Targets[0];
+            int natural = probe.Defense - probe.AttackBonus; // hits exactly
+            Assume.That(natural >= 2 && natural <= 19 && w.AbilityModifier(Ability.Constitution) > 0);
+            var o = PowerResolver.Resolve(g, k, Lib.Power("melee-basic-attack"), new[] { w }, new SameRoll(natural), new TestChoices(), k.Id,
+                new ResolveOptions { ChoicesFor = _ => new TestChoices() });
+            Assert.IsFalse(o.Targets[0].Hit, string.Join(" | ", o.Log.Lines));
+            Assert.IsFalse(w.ImmediateActionAvailable, "an immediate interrupt");
+        }
+
+        [Test]
+        public void OrbOfImposition_PenaltyToTheNextSaveAgainstTheWizardsEffect()
+        {
+            var g = new BattleGrid(12, 12);
+            var w = Wizard(g, ClassFeature.OrbOfImposition, "orb");
+            var k = Kobold(g, "K", 5, 1);
+            UseOn(g, w, "wizard-acid-arrow", new HitWith(3), k);
+            var acid = k.Effects.Single(e => e.Duration == DurationKind.SaveEnds);
+            Assert.AreEqual(-w.AbilityModifier(Ability.Wisdom), acid.NextSaveModifier);
+            Assert.IsTrue(w.Feature.ImplementMasteryUsed);
+        }
     }
 }

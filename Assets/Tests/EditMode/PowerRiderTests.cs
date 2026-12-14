@@ -175,7 +175,8 @@ namespace DnD4e.Tests.EditMode
             int hp = cleric.HitPoints.Current, surges = cleric.HitPoints.SurgesRemaining;
             Use(g, cleric, "cleric-healing-word", cleric);
             Assert.AreEqual(surges - 1, cleric.HitPoints.SurgesRemaining);
-            Assert.AreEqual(Math.Min(cleric.HitPoints.Maximum, hp + cleric.HitPoints.SurgeValue + 6), cleric.HitPoints.Current, "surge value + 1d6");
+            Assert.AreEqual(Math.Min(cleric.HitPoints.Maximum, hp + cleric.HitPoints.SurgeValue + 6 + cleric.AbilityModifier(Ability.Wisdom)), cleric.HitPoints.Current,
+                "surge value + 1d6 + Wisdom (Healer's Lore)");
         }
 
         [Test]

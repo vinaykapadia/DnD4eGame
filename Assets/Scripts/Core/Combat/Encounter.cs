@@ -88,13 +88,19 @@ namespace DnD4e.Core.Combat
             {
                 x.OpportunityActionUsedThisTurn = false;
                 x.Feature.AnyTurnStarts();
+                x.Powers.NewTurn();
             }
             c.HasActed = true; // rogue First Strike
             if (!resuming)
             {
                 c.Feature.QuarryDamageDealt = false; // Hunter's Quarry: again from the start of your next turn
-                c.Feature.FateOfTheVoidReady = c.Feature.FateOfTheVoid;
-                c.Feature.FateOfTheVoid = 0;
+                // Fate of the Void: the bonuses earned since the last turn apply to one d20 roll this turn (G3).
+                if (c.Feature.FateOfTheVoid > 0)
+                {
+                    c.AddEffect(new Effect("Fate of the Void", c.Id, DurationKind.EndOfTurn, c.Id) { NextRollBonus = c.Feature.FateOfTheVoid, Beneficial = true }, c.Id);
+                    log.Add($"{c.Id} has +{c.Feature.FateOfTheVoid} to its next attack roll or saving throw this turn (Fate of the Void).");
+                    c.Feature.FateOfTheVoid = 0;
+                }
                 c.Feature.TurnStart = Grid != null && Grid.IsPlaced(c) ? Grid.PositionOf(c) : (GridPos?)null;
             }
 
@@ -475,7 +481,7 @@ namespace DnD4e.Core.Combat
                 me.AddEffect(new Effect("Shadow Walk (concealment)", me.Id, DurationKind.EndOfNextTurn, me.Id) { Concealed = true }, me.Id);
                 log.Add($"{me.Id} has concealment (Shadow Walk).");
             }
-            me.Feature.FateOfTheVoidReady = 0;
+            foreach (var line in ClassFeatures.EndOfChallengerTurn(Grid, me)) log.Add(line);
             foreach (var line in TurnBoundaries.EndOfTurn(Active, _combatants, _random).Lines) log.Add(line);
             Budget = null;
             Initiative.EndTurn();

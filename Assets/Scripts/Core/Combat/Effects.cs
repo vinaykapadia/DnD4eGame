@@ -88,6 +88,14 @@ namespace DnD4e.Core.Combat
         public bool GrantsCombatAdvantage { get; set; }
         /// <summary>The creature has partial concealment against melee and ranged attacks (Shadow Walk).</summary>
         public bool Concealed { get; set; }
+        /// <summary>Bonus to the creature's next attack roll or saving throw; the effect ends when used (divine fortune).</summary>
+        public int NextRollBonus { get; set; }
+        /// <summary>Extra damage on the creature's next attack; the effect ends when it attacks (divine strength).</summary>
+        public int NextAttackDamage { get; set; }
+        /// <summary>Divine challenge: radiant damage to the marked creature when it attacks the marker's allies without it.</summary>
+        public int ChallengeDamage { get; set; }
+        /// <summary>The round in which the divine challenge damage last happened (once per round).</summary>
+        public int ChallengeRound { get; set; } = -1;
         /// <summary>The creature grants combat advantage to this creature only ("grants combat advantage to you").</summary>
         public string GrantsCombatAdvantageTo { get; set; }
         /// <summary>Modifier to the creature's damage rolls while the effect lasts (villain's menace).</summary>

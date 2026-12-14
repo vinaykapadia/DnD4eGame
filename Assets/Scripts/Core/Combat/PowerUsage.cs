@@ -29,9 +29,26 @@ namespace DnD4e.Core.Combat
             public int UsedThisEncounter;
             public bool OncePerRound;
             public bool UsedThisRound;
+            public bool OncePerTurn;
+            public bool UsedThisTurn;
+            /// <summary>Powers sharing a group (Channel Divinity) allow one use of the group per encounter.</summary>
+            public string Group;
         }
 
         private readonly Dictionary<string, State> _powers = new Dictionary<string, State>();
+        private readonly HashSet<string> _groupsUsed = new HashSet<string>();
+
+        /// <summary>"Only once per turn" (divine challenge).</summary>
+        public void SetOncePerTurn(string powerId) => Get(powerId).OncePerTurn = true;
+
+        /// <summary>One use per encounter across every power of the group (Channel Divinity).</summary>
+        public void SetGroup(string powerId, string group) => Get(powerId).Group = group;
+
+        /// <summary>A new turn begins (anyone's): once-per-turn powers can be used again.</summary>
+        public void NewTurn()
+        {
+            foreach (var s in _powers.Values) s.UsedThisTurn = false;
+        }
 
         public void Register(string powerId, PowerUsage usage, params int[] rechargeOn)
         {
@@ -67,7 +84,8 @@ namespace DnD4e.Core.Combat
         public bool IsAvailable(string powerId)
         {
             var s = Get(powerId);
-            return !s.Expended && (s.UsesPerEncounter == 0 || s.UsedThisEncounter < s.UsesPerEncounter) && !(s.OncePerRound && s.UsedThisRound);
+            return !s.Expended && (s.UsesPerEncounter == 0 || s.UsedThisEncounter < s.UsesPerEncounter) && !(s.OncePerRound && s.UsedThisRound)
+                   && !(s.OncePerTurn && s.UsedThisTurn) && !(s.Group != null && _groupsUsed.Contains(s.Group));
         }
 
         public int UsesLeftThisEncounter(string powerId)
@@ -85,6 +103,8 @@ namespace DnD4e.Core.Combat
             if (s.Usage != PowerUsage.AtWill && !(s.Usage == PowerUsage.Encounter && s.UsesPerEncounter > 0)) s.Expended = true;
             s.UsedThisEncounter++;
             s.UsedThisRound = true;
+            s.UsedThisTurn = true;
+            if (s.Group != null) _groupsUsed.Add(s.Group);
             return true;
         }
 
@@ -114,6 +134,7 @@ namespace DnD4e.Core.Combat
         /// <summary>Encounter and recharge powers return after a short rest.</summary>
         public void ShortRest()
         {
+            _groupsUsed.Clear();
             foreach (var s in _powers.Values)
             {
                 if (s.Usage != PowerUsage.Daily) s.Expended = false;
@@ -125,6 +146,7 @@ namespace DnD4e.Core.Combat
         /// <summary>Everything returns after an extended rest.</summary>
         public void ExtendedRest()
         {
+            _groupsUsed.Clear();
             foreach (var s in _powers.Values)
             {
                 s.Expended = false;

@@ -21,11 +21,20 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "channelDivinity": true,
+      "effect": [
+        {
+          "kind": "NextRollBonus",
+          "applies": "User",
+          "types": "None",
+          "amount": 1,
+          "duration": "EndOfNextTurn"
+        }
+      ],
       "text": [
         "Encounter ✦ Divine · Free Action · Personal",
         "Effect: You gain a +1 bonus to your next attack roll or saving throw before the end of your next turn."
       ],
-      "unsupported": "effect: 'You gain a +1 bonus to your next attack roll or saving throw before the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Channel Divinity: Divine Fortune — Cleric Feature (PHB p. 62)"
@@ -49,7 +58,7 @@
         "attackKind": "Close"
       },
       "target": {
-        "kind": "Creature",
+        "kind": "EachUndead",
         "count": 1
       },
       "requirement": "None",
@@ -58,6 +67,7 @@
         "ability": "Wisdom",
         "defense": "Will"
       },
+      "channelDivinity": true,
       "hit": [
         {
           "kind": "Damage",
@@ -107,7 +117,6 @@
         "Scaling: Level 11: 2d10 + Wisdom modifier radiant damage. Level 21: 3d10 + Wisdom modifier radiant damage.",
         "Miss: Half damage, and the target is not pushed or immobilized."
       ],
-      "unsupported": "target: 'Each undead creature in burst'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Channel Divinity: Turn Undead — Cleric Feature (PHB p. 62)"

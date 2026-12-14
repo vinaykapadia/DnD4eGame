@@ -218,6 +218,9 @@ namespace DnD4e.Presentation.Combat
                     : $"Take the optional {step.Kind} for {user.Id}?",
             });
 
+        public bool UseFeature(Combatant user, string question) =>
+            (bool)_bridge.Ask(new Request { Kind = RequestKind.YesNo, Actor = user, Text = question });
+
         public GridPos? TeleportDestination(Combatant mover, int distance, string why)
         {
             var path = (IReadOnlyList<GridPos>)_bridge.Ask(new Request
@@ -267,5 +270,6 @@ namespace DnD4e.Presentation.Combat
         public bool TakeOptional(Combatant u, EffectStep s) => D.TakeOptional(u, s);
         public IReadOnlyList<GridPos> ManeuverPath(Combatant m, PowerDefinition p, IReadOnlyList<Combatant> t, int d, bool b) => D.ManeuverPath(m, p, t, d, b);
         public GridPos? TeleportDestination(Combatant m, int d, string w) => D.TeleportDestination(m, d, w);
+        public bool UseFeature(Combatant u, string q) => D.UseFeature(u, q);
     }
 }

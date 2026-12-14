@@ -35,6 +35,9 @@ namespace DnD4e.Core.Content
 
         /// <summary>Where <paramref name="mover"/> teleports, up to <paramref name="distance"/> squares; null to stay (Misty Step).</summary>
         GridPos? TeleportDestination(Combatant mover, int distance, string why);
+
+        /// <summary>Whether <paramref name="user"/> uses a once-per-encounter class feature now (wand of accuracy...).</summary>
+        bool UseFeature(Combatant user, string question);
     }
 
     /// <summary>A triggered power a creature could use now (Brief 05 §4 D7).</summary>
@@ -82,6 +85,8 @@ namespace DnD4e.Core.Content
     /// <summary>How a power is being used, beyond the power itself.</summary>
     public sealed class ResolveOptions
     {
+        /// <summary>Who decides for a creature other than the user (a defender's staff of defense); null: the user's choices for its allies.</summary>
+        public Func<Combatant, IPowerChoices> ChoicesFor { get; set; }
         /// <summary>An opportunity attack (Combat Superiority adds the Wisdom modifier).</summary>
         public bool OpportunityAttack { get; set; }
         /// <summary>The attack at the end of a charge: +1 to the attack roll (02 "Charge (RC pp. 240–241)").</summary>
@@ -264,7 +269,7 @@ namespace DnD4e.Core.Content
             }
         }
 
-        private static bool IsEach(TargetKind k) => k == TargetKind.EachCreature || k == TargetKind.EachEnemy || k == TargetKind.EachAlly;
+        private static bool IsEach(TargetKind k) => k == TargetKind.EachCreature || k == TargetKind.EachEnemy || k == TargetKind.EachAlly || k == TargetKind.EachUndead;
 
         /// <summary>
         /// Close blasts, area bursts, and close bursts that hit each creature in them: the user picks an area (one of
@@ -338,6 +343,7 @@ namespace DnD4e.Core.Content
                 case TargetKind.Ally:
                 case TargetKind.EachAlly: return t.IsAllyOf(user) && t != user;
                 case TargetKind.SelfOrAlly: return t.IsAllyOf(user);
+                case TargetKind.EachUndead: return t.Keywords.Contains("Undead");
                 default: return true;
             }
         }
@@ -368,6 +374,7 @@ namespace DnD4e.Core.Content
             if (targets.Count == 0) return "no target";
             if (!each && targets.Count > power.Target.Count) return $"at most {power.Target.Count} target(s)";
             if (power.Target.Exact && targets.Count != power.Target.Count) return $"needs {power.Target.Count} targets";
+            if (power.Effect.Any(s => s.Kind == StepKind.TransferSurge) && user.HitPoints.SurgesRemaining < 1) return "no healing surge left";
             if (power.Target.MaxSize != null && targets.Any(t => t.Size.Category() > power.Target.MaxSize.Value.Category()))
                 return $"the target must be {power.Target.MaxSize.Value.ToString().ToLowerInvariant()} or smaller";
             if (targets.Distinct().Count() != targets.Count) return "the same creature twice";
@@ -578,6 +585,8 @@ namespace DnD4e.Core.Content
             private bool _firstAttackHit;
             /// <summary>The attacker had combat advantage for the current attack roll (Sneak Attack).</summary>
             private bool _combatAdvantage;
+            /// <summary>Divine strength's extra damage for this power's attack.</summary>
+            private int _nextAttackDamage;
 
             public Context(BattleGrid grid, Combatant user, PowerDefinition power, IRandomProvider random,
                 IPowerChoices choices, string turnId, PowerOutcome outcome, ResolveOptions options, bool ranged = false)
@@ -621,9 +630,12 @@ namespace DnD4e.Core.Content
                 // Tactical Presence: the extra attack bought with an action point (warlord.md PHB p. 144).
                 tr.AttackBonus += _user.Feature.ActionPointAttackBonus;
                 _user.Feature.ActionPointAttackBonus = 0;
-                // Fate of the Void: +1 per boon to the next attack roll during the warlock's next turn (Brief 08 G3).
-                tr.AttackBonus += _user.Feature.FateOfTheVoidReady;
-                _user.Feature.FateOfTheVoidReady = 0;
+                // Divine fortune, Fate of the Void: a bonus to the next attack roll or saving throw.
+                tr.AttackBonus += _user.UseNextRollBonus();
+                // Divine strength: extra damage on the next attack this turn, used up by the attack.
+                if (attackIndex == 0 || _nextAttackDamage == 0) _nextAttackDamage = _user.UseNextAttackDamage();
+                // Divine challenge: attacking the marked creature engages it.
+                if (target.Effects.Any(e => e.ChallengeDamage > 0 && e.SourceId == _user.Id)) _user.Feature.ChallengeEngaged = true;
                 // Valiant strike: "+ 1 per enemy adjacent to you" (paladin.md "Valiant Strike").
                 if (attack.BonusPerAdjacentEnemy != 0)
                 {
@@ -637,6 +649,30 @@ namespace DnD4e.Core.Content
                 if (_options != null && _options.OpportunityAttack && attack.Defense == DefenseKind.AC && target.Has(ClassFeature.ArtfulDodger))
                     tr.Defense += Math.Max(0, target.AbilityModifier(Ability.Charisma));
                 var roll = natural != null ? AttackRolls.Resolve(natural.Value, tr.AttackBonus, tr.Defense) : AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense);
+                // Wand of accuracy: once per encounter, free action, +Dexterity to one attack roll (wizard_part1of2.md
+                // "Arcane Implement Mastery"). Offered only when it turns a miss into a hit (Brief 08 G2).
+                int dex = _user.AbilityModifier(Ability.Dexterity);
+                if (!roll.IsHit && !roll.AutomaticMiss && dex > 0 && roll.Total + dex >= roll.Defense
+                    && ClassFeatures.CanUseMastery(_user, ClassFeature.WandOfAccuracy)
+                    && _choices != null && _choices.UseFeature(_user, $"Wand of accuracy: add +{dex} to the attack roll against {target.Id} (once per encounter)? It would hit."))
+                {
+                    _user.Feature.ImplementMasteryUsed = true;
+                    tr.AttackBonus += dex;
+                    roll = AttackRolls.Resolve(roll.Natural, tr.AttackBonus, tr.Defense);
+                    Log.Add($"{_user.Id} uses the wand of accuracy (+{dex}).");
+                }
+                // Staff of defense: once per encounter, immediate interrupt, +Constitution to the defense against one attack.
+                int con = target.AbilityModifier(Ability.Constitution);
+                if (roll.IsHit && !roll.AutomaticHit && con > 0 && roll.Total < roll.Defense + con && target.ImmediateActionAvailable
+                    && target != _user && ClassFeatures.CanUseMastery(target, ClassFeature.StaffOfDefense)
+                    && ChoicesOf(target) is IPowerChoices defender && defender.UseFeature(target, $"Staff of defense: add +{con} to {target.Id}'s defense against {_user.Id}'s attack (immediate interrupt, once per encounter)? It would miss."))
+                {
+                    target.Feature.ImplementMasteryUsed = true;
+                    target.ImmediateActionAvailable = false;
+                    tr.Defense += con;
+                    roll = AttackRolls.Resolve(roll.Natural, tr.AttackBonus, tr.Defense);
+                    Log.Add($"{target.Id} uses the staff of defense (+{con}): {roll}.");
+                }
                 tr.Roll = roll;
                 if (attackIndex == 0) _firstAttackHit = roll.IsHit;
                 _user.AttackRollMade(target, kind == AttackKind.Melee); // "next attack roll" bonuses are used up
@@ -783,6 +819,12 @@ namespace DnD4e.Core.Content
                         && !kv.Value.half)
                     {
                         var (extra, notes) = ClassFeatures.ExtraDamage(_user, target, _weapon, _combatAdvantage, crit, _random);
+                        if (_nextAttackDamage > 0)
+                        {
+                            extra += _nextAttackDamage;
+                            notes.Add($"+{_nextAttackDamage} extra damage");
+                            _nextAttackDamage = 0;
+                        }
                         if (extra > 0)
                         {
                             amount += extra;
@@ -885,6 +927,25 @@ namespace DnD4e.Core.Content
                 }
             }
 
+            /// <summary>
+            /// Orb of imposition (wizard_part1of2.md "Arcane Implement Mastery"): once per encounter, a free action on your
+            /// turn, a creature under a save-ends effect of your wizard power takes −Wisdom to its next save against it.
+            /// Offered when the effect starts. The extended-duration option isn't offered yet.
+            /// </summary>
+            private void OfferOrb(Effect effect, Combatant who)
+            {
+                int wis = _user.AbilityModifier(Ability.Wisdom);
+                if (effect.Duration != DurationKind.SaveEnds || _power.Owner != "wizard" || wis <= 0 || _turnId != _user.Id
+                    || who.IsAllyOf(_user) || !ClassFeatures.CanUseMastery(_user, ClassFeature.OrbOfImposition)) return;
+                if (_choices == null || !_choices.UseFeature(_user, $"Orb of imposition: {who.Id} takes −{wis} to its next saving throw against {effect.Name} (once per encounter)?")) return;
+                _user.Feature.ImplementMasteryUsed = true;
+                effect.NextSaveModifier -= wis;
+                Log.Add($"{_user.Id} uses the orb of imposition: −{wis} to {who.Id}'s next saving throw.");
+            }
+
+            private IPowerChoices ChoicesOf(Combatant c) =>
+                _options?.ChoicesFor != null ? _options.ChoicesFor(c) : c.IsAllyOf(_user) ? _choices : null;
+
             /// <summary>The step with its class-feature rider's numbers, when the user has that feature.</summary>
             private EffectStep WithRider(EffectStep step)
             {
@@ -977,10 +1038,13 @@ namespace DnD4e.Core.Content
                 switch (step.Kind)
                 {
                     case StepKind.OngoingDamage:
-                        who.AddEffect(new Effect(EffectName("ongoing"), _user.Id, step.Duration, _user.Id)
-                            .WithOngoing(step.Amount, step.Types), _turnId);
+                    {
+                        var ongoing = new Effect(EffectName("ongoing"), _user.Id, step.Duration, _user.Id).WithOngoing(step.Amount, step.Types);
+                        who.AddEffect(ongoing, _turnId);
                         Log.Add($"{who.Id} takes ongoing {step.Amount} damage ({step.Duration}).");
+                        OfferOrb(ongoing, who);
                         break;
+                    }
                     case StepKind.Condition:
                     {
                         // Prone lasts until the creature stands up (02 "Prone"; Brief 04), so it isn't a timed effect.
@@ -1007,6 +1071,7 @@ namespace DnD4e.Core.Content
                         }
                         who.AddEffect(effect, _turnId);
                         Log.Add($"{who.Id}: {string.Join(", ", parts).ToLowerInvariant()} ({step.Duration}).");
+                        OfferOrb(effect, who);
                         break;
                     }
                     case StepKind.AttackModifier:
@@ -1069,6 +1134,9 @@ namespace DnD4e.Core.Content
                             break;
                         }
                         int extra = string.IsNullOrEmpty(step.Dice) ? 0 : DiceExpression.Parse(step.Dice).Roll(_random).Total;
+                        // Healer's Lore: a cleric healing power adds the cleric's Wisdom modifier (cleric.md PHB p. 62, errata).
+                        if (_user.Has(ClassFeature.HealersLore) && _power.Owner == "cleric" && _power.HasKeyword("Healing"))
+                            extra += _user.AbilityModifier(Ability.Wisdom);
                         int before = who.HitPoints.Current;
                         who.HitPoints.HealWithSurge(extra);
                         Log.Add($"{who.Id} spends a healing surge and regains {who.HitPoints.Current - Math.Max(0, before)} hit points.");
@@ -1084,6 +1152,49 @@ namespace DnD4e.Core.Content
                     case StepKind.SwapWithAlly:
                         SwapWithAlly();
                         break;
+                    case StepKind.NextRollBonus:
+                        who.AddEffect(new Effect(EffectName($"+{step.Amount} to the next roll"), _user.Id, step.Duration, _user.Id)
+                            { NextRollBonus = step.Amount, Beneficial = true }, _turnId);
+                        Log.Add($"{who.Id} gains +{step.Amount} to its next attack roll or saving throw.");
+                        break;
+                    case StepKind.NextAttackDamage:
+                    {
+                        int extra = step.Amount + (step.Ability != null ? _user.AbilityModifier(step.Ability.Value) : 0);
+                        who.AddEffect(new Effect(EffectName($"+{extra} damage"), _user.Id, step.Duration, _user.Id)
+                            { NextAttackDamage = extra, Beneficial = true }, _turnId);
+                        Log.Add($"{who.Id}'s next attack this turn deals {extra} extra damage.");
+                        break;
+                    }
+                    case StepKind.SavingThrow:
+                    {
+                        int bonus = step.Amount + (step.Ability != null ? _user.AbilityModifier(step.Ability.Value) : 0);
+                        var effect = ClassFeatures.WorstSaveEndsEffect(who);
+                        if (effect == null)
+                        {
+                            Log.Add($"{who.Id} has nothing to save against.");
+                            break;
+                        }
+                        effect.NextSaveModifier += bonus;
+                        TurnBoundaries.MakeSavingThrow(who, effect, Dice.RollD20(_random), Log, endOfTurn: false);
+                        break;
+                    }
+                    case StepKind.DivineChallenge:
+                        ClassFeatures.DivineChallenge(_grid, _user, who, step.Amount + (step.Ability != null ? _user.AbilityModifier(step.Ability.Value) : 0), _turnId);
+                        Log.Add($"{_user.Id} challenges {who.Id} (Divine Challenge mark).");
+                        break;
+                    case StepKind.TransferSurge:
+                    {
+                        // Lay on hands: you spend a surge and regain nothing; the target regains its surge value.
+                        if (!_user.HitPoints.SpendSurgeOnly())
+                        {
+                            Log.Add($"{_user.Id} has no healing surge left.");
+                            break;
+                        }
+                        int before = Math.Max(0, who.HitPoints.Current);
+                        who.Heal(who.HitPoints.SurgeValue);
+                        Log.Add($"{_user.Id} spends a healing surge; {who.Id} regains {who.HitPoints.Current - before} hit points.");
+                        break;
+                    }
                     case StepKind.Mark:
                         who.AddEffect(new Effect(EffectName("mark"), _user.Id, step.Duration, _user.Id)
                             { MarkerId = _user.Id }.With(Condition.Marked), _turnId);

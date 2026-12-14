@@ -62,6 +62,8 @@ namespace DnD4e.Core.Play
                         return CombatCommand.Curse(nearest.OrderBy(e => e.HitPoints.Current).First());
                 }
             }
+            var feature = FeaturePower(s, me, enemies, adjacentToEnemy);
+            if (feature != null) return feature;
             var weapons = ManageWeapons(s, me, enemies, adjacentToEnemy);
             if (weapons != null) return weapons;
 
@@ -110,6 +112,45 @@ namespace DnD4e.Core.Play
         /// always), and the melee weapon when an enemy is adjacent (not archers). Weapons in the way are dropped (free),
         /// so that the one minor action goes to drawing.
         /// </summary>
+        /// <summary>
+        /// Minor-action class powers worth using before attacking: divine challenge on the nearest enemy (unless one is already
+        /// challenged and adjacent), divine strength or divine fortune when an enemy is adjacent, lay on hands on a bloodied
+        /// adjacent ally.
+        /// </summary>
+        private CombatCommand FeaturePower(CombatSession s, Combatant me, List<Combatant> enemies, bool adjacentToEnemy)
+        {
+            var grid = s.Grid;
+            var budget = s.Encounter.Budget;
+            bool Ready(string id, ActionType action, params Combatant[] targets) =>
+                me.Powers.IsRegistered(id) && me.Powers.IsAvailable(id) && budget.CanTake(action)
+                && PowerResolver.CheckUse(grid, me, me.PowerDefinitions.First(p => p.Id == id), targets) == null;
+
+            const string challenge = "paladin-divine-challenge";
+            if (me.Powers.IsRegistered(challenge) && !enemies.Any(e => e.MarkedBy == me.Id && Adjacent(grid, me, e)))
+            {
+                var nearest = enemies.OrderBy(e => Targeting.Range(grid, grid.SpaceOf(me), grid.SpaceOf(e))).FirstOrDefault();
+                // Only an enemy the paladin will engage this turn: adjacent, or within a move.
+                bool engage = nearest != null && (Adjacent(grid, me, nearest)
+                    || (budget.CanTake(ActionType.Move) && Targeting.Range(grid, grid.SpaceOf(me), grid.SpaceOf(nearest)) <= me.Speed + 1));
+                if (engage && nearest.MarkedBy != me.Id && Ready(challenge, ActionType.Minor, nearest)) return CombatCommand.Power(challenge, nearest);
+            }
+            const string layOnHands = "paladin-lay-on-hands";
+            if (me.Powers.IsRegistered(layOnHands))
+            {
+                var hurt = grid.Combatants.Where(a => a.IsAllyOf(me) && a.HitPoints.IsBloodied && a.HitPoints.State != LifeState.Dead
+                                                      && (a == me || Adjacent(grid, me, a)))
+                    .OrderBy(a => a.HitPoints.Current).FirstOrDefault();
+                if (hurt != null && me.HitPoints.SurgesRemaining > 1 && Ready(layOnHands, ActionType.Minor, hurt)) return CombatCommand.Power(layOnHands, hurt);
+            }
+            if (adjacentToEnemy && budget.CanTake(ActionType.Standard))
+                foreach (var id in new[] { "paladin-divine-strength", "cleric-divine-fortune" })
+                {
+                    var p = me.PowerDefinitions.FirstOrDefault(x => x.Id == id);
+                    if (p != null && Ready(id, p.Action == PowerAction.Free ? ActionType.Free : ActionType.Minor)) return CombatCommand.Power(id);
+                }
+            return null;
+        }
+
         private CombatCommand ManageWeapons(CombatSession s, Combatant me, List<Combatant> enemies, bool adjacentToEnemy)
         {
             if (me.Improvised == null) return null; // monsters attack with their powers
@@ -245,6 +286,9 @@ namespace DnD4e.Core.Play
             _plannedShift = null;
             return p.Count <= distance ? p : p.Take(distance).ToList();
         }
+
+        /// <summary>Uses a once-per-encounter feature whenever it is offered (it is offered only when it changes the result).</summary>
+        public bool UseFeature(Combatant user, string question) => true;
 
         /// <summary>Teleports away only when an enemy is adjacent: to the square farthest from the nearest enemy.</summary>
         public GridPos? TeleportDestination(Combatant mover, int distance, string why)

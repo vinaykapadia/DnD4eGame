@@ -97,6 +97,10 @@ namespace DnD4e.Core.Combat
         public string CursedBy { get; set; }
         /// <summary>The creature has taken a turn or an action this encounter (rogue First Strike).</summary>
         public bool HasActed { get; set; }
+        /// <summary>A monster's origin, type and keywords ("Undead"), for powers that target them.</summary>
+        public HashSet<string> Keywords { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>The hero's implement (id), for Arcane Implement Mastery ("you must wield the matching implement").</summary>
+        public string Implement { get; set; }
 
         /// <summary>The melee basic attack (also used for opportunity attacks and charges; 02 "Basic Attacks (RC pp. 238–239)").</summary>
         public Content.PowerDefinition MeleeBasicAttack =>
@@ -254,6 +258,22 @@ namespace DnD4e.Core.Combat
         }
 
         public bool RemoveEffect(Effect effect) => _effects.Remove(effect);
+
+        /// <summary>Uses up "+N to your next attack roll or saving throw" effects (divine fortune, Fate of the Void).</summary>
+        public int UseNextRollBonus()
+        {
+            int n = _effects.Where(e => e.NextRollBonus > 0).Sum(e => e.NextRollBonus);
+            _effects.RemoveAll(e => e.NextRollBonus > 0);
+            return n;
+        }
+
+        /// <summary>Uses up "extra damage on your next attack" effects (divine strength).</summary>
+        public int UseNextAttackDamage()
+        {
+            int n = _effects.Where(e => e.NextAttackDamage > 0).Sum(e => e.NextAttackDamage);
+            _effects.RemoveAll(e => e.NextAttackDamage > 0);
+            return n;
+        }
 
         /// <summary>Ends marks made by the given creature (when it dies or falls unconscious).</summary>
         public void EndMarksBy(string markerId)

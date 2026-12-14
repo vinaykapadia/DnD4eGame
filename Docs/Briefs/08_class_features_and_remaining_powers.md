@@ -145,3 +145,15 @@ thrown weapon uses Strength. Readings the corpus leaves open, taken as plain def
   melee weapon starts with the ranged one). The example ranger (an archer) starts with its bow.
 - **G12. Where a thrown weapon lands.** The corpus says magic thrown weapons return (or land in your space if not caught)
   but not where a mundane thrown weapon ends up. Default used: in the first target's square, to be picked up later.
+
+### 4.2 Defaults taken while building step 2 (2026-12-14)
+
+- **G13. A granted saving throw** (divine mettle, later knack for success): the rules let the creature choose which
+  effect it saves against (02 §7 "Saving Throws"). The game picks the most hampering save-ends effect (stunned,
+  dominated, unconscious first; then dazed, restrained, immobilized, blinded, weakened; then the rest; ongoing damage
+  by amount).
+- **Implements in hand.** Arcane Implement Mastery needs the matching implement; for now the hero's chosen implement
+  counts as wielded (implements don't take a hand yet).
+- **Orb of imposition** is offered when a wizard power puts a save-ends effect on an enemy (the saving-throw option).
+  The extended-duration option isn't offered yet.
+- **Divine challenge** damage happens after the marked creature's attack power resolves.

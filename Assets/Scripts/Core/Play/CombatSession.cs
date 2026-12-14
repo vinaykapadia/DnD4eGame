@@ -247,7 +247,7 @@ namespace DnD4e.Core.Play
             }
             if (!BeforeAttack(c, mba, new[] { target })) return null;
             var outcome = PowerResolver.Resolve(Grid, c, mba, new[] { target }, _random, DecisionsFor(c), c.Id,
-                new ResolveOptions { Charge = true, BeforeShift = BeforeShift });
+                new ResolveOptions { Charge = true, BeforeShift = BeforeShift, ChoicesFor = DecisionsFor });
             Report(c, outcome);
             return null;
         }
@@ -271,7 +271,7 @@ namespace DnD4e.Core.Play
             if (!DecisionsFor(attacker).TakeOpportunityAttack(this, attacker, mover)) return null;
             Say($"{attacker.Id} makes an opportunity attack against {mover.Id}.");
             var outcome = PowerResolver.Resolve(Grid, attacker, mba, new[] { mover }, _random, DecisionsFor(attacker),
-                Encounter.Active?.Id, new ResolveOptions { OpportunityAttack = true });
+                Encounter.Active?.Id, new ResolveOptions { OpportunityAttack = true, ChoicesFor = DecisionsFor });
             Report(attacker, outcome);
             bool hit = outcome.Targets.Any(t => t.Hit);
             // Combat Superiority: an enemy struck by the fighter's opportunity attack stops moving (fighter.md PHB p. 76).
@@ -326,7 +326,7 @@ namespace DnD4e.Core.Play
                 Encounter.TakeAction(action);
                 return null;
             }
-            var outcome = Encounter.UsePower(power, targets, DecisionsFor(c), new ResolveOptions { BeforeShift = BeforeShift, Area = cmd.Area });
+            var outcome = Encounter.UsePower(power, targets, DecisionsFor(c), new ResolveOptions { BeforeShift = BeforeShift, Area = cmd.Area, ChoicesFor = DecisionsFor });
             if (!outcome.Used) return outcome.Reason;
             Report(c, outcome);
             HandleTriggers(outcome.Triggers);
@@ -398,7 +398,7 @@ namespace DnD4e.Core.Play
                     Encounter.UseOpportunityAction(enemy);
                     Say($"{enemy.Id} makes an opportunity attack against {attacker.Id} for using a {kind.ToString().ToLowerInvariant()} power.");
                     var outcome = PowerResolver.Resolve(Grid, enemy, mba, new[] { attacker }, _random, DecisionsFor(enemy),
-                        Encounter.Active?.Id, new ResolveOptions { OpportunityAttack = true });
+                        Encounter.Active?.Id, new ResolveOptions { OpportunityAttack = true, ChoicesFor = DecisionsFor });
                     Report(enemy, outcome);
                     if (!CanStillAct(attacker)) return false;
                 }
@@ -458,7 +458,7 @@ namespace DnD4e.Core.Play
                     bool self = offer.Power.Range.IsPersonal || offer.Power.Target.Kind == TargetKind.Self;
                     var targets = self ? Array.Empty<Combatant>() : new[] { offer.TriggeringCreature };
                     var outcome = Encounter.UseTriggeredPower(offer, targets, DecisionsFor(offer.Owner),
-                        new ResolveOptions { BeforeShift = BeforeShift });
+                        new ResolveOptions { BeforeShift = BeforeShift, ChoicesFor = DecisionsFor });
                     if (!outcome.Used) continue;
                     Report(offer.Owner, outcome);
                     HandleTriggers(outcome.Triggers);
@@ -487,6 +487,10 @@ namespace DnD4e.Core.Play
                 foreach (var d in t.Damage)
                     Emit(new CombatEvent { Kind = CombatEventKind.Damage, Actor = user, Target = t.Target, Amount = d.Final, Text = $"{t.Target.Id} takes {d.Final}." });
             }
+            // Divine challenge: an attack power aimed at the paladin's allies but not the paladin (paladin.md PHB p. 91).
+            var attacked = outcome.Targets.Where(t => t.Roll != null).Select(t => t.Target).Distinct().ToList();
+            if (attacked.Count > 0)
+                foreach (var line in ClassFeatures.ChallengeAttack(Grid, user, attacked, Encounter.Round)) Say(line);
         }
 
         private (bool, LifeState, string) Snapshot(Combatant c) =>

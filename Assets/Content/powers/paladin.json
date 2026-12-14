@@ -21,12 +21,21 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "channelDivinity": true,
+      "effect": [
+        {
+          "kind": "SavingThrow",
+          "applies": "Target",
+          "ability": "Charisma",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter ✦ Divine · Minor Action · Close burst 10",
         "Target: One creature in burst",
         "Effect: The target makes a saving throw with a bonus equal to your Charisma modifier."
       ],
-      "unsupported": "effect: 'The target makes a saving throw with a bonus equal to your Charisma modifier'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Channel Divinity: Divine Mettle — Paladin Feature (PHB p. 91)"
@@ -53,11 +62,20 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "channelDivinity": true,
+      "effect": [
+        {
+          "kind": "NextAttackDamage",
+          "applies": "User",
+          "ability": "Strength",
+          "types": "None",
+          "duration": "EndOfTurn"
+        }
+      ],
       "text": [
         "Encounter ✦ Divine · Minor Action · Personal",
         "Effect: Apply your Strength modifier as extra damage on your next attack this turn."
       ],
-      "unsupported": "effect: 'Apply your Strength modifier as extra damage on your next attack this turn'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Channel Divinity: Divine Strength — Paladin Feature (PHB p. 91)"
@@ -85,6 +103,17 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "oncePerTurn": true,
+      "effect": [
+        {
+          "kind": "DivineChallenge",
+          "applies": "Target",
+          "ability": "Charisma",
+          "types": "Radiant",
+          "amount": 3,
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "At-Will (Special) ✦ Divine, Radiant · Minor Action · Close burst 5",
         "Target: One creature in the burst",
@@ -93,7 +122,6 @@
         "Level 21: 9 + your Charisma modifier radiant damage.",
         "Special: You can use this power only once per turn."
       ],
-      "unsupported": "effect: 'You mark the target'; effect: 'The mark lasts until you use this power again'; effect: 'The mark also ends at the end of your turn if you didn't engage the target, meaning you neither attacked it during your turn nor are adjacent to it at the end of your turn'; effect: 'Until the mark ends, the target takes radiant damage the first time each round when it targets any of your allies with an attack power that doesn't include you as a target'; effect: 'The damage equals 3 + your Charisma modifier'; special: 'You can use this power only once per turn'; special usage limits",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Divine Challenge — Paladin Feature (PHB p. 91)"
@@ -120,13 +148,22 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "oncePerRound": true,
+      "usesAbility": "Wisdom",
+      "effect": [
+        {
+          "kind": "TransferSurge",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "At-Will (Special) ✦ Divine, Healing · Minor Action · Melee touch",
         "Special: You can use this power a number of times per day equal to your Wisdom modifier (minimum 1), but only once per round.",
         "Target: One creature",
         "Effect: You spend a healing surge but regain no hit points. Instead, the target regains hit points as if it had spent a healing surge. You must have at least one healing surge remaining to use this power."
       ],
-      "unsupported": "special: 'You can use this power a number of times per day equal to your Wisdom modifier (minimum 1), but only once per round'; effect: 'You spend a healing surge but regain no hit points'; effect: 'Instead, the target regains hit points as if it had spent a healing surge'; effect: 'You must have at least one healing surge remaining to use this power'; special usage limits",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Lay on Hands — Paladin Feature (PHB p. 91)"

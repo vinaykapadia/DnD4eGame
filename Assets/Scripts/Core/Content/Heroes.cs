@@ -72,6 +72,7 @@ namespace DnD4e.Core.Content
                 Will = sheet.Defenses[DefenseKind.Will].Total,
             };
             foreach (var f in sheet.Features) c.Features.Add(f);
+            c.Implement = sheet.Implement?.Id;
             foreach (var kv in build.PowerChoices) c.PowerChoices[kv.Key] = kv.Value;
 
             // Every creature has the basic attacks (02_combat "Basic Attacks (RC pp. 238–239)"). A wizard brings only the
@@ -89,6 +90,9 @@ namespace DnD4e.Core.Content
                 c.Powers.Register(p.Id, usage, p.RechargeOn.ToArray());
                 if (p.UsesPerEncounter > 0) c.Powers.SetUsesPerEncounter(p.Id, p.UsesPerEncounter);
                 if (p.OncePerRound) c.Powers.SetOncePerRound(p.Id);
+                if (p.OncePerTurn) c.Powers.SetOncePerTurn(p.Id);
+                if (p.UsesAbility != null) c.Powers.SetUsesPerEncounter(p.Id, Math.Max(1, c.AbilityModifier(p.UsesAbility.Value)));
+                if (p.ChannelDivinity) c.Powers.SetGroup(p.Id, "channel-divinity");
             }
             return c;
         }

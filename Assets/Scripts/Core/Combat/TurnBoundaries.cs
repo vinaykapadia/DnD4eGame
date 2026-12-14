@@ -130,7 +130,7 @@ namespace DnD4e.Core.Combat
         public static bool MakeSavingThrow(Combatant target, Effect effect, int natural, TurnLog log = null, bool endOfTurn = true)
         {
             if (natural < 1 || natural > 20) throw new ArgumentOutOfRangeException(nameof(natural));
-            int total = natural + target.SaveBonus + effect.NextSaveModifier;
+            int total = natural + target.SaveBonus + effect.NextSaveModifier + target.UseNextRollBonus();
             effect.NextSaveModifier = 0;
             bool saved = total >= 10;
             log?.Add($"{target.Id} saves against {effect.Name}: d20 {natural} = {total}: {(saved ? "success" : "failure")}.");
