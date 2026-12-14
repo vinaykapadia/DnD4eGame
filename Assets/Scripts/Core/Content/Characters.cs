@@ -433,6 +433,9 @@ namespace DnD4e.Core.Content
         public string OffHandWeapon { get; set; }
         /// <summary>A ranged weapon carried besides the melee weapon (a ranger's bow, a rogue's sling).</summary>
         public string RangedWeapon { get; set; }
+        /// <summary>Start each fight holding the ranged weapon (the melee weapons stowed); otherwise the melee weapons are held
+        /// and the ranged weapon is stowed (Brief 08 G11).</summary>
+        public bool StartWithRangedWeapon { get; set; }
         public string Implement { get; set; }
         /// <summary>Hold a versatile main weapon in both hands.</summary>
         public bool WieldTwoHanded { get; set; }

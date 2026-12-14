@@ -1,6 +1,6 @@
 # Brief 08: Class Features and the Remaining PHB Powers
 
-Status: **draft for approval** (2026-12-14). Step 1 (weapon-mode powers, needs no gap answer) is done; steps 2–5 wait for the answers to §4.
+Status: **approved** (2026-12-14): the user took every suggested default in §4 (G1–G11). Step 1 (weapon-mode powers) is done.
 
 Goal: every 1st-level PHB hero is fully playable. All eight classes' features work in combat, and the 67 powers the
 engine still can't run (of 113 imported) become playable. The party (several heroes you control) is the next brief, so
@@ -98,7 +98,7 @@ ally-facing parts are built and tested with allies placed by hand (Brief 07 G5).
 Each step: engine, importer, tests, re-import, build, commit. The computer-run heroes (autoplay) learn to use the new
 minor actions (quarry, curse, divine challenge).
 
-## 4. Gaps and defaults (for approval)
+## 4. Gaps and defaults (approved as suggested, 2026-12-14)
 
 - **G1. "Decide after the roll" extras.** Sneak Attack, Warlock's Curse and Hunter's Quarry let you choose which hit gets
   the extra damage. Suggested: the game applies it to the first hit that qualifies each turn, since the extra dice are
@@ -129,3 +129,19 @@ minor actions (quarry, curse, divine challenge).
   picking it up is a minor action (02 "Manipulating Objects (RC pp. 244–246)"). Suggested: track what each hero holds
   and follow those rules; a hero starts each fight holding the weapons picked in the gear step (default: the melee
   weapons). Alternative: one minor action swaps between the melee weapons and the ranged weapon.
+
+### 4.1 Built for G11, and a new gap
+
+Weapons in hand are built (`Core/Combat/Hands.cs`, `HandsTests`): draw and sheathe (minor), drop (free, lands in your
+space), pick up (minor, in reach or your space, not from an enemy's space unless it is helpless), load a crossbow (minor,
+before each power that shoots it), and the load rule that any load weapon needs two hands to load, so a sling needs the
+other hand empty (01_mundane_equipment.md weapon properties). A ranged weapon held in melee is an improvised melee
+weapon (1d4 one-handed, 1d8 two-handed); with empty hands it is an unarmed attack; a ranged basic attack with a heavy
+thrown weapon uses Strength. Readings the corpus leaves open, taken as plain defaults:
+- A shield fills the off hand (the gear step's existing rule "a shield needs a free hand").
+- With a weapon only in the off hand, that weapon becomes the main weapon.
+- A versatile weapon held in both hands frees a hand whenever one is needed.
+- Players choose in the gear step whether a hero starts holding its melee weapons or its ranged weapon (a hero with no
+  melee weapon starts with the ranged one). The example ranger (an archer) starts with its bow.
+- **G12. Where a thrown weapon lands.** The corpus says magic thrown weapons return (or land in your space if not caught)
+  but not where a mundane thrown weapon ends up. Default used: in the first target's square, to be picked up later.

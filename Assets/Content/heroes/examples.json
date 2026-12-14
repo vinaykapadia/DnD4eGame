@@ -67,7 +67,8 @@
       "armor": "leather-armor",
       "mainWeapon": "short-sword",
       "rangedWeapon": "longbow",
-      "design": "Brief 07 §3.2: the archer ranger (ranger.md 'Ranger Builds (PHB p. 104)') with a short sword for close quarters."
+      "startWithRangedWeapon": true,
+      "design": "Brief 07 §3.2: the archer ranger (ranger.md 'Ranger Builds (PHB p. 104)') with a short sword for close quarters; starts fights holding the bow (Brief 08 G11)."
     },
     {
       "id": "example-rogue",

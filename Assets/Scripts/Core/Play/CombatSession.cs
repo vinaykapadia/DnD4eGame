@@ -124,9 +124,55 @@ namespace DnD4e.Core.Play
                     if (!Encounter.SpendActionPoint(cmd.ExtraAction)) return "can't spend an action point now";
                     Say($"{c.Id} spends an action point for an extra {cmd.ExtraAction.ToString().ToLowerInvariant()} action.");
                     return null;
+                case CommandKind.DrawWeapon:
+                case CommandKind.SheatheWeapon:
+                case CommandKind.DropWeapon:
+                case CommandKind.PickUp:
+                case CommandKind.LoadWeapon:
+                    return HandleWeapon(c, cmd);
                 default:
                     return null;
             }
+        }
+
+        // ---- Weapons in hand (Brief 08 G11; 02 "Manipulating Objects (RC pp. 244–246)") ----
+
+        private string HandleWeapon(Combatant c, CombatCommand cmd)
+        {
+            string why;
+            switch (cmd.Kind)
+            {
+                case CommandKind.DrawWeapon: why = cmd.Weapon == null ? "no weapon chosen" : Hands.WhyCannotDraw(c, cmd.Weapon); break;
+                case CommandKind.SheatheWeapon:
+                case CommandKind.DropWeapon: why = Hands.Held(c, cmd.Hand) == null ? "nothing in that hand" : null; break;
+                case CommandKind.PickUp: why = cmd.Item == null ? "nothing chosen" : Hands.WhyCannotPickUp(c, cmd.Item, Grid); break;
+                default: why = Hands.WhyCannotLoad(c); break;
+            }
+            if (why != null) return why;
+            if (cmd.Kind != CommandKind.DropWeapon && !Encounter.TakeAction(ActionType.Minor)) return "no minor action left";
+            switch (cmd.Kind)
+            {
+                case CommandKind.DrawWeapon:
+                    Hands.Draw(c, cmd.Weapon);
+                    Say($"{c.Id} draws a {cmd.Weapon.Name.ToLowerInvariant()}.");
+                    break;
+                case CommandKind.SheatheWeapon:
+                    Say($"{c.Id} puts away a {Hands.Sheathe(c, cmd.Hand).Name.ToLowerInvariant()}.");
+                    break;
+                case CommandKind.DropWeapon:
+                    Say($"{c.Id} drops a {Hands.Drop(c, cmd.Hand, Grid).Weapon.Name.ToLowerInvariant()}.");
+                    break;
+                case CommandKind.PickUp:
+                    Hands.PickUp(c, cmd.Item, Grid);
+                    Say($"{c.Id} picks up a {cmd.Item.Weapon.Name.ToLowerInvariant()}.");
+                    break;
+                default:
+                    var w = Hands.Unloaded(c);
+                    Hands.Load(c);
+                    Say($"{c.Id} loads a {w.Name.ToLowerInvariant()}.");
+                    break;
+            }
+            return null;
         }
 
         // ---- Movement ----

@@ -91,6 +91,14 @@ namespace DnD4e.Core.Content
         public SourceRef Source { get; set; }
     }
 
+    /// <summary>The improvised weapons table entries (01_mundane_equipment.md "Melee Weapons Table (PHB p. 218–219)").</summary>
+    public sealed class ImprovisedWeapons
+    {
+        public WeaponDefinition OneHanded { get; set; }
+        public WeaponDefinition TwoHanded { get; set; }
+        public WeaponDefinition Unarmed { get; set; }
+    }
+
     public sealed class ShieldDefinition
     {
         public string Id { get; set; }

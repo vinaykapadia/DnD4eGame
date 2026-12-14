@@ -67,6 +67,7 @@ namespace DnD4e.Presentation.Combat
         private bool _barDirty;
         private VisualElement _uiRoot;
         private CharacterBuild _hero;
+        private string _heroArg;
         private readonly HeroSelectScreen _select = new HeroSelectScreen();
         private readonly CreationScreen _creation = new CreationScreen();
 
@@ -88,6 +89,7 @@ namespace DnD4e.Presentation.Combat
 
             _screenshot = Arg("-screenshot");
             _clicks = Arg("-clicks");
+            _heroArg = Arg("-hero"); // a saved or example hero id, for unattended checks
             _screenshotAfter = float.TryParse(Arg("-screenshotAfter"), System.Globalization.NumberStyles.Float,
                 System.Globalization.CultureInfo.InvariantCulture, out var s) ? s : 4f;
 
@@ -132,6 +134,7 @@ namespace DnD4e.Presentation.Combat
             _creation.Cancelled = () => { _creation.Hide(); ShowHeroSelect(); };
             // -encounter or -autoplay go straight into the fight with the encounter's own hero; otherwise the hero list comes first.
             bool direct = _autoplay || Environment.GetCommandLineArgs().Contains("-encounter");
+            if (_heroArg != null) _hero = _library.Hero(_heroArg);
             if (direct) Setup(EncounterId);
             else ShowHeroSelect();
             if (_clicks != null) StartCoroutine(Clicks(_clicks));
@@ -340,6 +343,7 @@ namespace DnD4e.Presentation.Combat
         /// <summary>Safe only while the rules thread waits (or has finished).</summary>
         private void RefreshViews()
         {
+            if (_board != null && Grid != null) _board.ShowItems(Grid.Items.Select(i => i.Position).ToList());
             var cam = _rig.Camera;
             foreach (var kv in _views)
             {
@@ -621,6 +625,7 @@ namespace DnD4e.Presentation.Combat
                     },
                 });
             }
+            AddWeaponButtons(r, me, budget, buttons);
             if (prone) buttons.Add(new HudButton { Label = "Stand up", Enabled = move, OnClick = () => Answer(r, CombatCommand.StandUp()) });
             if (me.CanSecondWind)
                 buttons.Add(new HudButton
@@ -640,6 +645,68 @@ namespace DnD4e.Presentation.Combat
             buttons.Add(new HudButton { Label = "End turn", Tooltip = "Enter", OnClick = () => Answer(r, CombatCommand.EndTurn()) });
             _hud.SetActionBar(title, buttons);
         }
+
+        /// <summary>Weapons in hand (Brief 08 G11): draw, put away, drop, pick up and load.</summary>
+        private void AddWeaponButtons(Request r, Combatant me, ActionBudget budget, List<HudButton> buttons)
+        {
+            if (me.Improvised == null) return; // monsters don't juggle weapons
+            bool minor = budget.CanTake(ActionType.Minor);
+            string Lower(WeaponDefinition w) => w.Name.ToLowerInvariant();
+            foreach (var w in me.Stowed.Distinct().ToList())
+            {
+                var why = Hands.WhyCannotDraw(me, w);
+                var ww = w;
+                buttons.Add(new HudButton
+                {
+                    Label = $"Draw {Lower(w)}", Detail = "Minor", Enabled = minor && why == null,
+                    Tooltip = (why != null ? $"<color=#ffb070>{Capital(why)}.</color>\n" : "") + "Minor action: draw a carried weapon. Needs a free hand (both for a two-handed weapon).",
+                    OnClick = () => Answer(r, CombatCommand.Draw(ww)),
+                });
+            }
+            foreach (var hand in new[] { HandSlot.Main, HandSlot.Off })
+            {
+                var w = Hands.Held(me, hand);
+                if (w == null) continue;
+                var h = hand;
+                buttons.Add(new HudButton
+                {
+                    Label = $"Put away {Lower(w)}", Detail = "Minor", Enabled = minor,
+                    Tooltip = "Minor action: sheathe or sling the weapon. You can draw it again later.",
+                    OnClick = () => Answer(r, CombatCommand.Sheathe(h)),
+                });
+                buttons.Add(new HudButton
+                {
+                    Label = $"Drop {Lower(w)}", Detail = "Free",
+                    Tooltip = "Free action: drop the weapon in your square. Picking it up again is a minor action.",
+                    OnClick = () => Answer(r, CombatCommand.Drop(h)),
+                });
+            }
+            foreach (var item in Grid.Items.ToList())
+            {
+                var why = Hands.WhyCannotPickUp(me, item, Grid);
+                if (why != null && why.Contains("out of reach")) continue;
+                var it = item;
+                buttons.Add(new HudButton
+                {
+                    Label = $"Pick up {Lower(item.Weapon)}", Detail = "Minor", Enabled = minor && why == null,
+                    Tooltip = (why != null ? $"<color=#ffb070>{Capital(why)}.</color>\n" : "") + "Minor action: pick up a weapon in your square or within reach.",
+                    OnClick = () => Answer(r, CombatCommand.PickUp(it)),
+                });
+            }
+            var unloaded = Hands.Unloaded(me);
+            if (unloaded != null)
+            {
+                var why = Hands.WhyCannotLoad(me);
+                buttons.Add(new HudButton
+                {
+                    Label = $"Load {Lower(unloaded)}", Detail = "Minor", Enabled = minor && why == null,
+                    Tooltip = (why != null ? $"<color=#ffb070>{Capital(why)}.</color>\n" : "") + "Minor action: load the crossbow before each power that shoots it.",
+                    OnClick = () => Answer(r, CombatCommand.Load()),
+                });
+            }
+        }
+
+        private static string Capital(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
 
         private string Describe(Combatant me, PowerDefinition p)
         {

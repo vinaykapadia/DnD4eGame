@@ -103,6 +103,43 @@ namespace DnD4e.Presentation.Combat
             return g;
         }
 
+        // ---- Weapons lying on the floor (Brief 08 G11) ----
+
+        private readonly List<Renderer> _items = new List<Renderer>();
+        private Transform _itemRoot;
+        private static readonly Color ItemColor = new Color(0.78f, 0.8f, 0.86f);
+
+        /// <summary>Shows a small blade-like marker for each weapon on the ground; several in one square fan out.</summary>
+        public void ShowItems(IReadOnlyList<GridPos> squares)
+        {
+            if (_itemRoot == null)
+            {
+                _itemRoot = new GameObject("Items").transform;
+                _itemRoot.SetParent(transform, false);
+            }
+            var perSquare = new Dictionary<GridPos, int>();
+            for (int i = 0; i < squares.Count; i++)
+            {
+                if (i == _items.Count)
+                {
+                    var g = Block(_itemRoot, "Weapon on the floor", Vector3.zero, new Vector3(0.12f, 0.05f, 0.62f), _style.Creature);
+                    var rend = g.GetComponent<Renderer>();
+                    rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    _items.Add(rend);
+                }
+                var p = squares[i];
+                perSquare.TryGetValue(p, out int n);
+                perSquare[p] = n + 1;
+                var r = _items[i];
+                r.gameObject.SetActive(true);
+                r.transform.position = ToWorld(p, 0.03f) + new Vector3(-0.25f + 0.17f * n, 0f, 0f);
+                r.transform.rotation = Quaternion.Euler(0f, 35f + 25f * n, 0f);
+                _block.SetColor("_BaseColor", ItemColor);
+                r.SetPropertyBlock(_block);
+            }
+            for (int i = squares.Count; i < _items.Count; i++) _items[i].gameObject.SetActive(false);
+        }
+
         // ---- Highlights: rebuilt every frame from what the HUD wants shown ----
 
         public void ClearHighlights()

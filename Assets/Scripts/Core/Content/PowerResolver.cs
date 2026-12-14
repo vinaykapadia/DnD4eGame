@@ -166,6 +166,12 @@ namespace DnD4e.Core.Content
             }
             // The Effect line applies once per target, after its attacks.
             foreach (var target in targets) ctx.Apply(power.Effect, target, crit: false, fromMiss: false, result: results[target]);
+            // A crossbow needs loading again; a thrown weapon lands by its target (Brief 08 G11, G12).
+            if (ranged && power.HasKeyword("Weapon"))
+            {
+                var landed = Hands.AfterRangedAttack(user, RangedWeaponOf(user), targets[0], grid);
+                if (landed != null) outcome.Log.Add($"The {landed.Weapon.Name.ToLowerInvariant()} lands at {targets[0].Id}'s feet.");
+            }
             return outcome;
         }
 
@@ -210,11 +216,24 @@ namespace DnD4e.Core.Content
             user.MainWeapon != null && !user.MainWeapon.Ranged ? user.MainWeapon : null;
 
         /// <summary>
-        /// The weapon for a ranged weapon attack: the creature's ranged weapon, or else a main weapon with a range (a thrown
-        /// dagger, a monster's bow). Null if it has none.
+        /// The weapon a melee weapon attack uses: the main hand's melee weapon; else a held ranged weapon, wielded as an improvised
+        /// melee weapon; else an unarmed attack (01_mundane_equipment.md "Weapon Categories": ranged weapons can be wielded as
+        /// improvised melee weapons; "Improvised weapons" table: one-handed 1d4, two-handed 1d8, unarmed attack 1d4).
         /// </summary>
-        public static WeaponDefinition RangedWeaponOf(Combatant user) =>
-            user.RangedWeapon ?? (user.MainWeapon?.LongRange != null ? user.MainWeapon : null);
+        public static WeaponDefinition MeleeAttackWeapon(Combatant user)
+        {
+            if (MeleeWeaponOf(user) != null) return user.MainWeapon;
+            var im = user.Improvised;
+            if (im == null) return user.MainWeapon;
+            if (user.MainWeapon != null) return user.MainWeapon.TwoHanded ? im.TwoHanded : im.OneHanded;
+            return im.Unarmed;
+        }
+
+        /// <summary>
+        /// The weapon for a ranged weapon attack: a held ranged weapon, or a held thrown weapon; null if none. For heroes this
+        /// follows what they hold (Brief 08 G11); a monster with a ranged main weapon uses it.
+        /// </summary>
+        public static WeaponDefinition RangedWeaponOf(Combatant user) => Hands.HeldRangedWeapon(user);
 
         /// <summary>The attack kind of a use of a power: melee or ranged for "melee or ranged weapon" powers.</summary>
         public static AttackKind AttackKindOf(PowerDefinition power, bool ranged) =>
@@ -232,7 +251,9 @@ namespace DnD4e.Core.Content
                 case RangeKind.RangedWeapon: return true;
                 case RangeKind.MeleeWeapon: return false;
                 case RangeKind.MeleeOrRangedWeapon:
-                    foreach (var r in new[] { false, true })
+                    // Melee with a melee weapon in hand; otherwise shoot or throw if possible, and only then an improvised or
+                    // unarmed melee attack.
+                    foreach (var r in MeleeWeaponOf(user) != null ? new[] { false, true } : new[] { true, false })
                         if (RequirementUnmet(user, power.Requirement, r) == null && targets.All(t => InRange(grid, user, power, t, r) == null))
                             return r;
                     return null;
@@ -409,8 +430,7 @@ namespace DnD4e.Core.Content
                     max = Math.Max(1, user.Reach);
                     break;
                 case RangeKind.MeleeWeapon:
-                    if (power.Range.Kind == RangeKind.MeleeOrRangedWeapon && MeleeWeaponOf(user) == null) return "no melee weapon";
-                    max = Targeting.MeleeWeaponReach(user, user.MainWeapon?.HasProperty("Reach") ?? false);
+                    max = Targeting.MeleeWeaponReach(user, MeleeWeaponOf(user)?.HasProperty("Reach") ?? false);
                     break;
                 case RangeKind.Ranged:
                     max = power.Range.Distance;
@@ -418,7 +438,9 @@ namespace DnD4e.Core.Content
                 case RangeKind.RangedWeapon:
                 {
                     var w = RangedWeaponOf(user);
-                    if (w?.LongRange == null) return "no ranged weapon";
+                    if (w?.LongRange == null) return "no ranged weapon in hand";
+                    var cannot = Hands.CannotShoot(user, w);
+                    if (cannot != null) return cannot;
                     max = w.LongRange.Value;
                     break;
                 }
@@ -446,11 +468,16 @@ namespace DnD4e.Core.Content
         public static int AttackBonus(Combatant user, PowerDefinition power, AttackDefinition a, ResolveOptions options = null) =>
             AttackBonus(user, power, a, options, DefaultWeapon(user, power, options?.Ranged ?? false), options?.Ranged ?? power.Range.Kind == RangeKind.RangedWeapon);
 
+        /// <summary>A ranged basic attack with a heavy thrown weapon uses Strength for attack and damage
+        /// (01_mundane_equipment.md "Weapon properties": Heavy thrown).</summary>
+        private static bool HeavyThrownBasic(PowerDefinition power, WeaponDefinition weapon, bool ranged) =>
+            power.BasicAttack && ranged && weapon != null && weapon.HasProperty("Heavy thrown");
+
         /// <summary>The weapon a weapon power uses when nothing else says: the ranged weapon for ranged uses, else the main weapon.</summary>
         private static WeaponDefinition DefaultWeapon(Combatant user, PowerDefinition power, bool ranged) =>
             !power.HasKeyword("Weapon") ? user.MainWeapon
             : power.Range.Kind == RangeKind.RangedWeapon || (power.Range.Kind == RangeKind.MeleeOrRangedWeapon && ranged) ? RangedWeaponOf(user)
-            : user.MainWeapon;
+            : MeleeAttackWeapon(user);
 
         private static int AttackBonus(Combatant user, PowerDefinition power, AttackDefinition a, ResolveOptions options,
             WeaponDefinition weapon, bool ranged)
@@ -474,6 +501,7 @@ namespace DnD4e.Core.Content
             if (power.HasKeyword("Weapon") && weapon != null && weapon.ProficiencyBonus != 0)
                 others.Add(weapon.ProficiencyBonus, BonusType.Proficiency, weapon.Id);
             var ability = ranged && a.RangedAbility != null ? a.RangedAbility.Value : AttackAbility(user, power, a).Value;
+            if (HeavyThrownBasic(power, weapon, ranged)) ability = Ability.Strength;
             return AttackRolls.AdventurerAttackModifier(user.Level, user.AbilityModifier(ability), others);
         }
 
@@ -867,6 +895,11 @@ namespace DnD4e.Core.Content
                 if (_ranged && step.RangedAbility != null)
                 {
                     int mod = _user.AbilityModifier(step.RangedAbility.Value);
+                    total += step.HalfAbility ? RulesMath.FloorDiv(mod, 2) : mod;
+                }
+                else if (HeavyThrownBasic(_power, _weapon, _ranged) && step.Ability != null)
+                {
+                    int mod = _user.AbilityModifier(Ability.Strength);
                     total += step.HalfAbility ? RulesMath.FloorDiv(mod, 2) : mod;
                 }
                 else if (step.Ability != null || step.AbilityOptions.Count > 0)

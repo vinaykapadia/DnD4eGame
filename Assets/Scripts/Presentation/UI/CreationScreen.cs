@@ -672,7 +672,15 @@ namespace DnD4e.Presentation.UI
             if (Class.Implements.Count > 0)
                 GearRow("Implement", _lib.Implements.Where(i => Class.Implements.Contains(i.Id)).Select(i => (i.Id, $"{i.Name} ({i.PriceGp} gp)")),
                     _b.Implement, v => _b.Implement = v, allowNone: true);
-            _content.Add(Ui.Line("In combat the hero fights with the main weapon (a ranged weapon only when there is no main weapon); switching weapons comes later.", Ui.Muted, 11));
+            if (sheet.MainWeapon != null && sheet.RangedWeapon != null)
+            {
+                _content.Add(Ui.Heading("Start fights holding", 14));
+                var hold = Ui.Wrap();
+                hold.Add(Ui.Choice("Melee weapons", !_b.StartWithRangedWeapon, true, () => Set(() => _b.StartWithRangedWeapon = false)));
+                hold.Add(Ui.Choice(sheet.RangedWeapon.Name, _b.StartWithRangedWeapon, true, () => Set(() => _b.StartWithRangedWeapon = true)));
+                _content.Add(hold);
+            }
+            _content.Add(Ui.Line("Other weapons are carried. In a fight, drawing or putting away a weapon is a minor action, dropping one is free, and picking one up is a minor action.", Ui.Muted, 11));
         }
 
         private void GearRow(string title, IEnumerable<(string id, string label)> items, string current, Action<string> set, bool allowNone)

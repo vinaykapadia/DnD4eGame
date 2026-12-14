@@ -163,6 +163,8 @@ namespace DnD4e.Core.Grid
         }
 
         public IEnumerable<Combatant> Combatants => _positions.Keys;
+        /// <summary>Weapons lying on the grid (dropped or thrown).</summary>
+        public List<Combat.GroundItem> Items { get; } = new List<Combat.GroundItem>();
         public bool IsPlaced(Combatant c) => _positions.ContainsKey(c);
         public GridPos PositionOf(Combatant c) => _positions.TryGetValue(c, out var p)
             ? p : throw new InvalidOperationException($"{c.Id} isn't on the grid.");

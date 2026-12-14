@@ -45,6 +45,9 @@ namespace DnD4e.Core.Play
             bool artillery = me.Role.IndexOf("Artillery", StringComparison.OrdinalIgnoreCase) >= 0;
             bool adjacentToEnemy = enemies.Any(e => Adjacent(grid, me, e));
 
+            var weapons = ManageWeapons(s, me, enemies, adjacentToEnemy);
+            if (weapons != null) return weapons;
+
             // Artillery steps out of melee before shooting.
             if (artillery && adjacentToEnemy && budget.CanTake(ActionType.Minor))
             {
@@ -83,6 +86,43 @@ namespace DnD4e.Core.Play
                 if (options != null) return CombatCommand.Move(options.Path);
             }
             return null;
+        }
+
+        /// <summary>
+        /// A hero's weapons (Brief 08 G11): load a crossbow; take out the ranged weapon when no enemy is in reach (archers
+        /// always), and the melee weapon when an enemy is adjacent (not archers). Weapons in the way are dropped (free),
+        /// so that the one minor action goes to drawing.
+        /// </summary>
+        private CombatCommand ManageWeapons(CombatSession s, Combatant me, List<Combatant> enemies, bool adjacentToEnemy)
+        {
+            if (me.Improvised == null) return null; // monsters attack with their powers
+            var budget = s.Encounter.Budget;
+            if (!budget.CanTake(ActionType.Minor)) return null;
+            if (Hands.Unloaded(me) != null && Hands.WhyCannotLoad(me) == null) return CombatCommand.Load();
+
+            bool archer = me.Has(ClassFeature.ArcherFightingStyle);
+            var grid = s.Grid;
+            WeaponDefinition want = null;
+            var held = Hands.HeldRangedWeapon(me);
+            // A held thrown weapon is worth swapping for a carried bow or sling, so as not to throw it away.
+            if ((held == null || (Hands.IsThrown(held) && me.Stowed.Any(w => w.Ranged))) && !(adjacentToEnemy && !archer))
+            {
+                int nearest = enemies.Min(e => Targeting.Range(grid, grid.SpaceOf(me), grid.SpaceOf(e)));
+                if (archer || nearest > me.Speed + 1)
+                    want = me.Stowed.FirstOrDefault(w => w.Ranged) ?? (held == null ? me.Stowed.FirstOrDefault(Hands.IsThrown) : null);
+            }
+            else if (adjacentToEnemy && !archer && PowerResolver.MeleeWeaponOf(me) == null)
+                want = me.Stowed.FirstOrDefault(w => !w.Ranged);
+            // A one-handed load weapon (a sling) needs the other hand free too.
+            int needed = Hands.IsLoadWeapon(want) ? 2 : Hands.HandsFor(want);
+            if (want == null || (me.Shield != null ? 1 : 2) < needed) return null;
+            if (Hands.FreeHands(me) < needed)
+            {
+                var hand = me.OffHandWeapon != null ? HandSlot.Off : HandSlot.Main;
+                // Put the weapon away when a second minor action (the move action) is left for drawing; otherwise drop it.
+                return budget.CanTake(ActionType.Move) ? CombatCommand.Sheathe(hand) : CombatCommand.Drop(hand);
+            }
+            return CombatCommand.Draw(want);
         }
 
         private CombatCommand BestAttack(CombatSession s, Combatant me, List<Combatant> enemies, bool artillery)

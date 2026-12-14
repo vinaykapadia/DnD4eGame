@@ -33,15 +33,36 @@ namespace DnD4e.Core.Content
                 Role = sheet.Class.Role ?? "",
                 Size = sheet.Race.Size,
                 DexterityScore = sheet.Scores[Ability.Dexterity],
-                MainWeapon = sheet.MainWeapon,
-                OffHandWeapon = sheet.OffHandWeapon,
-                RangedWeapon = sheet.RangedWeapon,
                 Shield = sheet.Shield,
                 InitiativeModifier = sheet.Initiative.Total,
                 Speed = Math.Max(1, sheet.Speed.Total),
                 SaveBonus = sheet.SaveBonus,
             };
-            c.WieldingTwoHanded = build.WieldTwoHanded || (c.MainWeapon?.TwoHanded ?? false);
+            // Weapons in hand at the start of a fight: the melee weapons, or the ranged weapon (Brief 08 G11). The rest are
+            // stowed, ready to draw. A shield stays on the arm; a two-handed ranged weapon can't be held with a shield, so a
+            // hero with a shield starts with its melee weapons.
+            c.PrefersTwoHanded = build.WieldTwoHanded;
+            c.Improvised = new ImprovisedWeapons
+            {
+                OneHanded = library.TryWeapon("improvised-one-handed"),
+                TwoHanded = library.TryWeapon("improvised-two-handed"),
+                Unarmed = library.TryWeapon("unarmed-attack"),
+            };
+            var shot = sheet.RangedWeapon;
+            bool startRanged = shot != null && (build.StartWithRangedWeapon || sheet.MainWeapon == null) && (sheet.Shield == null || !shot.TwoHanded);
+            if (startRanged)
+            {
+                c.MainWeapon = shot;
+                if (sheet.MainWeapon != null) c.Stowed.Add(sheet.MainWeapon);
+                if (sheet.OffHandWeapon != null) c.Stowed.Add(sheet.OffHandWeapon);
+            }
+            else
+            {
+                c.MainWeapon = sheet.MainWeapon;
+                c.OffHandWeapon = sheet.OffHandWeapon;
+                if (shot != null) c.Stowed.Add(shot);
+            }
+            Hands.Regrip(c);
             foreach (var kv in sheet.Scores) c.AbilityScores[kv.Key] = kv.Value;
             c.BaseDefenses = new DefenseValues
             {

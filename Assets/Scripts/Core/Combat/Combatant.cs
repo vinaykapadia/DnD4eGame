@@ -67,12 +67,20 @@ namespace DnD4e.Core.Combat
         /// <summary>Defenses before conditions and effects (a monster's printed defenses, or an adventurer's computed ones).</summary>
         public Content.DefenseValues BaseDefenses { get; set; } = new Content.DefenseValues { AC = 10, Fortitude = 10, Reflex = 10, Will = 10 };
         public Content.WeaponDefinition MainWeapon { get; set; }
-        /// <summary>A second melee weapon held in the off hand (two-weapon fighting).</summary>
+        /// <summary>A weapon held in the off hand (two-weapon fighting, or a one-handed ranged weapon). The main hand's weapon
+        /// is <see cref="MainWeapon"/>; see <see cref="Hands"/> for drawing, sheathing and dropping.</summary>
         public Content.WeaponDefinition OffHandWeapon { get; set; }
-        /// <summary>A ranged or thrown weapon the creature carries for ranged weapon attacks (a hero's bow or sling).</summary>
-        public Content.WeaponDefinition RangedWeapon { get; set; }
+        /// <summary>Weapons carried sheathed or slung, ready to draw (a hero's bow while it holds its sword).</summary>
+        public List<Content.WeaponDefinition> Stowed { get; } = new List<Content.WeaponDefinition>();
+        /// <summary>A held crossbow (a "load minor" weapon) that is loaded.</summary>
+        public Content.WeaponDefinition LoadedWeapon { get; set; }
         /// <summary>Wielding the main weapon two-handed (two-handed weapons, or a versatile one held in both hands).</summary>
         public bool WieldingTwoHanded { get; set; }
+        /// <summary>Holds a versatile weapon in both hands whenever the other hand is empty (the hero's gear choice).</summary>
+        public bool PrefersTwoHanded { get; set; }
+        /// <summary>The improvised and unarmed weapons a hero falls back on in melee (null for monsters, whose powers say
+        /// what they attack with).</summary>
+        public Content.ImprovisedWeapons Improvised { get; set; }
         public Content.ShieldDefinition Shield { get; set; }
         /// <summary>The creature's powers as data (monster powers, or an adventurer's chosen powers).</summary>
         public List<Content.PowerDefinition> PowerDefinitions { get; } = new List<Content.PowerDefinition>();

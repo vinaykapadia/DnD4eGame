@@ -55,13 +55,22 @@ namespace DnD4e.Tests.EditMode
 
         private static int Mod(Combatant c, Ability a) => c.AbilityModifier(a);
 
+        /// <summary>Puts weapons in the hero's hands, as if drawn.</summary>
+        private static void Hold(Combatant c, string main, string off = null)
+        {
+            c.MainWeapon = main == null ? null : Lib.Weapon(main);
+            c.OffHandWeapon = off == null ? null : Lib.Weapon(off);
+            Hands.Regrip(c);
+        }
+
         [Test]
-        public void ExampleRanger_CarriesItsLongbow()
+        public void ExampleRanger_StartsHoldingItsLongbow()
         {
             var g = new BattleGrid(10, 10);
             var r = Hero(g, "example-ranger", "R", 1, 1);
-            Assert.AreEqual("longbow", r.RangedWeapon?.Id);
-            Assert.AreEqual("short-sword", r.MainWeapon?.Id);
+            Assert.AreEqual("longbow", r.MainWeapon?.Id);
+            Assert.IsTrue(r.WieldingTwoHanded);
+            Assert.AreEqual(new[] { "short-sword" }, r.Stowed.Select(w => w.Id).ToArray());
             Assert.AreEqual("longbow", PowerResolver.RangedWeaponOf(r).Id);
         }
 
@@ -76,9 +85,9 @@ namespace DnD4e.Tests.EditMode
             Assert.AreEqual(Mod(r, Ability.Dexterity) + 2 + 2, o.Targets[0].AttackBonus);
 
             var near = Kobold(g, "Near", 2, 1);
-            // "Two melee weapons or a ranged weapon": with one sword the ranger would shoot; with two it fights in melee.
+            // With the bow in hand the ranger shoots even an adjacent enemy; with two swords it fights in melee.
             Assert.AreEqual(true, PowerResolver.RangedMode(g, r, Lib.Power("ranger-careful-attack"), new[] { near }));
-            r.OffHandWeapon = Lib.Weapon("short-sword");
+            Hold(r, "short-sword", "short-sword");
             Assert.AreEqual(false, PowerResolver.RangedMode(g, r, Lib.Power("ranger-careful-attack"), new[] { near }));
             o = Use(g, r, "ranger-careful-attack", new SameRoll(3), null, near);
             // Melee: Strength + 2 (power) + 3 (short sword proficiency).
@@ -136,8 +145,7 @@ namespace DnD4e.Tests.EditMode
         {
             var g = new BattleGrid(12, 12);
             var r = Hero(g, "example-ranger", "R", 1, 1);
-            r.MainWeapon = Lib.Weapon("longsword");
-            r.OffHandWeapon = Lib.Weapon("short-sword");
+            Hold(r, "longsword", "short-sword");
             var a = Kobold(g, "A", 2, 1);
             var o = Use(g, r, "ranger-twin-strike", new SameRoll(19), null, a);
             Assert.AreEqual(2, o.Targets.Count);
@@ -149,7 +157,7 @@ namespace DnD4e.Tests.EditMode
         }
 
         [Test]
-        public void TwinStrike_WithOneMeleeWeapon_ShootsEvenAnAdjacentEnemyAndProvokes()
+        public void TwinStrike_WithTheBowInHand_ShootsEvenAnAdjacentEnemyAndProvokes()
         {
             var g = new BattleGrid(12, 12);
             var r = Hero(g, "example-ranger", "R", 1, 1);
@@ -165,10 +173,10 @@ namespace DnD4e.Tests.EditMode
         {
             var g = new BattleGrid(12, 12);
             var r = Hero(g, "example-ranger", "R", 1, 1);
-            r.RangedWeapon = null;
+            Hold(r, "short-sword");
             var a = Kobold(g, "A", 2, 1);
             Assert.IsNotNull(PowerResolver.CheckUse(g, r, Lib.Power("ranger-twin-strike"), new[] { a }));
-            r.OffHandWeapon = Lib.Weapon("short-sword");
+            Hold(r, "short-sword", "short-sword");
             Assert.IsNull(PowerResolver.CheckUse(g, r, Lib.Power("ranger-twin-strike"), new[] { a }));
         }
 
@@ -238,8 +246,7 @@ namespace DnD4e.Tests.EditMode
         {
             var g = new BattleGrid(12, 12);
             var r = Hero(g, "example-ranger", "R", 3, 3);
-            r.MainWeapon = Lib.Weapon("longsword");
-            r.OffHandWeapon = Lib.Weapon("short-sword");
+            Hold(r, "longsword", "short-sword");
             var a = Kobold(g, "A", 4, 3);
             var choices = new TestChoices { Shift = (m, d) => new[] { new GridPos(3, 4) } };
             var o = Use(g, r, "ranger-sudden-strike", new SameRoll(19), choices, a);

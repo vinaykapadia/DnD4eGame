@@ -16,6 +16,16 @@ namespace DnD4e.Core.Play
         TotalDefense,
         SpendActionPoint,
         EndTurn,
+        /// <summary>Minor action: draw a stowed weapon.</summary>
+        DrawWeapon,
+        /// <summary>Minor action: sheathe or sling a held weapon.</summary>
+        SheatheWeapon,
+        /// <summary>Free action: drop a held weapon in your space.</summary>
+        DropWeapon,
+        /// <summary>Minor action: pick up a weapon from the ground.</summary>
+        PickUp,
+        /// <summary>Minor action: load a crossbow.</summary>
+        LoadWeapon,
     }
 
     /// <summary>One thing the active creature does on its turn, chosen by the player or by the monster turn logic.</summary>
@@ -30,6 +40,18 @@ namespace DnD4e.Core.Play
         public ActionType ExtraAction { get; private set; }
         /// <summary>The blast or burst chosen for a close or area power.</summary>
         public GridRect? Area { get; private set; }
+        /// <summary>The weapon to draw.</summary>
+        public WeaponDefinition Weapon { get; private set; }
+        /// <summary>The hand whose weapon is sheathed or dropped.</summary>
+        public Combat.HandSlot Hand { get; private set; }
+        /// <summary>The weapon on the ground to pick up.</summary>
+        public Combat.GroundItem Item { get; private set; }
+
+        public static CombatCommand Draw(WeaponDefinition w) => new CombatCommand { Kind = CommandKind.DrawWeapon, Weapon = w };
+        public static CombatCommand Sheathe(Combat.HandSlot hand) => new CombatCommand { Kind = CommandKind.SheatheWeapon, Hand = hand };
+        public static CombatCommand Drop(Combat.HandSlot hand) => new CombatCommand { Kind = CommandKind.DropWeapon, Hand = hand };
+        public static CombatCommand PickUp(Combat.GroundItem item) => new CombatCommand { Kind = CommandKind.PickUp, Item = item };
+        public static CombatCommand Load() => new CombatCommand { Kind = CommandKind.LoadWeapon };
 
         public static CombatCommand Move(IReadOnlyList<GridPos> path, MoveMode mode = MoveMode.Walk, bool doubleMove = false) =>
             new CombatCommand { Kind = CommandKind.Move, Path = path, Mode = mode, DoubleMove = doubleMove };
@@ -55,6 +77,10 @@ namespace DnD4e.Core.Play
             CommandKind.Move => $"{Mode} {Path.Count} squares",
             CommandKind.Charge => $"charge {Targets[0].Id}",
             CommandKind.UsePower => $"{PowerId} on {string.Join(", ", System.Linq.Enumerable.Select(Targets, t => t.Id))}",
+            CommandKind.DrawWeapon => $"draw {Weapon?.Name}",
+            CommandKind.SheatheWeapon => $"sheathe ({Hand} hand)",
+            CommandKind.DropWeapon => $"drop ({Hand} hand)",
+            CommandKind.PickUp => $"pick up {Item?.Weapon.Name}",
             _ => Kind.ToString(),
         };
     }
