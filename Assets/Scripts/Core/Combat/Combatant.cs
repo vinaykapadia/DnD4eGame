@@ -56,6 +56,11 @@ namespace DnD4e.Core.Combat
         public bool Squeezing { get; set; }
         /// <summary>Threatening reach: opportunity attacks against provoking enemies within <see cref="Reach"/>.</summary>
         public bool ThreateningReach { get; set; }
+        /// <summary>
+        /// Mob rule (MV Human Goon): a power bonus to all defenses while enough creatures of the same stat block are near.
+        /// Null for creatures without it. The attack code checks the positions (<see cref="Content.PowerResolver"/>).
+        /// </summary>
+        public MobRule MobRule { get; set; }
         /// <summary>Phasing: ignore difficult terrain; can enter blocking terrain and enemy spaces.</summary>
         public bool Phasing { get; set; }
 
@@ -160,6 +165,21 @@ namespace DnD4e.Core.Combat
                 if (e.AgainstId == null || e.AgainstId == attacker.Id) all.Add(e.DefenseModifier, e.ModifierType, e.Name);
             }
             return all.Total - general.Total;
+        }
+
+        /// <summary>
+        /// How much a further defense bonus adds once stacking is applied (bonuses of the same type don't add; 01 §2.4):
+        /// for bonuses that depend on positions, such as mob rule.
+        /// </summary>
+        public int ExtraDefenseModifier(int amount, Rules.BonusType type, string source, Content.DefenseKind kind)
+        {
+            var set = new DnD4e.Core.Rules.ModifierSet();
+            foreach (var e in _effects)
+                if (e.DefenseModifier != 0 && e.AgainstId == null && (e.DefenseOnly == null || e.DefenseOnly == kind))
+                    set.Add(e.DefenseModifier, e.ModifierType, e.Name);
+            int before = set.Total;
+            set.Add(amount, type, source);
+            return set.Total - before;
         }
 
         /// <summary>How many times the creature has taken damage (hellish rebuke: "the first time you take damage").</summary>
@@ -367,5 +387,13 @@ namespace DnD4e.Core.Combat
         }
 
         internal List<Effect> EffectList => _effects;
+    }
+
+    /// <summary>Mob rule's numbers: a power bonus to all defenses while at least <see cref="Others"/> creatures of the same stat block are within <see cref="Within"/> squares.</summary>
+    public sealed class MobRule
+    {
+        public int Within { get; set; }
+        public int Others { get; set; }
+        public int Bonus { get; set; }
     }
 }

@@ -487,6 +487,22 @@ namespace DnD4e.Core.Play
                 OfferCombatChallenge(fighter, attacker, "attacks someone else");
                 if (!CanStillAct(attacker)) return false;
             }
+            // Interceding strike (MV Town Guard p. 171): "An enemy marked by the town guard makes an attack that doesn't include
+            // it as a target" (immediate interrupt).
+            foreach (var guard in Combatants.Where(g => g != attacker && !g.IsAllyOf(attacker) && attacker.MarkedBy == g.Id
+                                                        && !targets.Contains(g) && g != Encounter.Active && IsUp(g)).ToList())
+            {
+                var p = guard.PowerDefinitions.FirstOrDefault(x => x.Trigger == TriggerKind.MarkedEnemyAttacksOther && PowerResolver.CanOffer(guard, x)
+                                                                   && PowerResolver.CheckUse(Grid, guard, x, new[] { attacker }) == null);
+                if (p == null) continue;
+                var offer = new TriggerOffer(guard, p, attacker);
+                if (!DecisionsFor(guard).UseTrigger(this, offer)) continue;
+                var outcome = Encounter.UseTriggeredPower(offer, new[] { attacker }, DecisionsFor(guard), new ResolveOptions { ChoicesFor = DecisionsFor });
+                if (!outcome.Used) continue;
+                Say($"{guard.Id} interrupts as {attacker.Id} attacks someone else ({p.Name}).");
+                Report(guard, outcome);
+                if (!CanStillAct(attacker)) return false;
+            }
             // Riposte strike: "If the target attacks you ..., you make your riposte against the target as an immediate
             // interrupt" (rogue.md PHB p. 118).
             foreach (var e in attacker.Effects.Where(x => x.Hook == EffectHook.Riposte && x.HookPower != null).ToList())

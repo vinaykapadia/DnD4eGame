@@ -384,6 +384,14 @@ namespace DnD4e.Core.Play
             if (shiftStep == null) return true; // attacks (Combat Challenge) are always worth it
             var enemies = Enemies(s.Grid, me);
             var trigger = offer.TriggeringCreature;
+            if (offer.Power.Trigger == TriggerKind.EnemyEntersAdjacent)
+            {
+                // Tactical withdrawal: step out of the enemy's reach, staying within the hobgoblin's own reach of it if it can.
+                _plannedShift = PlanShift(s.Grid, me, offer.Power, p => !enemies.Any(e => AdjacentAt(s.Grid, me, p, e)),
+                    p => (Targeting.Range(s.Grid, BattleGrid.SpaceAt(me, p), s.Grid.SpaceOf(trigger)) <= Math.Max(1, me.Reach) ? 100 : 0)
+                         - NearestEnemy(s.Grid, me, p, enemies));
+                return _plannedShift != null;
+            }
             if (offer.Power.Trigger == TriggerKind.MissedByMeleeAttack)
             {
                 // Goblin tactics: artillery slips out of reach; the others shift only to flank the attacker.

@@ -643,7 +643,24 @@ namespace DnD4e.Core.Content
                 if (!fires) continue;
                 foreach (var p in owner.PowerDefinitions.Where(x => x.Trigger == TriggerKind.AdjacentEnemyShiftsOrEnemyMovesAdjacent))
                     if (CanOffer(owner, p)) yield return new TriggerOffer(owner, p, mover);
+                // Tactical withdrawal (MV Hobgoblin Spear Soldier p. 157): "An enemy enters a square adjacent to the hobgoblin".
+                if (positions.Any(p => GridGeometry.Adjacent(BattleGrid.SpaceAt(mover, p), ownerSpace)))
+                    foreach (var p in owner.PowerDefinitions.Where(x => x.Trigger == TriggerKind.EnemyEntersAdjacent))
+                        if (CanOffer(owner, p)) yield return new TriggerOffer(owner, p, mover);
             }
+        }
+
+        /// <summary>
+        /// Mob rule (MV Human Goon p. 170): "While at least two other human goons are within 5 squares of the goon, it gains a
+        /// +2 power bonus to all defenses." Other creatures of the same stat block that are still fighting count.
+        /// </summary>
+        public static bool MobRuleHolds(BattleGrid grid, Combatant c)
+        {
+            var rule = c?.MobRule;
+            if (rule == null || !grid.IsPlaced(c)) return false;
+            var space = grid.SpaceOf(c);
+            return grid.Combatants.Count(o => o != c && o.DefinitionId == c.DefinitionId && o.HitPoints.State == LifeState.Conscious
+                                              && grid.IsPlaced(o) && Targeting.Range(grid, space, grid.SpaceOf(o)) <= rule.Within) >= rule.Others;
         }
 
         private sealed class Context
@@ -734,6 +751,9 @@ namespace DnD4e.Core.Content
                 // Artful Dodger: +Charisma modifier to AC against opportunity attacks (rogue.md PHB p. 117).
                 if (_options != null && _options.OpportunityAttack && attack.Defense == DefenseKind.AC && target.Has(ClassFeature.ArtfulDodger))
                     tr.Defense += Math.Max(0, target.AbilityModifier(Ability.Charisma));
+                // Mob rule (MV Human Goon p. 170): a power bonus to all defenses while enough goons are near.
+                if (MobRuleHolds(_grid, target))
+                    tr.Defense += target.ExtraDefenseModifier(target.MobRule.Bonus, BonusType.Power, "Mob Rule", attack.Defense);
                 var roll = natural != null ? AttackRolls.Resolve(natural.Value, tr.AttackBonus, tr.Defense) : AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense);
                 // Wand of accuracy: once per encounter, free action, +Dexterity to one attack roll (wizard_part1of2.md
                 // "Arcane Implement Mastery"). Offered only when it turns a miss into a hit (Brief 08 G2).
@@ -782,6 +802,29 @@ namespace DnD4e.Core.Content
                     tr.Defense += con;
                     roll = AttackRolls.Resolve(roll.Natural, tr.AttackBonus, tr.Defense);
                     Log.Add($"{target.Id} uses the staff of defense (+{con}).");
+                }
+                // Share shield (MV Hobgoblin Battle Guard p. 157): "An adjacent ally is hit by an attack against AC or Reflex"; the
+                // ally gains +2 to AC and Reflex against it (immediate interrupt). Offered only when it turns the hit into a miss.
+                if (roll.IsHit && !roll.AutomaticHit && (attack.Defense == DefenseKind.AC || attack.Defense == DefenseKind.Reflex)
+                    && target != _user && _grid.IsPlaced(target))
+                {
+                    foreach (var guard in _grid.Combatants.Where(g => g != target && g != _user && g.IsAllyOf(target) && g.Id != _turnId
+                                 && g.HitPoints.State != LifeState.Dead && _grid.IsPlaced(g)
+                                 && GridGeometry.Adjacent(_grid.SpaceOf(g), _grid.SpaceOf(target))).ToList())
+                    {
+                        var shield = guard.PowerDefinitions.FirstOrDefault(p => p.Trigger == TriggerKind.AdjacentAllyHitVsAcOrReflex && CanOffer(guard, p));
+                        int bonus = shield?.Effect.FirstOrDefault(st => st.Kind == StepKind.DefenseModifier)?.Amount ?? 0;
+                        if (bonus <= 0 || roll.Total >= roll.Defense + bonus) continue;
+                        if (!(ChoicesOf(guard) is IPowerChoices helper)
+                            || !helper.UseFeature(guard, $"{shield.Name}: +{bonus} to {target.Id}'s {attack.Defense} against {_user.Id}'s attack (immediate interrupt)? It would miss."))
+                            continue;
+                        guard.ImmediateActionAvailable = false;
+                        if (guard.Powers.IsRegistered(shield.Id)) guard.Powers.TryUse(shield.Id);
+                        tr.Defense += bonus;
+                        roll = AttackRolls.Resolve(roll.Natural, tr.AttackBonus, tr.Defense);
+                        Log.Add($"{guard.Id} uses {shield.Name}: +{bonus} to {target.Id}'s {attack.Defense}.");
+                        break;
+                    }
                 }
                 // Second chance: "The attacker must reroll the attack and use the second roll" (01a_races.md, HOFL p. 266).
                 if (roll.IsHit && target != _user && target.Id != _turnId && target.ImmediateActionAvailable
@@ -1574,6 +1617,9 @@ namespace DnD4e.Core.Content
                         Encounter.ApplySecondWind(who);
                         Log.Add($"{who.Id} uses its second wind: regains {who.HitPoints.Current - had} hit points and gains +2 to all defenses until the start of its next turn.");
                         break;
+                    case StepKind.PhalanxShift:
+                        Phalanx(step);
+                        break;
                     case StepKind.Teleport:
                     {
                         // Fey step (01a_races.md, HOFL p. 254). Ref: 02 §3 "Teleportation".
@@ -1671,6 +1717,39 @@ namespace DnD4e.Core.Content
             /// An ally's shift granted by the power ("an ally adjacent to the target can shift 2 squares"): the ally's controller
             /// picks the squares, or none (Brief 08 G8).
             /// </summary>
+            /// <summary>
+            /// Phalanx movement (MV p. 157): "The hobgoblin and each ally adjacent to it can shift 1 square as a free action. The
+            /// allies must end adjacent to the hobgoblin." The user shifts as it chooses; then each ally that was adjacent and
+            /// no longer is shifts back next to it, to the first open square in reading order (the game chooses for them).
+            /// </summary>
+            private void Phalanx(EffectStep step)
+            {
+                if (!_grid.IsPlaced(_user)) return;
+                var userStart = _grid.SpaceOf(_user);
+                var allies = _grid.Combatants.Where(c => c != _user && c.IsAllyOf(_user) && c.HitPoints.State == LifeState.Conscious
+                                                         && _grid.IsPlaced(c) && GridGeometry.Adjacent(userStart, _grid.SpaceOf(c))).ToList();
+                Shift(step, null, _user);
+                var userNow = _grid.SpaceOf(_user);
+                foreach (var ally in allies)
+                {
+                    if (!_grid.IsPlaced(ally) || GridGeometry.Adjacent(userNow, _grid.SpaceOf(ally)) || !ally.CanShift) continue;
+                    var from = _grid.PositionOf(ally);
+                    GridPos? dest = null;
+                    for (int dy = -step.Distance; dy <= step.Distance && dest == null; dy++)
+                    for (int dx = -step.Distance; dx <= step.Distance && dest == null; dx++)
+                    {
+                        var p = from.Offset(dx, dy);
+                        if ((dx == 0 && dy == 0) || !GridGeometry.Adjacent(userNow, BattleGrid.SpaceAt(ally, p))) continue;
+                        if (Movement.Validate(_grid, ally, new[] { p }, MoveMode.Shift, extraAllowance: step.Distance - 1).Legal) dest = p;
+                    }
+                    if (dest == null) continue;
+                    if (_options.BeforeShift != null && !_options.BeforeShift(ally)) continue;
+                    _grid.Place(ally, dest.Value);
+                    Log.Add($"{ally.Id} shifts to {dest.Value} ({_power.Name}).");
+                    _outcome.Triggers.AddRange(MovementTriggers(_grid, ally, from, new[] { dest.Value }, shifted: true));
+                }
+            }
+
             private void AllyShift(EffectStep step, Combatant mover)
             {
                 var choices = ChoicesOf(mover) ?? _choices;

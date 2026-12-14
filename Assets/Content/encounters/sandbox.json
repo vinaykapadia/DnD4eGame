@@ -179,6 +179,49 @@
         { "id": "goblin-sniper", "x": 11, "y": 2 }
       ],
       "design": "625 XP (100 + 125 + 125 + 125 + 150 + 4 × 25): a level 3 encounter for four heroes (budget 600; level 4 would need 700), so hard (party level +2)."
+    },
+    {
+      "id": "party-town-watch",
+      "name": "Party: two Town Guards and four Human Goons (standard for four)",
+      "map": "party-hall",
+      "heroes": [
+        { "id": "example-fighter", "x": 4, "y": 5 },
+        { "id": "example-cleric", "x": 2, "y": 7 },
+        { "id": "example-rogue", "x": 4, "y": 8 },
+        { "id": "example-wizard", "x": 1, "y": 6 },
+        { "x": 2, "y": 9 }
+      ],
+      "monsters": [
+        { "id": "town-guard", "x": 13, "y": 4 },
+        { "id": "town-guard", "x": 13, "y": 8 },
+        { "id": "human-goon", "x": 11, "y": 3 },
+        { "id": "human-goon", "x": 11, "y": 5 },
+        { "id": "human-goon", "x": 11, "y": 7 },
+        { "id": "human-goon", "x": 12, "y": 10 }
+      ],
+      "design": "424 XP (2 × 150 + 4 × 31): a level 1 encounter for four heroes (budget 400; level 2 would need 500), so standard (RC pp. 285–288). The goons start within 5 squares of each other for mob rule; the guards mark and punish heroes who attack others."
+    },
+    {
+      "id": "party-hobgoblins",
+      "name": "Party: two Hobgoblin Battle Guards, a Spear Soldier and four Goblin Snipers (standard for four)",
+      "map": "party-hall",
+      "heroes": [
+        { "id": "example-fighter", "x": 4, "y": 5 },
+        { "id": "example-cleric", "x": 2, "y": 7 },
+        { "id": "example-rogue", "x": 4, "y": 8 },
+        { "id": "example-wizard", "x": 1, "y": 6 },
+        { "x": 2, "y": 9 }
+      ],
+      "monsters": [
+        { "id": "hobgoblin-battle-guard", "x": 12, "y": 5 },
+        { "id": "hobgoblin-battle-guard", "x": 12, "y": 7 },
+        { "id": "hobgoblin-spear-soldier", "x": 13, "y": 6 },
+        { "id": "goblin-sniper", "x": 16, "y": 1 },
+        { "id": "goblin-sniper", "x": 16, "y": 3 },
+        { "id": "goblin-sniper", "x": 16, "y": 9 },
+        { "id": "goblin-sniper", "x": 15, "y": 12 }
+      ],
+      "design": "550 XP (3 × 150 + 4 × 25): a level 2 encounter for four level 1 heroes (budget 500; level 3 would need 600), so standard at party level +1 (RC pp. 285–288). A shield line with a spear behind it and goblin archers at the back."
     }
   ]
 }

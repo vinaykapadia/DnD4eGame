@@ -42,6 +42,11 @@ namespace DnD4e.Core.Content
             foreach (var kv in m.Vulnerable) c.Traits.Vulnerable(DamageTypeOf(kv.Key), kv.Value);
             foreach (var i in m.Immune)
                 if (TryDamageType(i, out var t)) c.Traits.Immune(t);
+            foreach (var t in m.Traits)
+            {
+                if (t.Kind == MonsterTraitKind.ThreateningReach) c.ThreateningReach = true;
+                if (t.Kind == MonsterTraitKind.MobRule) c.MobRule = new MobRule { Within = t.Within, Others = t.Count, Bonus = t.Amount };
+            }
             foreach (var p in m.Powers)
             {
                 c.PowerDefinitions.Add(p);

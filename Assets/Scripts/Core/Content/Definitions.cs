@@ -452,6 +452,11 @@ namespace DnD4e.Core.Content
         RollReaction,
         /// <summary>Creates a zone or a conjuration (<see cref="EffectStep.Zone"/>); applied once per use of the power.</summary>
         Zone,
+        /// <summary>
+        /// Phalanx movement (MV hobgoblins): the user shifts <see cref="EffectStep.Distance"/> squares, and each ally that was
+        /// adjacent to it can shift that far to a square adjacent to the user (a free action).
+        /// </summary>
+        PhalanxShift,
     }
 
     /// <summary>Who an effect step applies to.</summary>
@@ -656,6 +661,15 @@ namespace DnD4e.Core.Content
         EnemyMeleeAttacksYou,
         /// <summary>"The goblin is missed by a melee attack" (MV goblins' Goblin Tactics).</summary>
         MissedByMeleeAttack,
+        /// <summary>"An enemy marked by the town guard makes an attack that doesn't include it as a target" (MV Town Guard's interceding strike).</summary>
+        MarkedEnemyAttacksOther,
+        /// <summary>"An enemy enters a square adjacent to the hobgoblin" (MV Hobgoblin Spear Soldier's tactical withdrawal).</summary>
+        EnemyEntersAdjacent,
+        /// <summary>
+        /// "An adjacent ally is hit by an attack against AC or Reflex" (MV Hobgoblin Battle Guard's share shield). The power's
+        /// first <see cref="StepKind.DefenseModifier"/> step gives the bonus to AC and Reflex against that attack.
+        /// </summary>
+        AdjacentAllyHitVsAcOrReflex,
     }
 
     /// <summary>Named requirements a power checks before use.</summary>
@@ -831,9 +845,27 @@ namespace DnD4e.Core.Content
         public SourceRef Source { get; set; }
     }
 
+    /// <summary>Traits the game carries out from data; the rest are text only.</summary>
+    public enum MonsterTraitKind
+    {
+        /// <summary>Text only (or written into the monster's powers; see <see cref="MonsterTrait.Note"/>).</summary>
+        None,
+        /// <summary>
+        /// Mob rule (MV Human Goon): while at least <see cref="MonsterTrait.Count"/> other monsters of the same stat block are
+        /// within <see cref="MonsterTrait.Within"/> squares, a +<see cref="MonsterTrait.Amount"/> power bonus to all defenses.
+        /// </summary>
+        MobRule,
+        /// <summary>Threatening reach (MV Hobgoblin Spear Soldier): opportunity attacks against enemies within the monster's reach.</summary>
+        ThreateningReach,
+    }
+
     /// <summary>A monster trait as printed ("Sniper: If the goblin misses with a ranged attack while hidden, it remains hidden").</summary>
     public sealed class MonsterTrait
     {
+        public MonsterTraitKind Kind { get; set; }
+        public int Within { get; set; }
+        public int Count { get; set; }
+        public int Amount { get; set; }
         public string Name { get; set; }
         public string Text { get; set; }
         /// <summary>
