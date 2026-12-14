@@ -156,7 +156,7 @@ What the engine does now:
 - Miss lines that only say what doesn't happen ("the target is not blinded") do nothing.
 - "One creature or object" targets creatures only; there are no objects on the map yet.
 
-Open questions asked 2026-12-14 (built with the suggested reading until answered):
+Questions asked 2026-12-14; the user agreed with both suggested readings:
 - Q1. Lance of faith's "+2 to his or her next attack roll against the target" has no end time. Suggested: it lasts until
   that roll is made or the encounter ends.
 - Q2. Passing attack's secondary attack doesn't restate its range. Suggested: the power's own range (melee weapon).
