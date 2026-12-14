@@ -222,6 +222,25 @@ namespace DnD4e.Core.Play
             var why = PowerResolver.CheckUse(Grid, c, power, targets, cmd.Area);
             if (why != null) return why;
 
+            // Movement the power allows before its attack (nimble strike, deft strike): the targets must still be valid after it.
+            bool moved = false;
+            if (power.Maneuver != null && power.Maneuver.Before)
+            {
+                var m = Maneuver(c, power, targets, before: true);
+                if (m == null)
+                {
+                    Encounter.TakeAction(action); // the movement provoked an attack that took the user out
+                    return null;
+                }
+                moved = m.Value;
+                if (PowerResolver.CheckUse(Grid, c, power, targets, cmd.Area) != null)
+                {
+                    Say($"{c.Id} can no longer reach the target with {power.Name}.");
+                    Encounter.TakeAction(action);
+                    return null;
+                }
+            }
+
             if (power.Attack != null && !BeforeAttack(c, power, targets))
             {
                 // An interrupt or opportunity attack dropped or disabled the attacker: the action is lost.
@@ -232,7 +251,54 @@ namespace DnD4e.Core.Play
             if (!outcome.Used) return outcome.Reason;
             Report(c, outcome);
             HandleTriggers(outcome.Triggers);
+            if (power.Maneuver != null && power.Maneuver.After && !moved && IsUp(c) && Encounter.Active == c)
+                Maneuver(c, power, targets, before: false);
             return null;
+        }
+
+        /// <summary>
+        /// Asks for and makes the movement a power allows before or after its attack. Returns whether the user moved, or null
+        /// if an opportunity attack or interrupt left it unable to act. Before the attack, a path that would leave a target
+        /// out of reach is refused (the user is asked again, up to three times).
+        /// </summary>
+        private bool? Maneuver(Combatant c, PowerDefinition power, IReadOnlyList<Combatant> targets, bool before)
+        {
+            var m = power.Maneuver;
+            int distance = m.Distance + (m.DistanceAbility != null ? c.AbilityModifier(m.DistanceAbility.Value) : 0);
+            var mode = m.Shift ? MoveMode.Shift : MoveMode.Walk;
+            if (distance <= 0 || (m.Shift && !c.CanShift)) return false;
+            for (int attempt = 0; attempt < 3; attempt++)
+            {
+                var path = DecisionsFor(c).ManeuverPath(c, power, targets, distance, before) ?? Array.Empty<GridPos>();
+                if (path.Count == 0) return false;
+                var check = Movement.Validate(Grid, c, path, mode, null, distance - Movement.Allowance(c, mode));
+                if (!check.Legal || path.Count > distance)
+                {
+                    Say($"{c.Id} can't move that way ({(check.Legal ? $"at most {distance} squares" : check.Reason)}).");
+                    continue;
+                }
+                if (before)
+                {
+                    var start = Grid.PositionOf(c);
+                    Grid.Place(c, check.End);
+                    bool ok = PowerResolver.CheckUse(Grid, c, power, targets) == null;
+                    Grid.Place(c, start);
+                    if (!ok)
+                    {
+                        Say($"From there {c.Id} couldn't use {power.Name} on its target.");
+                        continue;
+                    }
+                }
+                if (m.Shift && !BeforeShift(c)) return CanStillAct(c) ? false : (bool?)null;
+                var from = Grid.PositionOf(c);
+                var result = Encounter.PowerMove(path, mode, distance, oa => OpportunityAttack(oa, c));
+                if (!result.Legal) return false;
+                EmitMove(c, from, path, result);
+                HandleTriggers(result.Triggers);
+                if (!CanStillAct(c)) return null;
+                return result.End != from;
+            }
+            return false;
         }
 
         /// <summary>
@@ -241,7 +307,7 @@ namespace DnD4e.Core.Play
         /// </summary>
         private bool BeforeAttack(Combatant attacker, PowerDefinition power, IReadOnlyList<Combatant> targets)
         {
-            var kind = power.Range.AttackKind;
+            var kind = PowerResolver.AttackKindOf(power, PowerResolver.RangedMode(Grid, attacker, power, targets) ?? false);
             if (kind == AttackKind.Ranged || kind == AttackKind.Area)
             {
                 foreach (var enemy in Movement.ProvokedByRangedOrArea(Grid, attacker).ToList())

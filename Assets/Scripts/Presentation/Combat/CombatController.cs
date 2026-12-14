@@ -762,10 +762,28 @@ namespace DnD4e.Presentation.Combat
 
         // ---- Choosing squares for shifts and forced movement ----
 
-        private Dictionary<GridPos, List<GridPos>> ShiftDestinations(Request r) =>
-            Pathfinder.Reachable(Grid, r.Actor, MoveMode.Shift, r.Distance - 1).Values
-                .Where(o => o.Path.Count <= r.Distance)
-                .ToDictionary(o => o.Destination, o => o.Path);
+        /// <summary>
+        /// Where a shift (or a power's move) of up to the request's distance can end. Before a power's attack, only squares
+        /// from which the power can still be used on its target.
+        /// </summary>
+        private Dictionary<GridPos, List<GridPos>> ShiftDestinations(Request r)
+        {
+            var mode = r.Mode == MoveMode.Walk ? MoveMode.Walk : MoveMode.Shift;
+            var options = Pathfinder.Reachable(Grid, r.Actor, mode, r.Distance - Movement.Allowance(r.Actor, mode)).Values
+                .Where(o => o.Path.Count <= r.Distance);
+            if (r.Power != null && r.Before && r.Other != null)
+            {
+                var start = Grid.PositionOf(r.Actor);
+                options = options.Where(o =>
+                {
+                    Grid.Place(r.Actor, o.Destination);
+                    bool ok = PowerResolver.CheckUse(Grid, r.Actor, r.Power, new[] { r.Other }) == null;
+                    Grid.Place(r.Actor, start);
+                    return ok;
+                }).ToList();
+            }
+            return options.ToDictionary(o => o.Destination, o => o.Path);
+        }
 
         /// <summary>Every legal push, pull or slide path up to the distance, keeping the shortest to each square (Brief 04 forced movement rules).</summary>
         private Dictionary<GridPos, List<GridPos>> ForcedDestinations(Request r)
@@ -830,6 +848,7 @@ namespace DnD4e.Presentation.Combat
             public IReadOnlyList<GridPos> ForcedMovePath(Combatant u, Combatant t, ForcedMoveKind k, int d) => P.ForcedMovePath(u, t, k, d);
             public Combatant ChooseCreature(Combatant u, IReadOnlyList<Combatant> c) => P.ChooseCreature(u, c);
             public bool TakeOptional(Combatant u, EffectStep s) => P.TakeOptional(u, s);
+            public IReadOnlyList<GridPos> ManeuverPath(Combatant m, PowerDefinition p, IReadOnlyList<Combatant> t, int d, bool b) => P.ManeuverPath(m, p, t, d, b);
         }
     }
 }

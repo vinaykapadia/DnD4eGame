@@ -17,7 +17,6 @@ namespace DnD4e.Core.Content
             switch (p.Range.Kind)
             {
                 case RangeKind.AreaWall: gaps.Add("walls"); break;
-                case RangeKind.MeleeOrRangedWeapon: gaps.Add("melee-or-ranged weapon powers"); break;
             }
             return gaps.Distinct().ToList();
         }

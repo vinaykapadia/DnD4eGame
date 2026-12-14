@@ -69,6 +69,8 @@ namespace DnD4e.Core.Combat
         public Content.WeaponDefinition MainWeapon { get; set; }
         /// <summary>A second melee weapon held in the off hand (two-weapon fighting).</summary>
         public Content.WeaponDefinition OffHandWeapon { get; set; }
+        /// <summary>A ranged or thrown weapon the creature carries for ranged weapon attacks (a hero's bow or sling).</summary>
+        public Content.WeaponDefinition RangedWeapon { get; set; }
         /// <summary>Wielding the main weapon two-handed (two-handed weapons, or a versatile one held in both hands).</summary>
         public bool WieldingTwoHanded { get; set; }
         public Content.ShieldDefinition Shield { get; set; }
@@ -126,8 +128,9 @@ namespace DnD4e.Core.Combat
         /// Whether attackers have combat advantage against this creature from its conditions, effects (running) or
         /// squeezing. Ref: 02 §8; 02 §9 Run, Squeeze.
         /// </summary>
-        public bool GrantsCombatAdvantage(bool meleeAttack) =>
-            Conditions.GrantsCombatAdvantage(meleeAttack) || Squeezing || _effects.Any(e => e.GrantsCombatAdvantage);
+        public bool GrantsCombatAdvantage(bool meleeAttack, Combatant attacker = null) =>
+            Conditions.GrantsCombatAdvantage(meleeAttack) || Squeezing
+            || _effects.Any(e => e.GrantsCombatAdvantage || (attacker != null && e.GrantsCombatAdvantageTo == attacker.Id));
 
         /// <summary>
         /// Modifier to this creature's own attack rolls from conditions, effects (running −5, power bonuses) and squeezing

@@ -313,7 +313,7 @@ namespace DnD4e.Core.Content
                     if (s.Amount < 1) _errors.Add($"{where}: {what} ongoing damage needs an amount");
                     break;
                 case StepKind.Condition:
-                    if (s.Conditions == null || s.Conditions.Count == 0) _errors.Add($"{where}: {what} names no condition");
+                    if ((s.Conditions == null || s.Conditions.Count == 0) && !s.CombatAdvantageToUser) _errors.Add($"{where}: {what} names no condition");
                     if (s.OnFirstFailedSave.Count > 0 && s.Duration != DurationKind.SaveEnds)
                         _errors.Add($"{where}: {what} changes on a failed save but isn't save ends");
                     break;

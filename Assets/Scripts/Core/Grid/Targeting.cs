@@ -259,7 +259,7 @@ namespace DnD4e.Core.Grid
             var from = origin ?? grid.SpaceOf(attacker);
 
             bool melee = kind == AttackKind.Melee;
-            bool combatAdvantage = target.GrantsCombatAdvantage(melee)
+            bool combatAdvantage = target.GrantsCombatAdvantage(melee, attacker)
                                    || (melee && Targeting.IsFlanking(grid, attacker, target));
             if (combatAdvantage && attacker.Conditions.CanSee && GridGeometry.LineOfSight(grid, grid.SpaceOf(attacker), grid.SpaceOf(target)))
                 set.Add(AttackRolls.Situational.CombatAdvantage, BonusType.Untyped, "combat advantage");

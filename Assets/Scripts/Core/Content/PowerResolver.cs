@@ -25,6 +25,13 @@ namespace DnD4e.Core.Content
 
         /// <summary>Whether to take an optional step ("you can shift into the space the target occupied").</summary>
         bool TakeOptional(Combatant user, EffectStep step);
+
+        /// <summary>
+        /// The user's origin after each square of the movement a power allows before or after its attack
+        /// (<see cref="PowerDefinition.Maneuver"/>), up to <paramref name="distance"/> squares; empty to stay put.
+        /// <paramref name="targets"/> are the power's targets (before the attack they must still be targets afterwards).
+        /// </summary>
+        IReadOnlyList<GridPos> ManeuverPath(Combatant mover, PowerDefinition power, IReadOnlyList<Combatant> targets, int distance, bool beforeAttack);
     }
 
     /// <summary>A triggered power a creature could use now (Brief 05 §4 D7).</summary>
@@ -83,6 +90,11 @@ namespace DnD4e.Core.Content
         public Func<Combatant, bool> BeforeShift { get; set; }
         /// <summary>The blast or burst the user chose, for close and area powers (see <see cref="PowerResolver.AreaChoices"/>).</summary>
         public GridRect? Area { get; set; }
+        /// <summary>
+        /// For a "melee or ranged weapon" power: true for a ranged attack, false for melee, null to let the game pick (melee
+        /// when every target is in melee reach, otherwise ranged; see <see cref="PowerResolver.RangedMode"/>).
+        /// </summary>
+        public bool? Ranged { get; set; }
     }
 
     /// <summary>
@@ -104,57 +116,127 @@ namespace DnD4e.Core.Content
             if (random == null) throw new ArgumentNullException(nameof(random));
             targets = targets ?? Array.Empty<Combatant>();
 
-            var reason = CheckUse(grid, user, power, targets, options.Area);
+            var reason = CheckUse(grid, user, power, targets, options.Area, options.Ranged);
             if (reason != null) return PowerOutcome.Fail(reason);
 
             var outcome = new PowerOutcome { Used = true };
             outcome.Log.Add($"{user.Id} uses {power.Name}" + (targets.Count > 0 ? $" on {string.Join(", ", targets.Select(t => t.Id))}." : "."));
-            var kind = power.Range.AttackKind;
+            bool ranged = options.Ranged ?? RangedMode(grid, user, power, targets) ?? false;
+            var kind = AttackKindOf(power, ranged);
             if (!power.Range.IsPersonal && (kind == AttackKind.Ranged || kind == AttackKind.Area) && power.Attack != null)
                 outcome.ProvokedOpportunityAttacks.AddRange(Movement.ProvokedByRangedOrArea(grid, user));
 
-            var ctx = new Context(grid, user, power, random, choices, currentTurnId, outcome, options);
+            var ctx = new Context(grid, user, power, random, choices, currentTurnId, outcome, options, ranged);
             if (targets.Count == 0)
             {
                 ctx.Apply(power.Effect, null, crit: false, fromMiss: false);
                 return outcome;
             }
 
-            foreach (var target in targets)
+            var a = power.Attack;
+            // Split the tree: two d20s, the higher one is the roll against every target.
+            int? natural = null;
+            if (a != null && a.RollTwiceTakeHigher)
             {
+                int r1 = Dice.RollD20(random), r2 = Dice.RollD20(random);
+                natural = Math.Max(r1, r2);
+                outcome.Log.Add($"{user.Id} rolls two d20s ({r1}, {r2}) and keeps {natural}.");
+            }
+            // "Two attacks": against one target twice, or one attack each against two targets (twin strike). In melee the
+            // first attack uses the main weapon and the second the off-hand weapon (ranger.md "Twin Strike").
+            int attacks = Math.Max(1, a?.Attacks ?? 1);
+            var order = new List<Combatant>();
+            if (attacks > 1 && targets.Count < attacks)
+                for (int i = 0; i < attacks; i++) order.Add(targets[Math.Min(i, targets.Count - 1)]);
+            else order.AddRange(targets);
+            var results = new Dictionary<Combatant, TargetResult>();
+            for (int i = 0; i < order.Count; i++)
+            {
+                var target = order[i];
+                // A creature the first attack killed isn't attacked again.
+                if (i > 0 && order[i - 1] == target && target.HitPoints.State == LifeState.Dead) continue;
                 var tr = new TargetResult { Target = target };
                 outcome.Targets.Add(tr);
-                if (power.Attack != null) ctx.AttackTarget(target, tr, power.Attack, power.Hit, power.Miss, kind, origin: null);
-                ctx.Apply(power.Effect, target, crit: false, fromMiss: false, result: tr);
+                if (a != null)
+                {
+                    bool offHand = a.OffHand || (attacks > 1 && i == 1 && !ranged);
+                    ctx.AttackTarget(target, tr, a, power.Hit, power.Miss, kind, origin: null, offHand: offHand, natural: natural, attackIndex: i);
+                }
+                results[target] = tr;
             }
+            // The Effect line applies once per target, after its attacks.
+            foreach (var target in targets) ctx.Apply(power.Effect, target, crit: false, fromMiss: false, result: results[target]);
             return outcome;
         }
 
         /// <summary>Null if the user meets a power's Requirement line, otherwise why not. Ref: the class files' power entries
         /// (Requirement); weapon groups and properties from 06 weapons tables.</summary>
-        public static string RequirementUnmet(Combatant user, RequirementKind req)
+        public static string RequirementUnmet(Combatant user, RequirementKind req) => RequirementUnmet(user, req, null);
+
+        /// <summary>
+        /// As <see cref="RequirementUnmet(Combatant, RequirementKind)"/>, for a melee (<paramref name="ranged"/> false) or a
+        /// ranged attack (true); null accepts either. A ranged attack checks the ranged or thrown weapon it would use.
+        /// </summary>
+        public static string RequirementUnmet(Combatant user, RequirementKind req, bool? ranged)
         {
-            var w = user.MainWeapon;
             bool Group(WeaponDefinition x, string g) => x != null && x.Groups.Any(y => string.Equals(y, g, StringComparison.OrdinalIgnoreCase));
-            bool melee = w != null && !w.Ranged;
-            bool twoMelee = melee && user.OffHandWeapon != null && !user.OffHandWeapon.Ranged;
+            var melee = MeleeWeaponOf(user);
+            var shot = RangedWeaponOf(user);
+            bool twoMelee = melee != null && user.OffHandWeapon != null && !user.OffHandWeapon.Ranged;
+            bool tryMelee = ranged != true, tryRanged = ranged != false;
+            bool Any(Func<WeaponDefinition, bool> ok) => (tryMelee && melee != null && ok(melee)) || (tryRanged && shot != null && ok(shot));
             switch (req)
             {
                 case RequirementKind.UsingShield:
                     return user.Shield == null ? "requires a shield" : null;
                 case RequirementKind.LightBlade:
-                    return Group(w, "Light blade") ? null : "requires a light blade";
+                    return Any(w => Group(w, "Light blade")) ? null : "requires a light blade";
                 case RequirementKind.CrossbowLightBladeOrSling:
-                    return Group(w, "Crossbow") || Group(w, "Light blade") || Group(w, "Sling") ? null : "requires a crossbow, a light blade or a sling";
+                    return Any(w => Group(w, "Crossbow") || Group(w, "Light blade") || Group(w, "Sling")) ? null : "requires a crossbow, a light blade or a sling";
                 case RequirementKind.CrossbowLightThrownOrSling:
-                    return Group(w, "Crossbow") || Group(w, "Sling") || (w != null && w.HasProperty("Light thrown"))
+                    return Any(w => Group(w, "Crossbow") || Group(w, "Sling") || w.HasProperty("Light thrown"))
                         ? null : "requires a crossbow, a light thrown weapon or a sling";
                 case RequirementKind.TwoMeleeWeapons:
-                    return twoMelee ? null : "requires two melee weapons";
+                    return tryMelee && twoMelee ? null : "requires two melee weapons";
                 case RequirementKind.TwoMeleeWeaponsOrRanged:
-                    return twoMelee || (w != null && w.Ranged) ? null : "requires two melee weapons or a ranged weapon";
+                    return (tryMelee && twoMelee) || (tryRanged && shot != null && shot.Ranged) ? null : "requires two melee weapons or a ranged weapon";
                 default:
                     return null;
+            }
+        }
+
+        /// <summary>The melee weapon in the main hand, or null.</summary>
+        public static WeaponDefinition MeleeWeaponOf(Combatant user) =>
+            user.MainWeapon != null && !user.MainWeapon.Ranged ? user.MainWeapon : null;
+
+        /// <summary>
+        /// The weapon for a ranged weapon attack: the creature's ranged weapon, or else a main weapon with a range (a thrown
+        /// dagger, a monster's bow). Null if it has none.
+        /// </summary>
+        public static WeaponDefinition RangedWeaponOf(Combatant user) =>
+            user.RangedWeapon ?? (user.MainWeapon?.LongRange != null ? user.MainWeapon : null);
+
+        /// <summary>The attack kind of a use of a power: melee or ranged for "melee or ranged weapon" powers.</summary>
+        public static AttackKind AttackKindOf(PowerDefinition power, bool ranged) =>
+            power.Range.Kind == RangeKind.MeleeOrRangedWeapon ? (ranged ? AttackKind.Ranged : AttackKind.Melee) : power.Range.AttackKind;
+
+        /// <summary>
+        /// Whether a use of a weapon power is ranged: true for ranged weapon powers, false for melee ones; for "melee or ranged
+        /// weapon" powers, melee when every target can be attacked in melee, otherwise ranged when every target can be shot.
+        /// Null if neither works (or the power isn't a weapon power).
+        /// </summary>
+        public static bool? RangedMode(BattleGrid grid, Combatant user, PowerDefinition power, IReadOnlyList<Combatant> targets)
+        {
+            switch (power.Range.Kind)
+            {
+                case RangeKind.RangedWeapon: return true;
+                case RangeKind.MeleeWeapon: return false;
+                case RangeKind.MeleeOrRangedWeapon:
+                    foreach (var r in new[] { false, true })
+                        if (RequirementUnmet(user, power.Requirement, r) == null && targets.All(t => InRange(grid, user, power, t, r) == null))
+                            return r;
+                    return null;
+                default: return null;
             }
         }
 
@@ -238,9 +320,11 @@ namespace DnD4e.Core.Content
 
         /// <summary>Null if the power can be used on these targets, otherwise why not.</summary>
         public static string CheckUse(BattleGrid grid, Combatant user, PowerDefinition power, IReadOnlyList<Combatant> targets,
-            GridRect? area = null)
+            GridRect? area = null, bool? ranged = null)
         {
-            var unmet = RequirementUnmet(user, power.Requirement);
+            if (power.Range.Kind == RangeKind.RangedWeapon) ranged = true;
+            else if (power.Range.Kind != RangeKind.MeleeOrRangedWeapon) ranged = null;
+            var unmet = RequirementUnmet(user, power.Requirement, ranged);
             if (unmet != null) return unmet;
             if (power.Range.IsPersonal || power.Target.Kind == TargetKind.Self)
                 return targets.Count == 0 || (targets.Count == 1 && targets[0] == user) ? null : "a personal power has no other targets";
@@ -259,7 +343,26 @@ namespace DnD4e.Core.Content
             }
             if (targets.Count == 0) return "no target";
             if (!each && targets.Count > power.Target.Count) return $"at most {power.Target.Count} target(s)";
+            if (power.Target.Exact && targets.Count != power.Target.Count) return $"needs {power.Target.Count} targets";
             if (targets.Distinct().Count() != targets.Count) return "the same creature twice";
+            if (power.Target.WithinEachOther > 0)
+                foreach (var t1 in targets)
+                foreach (var t2 in targets)
+                    if (t1 != t2 && Targeting.Range(grid, grid.SpaceOf(t1), grid.SpaceOf(t2)) > power.Target.WithinEachOther)
+                        return $"the targets must be within {power.Target.WithinEachOther} squares of each other";
+            if (power.Range.Kind == RangeKind.MeleeOrRangedWeapon)
+            {
+                // One mode for the whole power: melee against every target, or ranged against every target.
+                var modes = ranged != null ? new[] { ranged.Value } : new[] { false, true };
+                string why = null;
+                foreach (var r in modes)
+                {
+                    why = RequirementUnmet(user, power.Requirement, r)
+                          ?? targets.Select(t => TargetKindProblem(power, user, t) ?? InRange(grid, user, power, t, r)).FirstOrDefault(x => x != null);
+                    if (why == null) return null;
+                }
+                return why;
+            }
             foreach (var t in targets)
             {
                 if (power.Target.Kind == TargetKind.Enemy && t.IsAllyOf(user)) return $"{t.Id} isn't an enemy";
@@ -277,13 +380,27 @@ namespace DnD4e.Core.Content
             return null;
         }
 
-        private static string InRange(BattleGrid grid, Combatant user, PowerDefinition power, Combatant target)
+        private static string TargetKindProblem(PowerDefinition power, Combatant user, Combatant t)
+        {
+            if (power.Target.Kind == TargetKind.Enemy && t.IsAllyOf(user)) return $"{t.Id} isn't an enemy";
+            if (power.Target.Kind == TargetKind.Ally && !t.IsAllyOf(user)) return $"{t.Id} isn't an ally";
+            if (power.Target.Kind == TargetKind.SelfOrAlly && !t.IsAllyOf(user)) return $"{t.Id} isn't you or an ally";
+            if (power.Target.Kind == TargetKind.Creature && t == user) return "can't target itself";
+            return null;
+        }
+
+        private static string InRange(BattleGrid grid, Combatant user, PowerDefinition power, Combatant target) =>
+            InRange(grid, user, power, target, power.Range.Kind == RangeKind.MeleeOrRangedWeapon ? RangedMode(grid, user, power, new[] { target }) ?? false : (bool?)null);
+
+        private static string InRange(BattleGrid grid, Combatant user, PowerDefinition power, Combatant target, bool? ranged)
         {
             var from = grid.SpaceOf(user);
             var to = grid.SpaceOf(target);
             int distance = Targeting.Range(grid, from, to);
             int max;
-            switch (power.Range.Kind)
+            var kind = power.Range.Kind;
+            if (kind == RangeKind.MeleeOrRangedWeapon) kind = ranged == true ? RangeKind.RangedWeapon : RangeKind.MeleeWeapon;
+            switch (kind)
             {
                 case RangeKind.Melee:
                     max = power.Range.Distance;
@@ -292,15 +409,19 @@ namespace DnD4e.Core.Content
                     max = Math.Max(1, user.Reach);
                     break;
                 case RangeKind.MeleeWeapon:
+                    if (power.Range.Kind == RangeKind.MeleeOrRangedWeapon && MeleeWeaponOf(user) == null) return "no melee weapon";
                     max = Targeting.MeleeWeaponReach(user, user.MainWeapon?.HasProperty("Reach") ?? false);
                     break;
                 case RangeKind.Ranged:
                     max = power.Range.Distance;
                     break;
                 case RangeKind.RangedWeapon:
-                    if (user.MainWeapon?.LongRange == null) return "no ranged weapon";
-                    max = user.MainWeapon.LongRange.Value;
+                {
+                    var w = RangedWeaponOf(user);
+                    if (w?.LongRange == null) return "no ranged weapon";
+                    max = w.LongRange.Value;
                     break;
+                }
                 case RangeKind.RangedSight:
                     if (!user.Conditions.CanSee || !GridGeometry.LineOfSight(grid, from, to)) return $"can't see {target.Id}";
                     return GridGeometry.LineOfEffect(grid, from, to) ? null : $"no line of effect to {target.Id}";
@@ -322,7 +443,17 @@ namespace DnD4e.Core.Content
             AttackBonus(user, power, power.Attack, options);
 
         /// <summary>The attack bonus for one of a power's attacks (the primary one, or its secondary attack).</summary>
-        public static int AttackBonus(Combatant user, PowerDefinition power, AttackDefinition a, ResolveOptions options = null)
+        public static int AttackBonus(Combatant user, PowerDefinition power, AttackDefinition a, ResolveOptions options = null) =>
+            AttackBonus(user, power, a, options, DefaultWeapon(user, power, options?.Ranged ?? false), options?.Ranged ?? power.Range.Kind == RangeKind.RangedWeapon);
+
+        /// <summary>The weapon a weapon power uses when nothing else says: the ranged weapon for ranged uses, else the main weapon.</summary>
+        private static WeaponDefinition DefaultWeapon(Combatant user, PowerDefinition power, bool ranged) =>
+            !power.HasKeyword("Weapon") ? user.MainWeapon
+            : power.Range.Kind == RangeKind.RangedWeapon || (power.Range.Kind == RangeKind.MeleeOrRangedWeapon && ranged) ? RangedWeaponOf(user)
+            : user.MainWeapon;
+
+        private static int AttackBonus(Combatant user, PowerDefinition power, AttackDefinition a, ResolveOptions options,
+            WeaponDefinition weapon, bool ranged)
         {
             int situational = 0;
             if (options != null && options.Charge) situational += 1;
@@ -332,17 +463,18 @@ namespace DnD4e.Core.Content
             var others = new ModifierSet();
             if (situational != 0) others.Add(situational, BonusType.Untyped, "situational");
             // Fighter Weapon Talent: +1 to weapon attack rolls with the chosen style (fighter.md PHB p. 76, 08/2012 errata).
-            if (power.HasKeyword("Weapon") && user.MainWeapon != null)
+            if (power.HasKeyword("Weapon") && weapon != null)
             {
-                bool twoHandedWeapon = user.MainWeapon.TwoHanded;
+                bool twoHandedWeapon = weapon.TwoHanded;
                 if ((twoHandedWeapon && user.Has(ClassFeature.FighterWeaponTalentTwoHanded))
                     || (!twoHandedWeapon && user.Has(ClassFeature.FighterWeaponTalentOneHanded)))
                     others.Add(1, BonusType.Untyped, "Fighter Weapon Talent");
             }
             if (a.PowerBonus != 0) others.Add(a.PowerBonus, BonusType.Untyped, power.Id); // "Strength + 2 vs. AC": part of the power's attack
-            if (power.HasKeyword("Weapon") && user.MainWeapon != null && user.MainWeapon.ProficiencyBonus != 0)
-                others.Add(user.MainWeapon.ProficiencyBonus, BonusType.Proficiency, user.MainWeapon.Id);
-            return AttackRolls.AdventurerAttackModifier(user.Level, user.AbilityModifier(AttackAbility(user, power, a).Value), others);
+            if (power.HasKeyword("Weapon") && weapon != null && weapon.ProficiencyBonus != 0)
+                others.Add(weapon.ProficiencyBonus, BonusType.Proficiency, weapon.Id);
+            var ability = ranged && a.RangedAbility != null ? a.RangedAbility.Value : AttackAbility(user, power, a).Value;
+            return AttackRolls.AdventurerAttackModifier(user.Level, user.AbilityModifier(ability), others);
         }
 
         /// <summary>
@@ -401,11 +533,20 @@ namespace DnD4e.Core.Content
             private readonly string _turnId;
             private readonly PowerOutcome _outcome;
             private readonly ResolveOptions _options;
+            /// <summary>A ranged use of a weapon power (the ranged weapon and the "(ranged)" abilities apply).</summary>
+            private readonly bool _ranged;
+            /// <summary>The weapon of the attack being resolved (main, off-hand or ranged).</summary>
+            private WeaponDefinition _weapon;
+            /// <summary>Which of a power's attacks is being resolved, and whether the first one hit (two-attack powers).</summary>
+            private int _attackIndex;
+            private bool _firstAttackHit;
 
             public Context(BattleGrid grid, Combatant user, PowerDefinition power, IRandomProvider random,
-                IPowerChoices choices, string turnId, PowerOutcome outcome, ResolveOptions options)
+                IPowerChoices choices, string turnId, PowerOutcome outcome, ResolveOptions options, bool ranged = false)
             {
                 _options = options;
+                _ranged = ranged;
+                _weapon = DefaultWeapon(user, power, ranged);
                 _grid = grid;
                 _user = user;
                 _power = power;
@@ -425,17 +566,30 @@ namespace DnD4e.Core.Content
             /// "Resolving an Attack". <paramref name="origin"/> is an area attack's origin square (cover is checked from it).
             /// </summary>
             public void AttackTarget(Combatant target, TargetResult tr, AttackDefinition attack, List<EffectStep> hit,
-                List<EffectStep> miss, AttackKind kind, GridRect? origin)
+                List<EffectStep> miss, AttackKind kind, GridRect? origin, bool offHand = false, int? natural = null, int attackIndex = 0)
             {
-                bool longRange = kind == AttackKind.Ranged && _power.Range.Kind == RangeKind.RangedWeapon && _user.MainWeapon?.NormalRange != null
-                    && Targeting.Range(_grid, _grid.SpaceOf(_user), _grid.SpaceOf(target)) > _user.MainWeapon.NormalRange.Value;
+                var weapon = DefaultWeapon(_user, _power, _ranged);
+                if (_power.HasKeyword("Weapon") && !_ranged && (offHand || attack.OffHand) && _user.OffHandWeapon != null) weapon = _user.OffHandWeapon;
+                _weapon = weapon;
+                _attackIndex = attackIndex;
+                bool rangedWeaponAttack = kind == AttackKind.Ranged && _power.HasKeyword("Weapon");
+                bool longRange = rangedWeaponAttack && weapon?.NormalRange != null
+                    && Targeting.Range(_grid, _grid.SpaceOf(_user), _grid.SpaceOf(target)) > weapon.NormalRange.Value;
                 var mods = AttackContext.Build(_grid, _user, target, kind, origin, longRange: longRange,
                     attackIncludesMarker: _user.MarkedBy != null && _user.MarkedBy == target.Id);
-                tr.AttackBonus = AttackBonus(_user, _power, attack, _options) + mods.Total;
+                tr.AttackBonus = AttackBonus(_user, _power, attack, _options, weapon, _ranged) + mods.Total;
+                // Valiant strike: "+ 1 per enemy adjacent to you" (paladin.md "Valiant Strike").
+                if (attack.BonusPerAdjacentEnemy != 0)
+                {
+                    var me = _grid.SpaceOf(_user);
+                    tr.AttackBonus += attack.BonusPerAdjacentEnemy * _grid.Combatants.Count(c => !c.IsAllyOf(_user)
+                        && c.HitPoints.State != LifeState.Dead && GridGeometry.Adjacent(me, _grid.SpaceOf(c)));
+                }
                 bool adjacent = GridGeometry.Adjacent(_grid.SpaceOf(_user), _grid.SpaceOf(target));
                 tr.Defense = target.Defense(attack.Defense, rangedFromNonadjacent: kind == AttackKind.Ranged && !adjacent);
-                var roll = AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense);
+                var roll = natural != null ? AttackRolls.Resolve(natural.Value, tr.AttackBonus, tr.Defense) : AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense);
                 tr.Roll = roll;
+                if (attackIndex == 0) _firstAttackHit = roll.IsHit;
                 _user.AttackRollMade(target, kind == AttackKind.Melee); // "next attack roll" bonuses are used up
                 Log.Add($"{_user.Id} attacks {target.Id}: {roll}.");
                 bool crit = roll.Outcome == AttackOutcome.CriticalHit;
@@ -467,7 +621,7 @@ namespace DnD4e.Core.Content
             {
                 var sec = _power.Secondary;
                 if (sec?.Attack == null) return;
-                var kind = _power.Range.AttackKind;
+                var kind = AttackKindOf(_power, _ranged);
                 GridRect? origin = null;
                 var targets = new List<Combatant>();
                 bool Alive(Combatant c) => c.HitPoints.State != LifeState.Dead;
@@ -616,6 +770,7 @@ namespace DnD4e.Core.Content
                             Collect(Holds(step.When.Value, target) ? step.Steps : step.Otherwise, target, crit, fromMiss, damage, later);
                             break;
                         case StepKind.SecondaryAttack:
+                        case StepKind.SwapWithAlly:
                             later.Add((step, target));
                             break;
                         default:
@@ -661,6 +816,8 @@ namespace DnD4e.Core.Content
                         return target != null && target.Size.Category() <= _user.Size.Category() + 1;
                     case StepCondition.TargetMarkedByUser:
                         return target != null && target.MarkedBy == _user.Id;
+                    case StepCondition.BothAttacksHit:
+                        return _attackIndex == 1 && _firstAttackHit; // checked within the second attack's Hit line
                     default:
                         return false;
                 }
@@ -700,13 +857,19 @@ namespace DnD4e.Core.Content
                         weaponDice = sc.WeaponDice;
                 if (weaponDice > 0)
                 {
-                    var w = DiceExpression.Parse(_user.MainWeapon?.Damage ?? "1d4");
+                    var weapon = _weapon ?? _user.MainWeapon;
+                    var w = DiceExpression.Parse(weapon?.Damage ?? "1d4");
                     for (int i = 0; i < weaponDice; i++) total += crit ? w.Maximum : w.Roll(_random).Total;
-                    if (_user.MainWeapon != null && _user.MainWeapon.HasProperty("Versatile") && _user.WieldingTwoHanded
+                    if (weapon != null && weapon == _user.MainWeapon && weapon.HasProperty("Versatile") && _user.WieldingTwoHanded
                         && _user.Size != CreatureSize.Small)
                         total += 1;
                 }
-                if (step.Ability != null || step.AbilityOptions.Count > 0)
+                if (_ranged && step.RangedAbility != null)
+                {
+                    int mod = _user.AbilityModifier(step.RangedAbility.Value);
+                    total += step.HalfAbility ? RulesMath.FloorDiv(mod, 2) : mod;
+                }
+                else if (step.Ability != null || step.AbilityOptions.Count > 0)
                 {
                     int mod = StepAbilityModifier(step);
                     total += step.HalfAbility ? RulesMath.FloorDiv(mod, 2) : mod;
@@ -736,8 +899,13 @@ namespace DnD4e.Core.Content
                             Log.Add($"{who.Id} is knocked prone.");
                         }
                         var timed = step.Conditions.Where(c => c != Condition.Prone).ToArray();
-                        if (timed.Length == 0) break;
-                        var effect = new Effect(EffectName(string.Join(", ", timed)), _user.Id, step.Duration, _user.Id).With(timed);
+                        if (timed.Length == 0 && !step.CombatAdvantageToUser && step.Amount == 0) break;
+                        var parts = timed.Select(c => c.ToString()).ToList();
+                        if (step.CombatAdvantageToUser) parts.Add("combat advantage");
+                        if (step.Amount > 0) parts.Add("ongoing");
+                        var effect = new Effect(EffectName(string.Join(", ", parts)), _user.Id, step.Duration, _user.Id).With(timed);
+                        if (step.CombatAdvantageToUser) effect.GrantsCombatAdvantageTo = _user.Id;
+                        if (step.Amount > 0) effect.WithOngoing(step.Amount, step.Types);
                         // "If the target fails its first saving throw against this power, the target becomes unconscious"
                         // (sleep): a failed-save chain, convention R1 (10_runtime/01_gm_procedure.md §9).
                         if (step.OnFirstFailedSave.Count > 0)
@@ -747,7 +915,7 @@ namespace DnD4e.Core.Content
                             effect.FailedSaveStages.Add(stage);
                         }
                         who.AddEffect(effect, _turnId);
-                        Log.Add($"{who.Id} is {string.Join(", ", timed).ToLowerInvariant()} ({step.Duration}).");
+                        Log.Add($"{who.Id}: {string.Join(", ", parts).ToLowerInvariant()} ({step.Duration}).");
                         break;
                     }
                     case StepKind.AttackModifier:
@@ -822,6 +990,9 @@ namespace DnD4e.Core.Content
                     case StepKind.SecondaryAttack:
                         SecondaryAttack(target);
                         break;
+                    case StepKind.SwapWithAlly:
+                        SwapWithAlly();
+                        break;
                     case StepKind.Mark:
                         who.AddEffect(new Effect(EffectName("mark"), _user.Id, step.Duration, _user.Id)
                             { MarkerId = _user.Id }.With(Condition.Marked), _turnId);
@@ -862,6 +1033,37 @@ namespace DnD4e.Core.Content
             }
 
             private GridPos? _lastVacated;
+
+            /// <summary>
+            /// "Switch places with a willing adjacent ally": the user slides the ally into its space and shifts into the
+            /// ally's (02 §3 Forced Movement table, Slide: swapping places; 02b "slide"). The ally's controller agrees by
+            /// being picked (Brief 08 G8). Only creatures of the same size swap.
+            /// </summary>
+            private void SwapWithAlly()
+            {
+                var me = _grid.SpaceOf(_user);
+                var candidates = _grid.Combatants.Where(c => c != _user && c.IsAllyOf(_user) && c.HitPoints.State != LifeState.Dead
+                    && c.Size == _user.Size && GridGeometry.Adjacent(me, _grid.SpaceOf(c))).ToList();
+                var ally = candidates.Count == 0 ? null : _choices?.ChooseCreature(_user, candidates);
+                if (ally == null)
+                {
+                    Log.Add($"{_power.Name}: no ally to switch places with.");
+                    return;
+                }
+                if (!_user.CanShift || (_options.BeforeShift != null && !_options.BeforeShift(_user)))
+                {
+                    Log.Add($"{_user.Id} can't shift, so it doesn't switch places.");
+                    return;
+                }
+                var mine = _grid.PositionOf(_user);
+                var theirs = _grid.PositionOf(ally);
+                _grid.Remove(_user);
+                _grid.Place(ally, mine);
+                _grid.Place(_user, theirs);
+                _user.SquaresShiftedThisTurn += 1;
+                Log.Add($"{_user.Id} and {ally.Id} switch places.");
+                _outcome.Triggers.AddRange(MovementTriggers(_grid, _user, mine, new[] { theirs }, shifted: true));
+            }
 
             private void Shift(EffectStep step, Combatant target)
             {

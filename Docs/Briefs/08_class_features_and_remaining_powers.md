@@ -1,0 +1,131 @@
+# Brief 08: Class Features and the Remaining PHB Powers
+
+Status: **draft for approval** (2026-12-14). Step 1 (weapon-mode powers, needs no gap answer) is done; steps 2–5 wait for the answers to §4.
+
+Goal: every 1st-level PHB hero is fully playable. All eight classes' features work in combat, and the 67 powers the
+engine still can't run (of 113 imported) become playable. The party (several heroes you control) is the next brief, so
+ally-facing parts are built and tested with allies placed by hand (Brief 07 G5).
+
+## 1. Corpus files consulted
+
+| File | Sections used |
+|---|---|
+| `04_character_creation_and_classes/02_classes_martial/ranger.md` | "Ranger Class Features (PHB p. 104)" with the 08/2012 errata; the level 1 exploits (PHB pp. 105–107) |
+| `04_character_creation_and_classes/02_classes_martial/rogue.md` | "Rogue Class Features (PHB p. 117)" with the 08/2012 errata; the level 1 exploits (PHB pp. 118–120) |
+| `04_character_creation_and_classes/02_classes_martial/warlord.md` | "Warlord Class Features (PHB p. 144)"; *inspiring word*; the level 1 exploits (PHB pp. 145–147) |
+| `04_character_creation_and_classes/02_classes_martial/fighter.md` | the level 1 exploits (covering attack) |
+| `04_character_creation_and_classes/03_classes_arcane/warlock.md` | "Warlock Class Features (PHB pp. 130–131)" with the pact boon table and errata; the level 1 spells (PHB pp. 131–135) |
+| `04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md` | "Wizard Class Features (PHB pp. 157–158)" (Arcane Implement Mastery); the level 1 spells |
+| `04_character_creation_and_classes/04_classes_divine/cleric.md` | "Cleric Class Features (PHB pp. 61–62)"; *divine fortune*, *turn undead*; the level 1 prayers |
+| `04_character_creation_and_classes/04_classes_divine/paladin.md` | "Paladin Class Features (PHB p. 91)"; *divine mettle*, *divine strength*, *divine challenge*, *lay on hands*; the level 1 prayers |
+| `04_character_creation_and_classes/01a_races.md` | the racial powers: Dragon Breath (HOFK p. 240), Dwarven Resilience (HOFL p. 248), Fey Step (HOFL p. 254), Elven Accuracy (HOFL p. 260), Knack for Success (HOFK p. 252), Second Chance (HOFL p. 266), Heroic Effort (HOFL p. 272), Infernal Wrath (HOFK p. 270) |
+| `02_combat_and_conditions.md` | §5 "Conjuration (RC p. 117)", "Zone (RC p. 121)", Sustain; §6 "Combat Advantage and Flanking", "Concealment" (Invisible); "Action Points (RC pp. 235–236)" |
+| `10_runtime/01_gm_procedure.md` | §9 conventions (R1 failed-save chains, already in use) |
+
+## 2. Rules extracted
+
+### 2.1 Class features
+
+- **Ranger.** *Hunter's Quarry* (errata): once per turn, minor action, designate the nearest enemy you can see. Once per
+  round, when you hit your quarry, +1d6 damage at levels 1–10; with several attacks, decide which gets it after all are
+  rolled; not again until the start of your next turn. Lasts until the encounter ends, the quarry is defeated or you
+  pick another; one quarry at a time. *Prime Shot*: +1 to ranged attack rolls against a target no ally is nearer to.
+  *Two-Blade Style* (already built) lets a one-handed weapon count as an off-hand weapon.
+- **Rogue.** *First Strike*: combat advantage against creatures that haven't acted yet in the encounter. *Artful
+  Dodger*: +Charisma modifier to AC against opportunity attacks. *Brutal Scoundrel*: +Strength modifier to Sneak Attack
+  damage. *Rogue Weapon Talent* (errata): shuriken damage die one size larger; +1 to weapon attack rolls with daggers.
+  *Sneak Attack* (errata): hitting an enemy that grants you combat advantage with a light blade, hand crossbow, shortbow
+  or sling deals +2d6 (levels 1–10), once per turn, decided after the damage roll.
+- **Warlock.** *Warlock's Curse* (errata): once per turn, minor action, curse the nearest enemy you can see; +1d6 when you
+  hit a cursed enemy, once per turn, decided after the damage roll; lasts until the encounter ends or the enemy drops;
+  several curses over an encounter; never on a creature already cursed. *Pact boons*, when a cursed enemy drops to 0 hp:
+  Misty Step (fey) teleport 3 squares as a free action; Dark One's Blessing (infernal) temporary hp equal to your level;
+  Fate of the Void (star) +1 to one d20 roll during your next turn, cumulative. *Prime Shot* as the ranger. *Shadow
+  Walk*: if on your turn you move at least 3 squares away from where you started it, concealment until the end of your
+  next turn. Pact riders on spells ("Infernal Pact: ...", "Fey Pact: ...", "Star Pact: ...").
+- **Warlord.** *Combat Leader*: you and allies within 10 squares who can see and hear you, +2 power bonus to initiative.
+  *Inspiring Presence*: an ally who can see you and spends an action point for an extra action regains ½ level + Cha
+  hit points. *Tactical Presence*: an ally you can see who spends an action point to make an extra attack gets +½ Int
+  to that attack roll. Neither stacks between warlords. Power riders in "Inspiring/Tactical Presence" lines.
+- **Cleric.** *Channel Divinity*: one Channel Divinity power per encounter (*divine fortune*: +1 to your next attack roll
+  or saving throw before the end of your next turn; *turn undead*: each undead creature in close burst 2). *Healer's
+  Lore* (errata): +Wisdom modifier when a cleric healing power lets a creature spend a healing surge.
+- **Paladin.** *Channel Divinity* (*divine mettle*: one creature in burst 10 saves with +Cha; *divine strength*: +Str to
+  the damage of your next attack this turn). *Divine Challenge* (errata text): mark one creature in close burst 5; the
+  mark lasts until you use the power again, or ends at the end of your turn if you neither attacked it nor end adjacent
+  to it; the first time each round it attacks any of your allies without including you, it takes 3 + Cha radiant
+  damage; once per turn. *Lay on Hands*: Wisdom modifier uses per day (minimum 1), once per round; you spend a surge,
+  regain nothing, and the touched creature regains hp as if it spent one; you need a surge left.
+- **Wizard** (Arcane Implement Mastery, needs the implement in hand). *Orb of Imposition* (errata), once per encounter,
+  free action on your turn: a creature with a save-ends effect from your wizard power takes −Wis to its next save
+  against it, or one of your at-will effects ending at the end of this turn ends at the end of your next turn instead.
+  *Staff of Defense*: +1 AC (built), and once per encounter as an immediate interrupt, +Con to one defense against one
+  attack, declared after the damage total is known. *Wand of Accuracy*: once per encounter, free action, +Dex to one
+  attack roll.
+
+### 2.2 Power mechanics still missing
+
+- **Melee or ranged weapon powers** (ranger, rogue): the user picks melee (Strength) or ranged (Dexterity) at use; the
+  weapon follows the choice. Ranger requirement: two melee weapons or a ranged weapon.
+- **Two attacks** (twin strike, two-fanged strike, jaws of the wolf): melee uses main and off-hand weapon; ranged two
+  attacks with the ranged weapon; "if both attacks hit"; "half damage per attack" on a miss.
+- **Split the tree**: two attack rolls, the higher applies to both targets, two creatures within 3 squares of each other.
+- **Move or shift before or after the attack** (deft strike, nimble strike, evasive strike); **attack bonus per adjacent
+  enemy** (valiant strike); **swap places with a willing adjacent ally** (king's castle).
+- **Granted or delayed attacks by allies** (commander's strike, hammer and anvil, furious smash's ally bonus); **ally
+  moves** (covering attack, wolf pack tactics, leaf on the wind, white raven onslaught).
+- **Event riders**: riposte strike (interrupt if the target attacks you), hellish rebuke (first time you take damage),
+  dire radiance (first time the target moves closer), viper's strike (target shifts: an ally's opportunity attack), on
+  pain of death (damage after it attacks), avenging flame (no save if it attacked), armor of agathys (enemies starting
+  their turn adjacent), hit and run (no opportunity attack for leaving), pin the foe.
+- **Other riders**: invisibility to one creature (eyebite), cause fear's flee movement, vulnerability to your attacks
+  (cascade of light), +5 to your healing powers (beacon of hope), an ally's choice (sacred flame), allies in the blast
+  (divine glow), marking enemies adjacent to you (piercing smite), a granted minor-action slide (curse of the dark dream).
+- **Zones and conjurations**: cloud of daggers, icy terrain, freezing cloud, flaming sphere, guardian of faith; moved,
+  sustained or dismissed with granted actions.
+- **Racial powers**: dragon breath's damage type choice, dwarven resilience (second wind as a minor action), fey step
+  (teleport 5), elven accuracy and second chance (rerolls), heroic effort (+4 after a miss or failed save), infernal
+  wrath (free action when hit), knack for success (choose one of four).
+
+## 3. Plan
+
+1. Weapon-mode powers (§2.2 first four bullets) and the importer lines for them.
+2. Class features (§2.1), with the minor-action designations, pact boons, Channel Divinity and the rider lines.
+3. Event riders, ally attacks and moves, the other riders.
+4. Racial powers and triggered rerolls.
+5. Zones and conjurations.
+
+Each step: engine, importer, tests, re-import, build, commit. The computer-run heroes (autoplay) learn to use the new
+minor actions (quarry, curse, divine challenge).
+
+## 4. Gaps and defaults (for approval)
+
+- **G1. "Decide after the roll" extras.** Sneak Attack, Warlock's Curse and Hunter's Quarry let you choose which hit gets
+  the extra damage. Suggested: the game applies it to the first hit that qualifies each turn, since the extra dice are
+  the same on every hit. (Alternative: ask after every qualifying hit.)
+- **G2. When rerolls and bonuses are offered.** "Dislike the result" (elven accuracy), heroic effort, Staff of Defense's
+  interrupt and the wand's bonus have no fixed moment. Suggested: the game offers each one only when it could change the
+  result (a miss that could still hit, a hit on you that the bonus could turn into a miss, a failed save the +4 could
+  pass). Second chance is offered whenever you're hit.
+- **G3. Skill checks in combat.** Knack for success's "+4 to the next skill check" and Fate of the Void's "any d20 roll"
+  include skill checks, which fights don't use yet. Suggested: leave knack's skill option out for now; Fate of the Void
+  applies to your next attack roll or saving throw during your next turn.
+- **G4. Shadow Walk distance.** Suggested: the straight grid distance from the square where you started your turn to
+  where you are after a move, not the number of squares walked.
+- **G5. Dire radiance, "moves closer to you".** Suggested: the first move of any kind during the target's next turn that
+  ends nearer to you than it started (its own moves or being pulled or pushed).
+- **G6. On pain of death, "after making any attacks on its turn".** Suggested: at the end of each of the target's turns in
+  which it made at least one attack, once per round.
+- **G7. Cause fear's flee.** The corpus doesn't define "moves away" for a creature's own move. Suggested: every square
+  of its path is farther from you than the one before (as in a push); the game picks the path that ends farthest, and
+  avoids unsafe squares and difficult terrain where it can; it provokes opportunity attacks.
+- **G8. Choices made by allies.** Sacred flame lets "one ally" choose temporary hp or a save; the commanding powers let
+  an ally attack or move. Suggested: the ally's controller decides; for now that's always the player.
+- **G9. Lay on hands per day.** With each fight a fresh day (Brief 07 G3), suggested: Wisdom modifier uses per fight.
+- **G10. Turn undead.** None of the current monsters are undead, so it can be used but will hit nothing until undead
+  monsters are added. Suggested: build and test it anyway, with an undead test creature.
+- **G11. Weapons in hand.** Heroes don't carry their ranged weapon into fights yet. The rules: drawing or sheathing a
+  weapon is a minor action each (drawing needs a free hand); dropping a held item is free and leaves it in your square;
+  picking it up is a minor action (02 "Manipulating Objects (RC pp. 244–246)"). Suggested: track what each hero holds
+  and follow those rules; a hero starts each fight holding the weapons picked in the gear step (default: the melee
+  weapons). Alternative: one minor action swaps between the melee weapons and the ranged weapon.

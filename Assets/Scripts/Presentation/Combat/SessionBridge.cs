@@ -35,6 +35,9 @@ namespace DnD4e.Presentation.Combat
         public bool Forced { get; internal set; }
         public int Distance { get; internal set; }
         public IReadOnlyList<Combatant> Choices { get; internal set; }
+        /// <summary>For a power's maneuver: the power, and whether the movement comes before its attack.</summary>
+        public PowerDefinition Power { get; internal set; }
+        public bool Before { get; internal set; }
         public string LastRefusal { get; internal set; }
 
         internal object Answer;
@@ -212,6 +215,14 @@ namespace DnD4e.Presentation.Combat
                     ? $"Shift {user.Id} into the square the target left?"
                     : $"Take the optional {step.Kind} for {user.Id}?",
             });
+
+        public IReadOnlyList<GridPos> ManeuverPath(Combatant mover, PowerDefinition power, IReadOnlyList<Combatant> targets, int distance, bool beforeAttack) =>
+            (IReadOnlyList<GridPos>)_bridge.Ask(new Request
+            {
+                Kind = RequestKind.Squares, Actor = mover, Mode = power.Maneuver.Shift ? MoveMode.Shift : MoveMode.Walk, Distance = distance,
+                Other = targets.Count > 0 ? targets[0] : null, Power = power, Before = beforeAttack,
+                Text = $"{power.Name}: {(power.Maneuver.Shift ? "shift" : "move")} {mover.Id} up to {distance} square{(distance == 1 ? "" : "s")} {(beforeAttack ? "before" : "after")} the attack?",
+            }) ?? Array.Empty<GridPos>();
     }
 
     /// <summary>Monster decisions: the computer, or the player when the test toggle is on (Brief 06 D8).</summary>
@@ -242,5 +253,6 @@ namespace DnD4e.Presentation.Combat
         public IReadOnlyList<GridPos> ForcedMovePath(Combatant u, Combatant t, ForcedMoveKind k, int d) => D.ForcedMovePath(u, t, k, d);
         public Combatant ChooseCreature(Combatant u, IReadOnlyList<Combatant> c) => D.ChooseCreature(u, c);
         public bool TakeOptional(Combatant u, EffectStep s) => D.TakeOptional(u, s);
+        public IReadOnlyList<GridPos> ManeuverPath(Combatant m, PowerDefinition p, IReadOnlyList<Combatant> t, int d, bool b) => D.ManeuverPath(m, p, t, d, b);
     }
 }

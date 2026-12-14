@@ -23,8 +23,22 @@
       "requirement": "TwoMeleeWeaponsOrRanged",
       "trigger": "None",
       "attack": {
-        "defense": "AC"
+        "ability": "Strength",
+        "powerBonus": 2,
+        "defense": "AC",
+        "rangedAbility": "Dexterity"
       },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "rangedAbility": "Dexterity",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "scaling": [
         {
           "level": 21,
@@ -39,7 +53,6 @@
         "Hit: 1[W] + Strength modifier damage (melee) or 1[W] + Dexterity modifier damage (ranged).",
         "Scaling: Increase damage to 2[W] + Strength modifier (melee) or 2[W] + Dexterity modifier (ranged) at 21st level."
       ],
-      "unsupported": "attack: 'Strength + 2 vs. AC (melee) or Dexterity + 2 vs. AC (ranged).'; hit: '1[W] + Strength modifier damage (melee) or 1[W] + Dexterity modifier damage (ranged)'; melee-or-ranged weapon powers",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Careful Attack — Ranger Attack 1 (PHB p. 105)"
@@ -127,6 +140,12 @@
         "ability": "Dexterity",
         "defense": "AC"
       },
+      "maneuver": {
+        "shift": true,
+        "distance": 1,
+        "before": true,
+        "after": true
+      },
       "hit": [
         {
           "kind": "Damage",
@@ -151,7 +170,6 @@
         "Hit: 1[W] + Dexterity modifier damage.",
         "Scaling: Increase damage to 2[W] + Dexterity modifier at 21st level."
       ],
-      "unsupported": "special: 'Shift 1 square before or after you attack'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Nimble Strike — Ranger Attack 1 (PHB p. 105)"
@@ -180,8 +198,20 @@
       "requirement": "TwoMeleeWeaponsOrRanged",
       "trigger": "None",
       "attack": {
-        "defense": "AC"
+        "ability": "Strength",
+        "defense": "AC",
+        "rangedAbility": "Dexterity",
+        "attacks": 2
       },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "scaling": [
         {
           "level": 21,
@@ -196,7 +226,6 @@
         "Hit: 1[W] damage per attack.",
         "Scaling: Increase damage to 2[W] at 21st level."
       ],
-      "unsupported": "attack: 'Strength vs. AC (melee; main weapon and off-hand weapon) or Dexterity vs. AC (ranged), two attacks'; hit: '1[W] damage per attack'; melee-or-ranged weapon powers",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Twin Strike — Ranger Attack 1 (PHB p. 105)"
@@ -274,8 +303,28 @@
       "requirement": "None",
       "trigger": "None",
       "attack": {
-        "defense": "AC"
+        "ability": "Strength",
+        "defense": "AC",
+        "rangedAbility": "Dexterity"
       },
+      "maneuver": {
+        "shift": true,
+        "distance": 1,
+        "distanceAbility": "Wisdom",
+        "before": true,
+        "after": true
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "rangedAbility": "Dexterity",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
         "Target: One creature",
@@ -283,7 +332,6 @@
         "Attack: Strength vs. AC (melee) or Dexterity vs. AC (ranged)",
         "Hit: 2[W] + Strength modifier damage (melee) or 2[W] + Dexterity modifier damage (ranged)."
       ],
-      "unsupported": "special: 'You can shift a number of squares equal to 1 + your Wisdom modifier either before or after the attack'; attack: 'Strength vs. AC (melee) or Dexterity vs. AC (ranged)'; hit: '2[W] + Strength modifier damage (melee) or 2[W] + Dexterity modifier damage (ranged)'; melee-or-ranged weapon powers",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Evasive Strike — Ranger Attack 1 (PHB p. 105)"
@@ -320,7 +368,7 @@
         "Attack: You can shift 1 square, then make a basic attack against the enemy.",
         "Special: Gain a power bonus to your basic attack roll equal to your Wisdom modifier."
       ],
-      "unsupported": "trigger: 'An enemy makes a melee attack against you'; attack: 'You can shift 1 square, then make a basic attack against the enemy.'; special: 'Gain a power bonus to your basic attack roll equal to your Wisdom modifier'; melee-or-ranged weapon powers",
+      "unsupported": "trigger: 'An enemy makes a melee attack against you'; attack: 'You can shift 1 square, then make a basic attack against the enemy.'; special: 'Gain a power bonus to your basic attack roll equal to your Wisdom modifier'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Fox's Cunning — Ranger Attack 1 (PHB p. 105)"
@@ -350,8 +398,38 @@
       "requirement": "TwoMeleeWeaponsOrRanged",
       "trigger": "None",
       "attack": {
-        "defense": "AC"
+        "ability": "Strength",
+        "defense": "AC",
+        "rangedAbility": "Dexterity",
+        "attacks": 2
       },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "rangedAbility": "Dexterity",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds",
+          "when": "BothAttacksHit",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "ability": "Wisdom",
+              "types": "None",
+              "duration": "SaveEnds"
+            }
+          ]
+        }
+      ],
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
         "Requirement: You must be wielding two melee weapons or a ranged weapon.",
@@ -359,7 +437,6 @@
         "Attack: Strength vs. AC (melee; main weapon and off-hand weapon) or Dexterity vs. AC (ranged), two attacks",
         "Hit: 1[W] + Strength modifier damage (melee) or 1[W] + Dexterity modifier damage (ranged) per attack. If both attacks hit, you deal extra damage equal to your Wisdom modifier."
       ],
-      "unsupported": "attack: 'Strength vs. AC (melee; main weapon and off-hand weapon) or Dexterity vs. AC (ranged), two attacks'; hit: '1[W] + Strength modifier damage (melee) or 1[W] + Dexterity modifier damage (ranged) per attack'; hit: 'If both attacks hit, you deal extra damage equal to your Wisdom modifier'; melee-or-ranged weapon powers",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Two-Fanged Strike — Ranger Attack 1 (PHB p. 105)"
@@ -388,9 +465,38 @@
       "requirement": "None",
       "trigger": "None",
       "attack": {
-        "defense": "AC"
+        "ability": "Strength",
+        "defense": "AC",
+        "rangedAbility": "Dexterity"
       },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "rangedAbility": "Dexterity",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "types": "None",
+          "amount": 5,
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
       "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
         {
           "kind": "Condition",
           "applies": "Target",
@@ -408,7 +514,6 @@
         "Hit: 2[W] + Strength modifier damage (melee) or 2[W] + Dexterity modifier damage (ranged), and the target is slowed and takes ongoing 5 damage (save ends both).",
         "Miss: Half damage, no ongoing damage, and the target is slowed until the end of your next turn."
       ],
-      "unsupported": "attack: 'Strength vs. AC (melee) or Dexterity vs. AC (ranged)'; hit: '2[W] + Strength modifier damage (melee) or 2[W] + Dexterity modifier damage (ranged)'; hit: 'the target is slowed and takes ongoing 5 damage (save ends both)'; miss: 'Half damage, no ongoing damage'; melee-or-ranged weapon powers",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Hunter's Bear Trap — Ranger Attack 1 (PHB p. 106)"
@@ -437,8 +542,28 @@
       "requirement": "TwoMeleeWeapons",
       "trigger": "None",
       "attack": {
-        "defense": "AC"
+        "ability": "Strength",
+        "defense": "AC",
+        "attacks": 2
       },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Requirement: You must be wielding two melee weapons.",
@@ -447,7 +572,6 @@
         "Hit: 2[W] + Strength modifier damage per attack.",
         "Miss: Half damage per attack."
       ],
-      "unsupported": "attack: 'Strength vs. AC (main weapon and off-hand weapon), two attacks'; hit: '2[W] + Strength modifier damage per attack'; miss: 'Half damage per attack'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Jaws of the Wolf — Ranger Attack 1 (PHB p. 106)"
@@ -471,12 +595,16 @@
       },
       "target": {
         "kind": "Creature",
-        "count": 1
+        "count": 2,
+        "exact": true,
+        "withinEachOther": 3
       },
       "requirement": "None",
       "trigger": "None",
       "attack": {
-        "defense": "AC"
+        "ability": "Dexterity",
+        "defense": "AC",
+        "rollTwiceTakeHigher": true
       },
       "hit": [
         {
@@ -494,7 +622,6 @@
         "Attack: Dexterity vs. AC. Make two attack rolls, take the higher result, and apply it to both targets.",
         "Hit: 2[W] + Dexterity modifier damage."
       ],
-      "unsupported": "target: 'Two creatures within 3 squares of each other'; attack: 'Dexterity vs. AC. Make two attack rolls, take the higher result, and apply it to both targets.'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Split the Tree — Ranger Attack 1 (PHB p. 106)"
@@ -523,17 +650,29 @@
       "requirement": "TwoMeleeWeapons",
       "trigger": "None",
       "attack": {
-        "defense": "AC"
+        "ability": "Strength",
+        "defense": "AC",
+        "offHand": true
       },
       "secondary": {
         "target": {
           "kind": "Creature",
           "count": 1
         },
+        "sameTarget": true,
         "attack": {
+          "ability": "Strength",
           "defense": "AC"
         },
         "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "weaponDice": 2,
+            "ability": "Strength",
+            "types": "None",
+            "duration": "SaveEnds"
+          },
           {
             "kind": "Condition",
             "applies": "Target",
@@ -545,6 +684,30 @@
           }
         ]
       },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1
+        },
+        {
+          "kind": "SecondaryAttack",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Requirement: You must be wielding two melee weapons.",
@@ -555,7 +718,6 @@
         "Secondary Attack: Strength vs. AC (main weapon)",
         "Hit: 2[W] + Strength modifier damage (main weapon), and the target is weakened until the end of your next turn."
       ],
-      "unsupported": "attack: 'Strength vs. AC (off-hand weapon)'; hit: '1[W] damage (off-hand weapon)'; effect: 'You shift 1 square and make a secondary attack against the target'; attack: 'Strength vs. AC (main weapon)'; secondary hit: '2[W] + Strength modifier damage (main weapon)'; secondary attack never made",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Sudden Strike — Ranger Attack 1 (PHB p. 106)"

@@ -126,7 +126,7 @@ namespace DnD4e.Core.Play
             PathOption best;
             if (artillery)
             {
-                var ranged = me.PowerDefinitions.Where(p => p.Attack != null && p.Range.AttackKind == AttackKind.Ranged).ToList();
+                var ranged = me.PowerDefinitions.Where(p => p.Attack != null && (p.Range.AttackKind == AttackKind.Ranged || p.Range.Kind == RangeKind.MeleeOrRangedWeapon)).ToList();
                 best = reach.Values
                     .Where(o => !enemies.Any(e => AdjacentAt(grid, me, o.Destination, e)))
                     .Where(o => ranged.Any(p => enemies.Any(e => CanTargetFrom(grid, me, o.Destination, p, e))))
@@ -230,6 +230,36 @@ namespace DnD4e.Core.Play
 
         public bool TakeOptional(Combatant user, EffectStep step) => true;
 
+        /// <summary>
+        /// A power's free shift or move: step out of melee when the attack is ranged (and, before the attack, only to a square
+        /// the target can still be attacked from); otherwise stay.
+        /// </summary>
+        public IReadOnlyList<GridPos> ManeuverPath(Combatant mover, PowerDefinition power, IReadOnlyList<Combatant> targets, int distance, bool beforeAttack)
+        {
+            var grid = _lastGrid;
+            if (grid == null || power.Maneuver == null) return Array.Empty<GridPos>();
+            var enemies = Enemies(grid, mover);
+            if (!enemies.Any(e => Adjacent(grid, mover, e))) return Array.Empty<GridPos>();
+            bool ranged = (PowerResolver.RangedMode(grid, mover, power, targets) ?? false) || power.Range.AttackKind == AttackKind.Ranged;
+            if (!ranged && !(mover.Role.IndexOf("Artillery", StringComparison.OrdinalIgnoreCase) >= 0)) return Array.Empty<GridPos>();
+            var mode = power.Maneuver.Shift ? MoveMode.Shift : MoveMode.Walk;
+            var start = grid.PositionOf(mover);
+            var best = Pathfinder.Reachable(grid, mover, mode, distance - Movement.Allowance(mover, mode)).Values
+                .Where(o => o.Path.Count <= distance && o.Risk == 0 && !enemies.Any(e => AdjacentAt(grid, mover, o.Destination, e)))
+                .Where(o =>
+                {
+                    if (!beforeAttack) return true;
+                    grid.Place(mover, o.Destination);
+                    bool ok = PowerResolver.CheckUse(grid, mover, power, targets) == null;
+                    grid.Place(mover, start);
+                    return ok;
+                })
+                .OrderByDescending(o => NearestEnemy(grid, mover, o.Destination, enemies)).ThenBy(o => o.Cost)
+                .ThenBy(o => o.Destination.Y).ThenBy(o => o.Destination.X)
+                .FirstOrDefault();
+            return best?.Path ?? (IReadOnlyList<GridPos>)Array.Empty<GridPos>();
+        }
+
         // ---- Helpers ----
 
         private CombatCommand UseShift(PowerDefinition power, IReadOnlyList<GridPos> path)
@@ -293,7 +323,8 @@ namespace DnD4e.Core.Play
         {
             var from = BattleGrid.SpaceAt(me, at);
             var to = grid.SpaceOf(target);
-            int max = power.Range.Kind == RangeKind.RangedWeapon ? me.MainWeapon?.NormalRange ?? 0 : power.Range.Distance;
+            int max = power.Range.Kind == RangeKind.RangedWeapon || power.Range.Kind == RangeKind.MeleeOrRangedWeapon
+                ? PowerResolver.RangedWeaponOf(me)?.NormalRange ?? 0 : power.Range.Distance;
             return Targeting.Range(grid, from, to) <= max && GridGeometry.LineOfEffect(grid, from, to);
         }
     }

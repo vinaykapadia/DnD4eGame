@@ -357,7 +357,9 @@
       "requirement": "None",
       "trigger": "None",
       "attack": {
-        "defense": "AC"
+        "ability": "Strength",
+        "defense": "AC",
+        "bonusPerAdjacentEnemy": 1
       },
       "hit": [
         {
@@ -382,7 +384,6 @@
         "Hit: 1[W] + Strength modifier damage.",
         "Scaling: Increase damage to 2[W] + Strength modifier at 21st level."
       ],
-      "unsupported": "attack: 'Strength + 1 per enemy adjacent to you vs. AC'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Valiant Strike — Paladin Attack 1 (PHB p. 92)"

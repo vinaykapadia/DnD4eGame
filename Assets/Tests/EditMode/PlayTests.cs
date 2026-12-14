@@ -34,6 +34,9 @@ namespace DnD4e.Tests.EditMode
         public IReadOnlyList<GridPos> ShiftPath(Combatant mover, int distance) => Shift(mover, distance);
         public Combatant ChooseCreature(Combatant user, IReadOnlyList<Combatant> candidates) => candidates.FirstOrDefault();
         public bool TakeOptional(Combatant user, EffectStep step) => true;
+        public Func<Combatant, int, bool, IReadOnlyList<GridPos>> Maneuver = (m, d, before) => Array.Empty<GridPos>();
+        public IReadOnlyList<GridPos> ManeuverPath(Combatant mover, PowerDefinition power, IReadOnlyList<Combatant> targets, int distance, bool beforeAttack) =>
+            Maneuver(mover, distance, beforeAttack);
     }
 
     // Ref: Brief 06 §3.3–3.6, D5–D9.

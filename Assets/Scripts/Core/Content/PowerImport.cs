@@ -282,6 +282,9 @@ namespace DnD4e.Core.Content
                 foreach (var s in def.Hit.Concat(def.Miss).Concat(def.Effect).Where(s => s.Kind == StepKind.Damage)) s.ChosenType = true;
             if (def.Attack == null && def.Kind != PowerKind.Feature && def.Effect.Count == 0 && def.Hit.Count == 0)
                 gaps.Add("no attack or effect read");
+            // "Make a secondary attack against the target": the primary target again (sudden strike).
+            if (def.Secondary != null && p.Entries.Any(e => Regex.IsMatch(e.Value, @"secondary attack against the target\b", I)))
+                def.Secondary.SameTarget = true;
             bool makesSecondary = def.Hit.Concat(def.Miss).Concat(def.Effect).Any(s => s.Kind == StepKind.SecondaryAttack);
             if (makesSecondary && def.Secondary?.Attack == null) gaps.Add("secondary attack not read");
             if (def.Secondary != null && !makesSecondary) gaps.Add("secondary attack never made");
@@ -319,6 +322,8 @@ namespace DnD4e.Core.Content
             // Objects aren't on the battle map yet, so "one creature or object" can only target a creature.
             if (Regex.IsMatch(t, @"^One creature or object$", I)) return new TargetDefinition { Kind = TargetKind.Creature, Count = 1 };
             if (Regex.IsMatch(t, @"^One or two creatures$", I)) return new TargetDefinition { Kind = TargetKind.Creature, Count = 2 };
+            var m = Regex.Match(t, @"^Two creatures within (?<n>\d+) squares of each other$", I);
+            if (m.Success) return new TargetDefinition { Kind = TargetKind.Creature, Count = 2, Exact = true, WithinEachOther = Int(m.Groups["n"]) };
             if (Regex.IsMatch(t, @"^Each creature in (?:the )?(?:burst|blast|area of effect)$", I)) return new TargetDefinition { Kind = TargetKind.EachCreature };
             if (Regex.IsMatch(t, @"^Each enemy in (?:the )?(?:burst|blast)(?: you can see)?$", I)) return new TargetDefinition { Kind = TargetKind.EachEnemy };
             if (Regex.IsMatch(t, @"^You or one ally(?: in (?:the )?burst)?$", I)) return new TargetDefinition { Kind = TargetKind.SelfOrAlly };
@@ -332,7 +337,34 @@ namespace DnD4e.Core.Content
 
         private static AttackDefinition ReadAttack(string text, List<string> gaps)
         {
-            string t = text.Trim();
+            string t = text.Trim().TrimEnd('.');
+            // Weapon powers usable in melee or at range: "Strength + 2 vs. AC (melee) or Dexterity + 2 vs. AC (ranged)",
+            // "Strength vs. AC (melee; main weapon and off-hand weapon) or Dexterity vs. AC (ranged), two attacks".
+            var w = Regex.Match(t, $@"^(?<a>{AbilityWord})(?: \+ (?<bonus>\d+))? vs\. (?<d>AC|Fortitude|Reflex|Will) \(melee(?<two>; main weapon and off-hand weapon)?\) or (?<b>{AbilityWord})(?: \+ \d+)? vs\. (?:AC|Fortitude|Reflex|Will) \(ranged\)(?<attacks>, two attacks)?$", I);
+            if (w.Success)
+                return new AttackDefinition
+                {
+                    Ability = ParseAbility(w.Groups["a"].Value), RangedAbility = ParseAbility(w.Groups["b"].Value),
+                    PowerBonus = w.Groups["bonus"].Success ? Int(w.Groups["bonus"]) : 0, Defense = ParseDefense(w.Groups["d"].Value),
+                    Attacks = w.Groups["attacks"].Success ? 2 : 0,
+                };
+            // "Strength vs. AC (main weapon and off-hand weapon), two attacks"; "Strength vs. AC (off-hand weapon)".
+            w = Regex.Match(t, $@"^(?<a>{AbilityWord}) vs\. (?<d>AC|Fortitude|Reflex|Will) \((?<which>main weapon and off-hand weapon\), two attacks|off-hand weapon\)|main weapon\))$", I);
+            if (w.Success)
+                return new AttackDefinition
+                {
+                    Ability = ParseAbility(w.Groups["a"].Value), Defense = ParseDefense(w.Groups["d"].Value),
+                    Attacks = w.Groups["which"].Value.StartsWith("main weapon and", StringComparison.OrdinalIgnoreCase) ? 2 : 0,
+                    OffHand = w.Groups["which"].Value.StartsWith("off-hand", StringComparison.OrdinalIgnoreCase),
+                };
+            // Valiant strike: "Strength + 1 per enemy adjacent to you vs. AC".
+            w = Regex.Match(t, $@"^(?<a>{AbilityWord}) \+ (?<n>\d+) per enemy adjacent to you vs\. (?<d>AC|Fortitude|Reflex|Will)$", I);
+            if (w.Success)
+                return new AttackDefinition { Ability = ParseAbility(w.Groups["a"].Value), BonusPerAdjacentEnemy = Int(w.Groups["n"]), Defense = ParseDefense(w.Groups["d"].Value) };
+            // Split the tree: "Dexterity vs. AC. Make two attack rolls, take the higher result, and apply it to both targets."
+            w = Regex.Match(t, $@"^(?<a>{AbilityWord}) vs\. (?<d>AC|Fortitude|Reflex|Will)\. Make two attack rolls, take the higher result, and apply it to both targets$", I);
+            if (w.Success)
+                return new AttackDefinition { Ability = ParseAbility(w.Groups["a"].Value), Defense = ParseDefense(w.Groups["d"].Value), RollTwiceTakeHigher = true };
             var m = Regex.Match(t, $@"^(?<a>{AbilityWord})(?: or (?<b>{AbilityWord}))?(?: \+ (?<bonus>\d+))? vs\. (?<d>AC|Fortitude|Reflex|Will)\.?$", I);
             if (m.Success)
             {
@@ -400,6 +432,21 @@ namespace DnD4e.Core.Content
                     def.OncePerRound = true;
                     continue;
                 }
+                // Movement before or after the attack (nimble strike, evasive strike, deft strike).
+                var mv = Regex.Match(plain, $@"^(?:you can )?(?<k>shift|move) (?:(?<n>\d+) squares?|a number of squares equal to (?<base>\d+) \+ your (?<ab>{AbilityWord}) modifier) (?<when>before or after you attack|either before or after the attack|before the attack)$", I);
+                if (mv.Success)
+                {
+                    string when = mv.Groups["when"].Value.ToLowerInvariant();
+                    def.Maneuver = new ManeuverDefinition
+                    {
+                        Shift = mv.Groups["k"].Value.Equals("shift", StringComparison.OrdinalIgnoreCase),
+                        Distance = mv.Groups["n"].Success ? Int(mv.Groups["n"]) : Int(mv.Groups["base"]),
+                        DistanceAbility = mv.Groups["ab"].Success ? ParseAbility(mv.Groups["ab"].Value) : (Ability?)null,
+                        Before = true,
+                        After = when.Contains("after"),
+                    };
+                    continue;
+                }
                 // More uses at 16th level: heroes are 1st level for now (Brief 07 D1).
                 if (Regex.IsMatch(plain, @"^At 16th level, (?:usable|you can use [a-z ]+) three times per encounter$", I)) continue;
                 gaps.Add($"special: '{sentence}'");
@@ -427,6 +474,9 @@ namespace DnD4e.Core.Content
                 foreach (var raw in Regex.Split(sentence, @",\s+and\s+|;\s+"))
                 {
                     string clause = Regex.Replace(raw.Trim(), @"^(?:and|in addition,)\s+", "", I).Trim();
+                    // Which weapon deals the damage follows the attack ("(main weapon)", "(off-hand weapon)"); "per attack" is how
+                    // every Hit line of a two-attack power works.
+                    clause = Regex.Replace(clause, @" \((?:main|off-hand) weapon\)| per attack$", "", I).Trim();
                     // Sleep: "If the target fails its first saving throw against this power, the target becomes unconscious
                     // (save ends)" changes the condition before it.
                     var first = Regex.Match(clause, @"^if the target fails its first saving throw against this power, the target becomes (?<c>unconscious|stunned|dazed|immobilized|helpless) \(save ends\)$", I);
@@ -471,6 +521,48 @@ namespace DnD4e.Core.Content
                 return new List<EffectStep>();
             if (Regex.IsMatch(c, @"^make (?:a|the) secondary attack$", I))
                 return new List<EffectStep> { new EffectStep { Kind = StepKind.SecondaryAttack } };
+            // Sudden strike: "You shift 1 square and make a secondary attack against the target".
+            m = Regex.Match(c, @"^you shift (?<n>\d+) squares? and make a secondary attack against the target$", I);
+            if (m.Success)
+                return new List<EffectStep>
+                {
+                    new EffectStep { Kind = StepKind.Shift, Applies = StepTarget.User, Distance = Int(m.Groups["n"]) },
+                    new EffectStep { Kind = StepKind.SecondaryAttack },
+                };
+            if (Regex.IsMatch(c, @"^switch places with a willing adjacent ally$", I))
+                return new List<EffectStep> { new EffectStep { Kind = StepKind.SwapWithAlly, Applies = StepTarget.User } };
+            // "Half damage, no ongoing damage" (the Miss line of hunter's bear trap).
+            if (Regex.IsMatch(c, @"^half damage, no ongoing damage$", I)) return new List<EffectStep> { new EffectStep { Kind = StepKind.HalfDamage } };
+            // Two-fanged strike: "If both attacks hit, you deal extra damage equal to your Wisdom modifier".
+            m = Regex.Match(c, $@"^if both attacks hit, you deal extra damage equal to your (?<a>{AbilityWord}) modifier$", I);
+            if (m.Success)
+                return new List<EffectStep> { new EffectStep { Kind = StepKind.Conditional, When = StepCondition.BothAttacksHit,
+                    Steps = { new EffectStep { Kind = StepKind.Damage, Ability = ParseAbility(m.Groups["a"].Value) } } } };
+            // Damage that depends on the attack: "1[W] + Strength modifier damage (melee) or 1[W] + Dexterity modifier damage (ranged)".
+            m = Regex.Match(c, $@"^(?<x>.+? damage) \(melee\) or .+? \+ (?<b>{AbilityWord}) modifier(?: {TypeWord})? damage \(ranged\)$", I);
+            if (m.Success)
+            {
+                var melee = ReadSingle(m.Groups["x"].Value);
+                if (melee == null || melee.Kind != StepKind.Damage) return null;
+                melee.RangedAbility = ParseAbility(m.Groups["b"].Value);
+                return new List<EffectStep> { melee };
+            }
+            // "the target is slowed and takes ongoing 5 damage (save ends both)", "the target is slowed and grants combat
+            // advantage to you (save ends both)", "the target grants combat advantage to you until the end of your next turn".
+            m = Regex.Match(c, $@"^the target (?:is (?<c>slowed|dazed|immobilized|weakened|blinded) and )?(?:takes ongoing (?<n>\d+)(?: (?<t>{TypeWord}))? damage|(?<ca>grants combat advantage to you)) (?:\(save ends both\)|{Duration})$", I);
+            if (m.Success && (m.Groups["c"].Success || m.Groups["ca"].Success))
+            {
+                var s = new EffectStep
+                {
+                    Kind = StepKind.Condition,
+                    CombatAdvantageToUser = m.Groups["ca"].Success,
+                    Amount = m.Groups["n"].Success ? Int(m.Groups["n"]) : 0,
+                    Types = Types(m.Groups["t"]),
+                    Duration = m.Groups["dur"].Success ? ParseDuration(m.Groups["dur"].Value) : DurationKind.SaveEnds,
+                };
+                if (m.Groups["c"].Success) s.Conditions.Add(ParseCondition(m.Groups["c"].Value));
+                return new List<EffectStep> { s };
+            }
 
             // "the target is slowed and cannot shift until end of your next turn"
             m = Regex.Match(c, $@"^(?<a>the target is (?:slowed|dazed|immobilized|weakened)) and cannot shift {Duration}$", I);

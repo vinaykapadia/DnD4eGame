@@ -221,6 +221,25 @@ namespace DnD4e.Core.Content
     {
         public TargetKind Kind { get; set; } = TargetKind.Creature;
         public int Count { get; set; } = 1;
+        /// <summary>Exactly <see cref="Count"/> targets ("Two creatures"), not "one or two".</summary>
+        public bool Exact { get; set; }
+        /// <summary>"Two creatures within 3 squares of each other": the most squares between any two targets (0 = no limit).</summary>
+        public int WithinEachOther { get; set; }
+    }
+
+    /// <summary>
+    /// Movement a power lets the user make before or after its attack ("Shift 1 square before or after you attack",
+    /// "You can move 2 squares before the attack"). The user decides; it costs no action.
+    /// </summary>
+    public sealed class ManeuverDefinition
+    {
+        /// <summary>A shift; otherwise a move (which can provoke opportunity attacks).</summary>
+        public bool Shift { get; set; }
+        public int Distance { get; set; }
+        /// <summary>"1 + your Wisdom modifier": this modifier is added to <see cref="Distance"/>.</summary>
+        public Ability? DistanceAbility { get; set; }
+        public bool Before { get; set; }
+        public bool After { get; set; }
     }
 
     public sealed class AttackDefinition
@@ -237,6 +256,16 @@ namespace DnD4e.Core.Content
         /// <summary>A bonus written into the power ("Strength + 2 vs. AC").</summary>
         public int PowerBonus { get; set; }
         public DefenseKind Defense { get; set; }
+        /// <summary>"Strength vs. AC (melee) or Dexterity vs. AC (ranged)": the ability used when the attack is ranged.</summary>
+        public Ability? RangedAbility { get; set; }
+        /// <summary>"Two attacks" (2): in melee the first uses the main weapon and the second the off-hand weapon. 0 or 1: one attack.</summary>
+        public int Attacks { get; set; }
+        /// <summary>The attack is made with the off-hand weapon ("Strength vs. AC (off-hand weapon)").</summary>
+        public bool OffHand { get; set; }
+        /// <summary>"+ 1 per enemy adjacent to you" (valiant strike).</summary>
+        public int BonusPerAdjacentEnemy { get; set; }
+        /// <summary>"Make two attack rolls, take the higher result, and apply it to both targets" (split the tree).</summary>
+        public bool RollTwiceTakeHigher { get; set; }
     }
 
     /// <summary>"Increase damage to 2[W] + Strength modifier at 21st level."</summary>
@@ -283,6 +312,8 @@ namespace DnD4e.Core.Content
         PreventShift,
         /// <summary>Make the power's secondary attack (<see cref="PowerDefinition.Secondary"/>).</summary>
         SecondaryAttack,
+        /// <summary>"Switch places with a willing adjacent ally": a slide of the ally into your space, then your shift into its square.</summary>
+        SwapWithAlly,
     }
 
     /// <summary>Who an effect step applies to.</summary>
@@ -312,6 +343,8 @@ namespace DnD4e.Core.Content
         TargetAtMostOneSizeLarger,
         /// <summary>"If you marked the target".</summary>
         TargetMarkedByUser,
+        /// <summary>"If both attacks hit" (two-fanged strike): checked on the second attack.</summary>
+        BothAttacksHit,
     }
 
     public sealed class RollTableEntry
@@ -336,6 +369,8 @@ namespace DnD4e.Core.Content
         public int Flat { get; set; }
         /// <summary>Add this ability's modifier.</summary>
         public Ability? Ability { get; set; }
+        /// <summary>"1[W] + Strength modifier damage (melee) or 1[W] + Dexterity modifier damage (ranged)": the ranged ability.</summary>
+        public Ability? RangedAbility { get; set; }
         /// <summary>A second ability modifier to add ("1[W] + Dexterity modifier + Charisma modifier").</summary>
         public Ability? ExtraAbility { get; set; }
         /// <summary>
@@ -356,6 +391,12 @@ namespace DnD4e.Core.Content
 
         // Condition and durations
         public List<Condition> Conditions { get; set; } = new List<Condition>();
+        /// <summary>
+        /// For a condition step: the recipient also grants combat advantage to the user, under the same duration and saving
+        /// throw ("the target is slowed and grants combat advantage to you (save ends both)"). A condition step's
+        /// <see cref="Amount"/> is ongoing damage that ends with it ("slowed and takes ongoing 5 damage (save ends both)").
+        /// </summary>
+        public bool CombatAdvantageToUser { get; set; }
         public DurationKind Duration { get; set; } = DurationKind.SaveEnds;
 
         // Forced movement and shift
@@ -473,6 +514,8 @@ namespace DnD4e.Core.Content
         public SecondaryAttackDefinition Secondary { get; set; }
         /// <summary>"Only once per round" (healing word, inspiring word).</summary>
         public bool OncePerRound { get; set; }
+        /// <summary>Movement the user may make before or after the attack.</summary>
+        public ManeuverDefinition Maneuver { get; set; }
         public List<EffectStep> Hit { get; set; } = new List<EffectStep>();
         public List<EffectStep> Miss { get; set; } = new List<EffectStep>();
         public List<EffectStep> Effect { get; set; } = new List<EffectStep>();

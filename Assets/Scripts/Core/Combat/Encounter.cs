@@ -282,7 +282,28 @@ namespace DnD4e.Core.Combat
                 Budget.Restore(saved);
                 return new MoveResult { Legal = false, Reason = "no action left for that move" };
             }
+            return Carry(c, path, mode, result, opportunityAttack);
+        }
 
+        /// <summary>
+        /// Movement a power grants the active creature as part of using it ("shift 1 square before or after you attack",
+        /// "move 2 squares before the attack"): no action is spent, and <paramref name="distance"/> replaces its speed.
+        /// A move (not a shift) provokes opportunity attacks as usual.
+        /// </summary>
+        public MoveResult PowerMove(IReadOnlyList<GridPos> path, MoveMode mode, int distance, Func<ProvokedAttack, bool?> opportunityAttack)
+        {
+            RequireTurn();
+            RequireGrid();
+            var c = Active;
+            if (path.Count > distance) return new MoveResult { Legal = false, Reason = $"at most {distance} squares" };
+            var result = Movement.Validate(Grid, c, path, mode, null, distance - Movement.Allowance(c, mode));
+            if (!result.Legal) return result;
+            return Carry(c, path, mode, result, opportunityAttack);
+        }
+
+        private MoveResult Carry(Combatant c, IReadOnlyList<GridPos> path, MoveMode mode, MoveResult result,
+            Func<ProvokedAttack, bool?> opportunityAttack)
+        {
             if (mode == MoveMode.Squeeze) c.Squeezing = true;
             var start = Grid.PositionOf(c);
             int stepsTaken = path.Count;
