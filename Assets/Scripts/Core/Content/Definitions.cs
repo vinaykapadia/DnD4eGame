@@ -493,6 +493,12 @@ namespace DnD4e.Core.Content
         TargetMarkedByUser,
         /// <summary>"If both attacks hit" (two-fanged strike): checked on the second attack.</summary>
         BothAttacksHit,
+        /// <summary>"If the goblin has combat advantage against the target" (MV Goblin Cutthroat, Gray Wolf, Common Bandit).</summary>
+        UserHasCombatAdvantage,
+        /// <summary>"Against a prone target" (MV Gray Wolf).</summary>
+        TargetProne,
+        /// <summary>"While the drake is within 2 squares of an ally" (MV Guard Drake): an ally within the step's <see cref="EffectStep.Within"/> squares.</summary>
+        UserWithinOfAlly,
     }
 
     /// <summary>
@@ -648,6 +654,8 @@ namespace DnD4e.Core.Content
         MissOrFailedSave,
         /// <summary>"An enemy makes a melee attack against you" (fox's cunning).</summary>
         EnemyMeleeAttacksYou,
+        /// <summary>"The goblin is missed by a melee attack" (MV goblins' Goblin Tactics).</summary>
+        MissedByMeleeAttack,
     }
 
     /// <summary>Named requirements a power checks before use.</summary>
@@ -712,6 +720,11 @@ namespace DnD4e.Core.Content
         public AttackDefinition Attack { get; set; }
         /// <summary>The power's secondary attack, made by a <see cref="StepKind.SecondaryAttack"/> step.</summary>
         public SecondaryAttackDefinition Secondary { get; set; }
+        /// <summary>
+        /// "Recharge when the attack misses" (MV Common Bandit's dazing strike): with <see cref="PowerUsage.RechargeCondition"/>,
+        /// the power is regained when its attack misses every target.
+        /// </summary>
+        public bool RechargeOnMiss { get; set; }
         /// <summary>"Only once per round" (healing word, inspiring word).</summary>
         public bool OncePerRound { get; set; }
         /// <summary>"You can use this power only once per turn" (divine challenge).</summary>
@@ -802,9 +815,32 @@ namespace DnD4e.Core.Content
         public List<string> Languages { get; set; } = new List<string>();
         public List<string> Equipment { get; set; } = new List<string>();
         public List<PowerDefinition> Powers { get; set; } = new List<PowerDefinition>();
+        /// <summary>"Resist 10 necrotic": damage type name to amount (02 §7 "Damage (RC pp. 222–226)").</summary>
+        public Dictionary<string, int> Resist { get; set; } = new Dictionary<string, int>();
+        /// <summary>"Vulnerable 5 radiant": damage type name to amount.</summary>
+        public Dictionary<string, int> Vulnerable { get; set; } = new Dictionary<string, int>();
+        /// <summary>
+        /// "Immune disease, poison": damage types (no damage of that type) and the keywords of 02 §7 "Immunity" (charm, disease,
+        /// fear, illusion, poison, sleep). Only damage-type immunity changes play so far; see <see cref="MonsterFactory"/>.
+        /// </summary>
+        public List<string> Immune { get; set; } = new List<string>();
+        /// <summary>The stat block's Traits, as printed, with how far the game models each one.</summary>
+        public List<MonsterTrait> Traits { get; set; } = new List<MonsterTrait>();
         /// <summary>"MM3/MV" only for now (Brief 05 §4 D5).</summary>
         public string MathEra { get; set; }
         public SourceRef Source { get; set; }
+    }
+
+    /// <summary>A monster trait as printed ("Sniper: If the goblin misses with a ranged attack while hidden, it remains hidden").</summary>
+    public sealed class MonsterTrait
+    {
+        public string Name { get; set; }
+        public string Text { get; set; }
+        /// <summary>
+        /// How the game carries the trait out (for example "as a conditional damage step on each attack"), or why it has no
+        /// effect yet (for example "no hiding rules in the game yet"). Null when it needs no note.
+        /// </summary>
+        public string Note { get; set; }
     }
 
     /// <summary>What one content file holds. Each list is optional.</summary>

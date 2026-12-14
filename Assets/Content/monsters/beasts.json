@@ -1,0 +1,104 @@
+{
+  "monsters": [
+    {
+      "id": "gray-wolf",
+      "name": "Gray Wolf",
+      "level": 2,
+      "role": "Skirmisher",
+      "size": "Medium",
+      "origin": "natural",
+      "type": "beast",
+      "keywords": [],
+      "xp": 125,
+      "hitPoints": 38,
+      "initiative": 6,
+      "defenses": {
+        "ac": 16,
+        "fortitude": 14,
+        "reflex": 15,
+        "will": 13
+      },
+      "perception": 7,
+      "speed": 8,
+      "senses": [
+        "low-light vision"
+      ],
+      "abilityScores": {
+        "Strength": 13,
+        "Dexterity": 16,
+        "Wisdom": 13,
+        "Constitution": 14,
+        "Intelligence": 2,
+        "Charisma": 10
+      },
+      "alignment": "unaligned",
+      "languages": [],
+      "mathEra": "MM3/MV",
+      "source": {
+        "file": "07_monsters_and_traps/10_heroic_part5of10.md",
+        "heading": "Gray Wolf — Level 2 Skirmisher (MV p. 304) [MM3/MV Updated Math]"
+      },
+      "powers": [
+        {
+          "id": "bite",
+          "name": "Bite",
+          "usage": "AtWill",
+          "action": "Standard",
+          "basicAttack": true,
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 7,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Conditional",
+              "when": "TargetProne",
+              "steps": [
+                {
+                  "kind": "Damage",
+                  "dice": "2d6",
+                  "flat": 5
+                }
+              ],
+              "otherwise": [
+                {
+                  "kind": "Damage",
+                  "dice": "1d6",
+                  "flat": 5
+                }
+              ]
+            },
+            {
+              "kind": "Conditional",
+              "when": "UserHasCombatAdvantage",
+              "steps": [
+                {
+                  "kind": "Condition",
+                  "conditions": [
+                    "Prone"
+                  ],
+                  "duration": "UntilRemoved"
+                }
+              ]
+            }
+          ],
+          "effect": [
+            {
+              "kind": "Shift",
+              "applies": "User",
+              "distance": 4
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -35,6 +35,13 @@ namespace DnD4e.Core.Content
             };
             foreach (var kv in m.AbilityScores) c.AbilityScores[kv.Key] = kv.Value;
             foreach (var k in new[] { m.Origin, m.Type }.Concat(m.Keywords).Where(k => !string.IsNullOrWhiteSpace(k))) c.Keywords.Add(k.Trim());
+            // Resist, Vulnerable and Immune lines (02 §7 "Damage (RC pp. 222–226)", "Immunity"). Keyword immunities other
+            // than damage types (disease, charm, fear...) have nothing to act on yet: no diseases, and the heroes' powers
+            // with those keywords aren't used against monsters with such immunities so far.
+            foreach (var kv in m.Resist) c.Traits.Resist(DamageTypeOf(kv.Key), kv.Value);
+            foreach (var kv in m.Vulnerable) c.Traits.Vulnerable(DamageTypeOf(kv.Key), kv.Value);
+            foreach (var i in m.Immune)
+                if (TryDamageType(i, out var t)) c.Traits.Immune(t);
             foreach (var p in m.Powers)
             {
                 c.PowerDefinitions.Add(p);
@@ -43,5 +50,12 @@ namespace DnD4e.Core.Content
             }
             return c;
         }
+
+        /// <summary>A single damage type by name ("necrotic", "Radiant").</summary>
+        public static bool TryDamageType(string name, out DamageTypes type) =>
+            Enum.TryParse(name?.Trim(), ignoreCase: true, out type) && type.IsSingle();
+
+        private static DamageTypes DamageTypeOf(string name) =>
+            TryDamageType(name, out var t) ? t : throw new ArgumentException($"Not a damage type: '{name}'");
     }
 }

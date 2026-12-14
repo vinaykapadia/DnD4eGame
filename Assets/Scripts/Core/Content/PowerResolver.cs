@@ -220,6 +220,13 @@ namespace DnD4e.Core.Content
             }
             // The Effect line applies once per target, after its attacks.
             foreach (var target in targets) ctx.Apply(power.Effect, target, crit: false, fromMiss: false, result: results[target]);
+            // "Recharge when the attack misses" (MV Common Bandit's dazing strike): regained when no target was hit.
+            if (power.RechargeOnMiss && a != null && outcome.Targets.Count > 0 && outcome.Targets.All(t => !t.Hit)
+                && user.Powers.IsRegistered(power.Id))
+            {
+                user.Powers.Recharge(power.Id);
+                outcome.Log.Add($"{power.Name} missed and recharges.");
+            }
             // A crossbow needs loading again; a thrown weapon lands by its target (Brief 08 G11, G12).
             if (ranged && power.HasKeyword("Weapon"))
             {
@@ -824,7 +831,9 @@ namespace DnD4e.Core.Content
                                      && Targeting.Range(_grid, _grid.SpaceOf(target), _grid.SpaceOf(_user)) <= p.Range.Size;
                         // Fox's cunning: "An enemy makes a melee attack against you" (ranger.md PHB p. 105).
                         bool fox = p.Trigger == TriggerKind.EnemyMeleeAttacksYou && kind == AttackKind.Melee;
-                        if ((wrath || fox) && CanOffer(target, p)) _outcome.Triggers.Add(new TriggerOffer(target, p, _user));
+                        // Goblin tactics: "The goblin is missed by a melee attack" (MV p. 152).
+                        bool missed = p.Trigger == TriggerKind.MissedByMeleeAttack && !roll.IsHit && kind == AttackKind.Melee;
+                        if ((wrath || fox || missed) && CanOffer(target, p)) _outcome.Triggers.Add(new TriggerOffer(target, p, _user));
                     }
             }
 
@@ -1087,7 +1096,7 @@ namespace DnD4e.Core.Content
                             break;
                         }
                         case StepKind.Conditional:
-                            Collect(Holds(step.When.Value, target) ? step.Steps : step.Otherwise, target, crit, fromMiss, damage, later);
+                            Collect(Holds(step, target) ? step.Steps : step.Otherwise, target, crit, fromMiss, damage, later);
                             break;
                         case StepKind.SecondaryAttack:
                         case StepKind.SwapWithAlly:
@@ -1130,9 +1139,9 @@ namespace DnD4e.Core.Content
                 }
             }
 
-            private bool Holds(StepCondition when, Combatant target)
+            private bool Holds(EffectStep step, Combatant target)
             {
-                switch (when)
+                switch (step.When.Value)
                 {
                     case StepCondition.WieldingTwoHandedWeapon:
                         return _user.WieldingTwoHanded;
@@ -1142,6 +1151,14 @@ namespace DnD4e.Core.Content
                         return target != null && target.MarkedBy == _user.Id;
                     case StepCondition.BothAttacksHit:
                         return _attackIndex == 1 && _firstAttackHit; // checked within the second attack's Hit line
+                    case StepCondition.UserHasCombatAdvantage:
+                        return target != null && _combatAdvantage; // set for the attack roll against this target
+                    case StepCondition.TargetProne:
+                        return target != null && target.Conditions.Has(Condition.Prone);
+                    case StepCondition.UserWithinOfAlly:
+                        return _grid.IsPlaced(_user) && _grid.Combatants.Any(c => c != _user && c.IsAllyOf(_user)
+                            && c.HitPoints.State != LifeState.Dead && _grid.IsPlaced(c)
+                            && Targeting.Range(_grid, _grid.SpaceOf(_user), _grid.SpaceOf(c)) <= step.Within);
                     default:
                         return false;
                 }

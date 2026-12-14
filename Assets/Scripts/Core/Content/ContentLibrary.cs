@@ -241,6 +241,10 @@ namespace DnD4e.Core.Content
                 _errors.Add($"{where}: weapon {w.Id} needs both normal and long range, or neither");
         }
 
+        /// <summary>Immunities that aren't damage types (02 §7 "Immunity"; 02b "immune"), plus disease.</summary>
+        private static readonly HashSet<string> ImmunityKeywords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            { "charm", "disease", "fear", "illusion", "poison", "sleep" };
+
         private void CheckMonster(MonsterDefinition m, string where)
         {
             string what = $"monster {m.Id}";
@@ -251,6 +255,15 @@ namespace DnD4e.Core.Content
             if (m.HitPoints < 1) _errors.Add($"{where}: {what} has no hit points");
             if (m.Speed < 1) _errors.Add($"{where}: {what} has no speed");
             if (m.Defenses == null || m.Defenses.AC < 1) _errors.Add($"{where}: {what} has no defenses");
+            foreach (var kv in (m.Resist ?? new Dictionary<string, int>()).Concat(m.Vulnerable ?? new Dictionary<string, int>()))
+                if (!MonsterFactory.TryDamageType(kv.Key, out _) || kv.Value < 1)
+                    _errors.Add($"{where}: {what} resistance or vulnerability '{kv.Key} {kv.Value}' isn't a damage type and amount");
+            foreach (var i in m.Immune ?? new List<string>())
+                if (!MonsterFactory.TryDamageType(i, out _) && !ImmunityKeywords.Contains(i))
+                    _errors.Add($"{where}: {what} immunity '{i}' isn't a damage type or an immunity keyword");
+            foreach (var t in m.Traits ?? new List<MonsterTrait>())
+                if (string.IsNullOrWhiteSpace(t.Name) || string.IsNullOrWhiteSpace(t.Text))
+                    _errors.Add($"{where}: {what} has a trait without a name or text");
             var ids = new HashSet<string>();
             foreach (var p in m.Powers ?? new List<PowerDefinition>())
             {

@@ -91,6 +91,94 @@
         { "id": "kobold-tunneler", "x": 14, "y": 6 }
       ],
       "design": "Brief 09 §3.2: 650 XP (2 × 125 + 2 × 100 + 100 + 4 × 25), a level 3 encounter for four heroes (budget 600; level 4 would need 700), so hard (party level +2)."
+    },
+    {
+      "id": "party-goblins",
+      "name": "Party: two Goblin Cutthroats, a Guard Drake and four Goblin Snipers (standard for four)",
+      "map": "party-hall",
+      "heroes": [
+        { "id": "example-fighter", "x": 4, "y": 5 },
+        { "id": "example-cleric", "x": 2, "y": 7 },
+        { "id": "example-rogue", "x": 4, "y": 8 },
+        { "id": "example-wizard", "x": 1, "y": 6 },
+        { "x": 2, "y": 9 }
+      ],
+      "monsters": [
+        { "id": "goblin-cutthroat", "x": 12, "y": 4 },
+        { "id": "goblin-cutthroat", "x": 12, "y": 8 },
+        { "id": "guard-drake", "x": 13, "y": 6 },
+        { "id": "goblin-sniper", "x": 16, "y": 1 },
+        { "id": "goblin-sniper", "x": 16, "y": 3 },
+        { "id": "goblin-sniper", "x": 16, "y": 9 },
+        { "id": "goblin-sniper", "x": 15, "y": 12 }
+      ],
+      "design": "425 XP (2 × 100 + 125 + 4 × 25): a level 1 encounter for four heroes (budget 400; level 2 would need 500), so standard (RC pp. 285–288). Skirmishers, a brute and artillery minions (DMG p. 57 roles)."
+    },
+    {
+      "id": "party-bandits",
+      "name": "Party: two Common Bandits and two Gray Wolves (standard for four)",
+      "map": "party-hall",
+      "heroes": [
+        { "id": "example-fighter", "x": 4, "y": 5 },
+        { "id": "example-cleric", "x": 2, "y": 7 },
+        { "id": "example-rogue", "x": 4, "y": 8 },
+        { "id": "example-wizard", "x": 1, "y": 6 },
+        { "x": 2, "y": 9 }
+      ],
+      "monsters": [
+        { "id": "common-bandit", "x": 12, "y": 4 },
+        { "id": "common-bandit", "x": 12, "y": 8 },
+        { "id": "gray-wolf", "x": 15, "y": 2 },
+        { "id": "gray-wolf", "x": 14, "y": 10 }
+      ],
+      "design": "500 XP (4 × 125): a level 2 encounter for four level 1 heroes (budget 500; level 3 would need 600), so standard at party level +1 (RC pp. 285–288). Four skirmishers that flank: combat advantage feeds the bandits' extra damage and the wolves' trip."
+    },
+    {
+      "id": "party-undead",
+      "name": "Party: two Spitting Drakes and six Decrepit Skeletons (standard for four)",
+      "map": "party-hall",
+      "heroes": [
+        { "id": "example-fighter", "x": 4, "y": 5 },
+        { "id": "example-cleric", "x": 2, "y": 7 },
+        { "id": "example-rogue", "x": 4, "y": 8 },
+        { "id": "example-wizard", "x": 1, "y": 6 },
+        { "x": 2, "y": 9 }
+      ],
+      "monsters": [
+        { "id": "spitting-drake", "x": 16, "y": 2 },
+        { "id": "spitting-drake", "x": 16, "y": 10 },
+        { "id": "decrepit-skeleton", "x": 11, "y": 2 },
+        { "id": "decrepit-skeleton", "x": 11, "y": 5 },
+        { "id": "decrepit-skeleton", "x": 11, "y": 8 },
+        { "id": "decrepit-skeleton", "x": 12, "y": 10 },
+        { "id": "decrepit-skeleton", "x": 13, "y": 3 },
+        { "id": "decrepit-skeleton", "x": 13, "y": 7 }
+      ],
+      "design": "450 XP (2 × 150 + 6 × 25): a level 1 encounter for four heroes (budget 400; level 2 would need 500), so standard (RC pp. 285–288). Artillery behind a screen of minions; the skeletons resist necrotic and are vulnerable to radiant damage."
+    },
+    {
+      "id": "party-mixed-hard",
+      "name": "Party: Cutthroat, Bandit, Wolf, two drakes and four Snipers (hard for four)",
+      "map": "party-hall",
+      "heroes": [
+        { "id": "example-fighter", "x": 4, "y": 5 },
+        { "id": "example-cleric", "x": 2, "y": 7 },
+        { "id": "example-rogue", "x": 4, "y": 8 },
+        { "id": "example-wizard", "x": 1, "y": 6 },
+        { "x": 2, "y": 9 }
+      ],
+      "monsters": [
+        { "id": "goblin-cutthroat", "x": 12, "y": 4 },
+        { "id": "common-bandit", "x": 12, "y": 8 },
+        { "id": "gray-wolf", "x": 13, "y": 10 },
+        { "id": "guard-drake", "x": 13, "y": 6 },
+        { "id": "spitting-drake", "x": 16, "y": 6 },
+        { "id": "goblin-sniper", "x": 16, "y": 1 },
+        { "id": "goblin-sniper", "x": 16, "y": 3 },
+        { "id": "goblin-sniper", "x": 16, "y": 9 },
+        { "id": "goblin-sniper", "x": 11, "y": 2 }
+      ],
+      "design": "625 XP (100 + 125 + 125 + 125 + 150 + 4 × 25): a level 3 encounter for four heroes (budget 600; level 4 would need 700), so hard (party level +2)."
     }
   ]
 }

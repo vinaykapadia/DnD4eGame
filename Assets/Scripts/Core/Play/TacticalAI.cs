@@ -113,6 +113,13 @@ namespace DnD4e.Core.Play
                 if (aid != null) return aid;
                 var zones = UseZones(s, me, enemies);
                 if (zones != null) return zones;
+                // A monster whose melee attack hits harder than its thrown or shot one closes in first (MV Goblin Cutthroat,
+                // Common Bandit, Decrepit Skeleton), rather than throwing from where it stands.
+                if (!artillery && !adjacentToEnemy && budget.CanTake(ActionType.Move) && PrefersMelee(me))
+                {
+                    var closeIn = Approach(s, me, enemies, artillery);
+                    if (closeIn != null && !_refused.Contains(closeIn.ToString())) return closeIn;
+                }
                 var attack = BestAttack(s, me, enemies, artillery);
                 if (attack != null) return attack;
 
@@ -230,6 +237,9 @@ namespace DnD4e.Core.Play
                 .Where(p => p.Attack != null && !p.IsTriggered && me.Powers.IsAvailable(p.Id)
                             && s.Encounter.Budget.CanTake(Encounter.ToActionType(p.Action)))
                 .OrderBy(p => artillery && p.Range.AttackKind != AttackKind.Ranged ? 1 : 0)
+                // A monster next to an enemy doesn't throw or shoot when it can strike: that would provoke (the cutthroat's dagger).
+                .ThenBy(p => !artillery && me.Side == Scenario.MonsterSide && enemies.Any(e => Adjacent(s.Grid, me, e))
+                             && p.Range.AttackKind != AttackKind.Melee ? 1 : 0)
                 .ThenBy(p => p.Usage == PowerUsage.AtWill ? 1 : 0)
                 .ThenBy(p => p.UsesPerEncounter > 0 ? 0 : 1)
                 .ThenBy(p => p.BasicAttack ? 1 : 0)
@@ -374,6 +384,16 @@ namespace DnD4e.Core.Play
             if (shiftStep == null) return true; // attacks (Combat Challenge) are always worth it
             var enemies = Enemies(s.Grid, me);
             var trigger = offer.TriggeringCreature;
+            if (offer.Power.Trigger == TriggerKind.MissedByMeleeAttack)
+            {
+                // Goblin tactics: artillery slips out of reach; the others shift only to flank the attacker.
+                bool artillery = me.Role.IndexOf("Artillery", StringComparison.OrdinalIgnoreCase) >= 0;
+                _plannedShift = artillery
+                    ? PlanShift(s.Grid, me, offer.Power, p => !enemies.Any(e => AdjacentAt(s.Grid, me, p, e)), p => NearestEnemy(s.Grid, me, p, enemies))
+                    : FlankScore(s.Grid, me, s.Grid.PositionOf(me), trigger) == 2 ? null
+                    : PlanShift(s.Grid, me, offer.Power, p => AdjacentAt(s.Grid, me, p, trigger) && FlankScore(s.Grid, me, p, trigger) == 2, p => 0);
+                return _plannedShift != null;
+            }
             if (offer.Power.Trigger == TriggerKind.HitOrMissedByCloseOrAreaAttack)
             {
                 // Escape: get as far from enemies as the shift allows.
@@ -396,9 +416,34 @@ namespace DnD4e.Core.Play
 
         public IReadOnlyList<GridPos> ShiftPath(Combatant mover, int distance)
         {
-            var p = _plannedShift ?? Array.Empty<GridPos>();
+            var p = _plannedShift ?? AttackShift(mover, distance) ?? Array.Empty<GridPos>();
             _plannedShift = null;
             return p.Count <= distance ? p : p.Take(distance).ToList();
+        }
+
+        /// <summary>
+        /// A monster's shift that comes with its attack ("and the goblin can shift 1 square", "the wolf shifts up to 4
+        /// squares"): artillery steps out of melee; the others move to flank an adjacent enemy, or else stay put.
+        /// Heroes are left where they are, as before.
+        /// </summary>
+        private IReadOnlyList<GridPos> AttackShift(Combatant mover, int distance)
+        {
+            var grid = _lastGrid;
+            if (grid == null || distance < 1 || mover.Side != Scenario.MonsterSide || !grid.IsPlaced(mover)) return null;
+            var enemies = Enemies(grid, mover);
+            var adjacent = enemies.Where(e => Adjacent(grid, mover, e)).ToList();
+            if (adjacent.Count == 0) return null;
+            var options = Pathfinder.Reachable(grid, mover, MoveMode.Shift, distance - 1).Values.Where(o => o.Path.Count <= distance);
+            if (mover.Role.IndexOf("Artillery", StringComparison.OrdinalIgnoreCase) >= 0)
+                return options.Where(o => !enemies.Any(e => AdjacentAt(grid, mover, o.Destination, e)))
+                    .OrderByDescending(o => NearestEnemy(grid, mover, o.Destination, enemies)).ThenBy(o => o.Path.Count)
+                    .ThenBy(o => o.Destination.Y).ThenBy(o => o.Destination.X)
+                    .FirstOrDefault()?.Path;
+            var here = grid.PositionOf(mover);
+            if (adjacent.Any(e => FlankScore(grid, mover, here, e) == 2)) return null;
+            return options.Where(o => adjacent.Any(e => AdjacentAt(grid, mover, o.Destination, e) && FlankScore(grid, mover, o.Destination, e) == 2))
+                .OrderBy(o => o.Path.Count).ThenBy(o => o.Destination.Y).ThenBy(o => o.Destination.X)
+                .FirstOrDefault()?.Path;
         }
 
         /// <summary>Uses a once-per-encounter feature whenever it is offered (it is offered only when it changes the result).</summary>
@@ -541,6 +586,29 @@ namespace DnD4e.Core.Play
 
         private static List<Combatant> Enemies(BattleGrid grid, Combatant me) =>
             grid.Combatants.Where(e => !e.IsAllyOf(me) && CombatSession.IsUp(e)).OrderBy(e => e.Id, StringComparer.Ordinal).ToList();
+
+        /// <summary>
+        /// A monster with both a melee and a ranged attack whose melee attack deals more on average. Equal damage (the
+        /// kobold tunneler's javelin) keeps the old habit of attacking from where it stands.
+        /// </summary>
+        private static bool PrefersMelee(Combatant me)
+        {
+            if (me.Side != Scenario.MonsterSide) return false;
+            var attacks = me.PowerDefinitions.Where(p => p.Attack != null && !p.IsTriggered && me.Powers.IsAvailable(p.Id)).ToList();
+            var melee = attacks.Where(p => p.Range.AttackKind == AttackKind.Melee && !p.Range.IsPersonal).Select(AverageDamage).DefaultIfEmpty(-1).Max();
+            var ranged = attacks.Where(p => p.Range.AttackKind == AttackKind.Ranged).Select(AverageDamage).DefaultIfEmpty(-1).Max();
+            return melee >= 0 && ranged >= 0 && melee > ranged;
+        }
+
+        /// <summary>A monster power's average Hit damage without conditions (the base branch of "or X if ...").</summary>
+        private static double AverageDamage(PowerDefinition p)
+        {
+            double Sum(IEnumerable<EffectStep> steps) => steps.Sum(st =>
+                st.Kind == StepKind.Damage
+                    ? st.Flat + (st.Dice != null && Rules.DiceExpression.TryParse(st.Dice, out var d) ? (d.Minimum + d.Maximum) / 2.0 : 0)
+                    : st.Kind == StepKind.Conditional ? Sum(st.Otherwise.Count > 0 ? st.Otherwise : st.Steps) : 0);
+            return Sum(p.Hit);
+        }
 
         private static bool GainsFromShifting(Combatant me) =>
             me.PowerDefinitions.Any(p => p.Hit.Any(st => st.PerSquareShifted > 0));

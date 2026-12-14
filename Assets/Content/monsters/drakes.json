@@ -1,0 +1,184 @@
+{
+  "monsters": [
+    {
+      "id": "guard-drake",
+      "name": "Guard Drake",
+      "level": 2,
+      "role": "Brute",
+      "size": "Small",
+      "origin": "natural",
+      "type": "beast",
+      "keywords": [
+        "reptile"
+      ],
+      "xp": 125,
+      "hitPoints": 48,
+      "initiative": 3,
+      "defenses": {
+        "ac": 15,
+        "fortitude": 15,
+        "reflex": 13,
+        "will": 12
+      },
+      "perception": 7,
+      "speed": 6,
+      "senses": [],
+      "abilityScores": {
+        "Strength": 16,
+        "Dexterity": 15,
+        "Wisdom": 12,
+        "Constitution": 18,
+        "Intelligence": 3,
+        "Charisma": 12
+      },
+      "alignment": "unaligned",
+      "languages": [],
+      "mathEra": "MM3/MV",
+      "source": {
+        "file": "07_monsters_and_traps/10_heroic_part3of10.md",
+        "heading": "Guard Drake — Level 2 Brute (MV p. 82) [MM3/MV Updated Math]"
+      },
+      "powers": [
+        {
+          "id": "bite",
+          "name": "Bite",
+          "usage": "AtWill",
+          "action": "Standard",
+          "basicAttack": true,
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 7,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Conditional",
+              "when": "UserWithinOfAlly",
+              "steps": [
+                {
+                  "kind": "Damage",
+                  "dice": "1d10",
+                  "flat": 9
+                }
+              ],
+              "otherwise": [
+                {
+                  "kind": "Damage",
+                  "dice": "1d10",
+                  "flat": 3
+                }
+              ],
+              "within": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spitting-drake",
+      "name": "Spitting Drake",
+      "level": 3,
+      "role": "Artillery",
+      "size": "Medium",
+      "origin": "natural",
+      "type": "beast",
+      "keywords": [
+        "reptile"
+      ],
+      "xp": 150,
+      "hitPoints": 38,
+      "initiative": 5,
+      "defenses": {
+        "ac": 17,
+        "fortitude": 14,
+        "reflex": 16,
+        "will": 14
+      },
+      "perception": 3,
+      "speed": 7,
+      "senses": [],
+      "resist": {
+        "Acid": 10
+      },
+      "abilityScores": {
+        "Strength": 14,
+        "Dexterity": 18,
+        "Wisdom": 14,
+        "Constitution": 14,
+        "Intelligence": 3,
+        "Charisma": 12
+      },
+      "alignment": "unaligned",
+      "languages": [],
+      "mathEra": "MM3/MV",
+      "source": {
+        "file": "07_monsters_and_traps/10_heroic_part3of10.md",
+        "heading": "Spitting Drake — Level 3 Artillery (MV p. 83) [MM3/MV Updated Math]"
+      },
+      "powers": [
+        {
+          "id": "bite",
+          "name": "Bite",
+          "usage": "AtWill",
+          "action": "Standard",
+          "basicAttack": true,
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 8,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "1d6",
+              "flat": 4
+            }
+          ]
+        },
+        {
+          "id": "caustic-spit",
+          "name": "Caustic Spit",
+          "usage": "AtWill",
+          "keywords": [
+            "acid"
+          ],
+          "action": "Standard",
+          "range": {
+            "kind": "Ranged",
+            "distance": 10
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 8,
+            "defense": "Reflex"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "2d6",
+              "flat": 4,
+              "types": "Acid"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
