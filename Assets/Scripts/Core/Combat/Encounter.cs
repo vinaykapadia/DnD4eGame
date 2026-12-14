@@ -449,6 +449,7 @@ namespace DnD4e.Core.Combat
                         c.RemoveEffect(e);
                 log.Add("The surprise round ends.");
             }
+            foreach (var c in _combatants) c.Powers.NewRound();
             log.Add($"Round {Round} begins.");
         }
 

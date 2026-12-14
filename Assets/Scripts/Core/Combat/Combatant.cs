@@ -118,7 +118,7 @@ namespace DnD4e.Core.Combat
             var set = new DnD4e.Core.Rules.ModifierSet();
             foreach (var e in _effects)
                 if (e.DefenseModifier != 0 && (e.DefenseOnly == null || e.DefenseOnly == kind))
-                    set.Add(e.DefenseModifier, DnD4e.Core.Rules.BonusType.Untyped, e.Name);
+                    set.Add(e.DefenseModifier, e.ModifierType, e.Name);
             return Conditions.DefenseModifier(rangedFromNonadjacent) + set.Total;
         }
 
@@ -129,15 +129,41 @@ namespace DnD4e.Core.Combat
         public bool GrantsCombatAdvantage(bool meleeAttack) =>
             Conditions.GrantsCombatAdvantage(meleeAttack) || Squeezing || _effects.Any(e => e.GrantsCombatAdvantage);
 
-        /// <summary>Modifier to this creature's own attack rolls from conditions, effects (running −5) and squeezing (−5).</summary>
-        public int AttackRollModifier(bool attackIncludesMarker = false)
+        /// <summary>
+        /// Modifier to this creature's own attack rolls from conditions, effects (running −5, power bonuses) and squeezing
+        /// (−5). Effects limited to one target or to melee attacks count only when <paramref name="target"/> and
+        /// <paramref name="melee"/> match.
+        /// </summary>
+        public int AttackRollModifier(bool attackIncludesMarker = false, Combatant target = null, bool melee = false)
         {
             var set = new DnD4e.Core.Rules.ModifierSet();
-            foreach (var e in _effects)
-                if (e.AttackModifier != 0) set.Add(e.AttackModifier, DnD4e.Core.Rules.BonusType.Untyped, e.Name);
+            foreach (var e in AttackEffects(target, melee))
+                set.Add(e.AttackModifier, e.ModifierType, e.Name);
             if (Squeezing) set.Add(-5, DnD4e.Core.Rules.BonusType.Untyped, "squeezing");
             return Conditions.AttackRollModifier(attackIncludesMarker) + set.Total;
         }
+
+        private IEnumerable<Effect> AttackEffects(Combatant target, bool melee) =>
+            _effects.Where(e => e.AttackModifier != 0 && (e.AgainstId == null || e.AgainstId == target?.Id) && (!e.MeleeOnly || melee));
+
+        /// <summary>Ends "next attack roll" effects that applied to an attack roll just made.</summary>
+        public void AttackRollMade(Combatant target, bool melee)
+        {
+            foreach (var e in AttackEffects(target, melee).Where(e => e.EndsAfterAttackRoll).ToList()) _effects.Remove(e);
+        }
+
+        /// <summary>Bonus to this creature's damage rolls against <paramref name="target"/> from effects (villain's menace).</summary>
+        public int DamageRollModifier(Combatant target)
+        {
+            var set = new DnD4e.Core.Rules.ModifierSet();
+            foreach (var e in _effects)
+                if (e.DamageModifier != 0 && (e.AgainstId == null || e.AgainstId == target?.Id))
+                    set.Add(e.DamageModifier, e.ModifierType, e.Name);
+            return set.Total;
+        }
+
+        /// <summary>False while an effect says the creature "cannot shift".</summary>
+        public bool CanShift => !_effects.Any(e => e.CannotShift);
 
         /// <summary>Short rest: encounter and recharge powers return, second wind returns, temporary hit points end,
         /// death save failures reset. Ref: 02 §5 Usage Types; §9 Second Wind; §11.</summary>

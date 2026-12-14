@@ -27,6 +27,8 @@ namespace DnD4e.Core.Combat
             public bool Expended;
             public int UsesPerEncounter;
             public int UsedThisEncounter;
+            public bool OncePerRound;
+            public bool UsedThisRound;
         }
 
         private readonly Dictionary<string, State> _powers = new Dictionary<string, State>();
@@ -51,12 +53,21 @@ namespace DnD4e.Core.Combat
             Get(powerId).UsesPerEncounter = uses;
         }
 
+        /// <summary>"Only once per round" (healing word, inspiring word).</summary>
+        public void SetOncePerRound(string powerId) => Get(powerId).OncePerRound = true;
+
+        /// <summary>A new round begins: once-per-round powers can be used again.</summary>
+        public void NewRound()
+        {
+            foreach (var s in _powers.Values) s.UsedThisRound = false;
+        }
+
         public bool IsRegistered(string powerId) => _powers.ContainsKey(powerId);
 
         public bool IsAvailable(string powerId)
         {
             var s = Get(powerId);
-            return !s.Expended && (s.UsesPerEncounter == 0 || s.UsedThisEncounter < s.UsesPerEncounter);
+            return !s.Expended && (s.UsesPerEncounter == 0 || s.UsedThisEncounter < s.UsesPerEncounter) && !(s.OncePerRound && s.UsedThisRound);
         }
 
         public int UsesLeftThisEncounter(string powerId)
@@ -70,8 +81,10 @@ namespace DnD4e.Core.Combat
         {
             var s = Get(powerId);
             if (!IsAvailable(powerId)) return false;
-            if (s.Usage != PowerUsage.AtWill) s.Expended = true;
+            // An encounter power with a use count ("twice per encounter") is limited by the count instead.
+            if (s.Usage != PowerUsage.AtWill && !(s.Usage == PowerUsage.Encounter && s.UsesPerEncounter > 0)) s.Expended = true;
             s.UsedThisEncounter++;
+            s.UsedThisRound = true;
             return true;
         }
 
@@ -105,6 +118,7 @@ namespace DnD4e.Core.Combat
             {
                 if (s.Usage != PowerUsage.Daily) s.Expended = false;
                 s.UsedThisEncounter = 0;
+                s.UsedThisRound = false;
             }
         }
 

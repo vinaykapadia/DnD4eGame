@@ -136,8 +136,9 @@ namespace DnD4e.Tests.EditMode
         public void HeroFactory_SkipsUnsupportedPowers()
         {
             var c = HeroFactory.Create(Lib.Hero("example-cleric"), Lib);
-            Assert.IsNotNull(Lib.Power("cleric-lance-of-faith").Unsupported);
-            Assert.IsFalse(c.Powers.IsRegistered("cleric-lance-of-faith"), "its ally rider isn't modelled yet");
+            Assert.IsNotNull(Lib.Power("cleric-avenging-flame").Unsupported);
+            Assert.IsFalse(c.Powers.IsRegistered("cleric-avenging-flame"), "its saving throw rule isn't modelled yet");
+            Assert.IsTrue(c.Powers.IsRegistered("cleric-lance-of-faith"));
             Assert.IsTrue(c.Powers.IsRegistered("cleric-wrathful-thunder"));
         }
 

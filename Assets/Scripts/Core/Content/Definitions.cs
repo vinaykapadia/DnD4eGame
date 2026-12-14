@@ -201,6 +201,22 @@ namespace DnD4e.Core.Content
         SelfOrAlly,
     }
 
+    /// <summary>The second attack of a power with a Secondary Attack (passing attack, force orb, acid arrow).</summary>
+    public sealed class SecondaryAttackDefinition
+    {
+        public TargetDefinition Target { get; set; } = new TargetDefinition();
+        /// <summary>"Other than the primary target".</summary>
+        public bool OtherThanPrimary { get; set; }
+        /// <summary>"Make a secondary attack against the target": the primary target again.</summary>
+        public bool SameTarget { get; set; }
+        /// <summary>"Area burst N centered on the primary target"; null when the secondary attack uses the power's own range.</summary>
+        public int? BurstOnPrimary { get; set; }
+        public AttackDefinition Attack { get; set; }
+        public List<EffectStep> Hit { get; set; } = new List<EffectStep>();
+        public List<EffectStep> Miss { get; set; } = new List<EffectStep>();
+        public List<EffectStep> Effect { get; set; } = new List<EffectStep>();
+    }
+
     public sealed class TargetDefinition
     {
         public TargetKind Kind { get; set; } = TargetKind.Creature;
@@ -259,6 +275,14 @@ namespace DnD4e.Core.Content
         RollTable,
         /// <summary>Apply <see cref="EffectStep.Steps"/> if <see cref="EffectStep.When"/> holds, otherwise <see cref="EffectStep.Otherwise"/>.</summary>
         Conditional,
+        /// <summary>A bonus to damage rolls with a duration (against the target with <see cref="EffectStep.AgainstTarget"/>).</summary>
+        DamageModifier,
+        /// <summary>The recipient can spend a healing surge, regaining its surge value plus <see cref="EffectStep.Dice"/>.</summary>
+        SpendHealingSurge,
+        /// <summary>The recipient can't shift for the duration ("the target ... cannot shift").</summary>
+        PreventShift,
+        /// <summary>Make the power's secondary attack (<see cref="PowerDefinition.Secondary"/>).</summary>
+        SecondaryAttack,
     }
 
     /// <summary>Who an effect step applies to.</summary>
@@ -268,6 +292,16 @@ namespace DnD4e.Core.Content
         User,
         /// <summary>"An enemy adjacent to you other than the target" (chosen by the user).</summary>
         AdjacentEnemyOtherThanTarget,
+        /// <summary>"One ally within N squares of you" / "one ally you can see" (chosen by the user; <see cref="EffectStep.Within"/>).</summary>
+        OneAlly,
+        /// <summary>"You or one ally within N squares of you" (chosen by the user).</summary>
+        UserOrOneAlly,
+        /// <summary>"You and one adjacent ally".</summary>
+        UserAndOneAlly,
+        /// <summary>"Allies within N squares of you": each of them.</summary>
+        Allies,
+        /// <summary>"You and each ally within N squares of you".</summary>
+        UserAndAllies,
     }
 
     /// <summary>Conditions an effect step can test.</summary>
@@ -276,6 +310,8 @@ namespace DnD4e.Core.Content
         WieldingTwoHandedWeapon,
         /// <summary>The target's size is at most one category larger than the user's.</summary>
         TargetAtMostOneSizeLarger,
+        /// <summary>"If you marked the target".</summary>
+        TargetMarkedByUser,
     }
 
     public sealed class RollTableEntry
@@ -332,6 +368,24 @@ namespace DnD4e.Core.Content
         public bool IntoVacatedSquare { get; set; }
         /// <summary>The step is optional for the user ("you can shift").</summary>
         public bool Optional { get; set; }
+
+        // Bonuses and penalties (attack, defense and damage modifiers)
+        /// <summary>A power bonus (bonuses of the same type don't stack); otherwise untyped.</summary>
+        public bool PowerBonus { get; set; }
+        /// <summary>The ability modifier in <see cref="Ability"/> is subtracted ("a penalty equal to your Wisdom modifier").</summary>
+        public bool Penalty { get; set; }
+        /// <summary>The modifier applies only to attacks or damage against the power's target.</summary>
+        public bool AgainstTarget { get; set; }
+        /// <summary>Only melee attack rolls.</summary>
+        public bool MeleeOnly { get; set; }
+        /// <summary>Only the recipient's next attack roll (the effect ends once it is used).</summary>
+        public bool NextAttackOnly { get; set; }
+        /// <summary>For ally recipients: within this many squares of the user (0 = any ally the user can see).</summary>
+        public int Within { get; set; }
+
+        // Saving throws
+        /// <summary>Conditions that replace this step's conditions when the target fails its first saving throw (sleep).</summary>
+        public List<Condition> OnFirstFailedSave { get; set; } = new List<Condition>();
 
         // Roll table
         public int Die { get; set; }
@@ -415,6 +469,10 @@ namespace DnD4e.Core.Content
         public TriggerKind Trigger { get; set; }
         /// <summary>Null for powers without an attack roll.</summary>
         public AttackDefinition Attack { get; set; }
+        /// <summary>The power's secondary attack, made by a <see cref="StepKind.SecondaryAttack"/> step.</summary>
+        public SecondaryAttackDefinition Secondary { get; set; }
+        /// <summary>"Only once per round" (healing word, inspiring word).</summary>
+        public bool OncePerRound { get; set; }
         public List<EffectStep> Hit { get; set; } = new List<EffectStep>();
         public List<EffectStep> Miss { get; set; } = new List<EffectStep>();
         public List<EffectStep> Effect { get; set; } = new List<EffectStep>();

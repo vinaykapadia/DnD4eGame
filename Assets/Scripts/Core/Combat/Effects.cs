@@ -86,6 +86,21 @@ namespace DnD4e.Core.Combat
         public int AttackModifier { get; set; }
         /// <summary>The creature grants combat advantage to all attackers while the effect lasts (e.g. running).</summary>
         public bool GrantsCombatAdvantage { get; set; }
+        /// <summary>Modifier to the creature's damage rolls while the effect lasts (villain's menace).</summary>
+        public int DamageModifier { get; set; }
+        /// <summary>
+        /// The type of <see cref="AttackModifier"/>, <see cref="DefenseModifier"/> and <see cref="DamageModifier"/> when they
+        /// are bonuses. Bonuses of the same type don't stack (01 §1 "Bonuses and Penalties (RC pp. 27–28)").
+        /// </summary>
+        public Rules.BonusType ModifierType { get; set; } = Rules.BonusType.Untyped;
+        /// <summary>The attack and damage modifiers apply only against this creature ("against the target").</summary>
+        public string AgainstId { get; set; }
+        /// <summary>The attack modifier applies only to melee attack rolls.</summary>
+        public bool MeleeOnly { get; set; }
+        /// <summary>The effect ends after the creature's next attack roll it applies to ("his or her next attack roll").</summary>
+        public bool EndsAfterAttackRoll { get; set; }
+        /// <summary>The creature can't shift while the effect lasts.</summary>
+        public bool CannotShift { get; set; }
         /// <summary>The effect helps its target (Brief 03 §4 D4). Used when a creature delays.</summary>
         public bool Beneficial { get; set; }
 

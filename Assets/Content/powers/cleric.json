@@ -107,7 +107,7 @@
         "Scaling: Level 11: 2d10 + Wisdom modifier radiant damage. Level 21: 3d10 + Wisdom modifier radiant damage.",
         "Miss: Half damage, and the target is not pushed or immobilized."
       ],
-      "unsupported": "target: 'Each undead creature in burst'; miss: 'the target is not pushed or immobilized'",
+      "unsupported": "target: 'Each undead creature in burst'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Channel Divinity: Turn Undead — Cleric Feature (PHB p. 62)"
@@ -119,6 +119,7 @@
       "owner": "cleric",
       "kind": "Feature",
       "usage": "Encounter",
+      "usesPerEncounter": 2,
       "keywords": [
         "Divine",
         "Healing"
@@ -135,6 +136,16 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "oncePerRound": true,
+      "effect": [
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "Target",
+          "dice": "1d6",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter (Special) ✦ Divine, Healing · Minor Action · Close burst 5 (10 at 11th level, 15 at 21st level)",
         "Special: Usable **twice per encounter, but only once per round**. At 16th level, usable **three times per encounter**.",
@@ -142,7 +153,6 @@
         "Effect: The target can spend a healing surge and regain an additional 1d6 hit points.",
         "Scaling: additional hit points rise to 2d6 at 6th level, 3d6 at 11th, 4d6 at 16th, 5d6 at 21st, 6d6 at 26th."
       ],
-      "unsupported": "special usage limits; special: 'Usable **twice per encounter, but only once per round**'; special: 'At 16th level, usable **three times per encounter**'; effect: 'The target can spend a healing surge and regain an additional 1d6 hit points'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Healing Word — Cleric Feature (PHB p. 62)"
@@ -184,6 +194,16 @@
           "ability": "Wisdom",
           "types": "Radiant",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "AttackModifier",
+          "applies": "OneAlly",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfEncounter",
+          "powerBonus": true,
+          "againstTarget": true,
+          "nextAttackOnly": true
         }
       ],
       "scaling": [
@@ -199,7 +219,6 @@
         "Hit: 1d8 + Wisdom modifier radiant damage, and one ally you can see gains a +2 power bonus to his or her next attack roll against the target.",
         "Scaling: 2d8 + Wisdom modifier at 21st level."
       ],
-      "unsupported": "hit: 'one ally you can see gains a +2 power bonus to his or her next attack roll against the target'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Lance of Faith — Cleric Attack 1 (PHB p. 63)"
@@ -239,6 +258,16 @@
           "ability": "Strength",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "UserAndOneAlly",
+          "types": "None",
+          "amount": 1,
+          "duration": "EndOfNextTurn",
+          "defense": "AC",
+          "powerBonus": true,
+          "within": 1
         }
       ],
       "scaling": [
@@ -254,7 +283,6 @@
         "Hit: 1[W] + Strength modifier damage, and you and one adjacent ally gain a +1 power bonus to AC until the end of your next turn.",
         "Scaling: 2[W] + Strength modifier at 21st level."
       ],
-      "unsupported": "hit: 'you and one adjacent ally gain a +1 power bonus to AC until the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Priest's Shield — Cleric Attack 1 (PHB p. 63)"
@@ -294,6 +322,17 @@
           "ability": "Strength",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "AttackModifier",
+          "applies": "OneAlly",
+          "types": "None",
+          "amount": 3,
+          "duration": "EndOfNextTurn",
+          "powerBonus": true,
+          "againstTarget": true,
+          "meleeOnly": true,
+          "within": 5
         }
       ],
       "scaling": [
@@ -309,7 +348,6 @@
         "Hit: 1[W] + Strength modifier damage, and one ally within 5 squares of you gains a +3 power bonus to melee attack rolls against the target until the end of your next turn.",
         "Scaling: 2[W] + Strength modifier at 21st level."
       ],
-      "unsupported": "hit: 'one ally within 5 squares of you gains a +3 power bonus to melee attack rolls against the target until the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Righteous Brand — Cleric Attack 1 (PHB p. 63)"
@@ -505,6 +543,13 @@
           "applies": "Target",
           "types": "None",
           "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "UserOrOneAlly",
+          "types": "None",
+          "duration": "SaveEnds",
+          "within": 5
         }
       ],
       "text": [
@@ -513,7 +558,6 @@
         "Attack: Strength vs. AC",
         "Hit: 2[W] + Strength modifier radiant damage, and the target is marked until the end of your next turn. In addition, you or one ally within 5 squares of you can spend a healing surge."
       ],
-      "unsupported": "hit: 'you or one ally within 5 squares of you can spend a healing surge'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Healing Strike — Cleric Attack 1 (PHB p. 63)"
@@ -636,7 +680,7 @@
         "Miss: Half damage, and no ongoing fire damage.",
         "Special: If the target attacks on its turn, it can't attempt a saving throw against the ongoing damage."
       ],
-      "unsupported": "miss: 'no ongoing fire damage'; special: 'If the target attacks on its turn, it can't attempt a saving throw against the ongoing damage'",
+      "unsupported": "special: 'If the target attacks on its turn, it can't attempt a saving throw against the ongoing damage'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Avenging Flame — Cleric Attack 1 (PHB p. 64)"
@@ -736,7 +780,7 @@
         "Hit: 3d8 + Wisdom modifier radiant damage, and the target gains vulnerability 5 to all your attacks (save ends).",
         "Miss: Half damage, and the target gains no vulnerability."
       ],
-      "unsupported": "hit: 'the target gains vulnerability 5 to all your attacks (save ends)'; miss: 'the target gains no vulnerability'",
+      "unsupported": "hit: 'the target gains vulnerability 5 to all your attacks (save ends)'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Cascade of Light — Cleric Attack 1 (PHB p. 64)"

@@ -525,6 +525,26 @@
       "attack": {
         "defense": "AC"
       },
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "attack": {
+          "defense": "AC"
+        },
+        "hit": [
+          {
+            "kind": "Condition",
+            "applies": "Target",
+            "types": "None",
+            "conditions": [
+              "Weakened"
+            ],
+            "duration": "EndOfNextTurn"
+          }
+        ]
+      },
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Requirement: You must be wielding two melee weapons.",
@@ -535,7 +555,7 @@
         "Secondary Attack: Strength vs. AC (main weapon)",
         "Hit: 2[W] + Strength modifier damage (main weapon), and the target is weakened until the end of your next turn."
       ],
-      "unsupported": "attack: 'Strength vs. AC (off-hand weapon)'; hit: '1[W] damage (off-hand weapon)'; effect: 'You shift 1 square and make a secondary attack against the target'; secondary attack",
+      "unsupported": "attack: 'Strength vs. AC (off-hand weapon)'; hit: '1[W] damage (off-hand weapon)'; effect: 'You shift 1 square and make a secondary attack against the target'; attack: 'Strength vs. AC (main weapon)'; secondary hit: '2[W] + Strength modifier damage (main weapon)'; secondary attack never made",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Sudden Strike — Ranger Attack 1 (PHB p. 106)"

@@ -75,6 +75,7 @@ namespace DnD4e.Core.Grid
             if (conditions.Has(Condition.Immobilized) || conditions.Has(Condition.Restrained))
                 return MoveResult.Fail("can't move while immobilized or restrained");
             if (prone && mode != MoveMode.Crawl) return MoveResult.Fail("a prone creature can only crawl");
+            if (mode == MoveMode.Shift && !mover.CanShift) return MoveResult.Fail("can't shift right now");
             if (mode == MoveMode.Crawl && !prone) return MoveResult.Fail("only a prone creature crawls");
             if (mode == MoveMode.Squeeze && mover.Size < CreatureSize.Large)
                 return MoveResult.Fail("only Large or larger creatures can squeeze"); // Brief 04 §4 D5

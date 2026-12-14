@@ -129,3 +129,41 @@ Most powers fit the existing step model. New pieces: area and blast targeting, z
 - `PowerImportTests` re-imports the corpus and fails if the content differs, so the JSON can't drift from the corpus.
 - Not modelled at 1st level: "Level 11/21" lines and later-tier scaling; "X or Y modifier" with no choice at creation uses the better modifier once supported.
 - Today 9 of 111 powers run in the engine. The §6.3 engine work turns the rest on; each fix is a change to `EngineSupport` or `PowerImport` plus a re-import.
+
+## 8. Power riders, batch 1 (2026-12-14)
+
+Playable powers went from 25 to 46 of 113. Sources: each power's own entry in the class files
+(`04_character_creation_and_classes/02_classes_martial/*.md`, `03_classes_arcane/wizard_part1of2.md`, the divine class files);
+`01_core_mechanics_and_skills.md` §1 "Bonuses and Penalties (RC pp. 27–28)"; `02_combat_and_conditions.md` §7 Durations
+and Saving Throws; `10_runtime/01_gm_procedure.md` §9 R1.
+
+What the engine does now:
+- Bonuses and penalties with a recipient: the target, you, "one ally within N squares of you", "one ally you can see",
+  "you and one adjacent ally", "allies within N squares of you", "you and each ally within N squares of you". The user
+  picks the ally when there is more than one. Power bonuses are typed, so two power bonuses to the same roll or defense
+  don't stack (01 §1); penalties still add.
+- Modifiers can apply only against the power's target, only to melee attack rolls, or only to the next attack roll.
+  Damage-roll bonuses against a target (villain's menace).
+- "Can spend a healing surge": surge value plus any extra dice (healing word, inspiring word). The game spends the
+  surge only when the creature is missing hit points.
+- "Twice per encounter, but only once per round" (healing word, inspiring word). The once-per-round limit resets when
+  a new round begins.
+- "Cannot shift" (steel serpent strike); "if you marked the target" riders (enfeebling strike, holy strike).
+- Sleep: a failed first save turns slowed into unconscious, read as a failed-save chain under convention R1 (the new
+  condition replaces the old; a successful save ends it).
+- Secondary attacks: against another creature in the power's range (passing attack), or each creature or enemy in a
+  burst centred on the primary target (force orb, acid arrow). They have their own attack, Hit and Miss lines.
+- Miss lines that only say what doesn't happen ("the target is not blinded") do nothing.
+- "One creature or object" targets creatures only; there are no objects on the map yet.
+
+Open questions asked 2026-12-14 (built with the suggested reading until answered):
+- Q1. Lance of faith's "+2 to his or her next attack roll against the target" has no end time. Suggested: it lasts until
+  that roll is made or the encounter ends.
+- Q2. Passing attack's secondary attack doesn't restate its range. Suggested: the power's own range (melee weapon).
+
+Still not playable (examples): two-weapon and melee-or-ranged powers (ranger), class riders (Tactical Presence,
+pact boons, Artful Dodger, Brutal Scoundrel), zones and conjurations, triggered racial powers, divine challenge and
+lay on hands, Sneak Attack and Hunter's Quarry style class features.
+
+Offline runs: when the Unity editor has the project open, `pwsh Tools/Offline/Run.ps1 tests` runs the EditMode tests
+and `pwsh Tools/Offline/Run.ps1 import` re-imports the powers, using the editor's own compiler and Mono.

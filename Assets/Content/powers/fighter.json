@@ -355,6 +355,28 @@
         "ability": "Strength",
         "defense": "AC"
       },
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "otherThanPrimary": true,
+        "attack": {
+          "ability": "Strength",
+          "powerBonus": 2,
+          "defense": "AC"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "weaponDice": 1,
+            "ability": "Strength",
+            "types": "None",
+            "duration": "SaveEnds"
+          }
+        ]
+      },
       "hit": [
         {
           "kind": "Damage",
@@ -371,6 +393,12 @@
           "duration": "SaveEnds",
           "distance": 1,
           "optional": true
+        },
+        {
+          "kind": "SecondaryAttack",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds"
         }
       ],
       "text": [
@@ -382,7 +410,6 @@
         "Secondary Attack: Strength + 2 vs. AC",
         "Hit: 1[W] + Strength modifier damage."
       ],
-      "unsupported": "hit: 'Make a secondary attack'; secondary attack",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Passing Attack — Fighter Attack 1 (PHB p. 78)"
@@ -478,6 +505,21 @@
           "ability": "Strength",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "types": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "PreventShift",
+          "applies": "Target",
+          "types": "None",
+          "duration": "EndOfNextTurn"
         }
       ],
       "text": [
@@ -486,7 +528,6 @@
         "Attack: Strength vs. AC",
         "Hit: 2[W] + Strength modifier damage, and the target is slowed and cannot shift until end of your next turn."
       ],
-      "unsupported": "hit: 'the target is slowed and cannot shift until end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Steel Serpent Strike — Fighter Attack 1 (PHB p. 78)"
@@ -576,6 +617,12 @@
           "ability": "Strength",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "User",
+          "types": "None",
+          "duration": "SaveEnds"
         }
       ],
       "text": [
@@ -584,7 +631,6 @@
         "Attack: Strength vs. AC",
         "Hit: 2[W] + Strength modifier damage, and you can spend a healing surge."
       ],
-      "unsupported": "hit: 'you can spend a healing surge'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Comeback Strike — Fighter Attack 1 (PHB p. 78)"
@@ -624,6 +670,44 @@
           "ability": "Strength",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "AttackModifier",
+          "applies": "User",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfEncounter",
+          "powerBonus": true,
+          "againstTarget": true
+        },
+        {
+          "kind": "DamageModifier",
+          "applies": "User",
+          "types": "None",
+          "amount": 4,
+          "duration": "EndOfEncounter",
+          "powerBonus": true,
+          "againstTarget": true
+        }
+      ],
+      "miss": [
+        {
+          "kind": "AttackModifier",
+          "applies": "User",
+          "types": "None",
+          "amount": 1,
+          "duration": "EndOfEncounter",
+          "powerBonus": true,
+          "againstTarget": true
+        },
+        {
+          "kind": "DamageModifier",
+          "applies": "User",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfEncounter",
+          "powerBonus": true,
+          "againstTarget": true
         }
       ],
       "text": [
@@ -633,7 +717,6 @@
         "Hit: 2[W] + Strength modifier damage, and you gain a +2 power bonus to attack rolls and a +4 power bonus to damage rolls against the target until the end of the encounter.",
         "Miss: Gain a +1 power bonus to attack rolls and a +2 power bonus to damage rolls against the target until the end of the encounter."
       ],
-      "unsupported": "hit: 'you gain a +2 power bonus to attack rolls and a +4 power bonus to damage rolls against the target until the end of the encounter'; miss: 'Gain a +1 power bonus to attack rolls and a +2 power bonus to damage rolls against the target until the end of the encounter'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Villain's Menace — Fighter Attack 1 (PHB p. 78)"

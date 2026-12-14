@@ -122,6 +122,8 @@ namespace DnD4e.Core.Content
             foreach (var e in p.Entries) def.Text.Add($"{e.Key}: {e.Value}");
             ReadHeader(p.HeaderLine ?? "", def, gaps);
             ReadEntries(p, def, gaps);
+            // "Encounter (Special)": the Special line must say how often (healing word: twice per encounter, once per round).
+            if (Regex.IsMatch(p.HeaderLine ?? "", @"\(Special\)") && def.UsesPerEncounter == 0) gaps.Add("special usage limits");
             return def;
         }
 
@@ -143,7 +145,7 @@ namespace DnD4e.Core.Content
             {
                 def.Usage = usage.Groups["u"].Value.Equals("At-Will", StringComparison.OrdinalIgnoreCase) ? PowerUsage.AtWill
                     : usage.Groups["u"].Value.Equals("Encounter", StringComparison.OrdinalIgnoreCase) ? PowerUsage.Encounter : PowerUsage.Daily;
-                if (usage.Groups["special"].Success) gaps.Add("special usage limits");
+
                 if (usage.Groups["k"].Success)
                     foreach (var k in usage.Groups["k"].Value.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0))
                     {
@@ -210,11 +212,29 @@ namespace DnD4e.Core.Content
 
         private static void ReadEntries(CorpusPower p, PowerDefinition def, List<string> gaps)
         {
-            bool secondary = false;
+            SecondaryAttackDefinition sec = null;
             foreach (var kv in p.Entries)
             {
                 string label = kv.Key, text = kv.Value;
-                if (secondary) continue; // the secondary attack is reported once below
+                // A secondary attack's own lines: everything from its first "Secondary ..." line on (02 §5 power format).
+                if (label.StartsWith("Secondary", StringComparison.Ordinal))
+                {
+                    sec = sec ?? (def.Secondary = new SecondaryAttackDefinition());
+                    if (label == "Secondary Target") ReadSecondaryTarget(text, sec, gaps);
+                    else if (label == "Secondary Attack") ReadSecondaryAttackLine(text, sec, gaps);
+                    else gaps.Add($"{label.ToLowerInvariant()} rider");
+                    continue;
+                }
+                if (sec != null)
+                {
+                    switch (label)
+                    {
+                        case "Attack": sec.Attack = ReadAttack(text, gaps); continue;
+                        case "Hit": sec.Hit.AddRange(ReadSteps("secondary hit", text, def, gaps)); continue;
+                        case "Miss": sec.Miss.AddRange(ReadSteps("secondary miss", text, def, gaps)); continue;
+                        case "Effect": sec.Effect.AddRange(ReadSteps("secondary effect", text, def, gaps)); continue;
+                    }
+                }
                 switch (label)
                 {
                     case "Target":
@@ -252,12 +272,7 @@ namespace DnD4e.Core.Content
                         gaps.Add($"trigger: '{text}'");
                         break;
                     default:
-                        if (label.StartsWith("Secondary", StringComparison.Ordinal))
-                        {
-                            gaps.Add("secondary attack");
-                            secondary = true;
-                        }
-                        else if (label.StartsWith("Sustain", StringComparison.Ordinal)) gaps.Add("sustain");
+                        if (label.StartsWith("Sustain", StringComparison.Ordinal)) gaps.Add("sustain");
                         else gaps.Add($"{label.ToLowerInvariant()} rider");
                         break;
                 }
@@ -267,12 +282,42 @@ namespace DnD4e.Core.Content
                 foreach (var s in def.Hit.Concat(def.Miss).Concat(def.Effect).Where(s => s.Kind == StepKind.Damage)) s.ChosenType = true;
             if (def.Attack == null && def.Kind != PowerKind.Feature && def.Effect.Count == 0 && def.Hit.Count == 0)
                 gaps.Add("no attack or effect read");
+            bool makesSecondary = def.Hit.Concat(def.Miss).Concat(def.Effect).Any(s => s.Kind == StepKind.SecondaryAttack);
+            if (makesSecondary && def.Secondary?.Attack == null) gaps.Add("secondary attack not read");
+            if (def.Secondary != null && !makesSecondary) gaps.Add("secondary attack never made");
+        }
+
+        private static void ReadSecondaryTarget(string text, SecondaryAttackDefinition sec, List<string> gaps)
+        {
+            string t = text.TrimEnd('.').Trim();
+            var m = Regex.Match(t, @"^(?<k>One creature|Each creature in the burst|Each enemy in the burst) other than the primary target$", I);
+            if (!m.Success)
+            {
+                gaps.Add($"secondary target: '{text}'");
+                return;
+            }
+            string k = m.Groups["k"].Value.ToLowerInvariant();
+            sec.Target = new TargetDefinition { Kind = k.StartsWith("one") ? TargetKind.Creature : k.StartsWith("each enemy") ? TargetKind.EachEnemy : TargetKind.EachCreature };
+            sec.OtherThanPrimary = true;
+        }
+
+        /// <summary>"Strength + 2 vs. AC", "Area burst 1 centered on the primary target", or both joined by "; ".</summary>
+        private static void ReadSecondaryAttackLine(string text, SecondaryAttackDefinition sec, List<string> gaps)
+        {
+            foreach (var part in text.Split(';').Select(x => x.Trim().TrimEnd('.')).Where(x => x.Length > 0))
+            {
+                var m = Regex.Match(part, @"^Area burst (?<n>\d+) centered on the primary target$", I);
+                if (m.Success) sec.BurstOnPrimary = Int(m.Groups["n"]);
+                else sec.Attack = ReadAttack(part, gaps);
+            }
         }
 
         private static TargetDefinition ReadTarget(string text, List<string> gaps)
         {
             string t = text.TrimEnd('.').Trim();
             if (Regex.IsMatch(t, @"^One creature(?: in (?:the )?burst)?$", I)) return new TargetDefinition { Kind = TargetKind.Creature, Count = 1 };
+            // Objects aren't on the battle map yet, so "one creature or object" can only target a creature.
+            if (Regex.IsMatch(t, @"^One creature or object$", I)) return new TargetDefinition { Kind = TargetKind.Creature, Count = 1 };
             if (Regex.IsMatch(t, @"^One or two creatures$", I)) return new TargetDefinition { Kind = TargetKind.Creature, Count = 2 };
             if (Regex.IsMatch(t, @"^Each creature in (?:the )?(?:burst|blast|area of effect)$", I)) return new TargetDefinition { Kind = TargetKind.EachCreature };
             if (Regex.IsMatch(t, @"^Each enemy in (?:the )?(?:burst|blast)(?: you can see)?$", I)) return new TargetDefinition { Kind = TargetKind.EachEnemy };
@@ -347,6 +392,16 @@ namespace DnD4e.Core.Content
                     def.AddsImplementEnhancement = true;
                     continue;
                 }
+                string plain = sentence.Replace("**", "");
+                // Healing word, inspiring word.
+                if (Regex.IsMatch(plain, @"^(?:Usable|You can use this power) twice per encounter, but only once per round$", I))
+                {
+                    def.UsesPerEncounter = 2;
+                    def.OncePerRound = true;
+                    continue;
+                }
+                // More uses at 16th level: heroes are 1st level for now (Brief 07 D1).
+                if (Regex.IsMatch(plain, @"^At 16th level, (?:usable|you can use [a-z ]+) three times per encounter$", I)) continue;
                 gaps.Add($"special: '{sentence}'");
             }
         }
@@ -362,20 +417,147 @@ namespace DnD4e.Core.Content
         private static List<EffectStep> ReadSteps(string what, string text, PowerDefinition def, List<string> gaps)
         {
             var steps = new List<EffectStep>();
-            foreach (var sentence in Sentences(text))
+            foreach (var s in Sentences(text))
             {
+                // Higher-level amounts ("The amount of additional hit points regained is 2d6 at 6th level..."): heroes are
+                // 1st level for now (Brief 07 D1).
+                if (Regex.IsMatch(s, @"^The amount of additional hit points regained is ", I)) continue;
+                // "Until the end of your next turn, X" reads as "X until the end of your next turn".
+                string sentence = Regex.Replace(s, @"^(until the end of (?:your next turn|the encounter)), (.+)$", "$2 $1", I);
                 foreach (var raw in Regex.Split(sentence, @",\s+and\s+|;\s+"))
                 {
                     string clause = Regex.Replace(raw.Trim(), @"^(?:and|in addition,)\s+", "", I).Trim();
-                    var step = ReadClause(clause);
-                    if (step != null) steps.Add(step);
+                    // Sleep: "If the target fails its first saving throw against this power, the target becomes unconscious
+                    // (save ends)" changes the condition before it.
+                    var first = Regex.Match(clause, @"^if the target fails its first saving throw against this power, the target becomes (?<c>unconscious|stunned|dazed|immobilized|helpless) \(save ends\)$", I);
+                    var previous = steps.LastOrDefault();
+                    if (first.Success && previous != null && previous.Kind == StepKind.Condition && previous.Duration == DurationKind.SaveEnds)
+                    {
+                        previous.OnFirstFailedSave.Add(ParseCondition(first.Groups["c"].Value));
+                        continue;
+                    }
+                    var read = ReadClause(clause);
+                    if (read != null) steps.AddRange(read);
                     else gaps.Add($"{what}: '{clause}'");
                 }
             }
             return steps;
         }
 
-        private static EffectStep ReadClause(string c)
+        /// <summary>Who an ally clause names: "you", "one ally within 5 squares of you", "allies within 5 squares of you"...</summary>
+        private static readonly string Who =
+            @"(?<who>the target|you and one adjacent ally|you and each ally within (?<w1>\d+) squares of you|you or one ally within (?<w2>\d+) squares of you|one ally within (?<w3>\d+) squares of you|one ally you can see|allies within (?<w4>\d+) squares of you|you)";
+
+        private static void SetWho(Match m, EffectStep s)
+        {
+            string who = m.Groups["who"].Success ? m.Groups["who"].Value.ToLowerInvariant() : "you";
+            int within = new[] { "w1", "w2", "w3", "w4" }.Where(g => m.Groups[g].Success).Select(g => Int(m.Groups[g])).FirstOrDefault();
+            s.Within = within;
+            if (who == "the target") s.Applies = StepTarget.Target;
+            else if (who == "you") s.Applies = StepTarget.User;
+            else if (who.StartsWith("you and one adjacent")) { s.Applies = StepTarget.UserAndOneAlly; s.Within = 1; }
+            else if (who.StartsWith("you and each")) s.Applies = StepTarget.UserAndAllies;
+            else if (who.StartsWith("you or one")) s.Applies = StepTarget.UserOrOneAlly;
+            else if (who.StartsWith("one ally")) s.Applies = StepTarget.OneAlly;
+            else s.Applies = StepTarget.Allies;
+        }
+
+        /// <summary>A clause read as zero or more steps, or null if it isn't understood.</summary>
+        private static List<EffectStep> ReadClause(string c)
+        {
+            Match m;
+            // What a Miss line says doesn't happen: nothing to do ("the target is not blinded", "no ongoing fire damage").
+            if (Regex.IsMatch(c, @"^(?:the target is not (?:blinded|dazed|slowed|immobilized|weakened|pushed|pushed or immobilized|knocked prone)|no ongoing(?: \w+)? damage|the target gains no vulnerability)$", I))
+                return new List<EffectStep>();
+            if (Regex.IsMatch(c, @"^make (?:a|the) secondary attack$", I))
+                return new List<EffectStep> { new EffectStep { Kind = StepKind.SecondaryAttack } };
+
+            // "the target is slowed and cannot shift until end of your next turn"
+            m = Regex.Match(c, $@"^(?<a>the target is (?:slowed|dazed|immobilized|weakened)) and cannot shift {Duration}$", I);
+            if (m.Success)
+            {
+                var first = ReadSingle(m.Groups["a"].Value + " " + m.Groups["dur"].Value);
+                if (first == null) return null;
+                return new List<EffectStep> { first, new EffectStep { Kind = StepKind.PreventShift, Duration = ParseDuration(m.Groups["dur"].Value) } };
+            }
+
+            // "If you marked the target, it takes a –2 penalty...", "If you marked the target, you gain a bonus to the damage roll..."
+            m = Regex.Match(c, @"^if you marked the target, (?<rest>.+)$", I);
+            if (m.Success)
+            {
+                string rest = Regex.Replace(m.Groups["rest"].Value, @"^it ", "the target ", I);
+                var inner = ReadClause(rest);
+                return inner == null ? null : new List<EffectStep> { new EffectStep { Kind = StepKind.Conditional, When = StepCondition.TargetMarkedByUser, Steps = inner } };
+            }
+            // Holy strike: "you gain a bonus to the damage roll equal to your Wisdom modifier" is extra damage to the target.
+            m = Regex.Match(c, $@"^you gain a bonus to the damage roll equal to your (?<a>{AbilityWord}) modifier$", I);
+            if (m.Success) return new List<EffectStep> { new EffectStep { Kind = StepKind.Damage, Ability = ParseAbility(m.Groups["a"].Value) } };
+
+            // Villain's menace: "you gain a +2 power bonus to attack rolls and a +4 power bonus to damage rolls against the target until the end of the encounter".
+            m = Regex.Match(c, $@"^(?:you )?gain a \+(?<a>\d+) power bonus to attack rolls and a \+(?<d>\d+) power bonus to damage rolls against the target {Duration}$", I);
+            if (m.Success)
+            {
+                var dur = ParseDuration(m.Groups["dur"].Value);
+                return new List<EffectStep>
+                {
+                    new EffectStep { Kind = StepKind.AttackModifier, Applies = StepTarget.User, Amount = Int(m.Groups["a"]), PowerBonus = true, AgainstTarget = true, Duration = dur },
+                    new EffectStep { Kind = StepKind.DamageModifier, Applies = StepTarget.User, Amount = Int(m.Groups["d"]), PowerBonus = true, AgainstTarget = true, Duration = dur },
+                };
+            }
+
+            // Power bonuses to attack rolls or defenses, for you, allies or both.
+            m = Regex.Match(c, $@"^{Who} gains? a (?:\+(?<n>\d+) )?power bonus to (?<what>his or her next attack roll|(?:melee )?attack rolls|AC|all defenses|Fortitude|Reflex|Will)(?<vs> against the target)?(?: equal to (?:(?<base>\d+) \+ )?your (?<ab>{AbilityWord}) modifier)?(?: {Duration})?$", I);
+            if (m.Success && (m.Groups["n"].Success || m.Groups["ab"].Success))
+            {
+                string what = m.Groups["what"].Value.ToLowerInvariant();
+                bool next = what.StartsWith("his or her next");
+                // A bonus to "his or her next attack roll" ends once that roll is made, or at the end of the encounter.
+                if (!m.Groups["dur"].Success && !next) return null;
+                var s = new EffectStep
+                {
+                    Kind = what.Contains("attack") ? StepKind.AttackModifier : StepKind.DefenseModifier,
+                    Amount = m.Groups["n"].Success ? Int(m.Groups["n"]) : m.Groups["base"].Success ? Int(m.Groups["base"]) : 0,
+                    Ability = m.Groups["ab"].Success ? ParseAbility(m.Groups["ab"].Value) : (Ability?)null,
+                    PowerBonus = true,
+                    AgainstTarget = m.Groups["vs"].Success,
+                    MeleeOnly = what.StartsWith("melee"),
+                    NextAttackOnly = next,
+                    Duration = m.Groups["dur"].Success ? ParseDuration(m.Groups["dur"].Value) : DurationKind.EndOfEncounter,
+                };
+                if (s.Kind == StepKind.DefenseModifier && what != "all defenses") s.Defense = ParseDefense(what);
+                SetWho(m, s);
+                return new List<EffectStep> { s };
+            }
+
+            // "the target takes a penalty to attack rolls equal to your Wisdom modifier until the end of your next turn"
+            m = Regex.Match(c, $@"^the target takes a penalty to attack rolls equal to your (?<ab>{AbilityWord}) modifier {Duration}$", I);
+            if (m.Success)
+                return new List<EffectStep> { new EffectStep { Kind = StepKind.AttackModifier, Ability = ParseAbility(m.Groups["ab"].Value), Penalty = true, Duration = ParseDuration(m.Groups["dur"].Value) } };
+
+            // Healing surges: "you can spend a healing surge", "one ally within 5 squares of you can spend a healing surge",
+            // "The target can spend a healing surge and regain an additional 1d6 hit points".
+            m = Regex.Match(c, $@"^{Who} can spend a healing surge(?: and regain an additional (?<d>\d+d\d+) hit points)?$", I);
+            if (m.Success)
+            {
+                var s = new EffectStep { Kind = StepKind.SpendHealingSurge, Dice = m.Groups["d"].Success ? m.Groups["d"].Value : null };
+                SetWho(m, s);
+                return new List<EffectStep> { s };
+            }
+
+            // Temporary hit points for you or allies.
+            m = Regex.Match(c, $@"^{Who} gains? temporary hit points equal to (?:(?<n>\d+) \+ )?your (?<a>{AbilityWord}) modifier$", I);
+            if (m.Success && m.Groups["who"].Value.ToLowerInvariant() != "you")
+            {
+                var s = new EffectStep { Kind = StepKind.TemporaryHitPoints, Amount = m.Groups["n"].Success ? Int(m.Groups["n"]) : 0, Ability = ParseAbility(m.Groups["a"].Value) };
+                SetWho(m, s);
+                return new List<EffectStep> { s };
+            }
+
+            var single = ReadSingle(c);
+            return single == null ? null : new List<EffectStep> { single };
+        }
+
+        private static EffectStep ReadSingle(string c)
         {
             Match m;
             // Damage: "2[W] + Strength modifier damage", "1d6 + Charisma or Constitution modifier radiant damage",

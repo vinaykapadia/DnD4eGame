@@ -280,6 +280,15 @@ namespace DnD4e.Core.Content
             foreach (var s in p.Hit) CheckStep(s, what + " hit", where, inMiss: false);
             foreach (var s in p.Miss) CheckStep(s, what + " miss", where, inMiss: true);
             foreach (var s in p.Effect) CheckStep(s, what + " effect", where, inMiss: false);
+            bool makesSecondary = p.Hit.Concat(p.Miss).Concat(p.Effect).Any(s => s.Kind == StepKind.SecondaryAttack);
+            if (makesSecondary && p.Secondary?.Attack == null && p.Unsupported == null)
+                _errors.Add($"{where}: {what} makes a secondary attack it doesn't define");
+            if (p.Secondary != null)
+            {
+                foreach (var s in p.Secondary.Hit) CheckStep(s, what + " secondary hit", where, inMiss: false);
+                foreach (var s in p.Secondary.Miss) CheckStep(s, what + " secondary miss", where, inMiss: true);
+                foreach (var s in p.Secondary.Effect) CheckStep(s, what + " secondary effect", where, inMiss: false);
+            }
         }
 
         private void CheckStep(EffectStep s, string what, string where, bool inMiss)
@@ -305,9 +314,16 @@ namespace DnD4e.Core.Content
                     break;
                 case StepKind.Condition:
                     if (s.Conditions == null || s.Conditions.Count == 0) _errors.Add($"{where}: {what} names no condition");
+                    if (s.OnFirstFailedSave.Count > 0 && s.Duration != DurationKind.SaveEnds)
+                        _errors.Add($"{where}: {what} changes on a failed save but isn't save ends");
+                    break;
+                case StepKind.SpendHealingSurge:
+                    if (!string.IsNullOrEmpty(s.Dice) && !Rules.DiceExpression.TryParse(s.Dice, out _))
+                        _errors.Add($"{where}: {what} dice '{s.Dice}' isn't a dice expression");
                     break;
                 case StepKind.AttackModifier:
                 case StepKind.DefenseModifier:
+                case StepKind.DamageModifier:
                 case StepKind.TemporaryHitPoints:
                     if (s.Amount == 0 && s.Ability == null) _errors.Add($"{where}: {what} needs an amount");
                     break;

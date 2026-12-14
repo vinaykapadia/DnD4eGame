@@ -66,6 +66,8 @@ namespace DnD4e.EditorTools
             fresh.Miss = old.Miss;
             fresh.Effect = old.Effect;
             fresh.Scaling = old.Scaling;
+            fresh.Secondary = old.Secondary;
+            fresh.OncePerRound = old.OncePerRound;
             fresh.Unsupported = old.Unsupported;
         }
     }

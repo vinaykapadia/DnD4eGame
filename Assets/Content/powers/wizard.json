@@ -450,6 +450,28 @@
         "ability": "Intelligence",
         "defense": "Reflex"
       },
+      "secondary": {
+        "target": {
+          "kind": "EachEnemy",
+          "count": 1
+        },
+        "otherThanPrimary": true,
+        "burstOnPrimary": 1,
+        "attack": {
+          "ability": "Intelligence",
+          "defense": "Reflex"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "dice": "1d10",
+            "ability": "Intelligence",
+            "types": "Force",
+            "duration": "SaveEnds"
+          }
+        ]
+      },
       "hit": [
         {
           "kind": "Damage",
@@ -457,6 +479,12 @@
           "dice": "2d8",
           "ability": "Intelligence",
           "types": "Force",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "SecondaryAttack",
+          "applies": "Target",
+          "types": "None",
           "duration": "SaveEnds"
         }
       ],
@@ -469,7 +497,6 @@
         "Secondary Attack: Area burst 1 centered on the primary target; Intelligence vs. Reflex",
         "Hit: 1d10 + Intelligence modifier force damage."
       ],
-      "unsupported": "target: 'One creature or object'; hit: 'Make a secondary attack'; secondary attack",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Force Orb — Wizard Attack 1 (PHB p. 160)"
@@ -632,6 +659,35 @@
         "ability": "Intelligence",
         "defense": "Reflex"
       },
+      "secondary": {
+        "target": {
+          "kind": "EachCreature",
+          "count": 1
+        },
+        "otherThanPrimary": true,
+        "burstOnPrimary": 1,
+        "attack": {
+          "ability": "Intelligence",
+          "defense": "Reflex"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "dice": "1d8",
+            "ability": "Intelligence",
+            "types": "Acid",
+            "duration": "SaveEnds"
+          },
+          {
+            "kind": "OngoingDamage",
+            "applies": "Target",
+            "types": "Acid",
+            "amount": 5,
+            "duration": "SaveEnds"
+          }
+        ]
+      },
       "hit": [
         {
           "kind": "Damage",
@@ -664,6 +720,14 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "SecondaryAttack",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Acid, Arcane, Implement · Standard Action · Ranged 20",
         "Primary Target: One creature",
@@ -676,7 +740,6 @@
         "Attack: Intelligence vs. Reflex",
         "Hit: 1d8 + Intelligence modifier acid damage, and ongoing 5 acid damage (save ends)."
       ],
-      "unsupported": "effect: 'Make the secondary attack'; secondary attack",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Acid Arrow — Wizard Attack 1 (PHB p. 160)"
@@ -834,7 +897,10 @@
           "conditions": [
             "Slowed"
           ],
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "onFirstFailedSave": [
+            "Unconscious"
+          ]
         }
       ],
       "miss": [
@@ -855,7 +921,6 @@
         "Hit: The target is slowed (save ends). If the target fails its first saving throw against this power, the target becomes unconscious (save ends).",
         "Miss: The target is slowed (save ends)."
       ],
-      "unsupported": "hit: 'If the target fails its first saving throw against this power, the target becomes unconscious (save ends)'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Sleep — Wizard Attack 1 (PHB p. 160)"

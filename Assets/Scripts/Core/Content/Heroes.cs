@@ -66,6 +66,7 @@ namespace DnD4e.Core.Content
                 c.PowerDefinitions.Add(p);
                 c.Powers.Register(p.Id, usage, p.RechargeOn.ToArray());
                 if (p.UsesPerEncounter > 0) c.Powers.SetUsesPerEncounter(p.Id, p.UsesPerEncounter);
+                if (p.OncePerRound) c.Powers.SetOncePerRound(p.Id);
             }
             return c;
         }

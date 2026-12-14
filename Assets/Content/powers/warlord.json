@@ -6,6 +6,7 @@
       "owner": "warlord",
       "kind": "Feature",
       "usage": "Encounter",
+      "usesPerEncounter": 2,
       "keywords": [
         "Martial",
         "Healing"
@@ -22,13 +23,22 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "oncePerRound": true,
+      "effect": [
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "Target",
+          "dice": "1d6",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter (Special) ✦ Martial, Healing · Minor Action · Close burst 5 (10 at 11th level, 15 at 21st level)",
         "Special: You can use this power twice per encounter, but only once per round. At 16th level, you can use inspiring word three times per encounter.",
         "Target: You or one ally in burst",
         "Effect: The target can spend a healing surge and regain an additional 1d6 hit points. The amount of additional hit points regained is 2d6 at 6th level, 3d6 at 11th level, 4d6 at 16th level, 5d6 at 21st level, and 6d6 at 26th level."
       ],
-      "unsupported": "special usage limits; special: 'You can use this power twice per encounter, but only once per round'; special: 'At 16th level, you can use inspiring word three times per encounter'; effect: 'The target can spend a healing surge and regain an additional 1d6 hit points'; effect: 'The amount of additional hit points regained is 2d6 at 6th level, 3d6 at 11th level, 4d6 at 16th level, 5d6 at 21st level'; effect: '6d6 at 26th level'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Inspiring Word — Warlord Feature (PHB p. 145)"
@@ -269,7 +279,7 @@
         "Hit: 2[W] + Strength modifier damage. Until the end of your next turn, one ally adjacent to either you or the target gains a +2 power bonus to AC against the target's attacks.",
         "Inspiring Presence: The power bonus to AC equals 1 + your Charisma modifier."
       ],
-      "unsupported": "hit: 'Until the end of your next turn, one ally adjacent to either you or the target gains a +2 power bonus to AC against the target's attacks'; inspiring presence rider",
+      "unsupported": "hit: 'one ally adjacent to either you or the target gains a +2 power bonus to AC against the target's attacks Until the end of your next turn'; inspiring presence rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Guarding Attack — Warlord Attack 1 (PHB p. 145)"
@@ -405,6 +415,16 @@
           "ability": "Strength",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "AttackModifier",
+          "applies": "OneAlly",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfNextTurn",
+          "powerBonus": true,
+          "againstTarget": true,
+          "within": 5
         }
       ],
       "text": [
@@ -414,7 +434,7 @@
         "Hit: 2[W] + Strength modifier damage. One ally within 5 squares of you gains a +2 power bonus to attack rolls against the target until the end of your next turn.",
         "Tactical Presence: The bonus to attack rolls that you grant equals 1 + your Intelligence modifier."
       ],
-      "unsupported": "hit: 'One ally within 5 squares of you gains a +2 power bonus to attack rolls against the target until the end of your next turn'; tactical presence rider",
+      "unsupported": "tactical presence rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Warlord's Favor — Warlord Attack 1 (PHB p. 145)"
@@ -454,6 +474,26 @@
           "ability": "Strength",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "Allies",
+          "types": "None",
+          "amount": 1,
+          "duration": "EndOfEncounter",
+          "powerBonus": true,
+          "within": 5
+        }
+      ],
+      "effect": [
+        {
+          "kind": "TemporaryHitPoints",
+          "applies": "Allies",
+          "ability": "Charisma",
+          "types": "None",
+          "amount": 5,
+          "duration": "SaveEnds",
+          "within": 5
         }
       ],
       "text": [
@@ -463,7 +503,6 @@
         "Hit: 3[W] + Strength modifier damage. Allies within 5 squares of you gain a +1 power bonus to all defenses until the end of the encounter.",
         "Effect: Allies within 5 squares of you gain temporary hit points equal to 5 + your Charisma modifier."
       ],
-      "unsupported": "hit: 'Allies within 5 squares of you gain a +1 power bonus to all defenses until the end of the encounter'; effect: 'Allies within 5 squares of you gain temporary hit points equal to 5 + your Charisma modifier'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Bastion of Defense — Warlord Attack 1 (PHB p. 146)"
@@ -503,6 +542,17 @@
           "ability": "Strength",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "AttackModifier",
+          "applies": "UserAndAllies",
+          "ability": "Intelligence",
+          "types": "None",
+          "amount": 1,
+          "duration": "EndOfNextTurn",
+          "powerBonus": true,
+          "againstTarget": true,
+          "within": 5
         }
       ],
       "miss": [
@@ -511,6 +561,16 @@
           "applies": "Target",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "AttackModifier",
+          "applies": "UserAndAllies",
+          "types": "None",
+          "amount": 1,
+          "duration": "EndOfNextTurn",
+          "powerBonus": true,
+          "againstTarget": true,
+          "within": 5
         }
       ],
       "text": [
@@ -520,7 +580,6 @@
         "Hit: 3[W] + Strength modifier damage. Until the end of your next turn, you and each ally within 5 squares of you gain a power bonus to attack rolls against the target equal to 1 + your Intelligence modifier.",
         "Miss: Half damage. Until the end of your next turn, you and each ally within 5 squares of you gain a +1 power bonus to attack rolls against the target."
       ],
-      "unsupported": "hit: 'Until the end of your next turn, you and each ally within 5 squares of you gain a power bonus to attack rolls against the target equal to 1 + your Intelligence modifier'; miss: 'Until the end of your next turn, you and each ally within 5 squares of you gain a +1 power bonus to attack rolls against the target'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Lead the Attack — Warlord Attack 1 (PHB p. 146)"
@@ -569,7 +628,7 @@
         "Hit: 3[W] + Strength modifier damage.",
         "Effect: Until the end of the encounter, the target cannot shift if at least two of your allies (or you and one ally) are adjacent to it."
       ],
-      "unsupported": "effect: 'Until the end of the encounter, the target cannot shift if at least two of your allies (or you and one ally) are adjacent to it'",
+      "unsupported": "effect: 'the target cannot shift if at least two of your allies (or you and one ally) are adjacent to it Until the end of the encounter'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Pin the Foe — Warlord Attack 1 (PHB p. 146)"
@@ -618,7 +677,7 @@
         "Hit: 3[W] + Strength modifier damage, and you slide an adjacent ally 1 square. Until the end of the encounter, whenever you or an ally within 10 squares of you makes a successful attack, the attacker slides an adjacent ally 1 square.",
         "Miss: Choose one ally within 10 squares. Until the end of the encounter, the ally slides an adjacent ally 1 square after making a successful attack."
       ],
-      "unsupported": "hit: 'you slide an adjacent ally 1 square'; hit: 'Until the end of the encounter, whenever you or an ally within 10 squares of you makes a successful attack, the attacker slides an adjacent ally 1 square'; miss: 'Choose one ally within 10 squares'; miss: 'Until the end of the encounter, the ally slides an adjacent ally 1 square after making a successful attack'",
+      "unsupported": "hit: 'you slide an adjacent ally 1 square'; hit: 'whenever you or an ally within 10 squares of you makes a successful attack, the attacker slides an adjacent ally 1 square Until the end of the encounter'; miss: 'Choose one ally within 10 squares'; miss: 'the ally slides an adjacent ally 1 square after making a successful attack Until the end of the encounter'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "White Raven Onslaught — Warlord Attack 1 (PHB p. 146)"

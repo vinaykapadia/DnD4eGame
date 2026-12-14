@@ -501,7 +501,6 @@
         "Hit: Dexterity modifier damage, and the target is blinded until the end of your next turn.",
         "Miss: Dexterity modifier damage, and the target is not blinded."
       ],
-      "unsupported": "miss: 'the target is not blinded'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Blinding Barrage — Rogue Attack 1 (PHB p. 119)"
@@ -616,7 +615,7 @@
         "Hit: 3[W] + Dexterity modifier damage, and you slide the target 1 square.",
         "Effect: Until the end of the encounter, each time you hit the target you slide it 1 square."
       ],
-      "unsupported": "effect: 'Until the end of the encounter, each time you hit the target you slide it 1 square'; melee-or-ranged weapon powers",
+      "unsupported": "effect: 'each time you hit the target you slide it 1 square Until the end of the encounter'; melee-or-ranged weapon powers",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Trick Strike — Rogue Attack 1 (PHB p. 119)"

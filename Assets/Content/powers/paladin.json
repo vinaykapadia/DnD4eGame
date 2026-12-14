@@ -93,7 +93,7 @@
         "Level 21: 9 + your Charisma modifier radiant damage.",
         "Special: You can use this power only once per turn."
       ],
-      "unsupported": "special usage limits; effect: 'You mark the target'; effect: 'The mark lasts until you use this power again'; effect: 'The mark also ends at the end of your turn if you didn't engage the target, meaning you neither attacked it during your turn nor are adjacent to it at the end of your turn'; effect: 'Until the mark ends, the target takes radiant damage the first time each round when it targets any of your allies with an attack power that doesn't include you as a target'; effect: 'The damage equals 3 + your Charisma modifier'; special: 'You can use this power only once per turn'",
+      "unsupported": "effect: 'You mark the target'; effect: 'The mark lasts until you use this power again'; effect: 'The mark also ends at the end of your turn if you didn't engage the target, meaning you neither attacked it during your turn nor are adjacent to it at the end of your turn'; effect: 'Until the mark ends, the target takes radiant damage the first time each round when it targets any of your allies with an attack power that doesn't include you as a target'; effect: 'The damage equals 3 + your Charisma modifier'; special: 'You can use this power only once per turn'; special usage limits",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Divine Challenge — Paladin Feature (PHB p. 91)"
@@ -126,7 +126,7 @@
         "Target: One creature",
         "Effect: You spend a healing surge but regain no hit points. Instead, the target regains hit points as if it had spent a healing surge. You must have at least one healing surge remaining to use this power."
       ],
-      "unsupported": "special usage limits; special: 'You can use this power a number of times per day equal to your Wisdom modifier (minimum 1), but only once per round'; effect: 'You spend a healing surge but regain no hit points'; effect: 'Instead, the target regains hit points as if it had spent a healing surge'; effect: 'You must have at least one healing surge remaining to use this power'",
+      "unsupported": "special: 'You can use this power a number of times per day equal to your Wisdom modifier (minimum 1), but only once per round'; effect: 'You spend a healing surge but regain no hit points'; effect: 'Instead, the target regains hit points as if it had spent a healing surge'; effect: 'You must have at least one healing surge remaining to use this power'; special usage limits",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Lay on Hands — Paladin Feature (PHB p. 91)"
@@ -227,6 +227,22 @@
           "ability": "Charisma",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds",
+          "when": "TargetMarkedByUser",
+          "steps": [
+            {
+              "kind": "AttackModifier",
+              "applies": "Target",
+              "types": "None",
+              "amount": -2,
+              "duration": "EndOfNextTurn"
+            }
+          ]
         }
       ],
       "scaling": [
@@ -242,7 +258,6 @@
         "Hit: 1[W] + Charisma modifier damage. If you marked the target, it takes a –2 penalty to attack rolls until the end of your next turn.",
         "Scaling: Increase damage to 2[W] + Charisma modifier at 21st level."
       ],
-      "unsupported": "hit: 'If you marked the target, it takes a –2 penalty to attack rolls until the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Enfeebling Strike — Paladin Attack 1 (PHB p. 92)"
@@ -283,6 +298,22 @@
           "ability": "Strength",
           "types": "Radiant",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds",
+          "when": "TargetMarkedByUser",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "ability": "Wisdom",
+              "types": "None",
+              "duration": "SaveEnds"
+            }
+          ]
         }
       ],
       "scaling": [
@@ -298,7 +329,6 @@
         "Hit: 1[W] + Strength modifier radiant damage. If you marked the target, you gain a bonus to the damage roll equal to your Wisdom modifier.",
         "Scaling: Increase damage to 2[W] + Strength modifier at 21st level."
       ],
-      "unsupported": "hit: 'If you marked the target, you gain a bonus to the damage roll equal to your Wisdom modifier'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Holy Strike — Paladin Attack 1 (PHB p. 92)"
@@ -393,6 +423,14 @@
           "ability": "Charisma",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "AttackModifier",
+          "applies": "Target",
+          "ability": "Wisdom",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "penalty": true
         }
       ],
       "text": [
@@ -401,7 +439,6 @@
         "Attack: Charisma vs. AC",
         "Hit: 2[W] + Charisma modifier damage. Until the end of your next turn, the target takes a penalty to attack rolls equal to your Wisdom modifier."
       ],
-      "unsupported": "hit: 'Until the end of your next turn, the target takes a penalty to attack rolls equal to your Wisdom modifier'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Fearsome Smite — Paladin Attack 1 (PHB p. 92)"
@@ -540,6 +577,18 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "DefenseModifier",
+          "applies": "OneAlly",
+          "ability": "Wisdom",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "defense": "AC",
+          "powerBonus": true,
+          "within": 5
+        }
+      ],
       "text": [
         "Encounter ✦ Divine, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -547,7 +596,6 @@
         "Hit: 2[W] + Charisma modifier damage.",
         "Effect: Until the end of your next turn, one ally within 5 squares of you gains a power bonus to AC equal to your Wisdom modifier."
       ],
-      "unsupported": "effect: 'Until the end of your next turn, one ally within 5 squares of you gains a power bonus to AC equal to your Wisdom modifier'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Shielding Smite — Paladin Attack 1 (PHB p. 92)"
@@ -646,6 +694,22 @@
           "ability": "Strength",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "OneAlly",
+          "types": "None",
+          "duration": "SaveEnds",
+          "within": 5
+        }
+      ],
+      "miss": [
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "OneAlly",
+          "types": "None",
+          "duration": "SaveEnds",
+          "within": 5
         }
       ],
       "text": [
@@ -655,7 +719,6 @@
         "Hit: 3[W] + Strength modifier damage, and one ally within 5 squares of you can spend a healing surge.",
         "Miss: One ally within 5 squares of you can spend a healing surge."
       ],
-      "unsupported": "hit: 'one ally within 5 squares of you can spend a healing surge'; miss: 'One ally within 5 squares of you can spend a healing surge'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Paladin's Judgment — Paladin Attack 1 (PHB p. 92)"

@@ -124,34 +124,7 @@ namespace DnD4e.Core.Content
             {
                 var tr = new TargetResult { Target = target };
                 outcome.Targets.Add(tr);
-                if (power.Attack != null)
-                {
-                    bool longRange = power.Range.Kind == RangeKind.RangedWeapon && user.MainWeapon?.NormalRange != null
-                        && Targeting.Range(grid, grid.SpaceOf(user), grid.SpaceOf(target)) > user.MainWeapon.NormalRange.Value;
-                    var mods = AttackContext.Build(grid, user, target, kind, longRange: longRange,
-                        attackIncludesMarker: user.MarkedBy != null && user.MarkedBy == target.Id);
-                    tr.AttackBonus = AttackBonus(user, power, options) + mods.Total;
-                    bool adjacent = GridGeometry.Adjacent(grid.SpaceOf(user), grid.SpaceOf(target));
-                    tr.Defense = target.Defense(power.Attack.Defense, rangedFromNonadjacent: kind == AttackKind.Ranged && !adjacent);
-                    var roll = AttackRolls.Roll(random, tr.AttackBonus, tr.Defense);
-                    tr.Roll = roll;
-                    outcome.Log.Add($"{user.Id} attacks {target.Id}: {roll}.");
-                    bool crit = roll.Outcome == AttackOutcome.CriticalHit;
-                    if (roll.IsHit) ctx.Apply(power.Hit, target, crit, fromMiss: false, result: tr);
-                    else ctx.Apply(power.Miss, target, crit: false, fromMiss: true, result: tr);
-
-                    // Combat Challenge: every time you attack an enemy, hit or miss, you can mark it (fighter.md PHB p. 76).
-                    if (user.Has(ClassFeature.CombatChallenge) && !target.IsAllyOf(user) && target.HitPoints.State != LifeState.Dead)
-                    {
-                        target.AddEffect(new Effect("Combat Challenge (mark)", user.Id, DurationKind.EndOfNextTurn, user.Id)
-                            { MarkerId = user.Id }.With(Condition.Marked), currentTurnId);
-                        outcome.Log.Add($"{user.Id} marks {target.Id} (Combat Challenge).");
-                    }
-
-                    if (kind == AttackKind.Close || kind == AttackKind.Area)
-                        foreach (var p in target.PowerDefinitions.Where(p => p.Trigger == TriggerKind.HitOrMissedByCloseOrAreaAttack))
-                            if (CanOffer(target, p)) outcome.Triggers.Add(new TriggerOffer(target, p, user));
-                }
+                if (power.Attack != null) ctx.AttackTarget(target, tr, power.Attack, power.Hit, power.Miss, kind, origin: null);
                 ctx.Apply(power.Effect, target, crit: false, fromMiss: false, result: tr);
             }
             return outcome;
@@ -345,9 +318,12 @@ namespace DnD4e.Core.Content
         /// The attack bonus before situational modifiers: a monster's printed bonus; or ability modifier + half level +
         /// the power's own bonus + weapon proficiency for weapon powers. Ref: Brief 01 (AttackRolls.AdventurerAttackModifier); Brief 05 D6.
         /// </summary>
-        public static int AttackBonus(Combatant user, PowerDefinition power, ResolveOptions options = null)
+        public static int AttackBonus(Combatant user, PowerDefinition power, ResolveOptions options = null) =>
+            AttackBonus(user, power, power.Attack, options);
+
+        /// <summary>The attack bonus for one of a power's attacks (the primary one, or its secondary attack).</summary>
+        public static int AttackBonus(Combatant user, PowerDefinition power, AttackDefinition a, ResolveOptions options = null)
         {
-            var a = power.Attack;
             int situational = 0;
             if (options != null && options.Charge) situational += 1;
             if (options != null && options.OpportunityAttack && user.Has(ClassFeature.CombatSuperiority))
@@ -366,16 +342,17 @@ namespace DnD4e.Core.Content
             if (a.PowerBonus != 0) others.Add(a.PowerBonus, BonusType.Untyped, power.Id); // "Strength + 2 vs. AC": part of the power's attack
             if (power.HasKeyword("Weapon") && user.MainWeapon != null && user.MainWeapon.ProficiencyBonus != 0)
                 others.Add(user.MainWeapon.ProficiencyBonus, BonusType.Proficiency, user.MainWeapon.Id);
-            return AttackRolls.AdventurerAttackModifier(user.Level, user.AbilityModifier(AttackAbility(user, power).Value), others);
+            return AttackRolls.AdventurerAttackModifier(user.Level, user.AbilityModifier(AttackAbility(user, power, a).Value), others);
         }
 
         /// <summary>
         /// The ability a power's attack uses: the printed one; for "X or Y", the one chosen at character creation, or else the
         /// better modifier (Brief 07 §7).
         /// </summary>
-        public static Ability? AttackAbility(Combatant user, PowerDefinition power)
+        public static Ability? AttackAbility(Combatant user, PowerDefinition power) => AttackAbility(user, power, power.Attack);
+
+        private static Ability? AttackAbility(Combatant user, PowerDefinition power, AttackDefinition a)
         {
-            var a = power.Attack;
             if (a == null) return null;
             if (a.Ability != null) return a.Ability;
             if (a.AbilityOptions.Count == 0) return null;
@@ -440,6 +417,150 @@ namespace DnD4e.Core.Content
 
             private TurnLog Log => _outcome.Log;
 
+            /// <summary>The Hit line that a Miss line's "half damage" refers to (the primary or the secondary attack's).</summary>
+            private List<EffectStep> _hitSteps;
+
+            /// <summary>
+            /// One attack roll against one target, then its Hit or Miss line. Ref: 02 §6 Making Attacks; 10_runtime/01
+            /// "Resolving an Attack". <paramref name="origin"/> is an area attack's origin square (cover is checked from it).
+            /// </summary>
+            public void AttackTarget(Combatant target, TargetResult tr, AttackDefinition attack, List<EffectStep> hit,
+                List<EffectStep> miss, AttackKind kind, GridRect? origin)
+            {
+                bool longRange = kind == AttackKind.Ranged && _power.Range.Kind == RangeKind.RangedWeapon && _user.MainWeapon?.NormalRange != null
+                    && Targeting.Range(_grid, _grid.SpaceOf(_user), _grid.SpaceOf(target)) > _user.MainWeapon.NormalRange.Value;
+                var mods = AttackContext.Build(_grid, _user, target, kind, origin, longRange: longRange,
+                    attackIncludesMarker: _user.MarkedBy != null && _user.MarkedBy == target.Id);
+                tr.AttackBonus = AttackBonus(_user, _power, attack, _options) + mods.Total;
+                bool adjacent = GridGeometry.Adjacent(_grid.SpaceOf(_user), _grid.SpaceOf(target));
+                tr.Defense = target.Defense(attack.Defense, rangedFromNonadjacent: kind == AttackKind.Ranged && !adjacent);
+                var roll = AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense);
+                tr.Roll = roll;
+                _user.AttackRollMade(target, kind == AttackKind.Melee); // "next attack roll" bonuses are used up
+                Log.Add($"{_user.Id} attacks {target.Id}: {roll}.");
+                bool crit = roll.Outcome == AttackOutcome.CriticalHit;
+                var previous = _hitSteps;
+                _hitSteps = hit;
+                if (roll.IsHit) Apply(hit, target, crit, fromMiss: false, result: tr);
+                else Apply(miss, target, crit: false, fromMiss: true, result: tr);
+                _hitSteps = previous;
+
+                // Combat Challenge: every time you attack an enemy, hit or miss, you can mark it (fighter.md PHB p. 76).
+                if (_user.Has(ClassFeature.CombatChallenge) && !target.IsAllyOf(_user) && target.HitPoints.State != LifeState.Dead)
+                {
+                    target.AddEffect(new Effect("Combat Challenge (mark)", _user.Id, DurationKind.EndOfNextTurn, _user.Id)
+                        { MarkerId = _user.Id }.With(Condition.Marked), _turnId);
+                    Log.Add($"{_user.Id} marks {target.Id} (Combat Challenge).");
+                }
+
+                if (kind == AttackKind.Close || kind == AttackKind.Area)
+                    foreach (var p in target.PowerDefinitions.Where(p => p.Trigger == TriggerKind.HitOrMissedByCloseOrAreaAttack))
+                        if (CanOffer(target, p)) _outcome.Triggers.Add(new TriggerOffer(target, p, _user));
+            }
+
+            /// <summary>
+            /// The power's secondary attack (02 §5 Understanding Powers: Secondary Attack entries). Its targets: the primary
+            /// target again, the creatures in a burst centred on the primary target, or one creature the user picks within the
+            /// power's range.
+            /// </summary>
+            private void SecondaryAttack(Combatant primary)
+            {
+                var sec = _power.Secondary;
+                if (sec?.Attack == null) return;
+                var kind = _power.Range.AttackKind;
+                GridRect? origin = null;
+                var targets = new List<Combatant>();
+                bool Alive(Combatant c) => c.HitPoints.State != LifeState.Dead;
+                if (sec.SameTarget)
+                {
+                    if (primary != null && Alive(primary)) targets.Add(primary);
+                }
+                else if (sec.BurstOnPrimary != null)
+                {
+                    if (primary == null) return;
+                    var ps = _grid.SpaceOf(primary);
+                    int n = sec.BurstOnPrimary.Value;
+                    var area = new GridRect(ps.X - n, ps.Y - n, ps.Width + 2 * n, ps.Height + 2 * n);
+                    origin = ps;
+                    kind = AttackKind.Area;
+                    targets.AddRange(_grid.Combatants.Where(c => Alive(c) && _grid.SpaceOf(c).Overlaps(area)
+                        && !(sec.OtherThanPrimary && c == primary) && TargetKindAllows(sec.Target.Kind, _user, c)
+                        && GridGeometry.LineOfEffect(_grid, ps, _grid.SpaceOf(c))));
+                }
+                else
+                {
+                    var candidates = _grid.Combatants.Where(c => Alive(c) && c != _user && !(sec.OtherThanPrimary && c == primary)
+                        && TargetKindAllows(sec.Target.Kind, _user, c) && InRange(_grid, _user, _power, c) == null).ToList();
+                    var pick = candidates.Count == 0 ? null : _choices?.ChooseCreature(_user, candidates);
+                    if (pick != null) targets.Add(pick);
+                }
+                if (targets.Count == 0)
+                {
+                    Log.Add($"{_power.Name}: no target for the secondary attack.");
+                    return;
+                }
+                Log.Add($"{_user.Id} makes the secondary attack against {string.Join(", ", targets.Select(t => t.Id))}.");
+                foreach (var t in targets)
+                {
+                    var tr = new TargetResult { Target = t };
+                    _outcome.Targets.Add(tr);
+                    AttackTarget(t, tr, sec.Attack, sec.Hit, sec.Miss, kind, origin);
+                    Apply(sec.Effect, t, crit: false, fromMiss: false, result: tr);
+                }
+            }
+
+            /// <summary>The creatures a step applies to; allies are picked by the user where the step says "one ally".</summary>
+            private List<Combatant> Recipients(EffectStep step, Combatant target)
+            {
+                var list = new List<Combatant>();
+                switch (step.Applies)
+                {
+                    case StepTarget.OneAlly:
+                    case StepTarget.UserOrOneAlly:
+                    {
+                        var candidates = (step.Applies == StepTarget.UserOrOneAlly ? new[] { _user } : new Combatant[0]).Concat(AlliesNear(step)).ToList();
+                        var pick = candidates.Count == 0 ? null : candidates.Count == 1 ? candidates[0] : _choices?.ChooseCreature(_user, candidates);
+                        if (pick != null) list.Add(pick);
+                        break;
+                    }
+                    case StepTarget.UserAndOneAlly:
+                    {
+                        list.Add(_user);
+                        var candidates = AlliesNear(step);
+                        var pick = candidates.Count == 0 ? null : candidates.Count == 1 ? candidates[0] : _choices?.ChooseCreature(_user, candidates);
+                        if (pick != null) list.Add(pick);
+                        break;
+                    }
+                    case StepTarget.Allies:
+                        list.AddRange(AlliesNear(step));
+                        break;
+                    case StepTarget.UserAndAllies:
+                        list.Add(_user);
+                        list.AddRange(AlliesNear(step));
+                        break;
+                    default:
+                        var who = Recipient(step, target);
+                        if (who != null) list.Add(who);
+                        break;
+                }
+                return list;
+            }
+
+            /// <summary>The user's living allies within the step's distance ("within 5 squares of you"), or that it can see.</summary>
+            private List<Combatant> AlliesNear(EffectStep step)
+            {
+                var from = _grid.SpaceOf(_user);
+                return _grid.Combatants.Where(c => c != _user && c.IsAllyOf(_user) && c.HitPoints.State != LifeState.Dead)
+                    .Where(c => step.Within > 0
+                        ? Targeting.Range(_grid, from, _grid.SpaceOf(c)) <= step.Within
+                        : _user.Conditions.CanSee && GridGeometry.LineOfSight(_grid, from, _grid.SpaceOf(c)))
+                    .ToList();
+            }
+
+            /// <summary>A modifier's size: its number, plus (or minus, for a penalty) an ability modifier.</summary>
+            private int ModifierAmount(EffectStep step) =>
+                step.Amount + (step.Ability != null ? (step.Penalty ? -1 : 1) * _user.AbilityModifier(step.Ability.Value) : 0);
+
             public void Apply(List<EffectStep> steps, Combatant target, bool crit, bool fromMiss, TargetResult result = null)
             {
                 if (steps == null || steps.Count == 0) return;
@@ -450,7 +571,10 @@ namespace DnD4e.Core.Content
 
                 foreach (var kv in damage)
                 {
-                    var inst = new DamageInstance(kv.Value.amount, kv.Value.types)
+                    int amount = kv.Value.amount;
+                    // Bonuses to damage rolls against this creature (villain's menace), for the attack's damage roll.
+                    if (result?.Roll != null && kv.Key == target) amount = Math.Max(0, amount + _user.DamageRollModifier(target));
+                    var inst = new DamageInstance(amount, kv.Value.types)
                     {
                         FromMiss = fromMiss,
                         HalfDamage = kv.Value.half,
@@ -468,16 +592,16 @@ namespace DnD4e.Core.Content
             {
                 foreach (var step in steps)
                 {
-                    var who = Recipient(step, target);
                     switch (step.Kind)
                     {
                         case StepKind.Damage:
+                            var who = Recipient(step, target);
                             if (who == null) break;
                             AddDamage(damage, who, RollDamage(step, crit), TypesOf(step), half: false);
                             break;
                         case StepKind.HalfDamage:
                             if (target == null) break;
-                            foreach (var hit in _power.Hit.Where(s => s.Kind == StepKind.Damage && s.Applies == StepTarget.Target))
+                            foreach (var hit in (_hitSteps ?? _power.Hit).Where(s => s.Kind == StepKind.Damage && s.Applies == StepTarget.Target))
                                 AddDamage(damage, target, RollDamage(hit, false), TypesOf(hit), half: true);
                             break;
                         case StepKind.RollTable:
@@ -491,8 +615,11 @@ namespace DnD4e.Core.Content
                         case StepKind.Conditional:
                             Collect(Holds(step.When.Value, target) ? step.Steps : step.Otherwise, target, crit, fromMiss, damage, later);
                             break;
+                        case StepKind.SecondaryAttack:
+                            later.Add((step, target));
+                            break;
                         default:
-                            if (who != null || step.Applies == StepTarget.User) later.Add((step, who));
+                            foreach (var r in Recipients(step, target)) later.Add((step, r));
                             break;
                     }
                 }
@@ -532,6 +659,8 @@ namespace DnD4e.Core.Content
                         return _user.WieldingTwoHanded;
                     case StepCondition.TargetAtMostOneSizeLarger:
                         return target != null && target.Size.Category() <= _user.Size.Category() + 1;
+                    case StepCondition.TargetMarkedByUser:
+                        return target != null && target.MarkedBy == _user.Id;
                     default:
                         return false;
                 }
@@ -608,19 +737,90 @@ namespace DnD4e.Core.Content
                         }
                         var timed = step.Conditions.Where(c => c != Condition.Prone).ToArray();
                         if (timed.Length == 0) break;
-                        who.AddEffect(new Effect(EffectName(string.Join(", ", timed)), _user.Id, step.Duration, _user.Id)
-                            .With(timed), _turnId);
+                        var effect = new Effect(EffectName(string.Join(", ", timed)), _user.Id, step.Duration, _user.Id).With(timed);
+                        // "If the target fails its first saving throw against this power, the target becomes unconscious"
+                        // (sleep): a failed-save chain, convention R1 (10_runtime/01_gm_procedure.md §9).
+                        if (step.OnFirstFailedSave.Count > 0)
+                        {
+                            var stage = new FailedSaveStage();
+                            stage.Conditions.AddRange(step.OnFirstFailedSave);
+                            effect.FailedSaveStages.Add(stage);
+                        }
+                        who.AddEffect(effect, _turnId);
                         Log.Add($"{who.Id} is {string.Join(", ", timed).ToLowerInvariant()} ({step.Duration}).");
                         break;
                     }
                     case StepKind.AttackModifier:
-                        who.AddEffect(new Effect(EffectName("attack"), _user.Id, step.Duration, _user.Id) { AttackModifier = step.Amount }, _turnId);
-                        Log.Add($"{who.Id} takes {step.Amount:+0;-0} to attack rolls ({step.Duration}).");
+                    {
+                        int v = ModifierAmount(step);
+                        if (v == 0) break;
+                        who.AddEffect(new Effect(EffectName(v > 0 ? "attack bonus" : "attack"), _user.Id, step.Duration, _user.Id)
+                        {
+                            AttackModifier = v,
+                            ModifierType = step.PowerBonus && v > 0 ? BonusType.Power : BonusType.Untyped,
+                            AgainstId = step.AgainstTarget ? target?.Id : null,
+                            MeleeOnly = step.MeleeOnly,
+                            EndsAfterAttackRoll = step.NextAttackOnly,
+                            Beneficial = v > 0,
+                        }, _turnId);
+                        Log.Add($"{who.Id} {(v > 0 ? "gains" : "takes")} {v:+0;-0} to {(step.NextAttackOnly ? "the next " : "")}{(step.MeleeOnly ? "melee " : "")}attack roll{(step.NextAttackOnly ? "" : "s")}"
+                                + (step.AgainstTarget && target != null ? $" against {target.Id}" : "") + $" ({step.Duration}).");
                         break;
+                    }
                     case StepKind.DefenseModifier:
-                        who.AddEffect(new Effect(EffectName("defenses"), _user.Id, step.Duration, _user.Id)
-                            { DefenseModifier = step.Amount, DefenseOnly = step.Defense }, _turnId);
-                        Log.Add($"{who.Id} takes {step.Amount:+0;-0} to {(step.Defense?.ToString() ?? "all defenses")} ({step.Duration}).");
+                    {
+                        int v = ModifierAmount(step);
+                        if (v == 0) break;
+                        who.AddEffect(new Effect(EffectName(v > 0 ? "defense bonus" : "defenses"), _user.Id, step.Duration, _user.Id)
+                        {
+                            DefenseModifier = v,
+                            DefenseOnly = step.Defense,
+                            ModifierType = step.PowerBonus && v > 0 ? BonusType.Power : BonusType.Untyped,
+                            Beneficial = v > 0,
+                        }, _turnId);
+                        Log.Add($"{who.Id} {(v > 0 ? "gains" : "takes")} {v:+0;-0} to {(step.Defense?.ToString() ?? "all defenses")} ({step.Duration}).");
+                        break;
+                    }
+                    case StepKind.DamageModifier:
+                    {
+                        int v = ModifierAmount(step);
+                        if (v == 0) break;
+                        who.AddEffect(new Effect(EffectName("damage bonus"), _user.Id, step.Duration, _user.Id)
+                        {
+                            DamageModifier = v,
+                            ModifierType = step.PowerBonus && v > 0 ? BonusType.Power : BonusType.Untyped,
+                            AgainstId = step.AgainstTarget ? target?.Id : null,
+                            Beneficial = v > 0,
+                        }, _turnId);
+                        Log.Add($"{who.Id} gains {v:+0;-0} to damage rolls" + (step.AgainstTarget && target != null ? $" against {target.Id}" : "") + $" ({step.Duration}).");
+                        break;
+                    }
+                    case StepKind.SpendHealingSurge:
+                    {
+                        // "Can spend a healing surge": regain the surge value, plus any extra the power adds (02 §11 Healing
+                        // Surges). The game spends it only when the creature is missing hit points.
+                        if (who.HitPoints.State == LifeState.Dead || who.HitPoints.SurgesRemaining <= 0)
+                        {
+                            Log.Add($"{who.Id} has no healing surge to spend.");
+                            break;
+                        }
+                        if (who.HitPoints.Current >= who.HitPoints.Maximum)
+                        {
+                            Log.Add($"{who.Id} is unhurt and keeps the healing surge.");
+                            break;
+                        }
+                        int extra = string.IsNullOrEmpty(step.Dice) ? 0 : DiceExpression.Parse(step.Dice).Roll(_random).Total;
+                        int before = who.HitPoints.Current;
+                        who.HitPoints.HealWithSurge(extra);
+                        Log.Add($"{who.Id} spends a healing surge and regains {who.HitPoints.Current - Math.Max(0, before)} hit points.");
+                        break;
+                    }
+                    case StepKind.PreventShift:
+                        who.AddEffect(new Effect(EffectName("can't shift"), _user.Id, step.Duration, _user.Id) { CannotShift = true }, _turnId);
+                        Log.Add($"{who.Id} can't shift ({step.Duration}).");
+                        break;
+                    case StepKind.SecondaryAttack:
+                        SecondaryAttack(target);
                         break;
                     case StepKind.Mark:
                         who.AddEffect(new Effect(EffectName("mark"), _user.Id, step.Duration, _user.Id)

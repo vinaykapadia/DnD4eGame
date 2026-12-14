@@ -513,7 +513,7 @@
         "Daily ✦ Arcane, Cold · Standard Action · Personal",
         "Effect: You gain temporary hit points equal to 10 + your Intelligence modifier. Until the end of the encounter, an enemy that starts its turn adjacent to you takes 1d6 + Constitution modifier cold damage."
       ],
-      "unsupported": "effect: 'Until the end of the encounter, an enemy that starts its turn adjacent to you takes 1d6 + Constitution modifier cold damage'",
+      "unsupported": "effect: 'an enemy that starts its turn adjacent to you takes 1d6 + Constitution modifier cold damage Until the end of the encounter'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Armor of Agathys — Warlock (Infernal) Attack 1 (PHB p. 132)"
