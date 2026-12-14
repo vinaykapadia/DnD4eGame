@@ -21,7 +21,7 @@ namespace DnD4e.Presentation.Combat
     /// the light. Command line: <c>-encounter id</c>, <c>-autoplay</c> (computer plays both sides),
     /// <c>-screenshot path</c> with <c>-screenshotAfter seconds</c> (saves an image and quits).
     /// </summary>
-    public sealed class CombatController : MonoBehaviour
+    public sealed partial class CombatController : MonoBehaviour
     {
         public BoardStyle Style;
         public string EncounterId = "sandbox-skirmish";
@@ -115,7 +115,7 @@ namespace DnD4e.Presentation.Combat
             bool first = _uiVersion == 0;
             _uiVersion = version;
             _uiRoot = root;
-            _hud = new CombatHud { Restart = () => Setup(EncounterId), Quit = QuitGame, ChangeHero = ShowHeroSelect };
+            _hud = new CombatHud { Restart = () => { if (_worldLevel != null) StartWorld(_worldParty, _worldLevel); else Setup(EncounterId); }, Quit = QuitGame, ChangeHero = ShowHeroSelect };
             _hud.Build(root);
             _hud.GridToggle.RegisterValueChangedCallback(e => { if (_board != null) _board.GridVisible = e.newValue; });
             _hud.ManualMonstersToggle.RegisterValueChangedCallback(e => { if (_monsterDecisions != null) _monsterDecisions.Manual = e.newValue; });
@@ -130,6 +130,7 @@ namespace DnD4e.Presentation.Combat
                 return;
             }
             _select.Fight = (party, encounter) => { _select.Hide(); _party = party.ToList(); Setup(encounter); };
+            _select.Explore = (party, level) => { _select.Hide(); _party = party.ToList(); StartWorld(_party, level); };
             _select.Create = () =>
             {
                 // A new hero starts blank: scores at 10s with Constitution 8, nothing chosen (Brief 10 F1, F2).
@@ -142,7 +143,9 @@ namespace DnD4e.Presentation.Combat
             // -encounter or -autoplay go straight into the fight with the encounter's own hero; otherwise the hero list comes first.
             bool direct = _autoplay || Environment.GetCommandLineArgs().Contains("-encounter");
             if (_heroArg != null) _party = _heroArg.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(id => _library.Hero(id.Trim())).ToList();
-            if (direct) Setup(EncounterId);
+            var levelArg = CommandLineArg("-level");
+            if (levelArg != null) StartWorld(_party ?? new List<CharacterBuild> { _library.Hero("example-fighter") }, levelArg);
+            else if (direct) Setup(EncounterId);
             else ShowHeroSelect();
             if (_clicks != null) StartCoroutine(Clicks(_clicks));
             if (_screenshot != null) StartCoroutine(Screenshot(_screenshot, _screenshotAfter));
@@ -286,6 +289,7 @@ namespace DnD4e.Presentation.Combat
             _shownRequest = null;
             _playing = false;
             _active = null;
+            ClearWorld();
         }
 
         private void StopAllCoroutinesExceptScreenshot()
@@ -315,6 +319,7 @@ namespace DnD4e.Presentation.Combat
             ResizeUiTexture();
             if (_hud == null) return;
             _hud.Tick();
+            if (_world != null && WorldUpdate()) return;
             var kb = Keyboard.current;
             if (kb != null && kb.escapeKey.wasPressedThisFrame && _bridge != null)
             {
@@ -488,6 +493,7 @@ namespace DnD4e.Presentation.Combat
             if (conds.Count > 0) sb.Append($"Conditions: {string.Join(", ", conds)}\n");
             var effects = c.Effects.Select(e => $"{e.Name} ({e.Duration})").Distinct().ToList();
             if (effects.Count > 0) sb.Append($"Effects: {string.Join("; ", effects)}");
+            if (!hero && _world != null) sb.Append("\n").Append(_world.KnowledgeText(c)); // Brief 11 E13
             return sb.ToString().TrimEnd();
         }
 

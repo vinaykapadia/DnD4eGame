@@ -28,6 +28,7 @@ namespace DnD4e.Core.Content
         private readonly Dictionary<string, DeityDefinition> _deities = new Dictionary<string, DeityDefinition>();
         private readonly Dictionary<string, MapDefinition> _maps = new Dictionary<string, MapDefinition>();
         private readonly Dictionary<string, EncounterDefinition> _encounters = new Dictionary<string, EncounterDefinition>();
+        private readonly Dictionary<string, Exploration.LevelDefinition> _levels = new Dictionary<string, Exploration.LevelDefinition>();
         private readonly List<string> _errors = new List<string>();
 
         public IReadOnlyList<string> Errors => _errors;
@@ -45,6 +46,7 @@ namespace DnD4e.Core.Content
         public ImplementDefinition Implement(string id) => Get(_implements, id, "implement");
         public PowerDefinition Power(string id) => Get(_powers, id, "power");
         public MonsterDefinition Monster(string id) => Get(_monsters, id, "monster");
+        public MonsterDefinition TryMonster(string id) => Find(_monsters, id);
         public ClassDefinition Class(string id) => Get(_classes, id, "class");
         public CharacterBuild Hero(string id) => Get(_heroes, id, "hero");
         public RaceDefinition Race(string id) => Get(_races, id, "race");
@@ -70,6 +72,8 @@ namespace DnD4e.Core.Content
             id != null && map.TryGetValue(id, out var v) ? v : null;
         public MapDefinition Map(string id) => Get(_maps, id, "map");
         public EncounterDefinition Encounter(string id) => Get(_encounters, id, "encounter");
+        public Exploration.LevelDefinition Level(string id) => Get(_levels, id, "level");
+        public IEnumerable<Exploration.LevelDefinition> Levels => _levels.Values;
         public IEnumerable<ClassDefinition> Classes => _classes.Values;
         public IEnumerable<CharacterBuild> Heroes => _heroes.Values;
         public IEnumerable<MapDefinition> Maps => _maps.Values;
@@ -139,6 +143,7 @@ namespace DnD4e.Core.Content
                 }
                 if (string.IsNullOrWhiteSpace(e.Design)) _errors.Add($"{w}: needs a design note");
             }
+            foreach (var l in Levels) _errors.AddRange(Exploration.LevelChecks.Problems(l, this));
         }
 
         /// <summary>Every entry with a source citation, for the citation check.</summary>
@@ -205,6 +210,9 @@ namespace DnD4e.Core.Content
             }
             foreach (var e in file.Encounters ?? new List<EncounterDefinition>())
                 Put(_encounters, e.Id, e, where, "encounter");
+            foreach (var l in file.Levels ?? new List<Exploration.LevelDefinition>())
+                if (Put(_levels, l.Id, l, where, "level") && string.IsNullOrWhiteSpace(l.Design))
+                    _errors.Add($"{where}: level {l.Id} needs a design note");
         }
 
         private bool Put<T>(Dictionary<string, T> map, string id, T value, string where, string kind)

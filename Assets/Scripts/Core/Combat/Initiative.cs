@@ -247,6 +247,43 @@ namespace DnD4e.Core.Combat
             else _index = Math.Min(nextPos, _order.Count);
         }
 
+        /// <summary>
+        /// Creatures that join a fight already under way (Brief 11 E7): one roll per kind, as at the start
+        /// (02 §1 Initiative), placed by their totals among the creatures that haven't acted yet this round. Call it
+        /// between turns.
+        /// </summary>
+        public void Join(IEnumerable<Combatant> newcomers, IRandomProvider random)
+        {
+            if (_current != null) throw new InvalidOperationException("Join only between turns.");
+            var groups = newcomers.GroupBy(c => c.GroupKey ?? "#" + c.Id).Select(g =>
+            {
+                var members = g.ToList();
+                int natural = Dice.RollD20(random);
+                var roll = new InitiativeRoll(g.Key, natural, members[0].InitiativeModifier);
+                _rolls.Add(roll);
+                return new RolledGroup { Members = members, Total = roll.Total, Dexterity = members[0].DexterityScore };
+            }).ToList();
+            foreach (var g in Rank(groups, random))
+            {
+                int at = _order.Count;
+                for (int i = _index; i < _order.Count; i++)
+                    if (_order[i].Total < g.Total) { at = i; break; }
+                foreach (var m in g.Members) _order.Insert(at++, new Slot { Combatant = m, Total = g.Total });
+            }
+        }
+
+        /// <summary>A creature leaves the fight (it fled or surrendered, Brief 11 E8). Call it between turns.</summary>
+        public void Remove(Combatant c)
+        {
+            if (_current == c) throw new InvalidOperationException("A creature leaves only between turns.");
+            var slot = _order.FirstOrDefault(x => x.Combatant == c);
+            if (slot == null) return;
+            int pos = _order.IndexOf(slot);
+            _order.RemoveAt(pos);
+            if (pos < _index) _index--;
+            _surprised.Remove(c);
+        }
+
         public bool IsSurprised(Combatant c) => InSurpriseRound && _surprised.Contains(c);
 
         private bool Actable(Slot s) =>

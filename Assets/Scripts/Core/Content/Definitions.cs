@@ -893,5 +893,7 @@ namespace DnD4e.Core.Content
         public List<CharacterBuild> Heroes { get; set; } = new List<CharacterBuild>();
         public List<MapDefinition> Maps { get; set; } = new List<MapDefinition>();
         public List<EncounterDefinition> Encounters { get; set; } = new List<EncounterDefinition>();
+        /// <summary>Levels to explore (Brief 11).</summary>
+        public List<Exploration.LevelDefinition> Levels { get; set; } = new List<Exploration.LevelDefinition>();
     }
 }

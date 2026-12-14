@@ -904,6 +904,8 @@ namespace DnD4e.Presentation.UI
     {
         public const int MaxParty = 5; // Brief 09 P1
         public Action<IReadOnlyList<CharacterBuild>, string> Fight;
+        /// <summary>Explore a level with the party (Brief 11).</summary>
+        public Action<IReadOnlyList<CharacterBuild>, string> Explore;
         public Action<CharacterBuild> Edit;
         public Action Create;
         public Action Quit;
@@ -1063,6 +1065,25 @@ namespace DnD4e.Presentation.UI
             go.style.width = 200;
             go.style.marginTop = 8;
             _detail.Add(go);
+
+            // Brief 11: walk a level with the party; fights start where the monsters notice you.
+            if (_lib.Levels.Any())
+            {
+                _detail.Add(Ui.Heading("Explore", 14));
+                var levels = Ui.Wrap();
+                bool ready = _party.Count > 0 && !_party.Any(h => CharacterRules.Validate(h, _lib).Count > 0);
+                foreach (var l in _lib.Levels)
+                {
+                    var id = l.Id;
+                    bool fits = _party.Count <= l.Start.Count;
+                    levels.Add(Ui.Choice($"Explore {l.Name}", false, ready && fits, () =>
+                    {
+                        HeroStore.SaveParty(_party.Select(h => h.Id));
+                        Explore?.Invoke(_party.ToList(), id);
+                    }, fits ? null : $"Room for {l.Start.Count} heroes"));
+                }
+                _detail.Add(levels);
+            }
 
             var row2 = Ui.Wrap();
             row2.style.marginTop = 16;

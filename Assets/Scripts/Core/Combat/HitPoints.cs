@@ -47,6 +47,25 @@ namespace DnD4e.Core.Combat
             Current = maximum;
             IsAdventurer = isAdventurer;
             SurgesRemaining = healingSurges;
+            SurgesPerDay = healingSurges;
+        }
+
+        /// <summary>Healing surges a day: what an extended rest restores.</summary>
+        public int SurgesPerDay { get; }
+
+        /// <summary>
+        /// Extended rest: all hit points and healing surges return; temporary hit points and death save failures end; an
+        /// unconscious creature regains hit points too (a stabilized character with no healing recovers after an extended
+        /// rest). The dead stay dead. Ref: 01 §6 "Rest and Recovery (RC pp. 172–173)"; 02 §11 "Dying and Death".
+        /// </summary>
+        public void ExtendedRest()
+        {
+            if (State == LifeState.Dead) return;
+            Current = Maximum;
+            Temporary = 0;
+            SurgesRemaining = SurgesPerDay;
+            DeathSaveFailures = 0;
+            BecomeConscious();
         }
 
         /// <summary>One-half maximum, rounded down.</summary>

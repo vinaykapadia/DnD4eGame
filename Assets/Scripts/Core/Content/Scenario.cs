@@ -89,6 +89,10 @@ namespace DnD4e.Core.Content
             Combatants = combatants;
         }
 
+        /// <summary>A fight on a level's own grid (Brief 11 §3.4): the world's squares with the creatures already placed.</summary>
+        public static Scenario FromWorld(EncounterDefinition def, MapDefinition map, BattleGrid grid, IReadOnlyList<Combatant> combatants) =>
+            new Scenario(def, map, grid, combatants.ToList());
+
         public const string PartySide = "party";
         public const string MonsterSide = "monsters";
 

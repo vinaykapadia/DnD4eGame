@@ -51,9 +51,45 @@ namespace DnD4e.Core.Play
 
         public static bool IsUp(Combatant c) => c.HitPoints.State == LifeState.Conscious;
 
+        /// <summary>Creatures surprised when the fight starts (02 §1 Surprise; Brief 11 §3.4).</summary>
+        public IReadOnlyList<Combatant> Surprised { get; set; }
+        /// <summary>Called between turns when a new round has begun (Brief 11 E7: groups that heard the fight join).</summary>
+        public Action<CombatSession> RoundStarted { get; set; }
+        /// <summary>Called after each turn (Brief 11 E8: morale, fleeing monsters leave).</summary>
+        public Action<CombatSession> TurnEnded { get; set; }
+        /// <summary>
+        /// Asked when no monster is left standing: true keeps the turns going for the heroes alone (Brief 11 E9: a hero is
+        /// still dying, or has save-ends or ongoing effects).
+        /// </summary>
+        public Func<bool> ContinueAfterVictory { get; set; }
+        private int _roundSeen = -1;
+        private bool _aftermathSaid;
+
+        /// <summary>Creatures join the fight between turns, with their own initiative (Brief 11 E7).</summary>
+        public void Join(IReadOnlyList<Combatant> newcomers, string why = null)
+        {
+            if (newcomers == null || newcomers.Count == 0) return;
+            Encounter.Join(newcomers);
+            foreach (var c in newcomers) _seen[c] = Snapshot(c);
+            Say(why ?? $"{string.Join(", ", newcomers.Select(c => c.Id))} join the fight.");
+        }
+
+        /// <summary>A line for the log from outside the rules (Brief 11: morale).</summary>
+        public void Narrate(string line) => Say(line);
+
+        /// <summary>A creature leaves the fight between turns (Brief 11 E8).</summary>
+        public void Withdraw(Combatant c, string why)
+        {
+            Encounter.Leave(c);
+            _seen.Remove(c);
+            Say(why);
+            Emit(new CombatEvent { Kind = CombatEventKind.Status, Actor = c, Text = why });
+        }
+
         public void Start()
         {
-            Encounter.Start();
+            Encounter.Start(Surprised);
+            _roundSeen = Encounter.Round;
             foreach (var c in Combatants) _seen[c] = Snapshot(c);
             Say("Initiative: " + string.Join(", ", Encounter.Initiative.Order.Select(c => $"{c.Id} {Encounter.Initiative.InitiativeOf(c)}")) + ".");
         }
@@ -62,7 +98,18 @@ namespace DnD4e.Core.Play
         public CombatResult RunToEnd(int maxTurns = 300)
         {
             if (Encounter.Initiative.Order.Count == 0) Start();
-            for (int i = 0; i < maxTurns && Result == CombatResult.Ongoing; i++) RunTurn();
+            for (int i = 0; i < maxTurns && Result == CombatResult.Ongoing; i++)
+            {
+                if (Encounter.Round != _roundSeen)
+                {
+                    _roundSeen = Encounter.Round;
+                    RoundStarted?.Invoke(this);
+                }
+                RunTurn();
+                if (Result != CombatResult.Ongoing) break;
+                if (Encounter.Active == null) TurnEnded?.Invoke(this);
+                if (CheckEnd()) break;
+            }
             return Result;
         }
 
@@ -821,6 +868,15 @@ namespace DnD4e.Core.Play
             bool partyUp = Combatants.Any(c => c.Side == Scenario.PartySide && IsUp(c));
             bool monstersUp = Combatants.Any(c => c.Side != Scenario.PartySide && IsUp(c));
             if (partyUp && monstersUp) return false;
+            if (!monstersUp && ContinueAfterVictory != null && ContinueAfterVictory())
+            {
+                if (!_aftermathSaid)
+                {
+                    _aftermathSaid = true;
+                    Say("No monster is left standing. The turns go on until no hero is dying and no saving throw or ongoing damage is left.");
+                }
+                return false;
+            }
             Result = partyUp ? CombatResult.PartyWins : CombatResult.MonstersWin;
             Encounter.End();
             Grid.Zones.Clear();

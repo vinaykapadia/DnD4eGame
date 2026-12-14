@@ -73,6 +73,32 @@ namespace DnD4e.Core.Combat
             _knownSurprise = InSurpriseRound;
         }
 
+        /// <summary>Creatures that join between turns: they roll initiative and take their turns from now on (Brief 11 E7).</summary>
+        public void Join(IEnumerable<Combatant> newcomers)
+        {
+            var list = newcomers.Where(c => !_combatants.Contains(c)).ToList();
+            if (list.Count == 0) return;
+            foreach (var c in list)
+            {
+                c.Feature.Reset();
+                c.CursedBy = null;
+                c.HasActed = false;
+                c.ActionPoints.NewEncounter();
+                c.ImmediateActionAvailable = true;
+                c.OpportunityActionUsedThisTurn = false;
+            }
+            _combatants.AddRange(list);
+            Initiative.Join(list, _random);
+        }
+
+        /// <summary>A creature leaves the fight between turns (fled or surrendered, Brief 11 E8): off the grid and out of the order.</summary>
+        public void Leave(Combatant c)
+        {
+            Initiative.Remove(c);
+            _combatants.Remove(c);
+            if (Grid != null && Grid.IsPlaced(c)) Grid.Remove(c);
+        }
+
         public IReadOnlyList<Combatant> CandidatesForNextTurn() => Initiative.CandidatesForNextTurn();
 
         /// <summary>
