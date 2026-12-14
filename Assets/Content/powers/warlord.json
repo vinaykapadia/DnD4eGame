@@ -424,7 +424,12 @@
           "duration": "EndOfNextTurn",
           "powerBonus": true,
           "againstTarget": true,
-          "within": 5
+          "within": 5,
+          "rider": {
+            "feature": "TacticalPresence",
+            "amount": 1,
+            "ability": "Intelligence"
+          }
         }
       ],
       "text": [
@@ -434,7 +439,6 @@
         "Hit: 2[W] + Strength modifier damage. One ally within 5 squares of you gains a +2 power bonus to attack rolls against the target until the end of your next turn.",
         "Tactical Presence: The bonus to attack rolls that you grant equals 1 + your Intelligence modifier."
       ],
-      "unsupported": "tactical presence rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Warlord's Favor — Warlord Attack 1 (PHB p. 145)"

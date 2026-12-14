@@ -246,5 +246,28 @@ namespace DnD4e.Tests.EditMode
             Assert.AreEqual(RulesMath.FloorDiv(lord.AbilityModifier(Ability.Intelligence), 2), f.Feature.ActionPointAttackBonus);
             Assert.AreEqual(0, ClassFeatures.ActionPointSpent(g, lord, extraStandard: true).Count, "not for the warlord itself");
         }
+
+        [Test]
+        public void InfernalPactRider_VampiricEmbraceGivesMoreTemporaryHitPoints()
+        {
+            var g = new BattleGrid(12, 12);
+            var w = Hero(g, "example-warlock", "W", 1, 1);
+            var k = Kobold(g, "K", 4, 1);
+            Use(g, w, "warlock-vampiric-embrace", new HitWith(3), k);
+            Assert.AreEqual(5 + w.AbilityModifier(Ability.Intelligence), w.HitPoints.Temporary, "Infernal Pact: 5 + Intelligence");
+        }
+
+        [Test]
+        public void BrutalScoundrelRider_TorturousStrikeAddsStrength()
+        {
+            var g = new BattleGrid(12, 12);
+            var rogue = Hero(g, "example-rogue", "Rogue", 1, 1);
+            var k = Kobold(g, "K", 2, 1);
+            int artful = Dealt(Use(g, rogue, "rogue-torturous-strike", new HitWith(3), k));
+            rogue.Features.Remove(ClassFeature.ArtfulDodger);
+            rogue.Features.Add(ClassFeature.BrutalScoundrel);
+            int brutal = Dealt(Use(g, rogue, "rogue-torturous-strike", new HitWith(3), k));
+            Assert.AreEqual(rogue.AbilityModifier(Ability.Strength), brutal - artful);
+        }
     }
 }

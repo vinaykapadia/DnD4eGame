@@ -381,7 +381,11 @@
           "applies": "Target",
           "types": "None",
           "duration": "SaveEnds",
-          "distance": 1
+          "distance": 1,
+          "rider": {
+            "feature": "ArtfulDodger",
+            "ability": "Charisma"
+          }
         }
       ],
       "text": [
@@ -392,7 +396,6 @@
         "Hit: 1[W] + Dexterity modifier damage, and you slide the target 1 square.",
         "Artful Dodger: You slide the target a number of squares equal to your Charisma modifier."
       ],
-      "unsupported": "artful dodger rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Positioning Strike — Rogue Attack 1 (PHB p. 118)"
@@ -431,7 +434,11 @@
           "weaponDice": 2,
           "ability": "Dexterity",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "rider": {
+            "feature": "BrutalScoundrel",
+            "extraAbility": "Strength"
+          }
         }
       ],
       "text": [
@@ -442,7 +449,6 @@
         "Hit: 2[W] + Dexterity modifier damage.",
         "Brutal Scoundrel: You gain a bonus to the damage roll equal to your Strength modifier."
       ],
-      "unsupported": "brutal scoundrel rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Torturous Strike — Rogue Attack 1 (PHB p. 118)"

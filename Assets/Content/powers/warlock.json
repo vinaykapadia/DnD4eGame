@@ -262,7 +262,8 @@
       },
       "target": {
         "kind": "Creature",
-        "count": 1
+        "count": 1,
+        "maxSize": "Large"
       },
       "requirement": "None",
       "trigger": "None",
@@ -284,7 +285,12 @@
           "applies": "Target",
           "types": "None",
           "duration": "SaveEnds",
-          "distance": 2
+          "distance": 2,
+          "rider": {
+            "feature": "InfernalPact",
+            "amount": 1,
+            "ability": "Intelligence"
+          }
         }
       ],
       "text": [
@@ -294,7 +300,6 @@
         "Hit: 2d8 + Constitution modifier damage, and you slide the target 2 squares.",
         "Infernal Pact: You slide the target a number of squares equal to 1 + your Intelligence modifier."
       ],
-      "unsupported": "target: 'One creature of size Large or smaller'; infernal pact rider",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Diabolic Grasp — Warlock (Infernal) Attack 1 (PHB p. 132)"
@@ -344,7 +349,13 @@
           "types": "None",
           "amount": -1,
           "duration": "EndOfNextTurn",
-          "defense": "Will"
+          "defense": "Will",
+          "rider": {
+            "feature": "StarPact",
+            "amount": -1,
+            "ability": "Intelligence",
+            "penalty": true
+          }
         }
       ],
       "text": [
@@ -354,7 +365,6 @@
         "Hit: 2d8 + Charisma modifier psychic damage, and the target takes a –1 penalty to Will defense until the end of your next turn.",
         "Star Pact: The penalty to Will defense is equal to 1 + your Intelligence modifier."
       ],
-      "unsupported": "star pact rider",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Dreadful Word — Warlock (Star) Attack 1 (PHB p. 132)"
@@ -402,7 +412,12 @@
           "applies": "User",
           "types": "None",
           "amount": 5,
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "rider": {
+            "feature": "InfernalPact",
+            "amount": 5,
+            "ability": "Intelligence"
+          }
         }
       ],
       "text": [
@@ -412,7 +427,6 @@
         "Hit: 2d8 + Constitution modifier necrotic damage, and you gain 5 temporary hit points.",
         "Infernal Pact: You gain temporary hit points equal to 5 + your Intelligence modifier."
       ],
-      "unsupported": "infernal pact rider",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Vampiric Embrace — Warlock (Infernal) Attack 1 (PHB p. 132)"
@@ -460,7 +474,13 @@
           "applies": "Target",
           "types": "None",
           "amount": -2,
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "rider": {
+            "feature": "FeyPact",
+            "amount": -2,
+            "ability": "Intelligence",
+            "penalty": true
+          }
         }
       ],
       "text": [
@@ -470,7 +490,6 @@
         "Hit: 2d6 + Charisma modifier fire damage, and the target takes a –2 penalty to attack rolls until the end of your next turn.",
         "Fey Pact: The penalty to attack rolls is equal to 2 + your Intelligence modifier."
       ],
-      "unsupported": "fey pact rider",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Witchfire — Warlock (Fey) Attack 1 (PHB p. 132)"

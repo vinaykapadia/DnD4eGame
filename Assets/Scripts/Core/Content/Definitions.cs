@@ -233,6 +233,8 @@ namespace DnD4e.Core.Content
         public bool Exact { get; set; }
         /// <summary>"Two creatures within 3 squares of each other": the most squares between any two targets (0 = no limit).</summary>
         public int WithinEachOther { get; set; }
+        /// <summary>"One creature of size Large or smaller": the largest size a target can be.</summary>
+        public CreatureSize? MaxSize { get; set; }
     }
 
     /// <summary>
@@ -355,6 +357,20 @@ namespace DnD4e.Core.Content
         BothAttacksHit,
     }
 
+    /// <summary>
+    /// The numbers a class-feature line puts in place of a step's own (pact riders, Rogue Tactics, Commanding Presence lines;
+    /// 02 §5 Understanding Powers). Amount and Ability replace the step's amount or distance; ExtraAbility adds a modifier
+    /// to a damage roll.
+    /// </summary>
+    public sealed class FeatureRider
+    {
+        public ClassFeature Feature { get; set; }
+        public int Amount { get; set; }
+        public Ability? Ability { get; set; }
+        public bool Penalty { get; set; }
+        public Ability? ExtraAbility { get; set; }
+    }
+
     public sealed class RollTableEntry
     {
         public int Min { get; set; }
@@ -444,6 +460,13 @@ namespace DnD4e.Core.Content
         public StepCondition? When { get; set; }
         public List<EffectStep> Steps { get; set; } = new List<EffectStep>();
         public List<EffectStep> Otherwise { get; set; } = new List<EffectStep>();
+        /// <summary>
+        /// A class-feature line that changes this step ("Infernal Pact: You slide the target a number of squares equal to
+        /// 1 + your Intelligence modifier"): used instead of the step's own numbers when the user has the feature.
+        /// </summary>
+        public FeatureRider Rider { get; set; }
+
+        internal EffectStep Copy() => (EffectStep)MemberwiseClone();
     }
 
     /// <summary>Named triggers for triggered powers (Brief 05 §4 D7).</summary>

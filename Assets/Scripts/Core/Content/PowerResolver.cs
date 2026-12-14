@@ -368,6 +368,8 @@ namespace DnD4e.Core.Content
             if (targets.Count == 0) return "no target";
             if (!each && targets.Count > power.Target.Count) return $"at most {power.Target.Count} target(s)";
             if (power.Target.Exact && targets.Count != power.Target.Count) return $"needs {power.Target.Count} targets";
+            if (power.Target.MaxSize != null && targets.Any(t => t.Size.Category() > power.Target.MaxSize.Value.Category()))
+                return $"the target must be {power.Target.MaxSize.Value.ToString().ToLowerInvariant()} or smaller";
             if (targets.Distinct().Count() != targets.Count) return "the same creature twice";
             if (power.Target.WithinEachOther > 0)
                 foreach (var t1 in targets)
@@ -833,7 +835,8 @@ namespace DnD4e.Core.Content
                             later.Add((step, target));
                             break;
                         default:
-                            foreach (var r in Recipients(step, target)) later.Add((step, r));
+                            var effective = WithRider(step);
+                            foreach (var r in Recipients(effective, target)) later.Add((effective, r));
                             break;
                     }
                 }
@@ -880,6 +883,29 @@ namespace DnD4e.Core.Content
                     default:
                         return false;
                 }
+            }
+
+            /// <summary>The step with its class-feature rider's numbers, when the user has that feature.</summary>
+            private EffectStep WithRider(EffectStep step)
+            {
+                var rider = step.Rider;
+                if (rider == null || !_user.Has(rider.Feature) || rider.ExtraAbility != null) return step;
+                var s = step.Copy();
+                switch (s.Kind)
+                {
+                    case StepKind.Push:
+                    case StepKind.Pull:
+                    case StepKind.Slide:
+                        s.Distance = rider.Amount;
+                        s.DistanceAbility = rider.Ability;
+                        break;
+                    default:
+                        s.Amount = rider.Amount;
+                        s.Ability = rider.Ability;
+                        s.Penalty = rider.Penalty;
+                        break;
+                }
+                return s;
             }
 
             private DamageTypes TypesOf(EffectStep step) =>
@@ -939,6 +965,7 @@ namespace DnD4e.Core.Content
                     total += step.HalfAbility ? RulesMath.FloorDiv(mod, 2) : mod;
                 }
                 if (step.ExtraAbility != null) total += _user.AbilityModifier(step.ExtraAbility.Value);
+                if (step.Rider?.ExtraAbility != null && _user.Has(step.Rider.Feature)) total += _user.AbilityModifier(step.Rider.ExtraAbility.Value);
                 total += step.PerSquareShifted * _user.SquaresShiftedThisTurn;
                 return Math.Max(0, total);
             }

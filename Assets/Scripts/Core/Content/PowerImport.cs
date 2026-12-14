@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using DnD4e.Core.Combat;
+using DnD4e.Core.Grid;
 
 namespace DnD4e.Core.Content
 {
@@ -273,7 +274,7 @@ namespace DnD4e.Core.Content
                         break;
                     default:
                         if (label.StartsWith("Sustain", StringComparison.Ordinal)) gaps.Add("sustain");
-                        else gaps.Add($"{label.ToLowerInvariant()} rider");
+                        else if (!ReadFeatureRider(label, text, def)) gaps.Add($"{label.ToLowerInvariant()} rider");
                         break;
                 }
             }
@@ -321,6 +322,9 @@ namespace DnD4e.Core.Content
             if (Regex.IsMatch(t, @"^One creature(?: in (?:the )?burst)?$", I)) return new TargetDefinition { Kind = TargetKind.Creature, Count = 1 };
             // Objects aren't on the battle map yet, so "one creature or object" can only target a creature.
             if (Regex.IsMatch(t, @"^One creature or object$", I)) return new TargetDefinition { Kind = TargetKind.Creature, Count = 1 };
+            var size = Regex.Match(t, @"^One creature of size (?<s>Tiny|Small|Medium|Large|Huge|Gargantuan) or smaller$", I);
+            if (size.Success)
+                return new TargetDefinition { Kind = TargetKind.Creature, Count = 1, MaxSize = (CreatureSize)Enum.Parse(typeof(CreatureSize), size.Groups["s"].Value, true) };
             if (Regex.IsMatch(t, @"^One or two creatures$", I)) return new TargetDefinition { Kind = TargetKind.Creature, Count = 2 };
             var m = Regex.Match(t, @"^Two creatures within (?<n>\d+) squares of each other$", I);
             if (m.Success) return new TargetDefinition { Kind = TargetKind.Creature, Count = 2, Exact = true, WithinEachOther = Int(m.Groups["n"]) };
@@ -705,6 +709,67 @@ namespace DnD4e.Core.Content
             if (m.Success)
                 return new EffectStep { Kind = StepKind.DefenseModifier, Amount = -Int(m.Groups["n"]), Defense = ParseDefense(m.Groups["d"].Value), Duration = ParseDuration(m.Groups["dur"].Value) };
             return null;
+        }
+
+        /// <summary>Class features named by rider lines (02 §5: "Some powers also give pact-specific bonuses").</summary>
+        private static readonly Dictionary<string, ClassFeature> RiderFeatures = new Dictionary<string, ClassFeature>
+        {
+            ["Fey Pact"] = ClassFeature.FeyPact,
+            ["Infernal Pact"] = ClassFeature.InfernalPact,
+            ["Star Pact"] = ClassFeature.StarPact,
+            ["Artful Dodger"] = ClassFeature.ArtfulDodger,
+            ["Brutal Scoundrel"] = ClassFeature.BrutalScoundrel,
+            ["Inspiring Presence"] = ClassFeature.InspiringPresence,
+            ["Tactical Presence"] = ClassFeature.TacticalPresence,
+        };
+
+        /// <summary>
+        /// A rider line that changes a number on the Hit line: the forced-move distance, a penalty or bonus, temporary hit
+        /// points, or a bonus to the damage roll. Returns false if the line or its Hit step isn't recognised.
+        /// </summary>
+        private static bool ReadFeatureRider(string label, string text, PowerDefinition def)
+        {
+            if (!RiderFeatures.TryGetValue(label, out var feature)) return false;
+            var t = text.Trim().TrimEnd('.');
+            Match m;
+            EffectStep Last(params StepKind[] kinds) => def.Hit.LastOrDefault(s => kinds.Contains(s.Kind));
+            FeatureRider Rider(Match x, bool negative = false) => new FeatureRider
+            {
+                Feature = feature,
+                Amount = x.Groups["n"].Success ? (negative ? -1 : 1) * Int(x.Groups["n"]) : 0,
+                Ability = ParseAbility(x.Groups["a"].Value),
+                Penalty = negative,
+            };
+            EffectStep step = null;
+            FeatureRider rider = null;
+            if ((m = Regex.Match(t, $@"^You (?:slide|push|pull) the target a number of squares equal to (?:(?<n>\d+) \+ )?your (?<a>{AbilityWord}) modifier$", I)).Success)
+            {
+                step = Last(StepKind.Slide, StepKind.Push, StepKind.Pull);
+                rider = Rider(m);
+            }
+            else if ((m = Regex.Match(t, $@"^The penalty to (?:attack rolls|AC|Fortitude|Reflex|Will)(?: defense)? is equal to (?:(?<n>\d+) \+ )?your (?<a>{AbilityWord}) modifier$", I)).Success)
+            {
+                step = Last(StepKind.AttackModifier, StepKind.DefenseModifier);
+                rider = Rider(m, negative: true);
+            }
+            else if ((m = Regex.Match(t, $@"^The (?:power )?bonus to (?:attack rolls|AC)(?: that you grant)? equals (?:(?<n>\d+) \+ )?your (?<a>{AbilityWord}) modifier$", I)).Success)
+            {
+                step = Last(StepKind.AttackModifier, StepKind.DefenseModifier);
+                rider = Rider(m);
+            }
+            else if ((m = Regex.Match(t, $@"^You gain temporary hit points equal to (?:(?<n>\d+) \+ )?your (?<a>{AbilityWord}) modifier$", I)).Success)
+            {
+                step = Last(StepKind.TemporaryHitPoints);
+                rider = Rider(m);
+            }
+            else if ((m = Regex.Match(t, $@"^You gain a bonus to the damage roll equal to your (?<a>{AbilityWord}) modifier$", I)).Success)
+            {
+                step = Last(StepKind.Damage);
+                rider = new FeatureRider { Feature = feature, ExtraAbility = ParseAbility(m.Groups["a"].Value) };
+            }
+            if (step == null || rider == null) return false;
+            step.Rider = rider;
+            return true;
         }
 
         private static EffectStep Damage(Match m)
