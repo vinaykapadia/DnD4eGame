@@ -49,6 +49,7 @@ namespace DnD4e.Presentation.Combat
         private Transform _creatureRoot;
         private readonly Dictionary<Combatant, CreatureView> _views = new Dictionary<Combatant, CreatureView>();
         private SessionBridge _bridge;
+        private FudgeDice _fudge;
         private SwitchableDecisions _monsterDecisions;
         /// <summary>The heroes: the player's, except any handed to the computer (Brief 09 P7).</summary>
         private SwitchableDecisions _partyDecisions;
@@ -94,6 +95,8 @@ namespace DnD4e.Presentation.Combat
             _rig = cam.gameObject.GetComponent<CameraRig>() ?? cam.gameObject.AddComponent<CameraRig>();
 
             _screenshot = Arg("-screenshot");
+            // Unattended checks keep running when another window takes the focus (the player pauses otherwise).
+            if (_screenshot != null) Application.runInBackground = true;
             _clicks = Arg("-clicks");
             _heroArg = Arg("-hero"); // a saved or example hero id, for unattended checks
             _screenshotAfter = float.TryParse(Arg("-screenshotAfter"), System.Globalization.NumberStyles.Float,
@@ -117,6 +120,7 @@ namespace DnD4e.Presentation.Combat
             _hud.GridToggle.RegisterValueChangedCallback(e => { if (_board != null) _board.GridVisible = e.newValue; });
             _hud.ManualMonstersToggle.RegisterValueChangedCallback(e => { if (_monsterDecisions != null) _monsterDecisions.Manual = e.newValue; });
             _hud.RevealToggle.RegisterValueChangedCallback(_ => _barDirty = true);
+            _hud.FudgeToggle.RegisterValueChangedCallback(e => { if (_fudge != null) _fudge.Enabled = e.newValue; });
             if (!first) return;
 
             _library = ContentLoader.LoadDirectory();
@@ -128,11 +132,8 @@ namespace DnD4e.Presentation.Combat
             _select.Fight = (party, encounter) => { _select.Hide(); _party = party.ToList(); Setup(encounter); };
             _select.Create = () =>
             {
-                // A new hero starts from the first example build, unnamed (Brief 07 D7: suggested kits).
-                var b = HeroStore.Copy(_library.Heroes.First());
-                b.Id = null;
-                b.Name = "";
-                OpenCreation(b);
+                // A new hero starts blank: scores at 10s with Constitution 8, nothing chosen (Brief 10 F1, F2).
+                OpenCreation(new CharacterBuild { Name = "", AbilityScores = PointBuy.Start() });
             };
             _select.Edit = OpenCreation;
             _select.Quit = QuitGame;
@@ -243,7 +244,8 @@ namespace DnD4e.Presentation.Combat
             }
             _rig.Init(Camera.main, new Vector3(_board.Width * 0.5f, 0f, _board.Height * 0.5f));
 
-            var random = new SeededRandomProvider(Environment.TickCount);
+            var random = new FudgeDice(new SeededRandomProvider(Environment.TickCount)) { Enabled = _hud.FudgeToggle.value };
+            _fudge = random;
             ICombatDecisions party;
             _bridge = null;
             var session = default(CombatSession);
@@ -256,6 +258,7 @@ namespace DnD4e.Presentation.Combat
             session = CombatSession.FromScenario(_scenario, random, party, _monsterDecisions);
             _bridge = new SessionBridge(session);
             holder.Bridge = _bridge;
+            random.Bridge = _bridge;
             _hud.SetActionBar("", Array.Empty<HudButton>());
             _bridge.Start();
         }
@@ -394,6 +397,7 @@ namespace DnD4e.Presentation.Combat
                 Select = switchable.Contains(c) ? () => SwitchTo(c) : (Action)null,
                 Active = c == _active,
                 Party = c.Side == Scenario.PartySide,
+                Details = () => Details(c),
                 Down = c.HitPoints.State != LifeState.Conscious,
                 Computer = c.Side == Scenario.PartySide && _partyDecisions != null && !_partyDecisions.PlayerRuns(c),
                 Toggle = c.Side == Scenario.PartySide && _partyDecisions != null && !_autoplay ? () => ToggleComputer(c) : (Action)null,
@@ -425,6 +429,72 @@ namespace DnD4e.Presentation.Combat
         /// What the player is told about a creature: everything about the party; for monsters, bloodied state, conditions
         /// and marks but not hit points or defenses (Brief 06 D7; 01 "Informing Players (DMG pp. 26–27)").
         /// </summary>
+        /// <summary>
+        /// The panel shown while hovering a name in the turn order. A hero: everything on its sheet that matters in a fight.
+        /// A monster: what the heroes can see, and its defenses as far as their attacks have shown them (Brief 10 F7, F8).
+        /// </summary>
+        private readonly Dictionary<Combatant, string> _details = new Dictionary<Combatant, string>();
+
+        /// <summary>
+        /// The game state may be read only while the rules thread waits for an answer (SessionBridge); between requests the
+        /// last panel shown for the creature stands in.
+        /// </summary>
+        private string Details(Combatant c)
+        {
+            if (Grid == null) return "";
+            if (_bridge?.Pending == null) return _details.TryGetValue(c, out var old) ? old : $"<b>{c.Id}</b>";
+            return _details[c] = DetailsNow(c);
+        }
+
+        private string DetailsNow(Combatant c)
+        {
+            var sb = new System.Text.StringBuilder();
+            var hp = c.HitPoints;
+            bool hero = c.Side == Scenario.PartySide;
+            bool reveal = hero || _hud.RevealToggle.value;
+            sb.Append($"<b>{c.Id}</b>");
+            if (!string.IsNullOrEmpty(c.Role)) sb.Append($"   <color=#a9adb3>Level {c.Level} {c.Role}</color>");
+            sb.Append("\n");
+            string state = hp.State == LifeState.Dead ? "dead" : hp.State == LifeState.Dying ? $"dying ({hp.DeathSaveFailures} failed death saves)" : null;
+            if (reveal)
+            {
+                sb.Append($"Hit points {hp.Current}/{hp.Maximum}" + (hp.Temporary > 0 ? $" (+{hp.Temporary} temporary)" : "") + $"   Bloodied at {hp.BloodiedValue}");
+                if (state != null) sb.Append($"   {state}");
+                sb.Append("\n");
+            }
+            else sb.Append(state ?? (hp.IsBloodied ? "Bloodied" : "Not bloodied")).Append("\n");
+            if (hp.IsAdventurer && reveal)
+                sb.Append($"Healing surges {hp.SurgesRemaining} (worth {hp.SurgeValue})   Action points {c.ActionPoints.Count}   Second wind {(c.SecondWindUsed ? "used" : "ready")}\n");
+            string D(DefenseKind k)
+            {
+                if (reveal) return c.Defense(k).ToString();
+                return Grid.Knowledge.Describe(c, k);
+            }
+            sb.Append($"AC {D(DefenseKind.AC)}   Fortitude {D(DefenseKind.Fortitude)}   Reflex {D(DefenseKind.Reflex)}   Will {D(DefenseKind.Will)}\n");
+            if (!reveal) sb.Append("<color=#a9adb3>Defenses as far as your attacks have shown them.</color>\n");
+            sb.Append($"Speed {c.Speed}");
+            if (hero)
+            {
+                sb.Append($"   Initiative {c.InitiativeModifier:+0;-0}");
+                if (c.HealSkill != null) sb.Append($"   Heal {c.HealSkill.Value:+0;-0}");
+                sb.Append("\n");
+                if (c.MainWeapon != null) sb.Append($"Wielding {c.MainWeapon.Name}" + (c.OffHandWeapon != null ? $" and {c.OffHandWeapon.Name}" : "") + (c.Shield != null ? $", {c.Shield.Name}" : "") + "\n");
+                var spent = c.PowerDefinitions.Where(p => p.Usage != PowerUsage.AtWill && !c.Powers.IsAvailable(p.Id)).Select(p => p.Name).ToList();
+                if (spent.Count > 0) sb.Append($"Expended: {string.Join(", ", spent)}\n");
+            }
+            else sb.Append("\n");
+            var conds = c.Conditions.All.Where(k => k != Condition.Dying && k != Condition.Unconscious && k != Condition.Helpless)
+                .Select(k => k.ToString().ToLowerInvariant()).ToList();
+            if (conds.Count > 0) sb.Append($"Conditions: {string.Join(", ", conds)}\n");
+            var effects = c.Effects.Select(e => $"{e.Name} ({e.Duration})").Distinct().ToList();
+            if (effects.Count > 0) sb.Append($"Effects: {string.Join("; ", effects)}");
+            return sb.ToString().TrimEnd();
+        }
+
+        /// <summary>A defense as the player may see it: a hero's exactly, a monster's as far as it is known (Brief 10 F8).</summary>
+        private string DefenseShown(Combatant c, DefenseKind k) =>
+            c.Side == Scenario.PartySide || _hud.RevealToggle.value ? c.Defense(k).ToString() : Grid.Knowledge.Describe(c, k);
+
         private string Plate(Combatant c, bool line = true)
         {
             var parts = new List<string>();
@@ -451,7 +521,9 @@ namespace DnD4e.Presentation.Combat
             {
                 case CombatEventKind.Log:
                     _hud.AppendLog(e.Text);
-                    _bridge.Answer(r, null);
+                    // On the computer's turns, what happens is also spelled out above the action bar, one beat at a time.
+                    if (Paced) { _hud.SetHint(e.Text); StartCoroutine(Hold(r, 0.55f)); }
+                    else _bridge.Answer(r, null);
                     break;
                 case CombatEventKind.Status:
                     _hud.AppendLog(e.Text);
@@ -463,10 +535,11 @@ namespace DnD4e.Presentation.Combat
                     _active = e.Actor;
                     _shownRequest = null;
                     if (_views.TryGetValue(e.Actor, out var tv) && Grid.IsPlaced(e.Actor)) _rig.FocusOn(tv.transform.position);
-                    StartCoroutine(Hold(r, e.Actor.Side == Scenario.PartySide && !_autoplay ? 0.1f : 0.45f));
+                    if (Paced) _hud.SetHint($"{e.Actor.Id}'s turn");
+                    StartCoroutine(Hold(r, Paced ? 1.0f : e.Actor.Side == Scenario.PartySide && !_autoplay ? 0.1f : 0.45f));
                     break;
                 case CombatEventKind.Moved:
-                    if (_views.TryGetValue(e.Actor, out var mv)) StartCoroutine(Play(r, mv.WalkAlong(e.Path)));
+                    if (_views.TryGetValue(e.Actor, out var mv)) StartCoroutine(Play(r, mv.WalkAlong(e.Path, Paced ? 3f : 5f)));
                     else _bridge.Answer(r, null);
                     break;
                 case CombatEventKind.Attack:
@@ -481,7 +554,7 @@ namespace DnD4e.Presentation.Combat
                 case CombatEventKind.Damage:
                     if (_views.TryGetValue(e.Target, out var dv))
                         _hud.Float(dv.transform.position + Vector3.up * (dv.Height + 0.9f), _rig.Camera, $"-{e.Amount}", new Color(1f, 0.35f, 0.3f));
-                    StartCoroutine(Hold(r, 0.3f));
+                    StartCoroutine(Hold(r, Paced ? 0.7f : 0.3f));
                     break;
                 case CombatEventKind.Ended:
                     _hud.AppendLog(e.Text);
@@ -493,6 +566,14 @@ namespace DnD4e.Presentation.Combat
                     break;
             }
         }
+
+        /// <summary>
+        /// The computer is running the creature whose turn it is (a monster, or a hero handed to it), in a fight the player is
+        /// watching: play it slowly enough to follow (Brief 10 F5). Autoplay checks keep the quick pace.
+        /// </summary>
+        private bool Paced => !_autoplay && _active != null && (_active.Side == Scenario.PartySide
+            ? _partyDecisions != null && !_partyDecisions.PlayerRuns(_active)
+            : _monsterDecisions == null || !_monsterDecisions.Manual);
 
         private static string StatusWord(string text)
         {
@@ -627,13 +708,22 @@ namespace DnD4e.Presentation.Combat
                     if (_power != null && PowerResolver.UsesArea(_power))
                         _areas = PowerResolver.AreaChoices(Grid, me, _power);
                     else if (_power != null)
-                        _targets = Grid.Combatants.Where(t => PowerResolver.CheckUse(Grid, me, _power, new[] { t }) == null).ToList();
+                        _targets = Grid.Combatants.Where(t => CanStartWith(me, _power, t)).ToList();
                     break;
             }
         }
 
+        /// <summary>A creature that can be one of the power's targets: alone, or with another (two-target powers).</summary>
+        private bool CanStartWith(Combatant me, PowerDefinition power, Combatant t) =>
+            PowerResolver.CheckUse(Grid, me, power, new[] { t }) == null
+            || (power.Target.Count > 1 && Grid.Combatants.Any(o => o != t && PowerResolver.CheckUse(Grid, me, power, new[] { t, o }) == null));
+
+        /// <summary>Creatures picked so far for a power with more than one target (twin strike, split the tree).</summary>
+        private readonly List<Combatant> _picked = new List<Combatant>();
+
         private void SetMode(Request r, Mode mode, PowerDefinition power = null)
         {
+            _picked.Clear();
             _mode = mode;
             _power = power;
             PrepareMode(r);
@@ -962,6 +1052,11 @@ namespace DnD4e.Presentation.Combat
                 if (click && victim != null) Answer(r, CombatCommand.ZoneAttack(_zone, victim));
                 return;
             }
+            if (_mode == Mode.Power && _power != null && _power.Target.Count > 1)
+            {
+                PickTargets(r, me, hover, click);
+                return;
+            }
             foreach (var t in _targets)
                 foreach (var sq in Grid.SpaceOf(t).Squares()) _board.Highlight(sq, TargetColor * 0.85f, 0.1f);
             var under = hover == null ? null : _targets.FirstOrDefault(t => Grid.SpaceOf(t).Contains(hover.Value));
@@ -976,10 +1071,51 @@ namespace DnD4e.Presentation.Combat
             {
                 string vs = _power.Attack == null ? "" :
                     $" · +{PowerResolver.AttackBonus(me, _power)} vs {_power.Attack.Defense}" +
-                    (under.Side == Scenario.PartySide || _hud.RevealToggle.value ? $" {under.Defense(_power.Attack.Defense)}" : "");
+                    $" {DefenseShown(under, _power.Attack.Defense)}";
                 _hud.SetHint($"{_power.Name} on {under.Id}{vs}");
                 if (click) Answer(r, CombatCommand.Power(_power.Id, under));
             }
+        }
+
+        /// <summary>
+        /// Powers with more than one target, one click per target: "one or two creatures" (twin strike: click the first again
+        /// to make both attacks against it) or exactly two (split the tree). Ref: ranger.md "Twin Strike", "Split the Tree".
+        /// </summary>
+        private void PickTargets(Request r, Combatant me, GridPos? hover, bool click)
+        {
+            bool exact = _power.Target.Exact;
+            var next = _picked.Count == 0 ? _targets
+                : Grid.Combatants.Where(o => !_picked.Contains(o) && PowerResolver.CheckUse(Grid, me, _power, _picked.Append(o).ToArray()) == null).ToList();
+            foreach (var t in next)
+                foreach (var sq in Grid.SpaceOf(t).Squares()) _board.Highlight(sq, TargetColor * 0.85f, 0.1f);
+            foreach (var t in _picked)
+                foreach (var sq in Grid.SpaceOf(t).Squares()) _board.Highlight(sq, PathColor, 0.3f, 0.02f);
+            var under = hover == null ? null : Grid.Combatants.FirstOrDefault(t => (next.Contains(t) || _picked.Contains(t)) && Grid.SpaceOf(t).Contains(hover.Value));
+            string Vs(Combatant t) => _power.Attack == null ? "" : $" +{PowerResolver.AttackBonus(me, _power)} vs {_power.Attack.Defense}" +
+                $" {DefenseShown(t, _power.Attack.Defense)}";
+            string chosen = string.Join(" and ", _picked.Select(p => p.Id));
+            if (under == null)
+            {
+                _hud.SetHint(_picked.Count == 0 ? $"{_power.Name}: click {(exact ? "the first of " + _power.Target.Count + " targets" : "a target")}."
+                    : next.Count == 0 && exact ? $"{_power.Name}: no other target fits with {chosen}. Click {chosen} to pick again."
+                    : exact ? $"{_power.Name} on {chosen}: click the next target."
+                    : $"{_power.Name} on {chosen}: click another target, or {chosen} again to make every attack against it.");
+                return;
+            }
+            if (_picked.Contains(under))
+            {
+                bool alone = !exact && PowerResolver.CheckUse(Grid, me, _power, _picked.ToArray()) == null;
+                _hud.SetHint(alone ? $"{_power.Name}: every attack against {chosen}{Vs(under)}" : $"Click to unpick {under.Id}.");
+                if (!click) return;
+                if (alone) Answer(r, CombatCommand.Power(_power.Id, _picked.ToArray()));
+                else _picked.Remove(under);
+                return;
+            }
+            var with = _picked.Append(under).ToList();
+            _hud.SetHint($"{_power.Name} on {string.Join(" and ", with.Select(t => t.Id))}{Vs(under)}");
+            if (!click) return;
+            if (with.Count >= _power.Target.Count) Answer(r, CombatCommand.Power(_power.Id, with.ToArray()));
+            else _picked.Add(under);
         }
 
         /// <summary>

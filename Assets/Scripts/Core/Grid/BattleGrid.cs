@@ -175,6 +175,8 @@ namespace DnD4e.Core.Grid
         public List<Combat.GroundItem> Items { get; } = new List<Combat.GroundItem>();
         /// <summary>Zones and conjurations in play (see <see cref="Combat.Zones"/>).</summary>
         public List<Combat.PowerZone> Zones { get; } = new List<Combat.PowerZone>();
+        /// <summary>What the heroes have learned about monster defenses in this fight (Brief 10 F8).</summary>
+        public Combat.DefenseKnowledge Knowledge { get; } = new Combat.DefenseKnowledge();
         public bool IsPlaced(Combatant c) => _positions.ContainsKey(c);
         public GridPos PositionOf(Combatant c) => _positions.TryGetValue(c, out var p)
             ? p : throw new InvalidOperationException($"{c.Id} isn't on the grid.");

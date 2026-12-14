@@ -47,8 +47,9 @@ namespace DnD4e.Core.Content
 
         public static Dictionary<Ability, int> Start() => new Dictionary<Ability, int>
         {
-            [Ability.Strength] = 10, [Ability.Constitution] = 10, [Ability.Dexterity] = 10,
-            [Ability.Intelligence] = 10, [Ability.Wisdom] = 10, [Ability.Charisma] = 8,
+            // Which score starts at 8 is the player's; a new hero starts with Constitution at 8 (user's request, Brief 10 F1).
+            [Ability.Strength] = 10, [Ability.Constitution] = 8, [Ability.Dexterity] = 10,
+            [Ability.Intelligence] = 10, [Ability.Wisdom] = 10, [Ability.Charisma] = 10,
         };
     }
 

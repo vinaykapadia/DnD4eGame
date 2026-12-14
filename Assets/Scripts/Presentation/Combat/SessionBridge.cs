@@ -326,4 +326,33 @@ namespace DnD4e.Presentation.Combat
 
         public bool ReturnFromDelay(CombatSession s, Combatant d) => D(d).ReturnFromDelay(s, d);
     }
+
+    /// <summary>
+    /// Test only (Brief 10 F9): while <see cref="Enabled"/> is on, every die asks the player for its result, or to roll it at
+    /// random. Off, it is the fair roll the rules call for (10_runtime/01 §3 "Rolling Dice").
+    /// </summary>
+    public sealed class FudgeDice : Core.Rules.IRandomProvider
+    {
+        private readonly Core.Rules.IRandomProvider _fair;
+        public SessionBridge Bridge;
+        /// <summary>Read on the rules thread; set from the main thread.</summary>
+        public volatile bool Enabled;
+
+        public FudgeDice(Core.Rules.IRandomProvider fair) => _fair = fair;
+
+        public int NextInclusive(int minInclusive, int maxInclusive)
+        {
+            if (!Enabled || Bridge == null || maxInclusive <= minInclusive) return _fair.NextInclusive(minInclusive, maxInclusive);
+            var options = new List<string> { "Random" };
+            for (int v = minInclusive; v <= maxInclusive; v++) options.Add(v.ToString());
+            var who = Bridge.Session.Encounter.Active;
+            string die = minInclusive == 1 ? $"d{maxInclusive}" : $"die ({minInclusive}–{maxInclusive})";
+            int pick = (int)Bridge.Ask(new Request
+            {
+                Kind = RequestKind.Option, Actor = who, Options = options,
+                Text = $"Choose the dice (test): a {die} is being rolled{(who != null ? $" on {who.Id}'s turn" : "")}. What does it show?",
+            });
+            return pick <= 0 ? _fair.NextInclusive(minInclusive, maxInclusive) : minInclusive + pick - 1;
+        }
+    }
 }

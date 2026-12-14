@@ -30,6 +30,8 @@ namespace DnD4e.Presentation.UI
         public Action Toggle;
         /// <summary>Clicking the name acts with this hero now (Brief 09 §6). Null: not clickable.</summary>
         public Action Select;
+        /// <summary>The creature's statistics, shown while the pointer is over its row.</summary>
+        public Func<string> Details;
     }
 
     /// <summary>
@@ -46,6 +48,8 @@ namespace DnD4e.Presentation.UI
 
         private VisualElement _root;
         private VisualElement _order;
+        private Label _orderInfo;
+        private Func<string> _hovered;
         private VisualElement _bar;
         private Label _barTitle;
         private Label _barInfo;
@@ -64,6 +68,7 @@ namespace DnD4e.Presentation.UI
         public Toggle GridToggle { get; private set; }
         public Toggle ManualMonstersToggle { get; private set; }
         public Toggle RevealToggle { get; private set; }
+        public Toggle FudgeToggle { get; private set; }
         public Action Restart;
         public Action Quit;
         public Action ChangeHero;
@@ -85,6 +90,20 @@ namespace DnD4e.Presentation.UI
             // Turn order, top left.
             _order = Box(root, 12, null, null, 12, 260);
             _order.Add(Title("Turn order"));
+            // Statistics of the creature under the pointer, beside the turn order.
+            _orderInfo = new Label { pickingMode = PickingMode.Ignore, enableRichText = true };
+            _orderInfo.style.position = Position.Absolute;
+            _orderInfo.style.top = 12;
+            _orderInfo.style.left = 284;
+            _orderInfo.style.width = 330;
+            _orderInfo.style.whiteSpace = WhiteSpace.Normal;
+            _orderInfo.style.color = Text;
+            _orderInfo.style.fontSize = 13;
+            _orderInfo.style.paddingLeft = _orderInfo.style.paddingRight = 10;
+            _orderInfo.style.paddingTop = _orderInfo.style.paddingBottom = 8;
+            _orderInfo.style.backgroundColor = new Color(0.14f, 0.15f, 0.2f, 0.96f);
+            _orderInfo.style.display = DisplayStyle.None;
+            root.Add(_orderInfo);
 
             // Settings, top right.
             var settings = Box(root, 12, null, 12, null, 0);
@@ -92,6 +111,7 @@ namespace DnD4e.Presentation.UI
             GridToggle = AddToggle(settings, "Grid (G)", true);
             RevealToggle = AddToggle(settings, "Reveal monster stats", false);
             ManualMonstersToggle = AddToggle(settings, "I control the monsters (test)", false);
+            FudgeToggle = AddToggle(settings, "Choose dice (test)", false);
             settings.Add(new Button(() => SetMenu(true)) { text = "Menu (Esc)" });
 
             // Combat log, right.
@@ -146,6 +166,7 @@ namespace DnD4e.Presentation.UI
             _promptButtons = new VisualElement();
             _promptButtons.style.flexDirection = FlexDirection.Row;
             _promptButtons.style.justifyContent = Justify.Center;
+            _promptButtons.style.flexWrap = Wrap.Wrap;
             _prompt.Add(_promptButtons);
             _prompt.style.display = DisplayStyle.None;
 
@@ -287,6 +308,8 @@ namespace DnD4e.Presentation.UI
             string key = string.Join("|", list.Select(r => $"{r.Name};{r.Info};{r.Active};{r.Down};{r.Computer};{r.Toggle != null};{r.Select != null}"));
             if (key == _orderShown) return;
             _orderShown = key;
+            _orderInfo.style.display = DisplayStyle.None;
+            _hovered = null;
             while (_order.childCount > 1) _order.RemoveAt(1);
             foreach (var r in list)
             {
@@ -310,6 +333,12 @@ namespace DnD4e.Presentation.UI
                     l.RegisterCallback<PointerLeaveEvent>(_ => l.style.unityFontStyleAndWeight = FontStyle.Normal);
                 }
                 row.Add(l);
+                if (r.Details != null)
+                {
+                    var details = r.Details;
+                    row.RegisterCallback<PointerEnterEvent>(_ => { _hovered = details; _orderInfo.text = details(); _orderInfo.style.display = DisplayStyle.Flex; });
+                    row.RegisterCallback<PointerLeaveEvent>(_ => { _hovered = null; _orderInfo.style.display = DisplayStyle.None; });
+                }
                 if (r.Toggle != null)
                 {
                     var toggle = r.Toggle;
@@ -372,7 +401,7 @@ namespace DnD4e.Presentation.UI
             {
                 var a = action;
                 var b = new Button(() => a()) { text = label };
-                b.style.minWidth = 90;
+                b.style.minWidth = buttons.Length > 8 ? 38 : 90;
                 _promptButtons.Add(b);
             }
             _prompt.style.display = DisplayStyle.Flex;
@@ -459,6 +488,7 @@ namespace DnD4e.Presentation.UI
 
         public void Tick()
         {
+            if (_hovered != null && _orderInfo.style.display == DisplayStyle.Flex) _orderInfo.text = _hovered();
             for (int i = _floaters.Count - 1; i >= 0; i--)
             {
                 var (l, born, at) = _floaters[i];

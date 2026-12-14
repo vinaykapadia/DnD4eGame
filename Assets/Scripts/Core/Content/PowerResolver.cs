@@ -698,6 +698,10 @@ namespace DnD4e.Core.Content
                 var mods = AttackContext.Build(_grid, _user, target, kind, origin, longRange: longRange,
                     attackIncludesMarker: _user.MarkedBy != null && _user.MarkedBy == target.Id);
                 tr.AttackBonus = AttackBonus(_user, _power, attack, _options, weapon, _ranged) + mods.Total;
+                // The parts of the attack bonus, for the log: the power's own bonus, then each situational modifier.
+                var parts = new List<(int Value, string Why)> { (tr.AttackBonus - mods.Total, null) };
+                if (mods.All.Sum(m => m.Value) == mods.Total) parts.AddRange(mods.All.Where(m => m.Value != 0).Select(m => (m.Value, m.Source ?? "situational")));
+                else if (mods.Total != 0) parts.Add((mods.Total, "situational"));
                 _combatAdvantage = AttackContext.HasCombatAdvantage(_grid, _user, target, kind);
                 tr.AttackBonus += ClassFeatures.PrimeShot(_grid, _user, target, kind);
                 // Tactical Presence: the extra attack bought with an action point (warlord.md PHB p. 144).
@@ -716,6 +720,7 @@ namespace DnD4e.Core.Content
                     tr.AttackBonus += attack.BonusPerAdjacentEnemy * _grid.Combatants.Count(c => !c.IsAllyOf(_user)
                         && c.HitPoints.State != LifeState.Dead && GridGeometry.Adjacent(me, _grid.SpaceOf(c)));
                 }
+                if (tr.AttackBonus != parts.Sum(p => p.Value)) parts.Add((tr.AttackBonus - parts.Sum(p => p.Value), "powers and features"));
                 bool adjacent = GridGeometry.Adjacent(_grid.SpaceOf(_user), _grid.SpaceOf(target));
                 tr.Defense = target.Defense(attack.Defense, rangedFromNonadjacent: kind == AttackKind.Ranged && !adjacent)
                              + target.DefenseModifierAgainst(_user, attack.Defense);
@@ -769,7 +774,7 @@ namespace DnD4e.Core.Content
                     target.ImmediateActionAvailable = false;
                     tr.Defense += con;
                     roll = AttackRolls.Resolve(roll.Natural, tr.AttackBonus, tr.Defense);
-                    Log.Add($"{target.Id} uses the staff of defense (+{con}): {roll}.");
+                    Log.Add($"{target.Id} uses the staff of defense (+{con}).");
                 }
                 // Second chance: "The attacker must reroll the attack and use the second roll" (01a_races.md, HOFL p. 266).
                 if (roll.IsHit && target != _user && target.Id != _turnId && target.ImmediateActionAvailable
@@ -788,7 +793,10 @@ namespace DnD4e.Core.Content
                 if (attackIndex == 0) _firstAttackHit = roll.IsHit;
                 _user.AttackRollMade(target, kind == AttackKind.Melee); // "next attack roll" bonuses are used up
                 if (_turnId == _user.Id) _user.AttackedThisTurn = true;
-                Log.Add($"{_user.Id} attacks {target.Id}: {roll}.");
+                if (roll.Modifier != parts.Sum(p => p.Value)) parts.Add((roll.Modifier - parts.Sum(p => p.Value), "powers and features"));
+                Log.Add($"{_user.Id} attacks {target.Id}: {RollText(roll, parts, target)}.");
+                // What the heroes learn about a monster's defense from the roll (Brief 10 F8).
+                _grid.Knowledge.Learn(_user, target, attack.Defense, roll, tr.Defense - target.BaseDefenses.Get(attack.Defense));
                 bool crit = roll.Outcome == AttackOutcome.CriticalHit;
                 var previous = _hitSteps;
                 _hitSteps = hit;
@@ -1243,14 +1251,37 @@ namespace DnD4e.Core.Content
                 return Math.Max(0, total);
             }
 
+            /// <summary>
+            /// "d20 9 + 4 − 2 (cover) = 11 vs 15: Hit". A monster's defense is never shown: the players learn it only from
+            /// hits and misses (Brief 10 F8; 01 "Informing Players (DMG pp. 26–27)"). A hero's defense is shown.
+            /// </summary>
+            private static string RollText(AttackRollResult roll, List<(int Value, string Why)> parts, Combatant target)
+            {
+                var sb = new System.Text.StringBuilder($"d20 {roll.Natural}");
+                foreach (var (v, why) in parts)
+                {
+                    if (v == 0 && why != null) continue;
+                    sb.Append(v >= 0 ? " + " : " − ").Append(Math.Abs(v));
+                    if (why != null) sb.Append(" (").Append(why).Append(")");
+                }
+                sb.Append(" = ").Append(roll.Total);
+                if (target.HitPoints.IsAdventurer) sb.Append(" vs ").Append(roll.Defense);
+                sb.Append(": ").Append(roll.Outcome == AttackOutcome.CriticalHit ? "critical hit" : roll.Outcome == AttackOutcome.Hit ? "hit" : "miss");
+                if (roll.Natural == 20 && roll.IsHit) sb.Append(" (natural 20)");
+                if (roll.Natural == 1) sb.Append(" (natural 1)");
+                return sb.ToString();
+            }
+
             private string EffectName(string what) => $"{_power.Name} ({what})";
 
             /// <summary>Healer's Lore (cleric.md PHB p. 62, errata) and beacon of hope's +5, for the user's healing powers.</summary>
-            private int HealingExtra()
+            /// <remarks>Healer's Lore applies only when the power lets the creature spend a healing surge (08/2012 errata);
+            /// healing that spends no surge, like beacon of hope's 5 hit points, gets only the +5 bonus.</remarks>
+            private int HealingExtra(bool spendsSurge)
             {
                 if (!_power.HasKeyword("Healing")) return 0;
                 int extra = _user.HealingPowerBonus;
-                if (_user.Has(ClassFeature.HealersLore) && _power.Owner == "cleric") extra += _user.AbilityModifier(Ability.Wisdom);
+                if (spendsSurge && _user.Has(ClassFeature.HealersLore) && _power.Owner == "cleric") extra += _user.AbilityModifier(Ability.Wisdom);
                 return extra;
             }
 
@@ -1372,7 +1403,7 @@ namespace DnD4e.Core.Content
                         }
                         int extra = string.IsNullOrEmpty(step.Dice) ? 0 : DiceExpression.Parse(step.Dice).Roll(_random).Total;
                         // Healer's Lore: a cleric healing power adds the cleric's Wisdom modifier (cleric.md PHB p. 62, errata).
-                        extra += HealingExtra();
+                        extra += HealingExtra(spendsSurge: true);
                         int before = who.HitPoints.Current;
                         who.HitPoints.HealWithSurge(extra);
                         Log.Add($"{who.Id} spends a healing surge and regains {who.HitPoints.Current - Math.Max(0, before)} hit points.");
@@ -1424,7 +1455,7 @@ namespace DnD4e.Core.Content
                     {
                         if (who.HitPoints.State == LifeState.Dead) break;
                         int before = Math.Max(0, who.HitPoints.Current);
-                        who.Heal(step.Amount + HealingExtra());
+                        who.Heal(step.Amount + HealingExtra(spendsSurge: false));
                         Log.Add($"{who.Id} regains {who.HitPoints.Current - before} hit points.");
                         break;
                     }

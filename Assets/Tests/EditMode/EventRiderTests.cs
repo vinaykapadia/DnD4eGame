@@ -250,7 +250,7 @@ namespace DnD4e.Tests.EditMode
             var o = PowerResolver.Resolve(g, c, power, PowerResolver.AreaTargets(g, c, power, area), new HitWith(3), new TestChoices(), c.Id,
                 new ResolveOptions { Area = area });
             Assert.IsTrue(o.Used, o.Reason);
-            int regain = 5 + c.AbilityModifier(Ability.Wisdom); // Healer's Lore
+            int regain = 5; // no Healer's Lore: no healing surge is spent (cleric.md PHB p. 61, 08/2012 errata)
             Assert.AreEqual(cBefore + regain, c.HitPoints.Current, o.ToString());
             Assert.AreEqual(fBefore + regain, f.HitPoints.Current);
             Assert.AreEqual(rBefore, far.HitPoints.Current, "outside the burst");
