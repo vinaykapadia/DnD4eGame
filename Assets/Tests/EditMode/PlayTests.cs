@@ -45,14 +45,6 @@ namespace DnD4e.Tests.EditMode
         public GridPos? TeleportDestination(Combatant mover, int distance, string why) => Teleport;
         public IReadOnlyList<GridPos> ManeuverPath(Combatant mover, PowerDefinition power, IReadOnlyList<Combatant> targets, int distance, bool beforeAttack) =>
             Maneuver(mover, distance, beforeAttack);
-        /// <summary>Who acts first among consecutive allies (default: the order as rolled).</summary>
-        public Func<IReadOnlyList<Combatant>, Combatant> Turn = c => c[0];
-        public readonly List<IReadOnlyList<Combatant>> TurnChoices = new List<IReadOnlyList<Combatant>>();
-        public Combatant ChooseTurn(CombatSession s, IReadOnlyList<Combatant> candidates)
-        {
-            TurnChoices.Add(candidates);
-            return Turn(candidates);
-        }
         /// <summary>Whether a delaying creature steps back in (default: at once).</summary>
         public Func<Combatant, bool> Return = _ => true;
         public bool ReturnFromDelay(CombatSession s, Combatant delayer) => Return(delayer);

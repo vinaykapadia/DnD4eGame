@@ -87,6 +87,18 @@ namespace DnD4e.Core.Combat
             var c = Active;
             var log = new TurnLog();
             SyncRound(log);
+            ResumedTurn = resuming;
+            if (_paused.TryGetValue(c, out var paused))
+            {
+                // Picking up a paused turn (Brief 09 §6): the same turn goes on, so nothing of the start of a turn happens
+                // again, and the actions left and what has been used "this turn" come back as they were.
+                _paused.Remove(c);
+                paused.Restore();
+                Budget = paused.Budget;
+                ResumedTurn = true;
+                log.Add($"{c.Id} goes on with its turn.");
+                return log;
+            }
             foreach (var x in _combatants)
             {
                 x.OpportunityActionUsedThisTurn = false;
@@ -122,6 +134,55 @@ namespace DnD4e.Core.Combat
             }
             Budget = new ActionBudget(c.Conditions, InSurpriseRound);
             return log;
+        }
+
+        /// <summary>Whether the turn that began last picks up an earlier one (after a delay or a pause), so its start already happened.</summary>
+        public bool ResumedTurn { get; private set; }
+
+        private readonly Dictionary<Combatant, PausedTurn> _paused = new Dictionary<Combatant, PausedTurn>();
+
+        /// <summary>A turn stopped partway (Brief 09 §6): its actions left and everyone's once-per-turn uses during it.</summary>
+        private sealed class PausedTurn
+        {
+            public ActionBudget Budget;
+            private readonly List<(Combatant c, bool oa, bool quarry, bool curse, bool curseDamage, bool sneak, HashSet<string> powers)> _flags =
+                new List<(Combatant, bool, bool, bool, bool, bool, HashSet<string>)>();
+
+            public PausedTurn(ActionBudget budget, IEnumerable<Combatant> all)
+            {
+                Budget = budget;
+                foreach (var x in all)
+                    _flags.Add((x, x.OpportunityActionUsedThisTurn, x.Feature.QuarryDesignatedThisTurn, x.Feature.CurseDesignatedThisTurn,
+                        x.Feature.CurseDamageThisTurn, x.Feature.SneakAttackThisTurn, x.Powers.UsedThisTurnIds()));
+            }
+
+            public void Restore()
+            {
+                foreach (var (x, oa, quarry, curse, curseDamage, sneak, powers) in _flags)
+                {
+                    x.OpportunityActionUsedThisTurn = oa;
+                    x.Feature.QuarryDesignatedThisTurn = quarry;
+                    x.Feature.CurseDesignatedThisTurn = curse;
+                    x.Feature.CurseDamageThisTurn = curseDamage;
+                    x.Feature.SneakAttackThisTurn = sneak;
+                    x.Powers.SetUsedThisTurn(powers);
+                }
+            }
+        }
+
+        /// <summary>Whether <paramref name="c"/> has a turn paused this round (Brief 09 §6).</summary>
+        public bool IsPaused(Combatant c) => _paused.ContainsKey(c);
+
+        /// <summary>
+        /// The active creature stops partway through its turn so an ally next to it in the order can act; it picks the
+        /// turn up later with <see cref="BeginTurn"/> (Brief 09 §6, a house rule extending Brief 03 D1).
+        /// </summary>
+        public void PauseTurn()
+        {
+            RequireTurn();
+            _paused[Active] = new PausedTurn(Budget, _combatants);
+            Budget = null;
+            Initiative.Pause();
         }
 
         public bool TakeAction(ActionType type)

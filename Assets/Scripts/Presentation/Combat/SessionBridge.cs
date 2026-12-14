@@ -177,18 +177,6 @@ namespace DnD4e.Presentation.Combat
 
         public void CommandRefused(CombatSession s, Combatant active, CombatCommand command, string reason) => _lastRefusal = reason;
 
-        public Combatant ChooseTurn(CombatSession s, IReadOnlyList<Combatant> candidates)
-        {
-            var names = new List<string>();
-            foreach (var c in candidates) names.Add(c.Id);
-            int i = (int)_bridge.Ask(new Request
-            {
-                Kind = RequestKind.Option, Actor = candidates[0], Choices = candidates, Options = names,
-                Text = "These heroes are next in the turn order together. Who acts first?",
-            });
-            return candidates[Math.Max(0, Math.Min(candidates.Count - 1, i))];
-        }
-
         public bool ReturnFromDelay(CombatSession s, Combatant delayer) =>
             (bool)_bridge.Ask(new Request { Kind = RequestKind.YesNo, Actor = delayer, Text = $"{delayer.Id} is delaying. Act now?" });
 
@@ -335,16 +323,6 @@ namespace DnD4e.Presentation.Combat
         public bool UseFeature(Combatant u, string q) => D(u).UseFeature(u, q);
         public int ChooseOption(Combatant u, string q, IReadOnlyList<string> o) => D(u).ChooseOption(u, q, o);
         public GridPos? ChooseSquare(Combatant u, PowerDefinition p, IReadOnlyList<GridPos> s, string q) => D(u).ChooseSquare(u, p, s, q);
-
-        /// <summary>The player picks when any of the heroes in line is theirs; otherwise the computer keeps the order.</summary>
-        public Combatant ChooseTurn(CombatSession s, IReadOnlyList<Combatant> candidates)
-        {
-            var mine = new List<Combatant>();
-            foreach (var c in candidates) if (PlayerRuns(c)) mine.Add(c);
-            if (mine.Count == 0) return _computer.ChooseTurn(s, candidates);
-            // Computer-run heroes keep their place: only the player's heroes at the front of the line are offered.
-            return mine.Count == 1 ? candidates[0] : _player.ChooseTurn(s, candidates);
-        }
 
         public bool ReturnFromDelay(CombatSession s, Combatant d) => D(d).ReturnFromDelay(s, d);
     }

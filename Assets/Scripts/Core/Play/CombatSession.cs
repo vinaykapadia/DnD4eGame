@@ -70,21 +70,22 @@ namespace DnD4e.Core.Play
         public void RunTurn()
         {
             if (Result != CombatResult.Ongoing) return;
-            // Consecutive allies pick who goes first (Brief 03 D1; Brief 09 P4).
-            var candidates = Encounter.CandidatesForNextTurn();
-            Combatant chosen = null;
-            if (candidates.Count > 1)
-            {
-                chosen = DecisionsFor(candidates[0]).ChooseTurn(this, candidates);
-                if (chosen != null && !candidates.Contains(chosen)) chosen = null;
-            }
+            // The first creature in line acts; consecutive allies switch with SwitchTo (Brief 03 D1; Brief 09 §6).
+            var chosen = _switchTo;
+            _switchTo = null;
+            if (chosen != null && !Encounter.CandidatesForNextTurn().Contains(chosen)) chosen = null;
             foreach (var line in Encounter.BeginTurn(chosen).Lines) Say(line);
             var c = Encounter.Active;
             _delayed = false;
-            Emit(new CombatEvent { Kind = CombatEventKind.TurnStarted, Actor = c, Text = $"{c.Id}'s turn." });
-            foreach (var line in EffectHooks.StartOfTurn(Grid, c, _random)) Say(line); // armor of agathys
-            EffectHooks.TurnStarts(Combatants, c); // curse of the dark dream
-            foreach (var line in Zones.TurnStarts(Grid, c, _random)) Say(line); // cloud of daggers, flaming sphere
+            _paused = false;
+            bool resumed = Encounter.ResumedTurn;
+            Emit(new CombatEvent { Kind = CombatEventKind.TurnStarted, Actor = c, Text = resumed ? $"{c.Id} goes on with its turn." : $"{c.Id}'s turn." });
+            if (!resumed) // after a delay or a pause the turn's start has already happened
+            {
+                foreach (var line in EffectHooks.StartOfTurn(Grid, c, _random)) Say(line); // armor of agathys
+                EffectHooks.TurnStarts(Combatants, c); // curse of the dark dream
+                foreach (var line in Zones.TurnStarts(Grid, c, _random)) Say(line); // cloud of daggers, flaming sphere
+            }
             Announce();
             if (CheckEnd()) return;
 
@@ -104,9 +105,10 @@ namespace DnD4e.Core.Play
                         decider.CommandRefused(this, c, cmd, why);
                         if (++refusals >= 5) break;
                     }
-                    if (_delayed || c.HitPoints.State != LifeState.Conscious || Encounter.Budget == null) break;
+                    if (_delayed || _paused || c.HitPoints.State != LifeState.Conscious || Encounter.Budget == null) break;
                 }
             }
+            if (_paused) return; // the turn goes on later; no end of turn yet, and delayers wait for a turn to end
             if (!_delayed)
             {
                 foreach (var line in EffectHooks.EndOfTurn(c, _random)) Say(line); // on pain of death
@@ -120,6 +122,13 @@ namespace DnD4e.Core.Play
 
         /// <summary>Set when the active creature delays: its turn stops without ending (02 §9 Delay).</summary>
         private bool _delayed;
+        /// <summary>Set when the active creature pauses its turn for an ally next in line (Brief 09 §6), who acts next.</summary>
+        private bool _paused;
+        private Combatant _switchTo;
+
+        /// <summary>The allies next in line with the active creature whose turns it can switch to (Brief 09 §6).</summary>
+        public IReadOnlyList<Combatant> SwitchTargets(Combatant active) =>
+            active != Encounter.Active ? Array.Empty<Combatant>() : Encounter.Initiative.CurrentGroup().Where(x => x != active).ToList();
 
         /// <summary>
         /// After a turn, each creature that is delaying (in initiative order) may step back in and act next; the first
@@ -165,6 +174,16 @@ namespace DnD4e.Core.Play
                     return null;
                 case CommandKind.FirstAid:
                     return GiveFirstAid(c, cmd);
+                case CommandKind.SwitchTo:
+                {
+                    var ally = cmd.Targets.Count > 0 ? cmd.Targets[0] : null;
+                    if (ally == null || !SwitchTargets(c).Contains(ally)) return "only to an ally next in line who hasn't finished its turn";
+                    Encounter.PauseTurn();
+                    Say($"{c.Id} pauses; {ally.Id} acts.");
+                    _paused = true;
+                    _switchTo = ally;
+                    return null;
+                }
                 case CommandKind.SpendActionPoint:
                     if (!Encounter.SpendActionPoint(cmd.ExtraAction)) return "can't spend an action point now";
                     Say($"{c.Id} spends an action point for an extra {cmd.ExtraAction.ToString().ToLowerInvariant()} action.");

@@ -139,6 +139,36 @@ namespace DnD4e.Core.Combat
             return list;
         }
 
+        /// <summary>
+        /// While a turn is in progress: the creature acting and the allies right after it who haven't finished their turns
+        /// this round, its own included (Brief 09 §6: heroes next in line together can switch back and forth).
+        /// </summary>
+        public IReadOnlyList<Combatant> CurrentGroup()
+        {
+            var list = new List<Combatant>();
+            if (_current == null || _index >= _order.Count) return list;
+            var first = _order[_index].Combatant;
+            list.Add(first);
+            for (int i = _index + 1; i < _order.Count; i++)
+            {
+                var s = _order[i];
+                if (!Actable(s)) continue;
+                if (!s.Combatant.IsAllyOf(first) || s.ResumingFromDelay) break;
+                list.Add(s.Combatant);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// The current creature stops partway through its turn so an ally next to it in the order can act (Brief 09 §6).
+        /// Its slot stays where it is; it picks the turn up again through <see cref="BeginTurn"/>.
+        /// </summary>
+        public void Pause()
+        {
+            if (_current == null) throw new InvalidOperationException("No turn in progress.");
+            _current = null;
+        }
+
         /// <summary>Starts the next turn. Returns whether the turn resumes a delayed turn (its start of turn already happened).</summary>
         public bool BeginTurn(Combatant chosen = null)
         {

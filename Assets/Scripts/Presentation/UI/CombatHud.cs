@@ -28,6 +28,8 @@ namespace DnD4e.Presentation.UI
         /// <summary>For a hero: whether the computer runs it, and how to switch (Brief 09 P7). Null Toggle: no switch.</summary>
         public bool Computer;
         public Action Toggle;
+        /// <summary>Clicking the name acts with this hero now (Brief 09 §6). Null: not clickable.</summary>
+        public Action Select;
     }
 
     /// <summary>
@@ -282,7 +284,7 @@ namespace DnD4e.Presentation.UI
         {
             var list = rows.ToList();
             // Rebuilt only when something changed, so its buttons survive between frames and can be clicked.
-            string key = string.Join("|", list.Select(r => $"{r.Name};{r.Info};{r.Active};{r.Down};{r.Computer};{r.Toggle != null}"));
+            string key = string.Join("|", list.Select(r => $"{r.Name};{r.Info};{r.Active};{r.Down};{r.Computer};{r.Toggle != null};{r.Select != null}"));
             if (key == _orderShown) return;
             _orderShown = key;
             while (_order.childCount > 1) _order.RemoveAt(1);
@@ -297,6 +299,16 @@ namespace DnD4e.Presentation.UI
                 l.style.whiteSpace = WhiteSpace.Normal;
                 l.style.flexShrink = 1;
                 l.style.flexGrow = 1;
+                if (r.Select != null)
+                {
+                    // A hero next in line: click the name to act with it now.
+                    var select = r.Select;
+                    l.text = "   " + r.Name + "  ▸ click to act" + (string.IsNullOrEmpty(r.Info) ? "" : "  " + r.Info);
+                    l.style.color = Accent;
+                    l.RegisterCallback<ClickEvent>(_ => select());
+                    l.RegisterCallback<PointerEnterEvent>(_ => l.style.unityFontStyleAndWeight = FontStyle.Bold);
+                    l.RegisterCallback<PointerLeaveEvent>(_ => l.style.unityFontStyleAndWeight = FontStyle.Normal);
+                }
                 row.Add(l);
                 if (r.Toggle != null)
                 {

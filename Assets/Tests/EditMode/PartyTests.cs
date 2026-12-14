@@ -135,26 +135,91 @@ namespace DnD4e.Tests.EditMode
 
         // ---- Turn order ----
 
-        [Test]
-        public void ConsecutiveHeroes_TheirSidePicksWhoGoesFirst()
+        /// <summary>A and B (heroes) roll 20 and 19, K rolls 1: A and B are next in line together.</summary>
+        private static (BattleGrid g, Combatant a, Combatant b, Combatant k, ScriptedDecisions party, CombatSession s, List<Combatant> turns) Pair()
         {
             var g = new BattleGrid(12, 12);
             var a = Hero(g, "example-fighter", "A", 1, 1);
             var b = Hero(g, "example-cleric", "B", 1, 3);
             var k = Kobold(g, "K", 10, 10);
-            var party = new ScriptedDecisions { Turn = c => c[1] };
+            var party = new ScriptedDecisions();
             var s = Session(g, new Rolls(10, 20, 19, 1), party, new ScriptedDecisions(), a, b, k);
             var turns = new List<Combatant>();
             s.Happened += e => { if (e.Kind == CombatEventKind.TurnStarted) turns.Add(e.Actor); };
             s.Start();
-            s.RunTurn();
-            Assert.AreEqual(1, party.TurnChoices.Count);
-            CollectionAssert.AreEqual(new[] { a, b }, party.TurnChoices[0]);
-            s.RunTurn();
-            s.RunTurn();
-            CollectionAssert.AreEqual(new[] { b, a, k }, turns, "B chose to go first; A still acts before K");
+            return (g, a, b, k, party, s, turns);
         }
 
+        [Test]
+        public void ConsecutiveHeroes_TheFirstIsReadyAndCanHandOver()
+        {
+            var (g, a, b, k, party, s, turns) = Pair();
+            party.Commands.Enqueue(CombatCommand.SwitchTo(b)); // A hands over before doing anything
+            s.RunTurn();
+            Assert.IsTrue(s.Encounter.IsPaused(a));
+            s.RunTurn(); // B's whole turn
+            s.RunTurn(); // A picks its turn up
+            s.RunTurn(); // K
+            CollectionAssert.AreEqual(new[] { a, b, a, k }, turns);
+            StringAssert.Contains("A goes on with its turn.", string.Join("\n", s.Log));
+        }
+
+        [Test]
+        public void ConsecutiveHeroes_CanSplitTheirTurns()
+        {
+            var (g, a, b, k, party, s, turns) = Pair();
+            // A moves and switches; B moves and switches; A ends (standard unused); B ends.
+            party.Commands.Enqueue(CombatCommand.Move(new[] { new GridPos(2, 1) }));
+            party.Commands.Enqueue(CombatCommand.SwitchTo(b));
+            party.Commands.Enqueue(CombatCommand.Move(new[] { new GridPos(2, 3) }));
+            party.Commands.Enqueue(CombatCommand.SwitchTo(a));
+            s.RunTurn();
+            Assert.AreEqual(new GridPos(2, 1), g.PositionOf(a));
+            s.RunTurn();
+            Assert.AreEqual(new GridPos(2, 3), g.PositionOf(b));
+            Assert.IsTrue(s.Encounter.IsPaused(a) && s.Encounter.IsPaused(b));
+            var refusals = party.Refusals.Count;
+            // A's move action is spent: one more move takes its standard action, a third has nothing left.
+            party.Commands.Enqueue(CombatCommand.Move(new[] { new GridPos(3, 1) }));
+            party.Commands.Enqueue(CombatCommand.Move(new[] { new GridPos(4, 1) }));
+            s.RunTurn();
+            Assert.Greater(party.Refusals.Count, refusals, "A's first move stays spent after the pause");
+            Assert.AreEqual(new GridPos(3, 1), g.PositionOf(a));
+            Assert.IsFalse(s.Encounter.IsPaused(a), "A ended its turn");
+            s.RunTurn(); // B finishes
+            s.RunTurn(); // K
+            CollectionAssert.AreEqual(new[] { a, b, a, b, k }, turns);
+        }
+
+        [Test]
+        public void SplitTurns_StartAndEndOfTurnHappenOncePerHero()
+        {
+            var (g, a, b, k, party, s, turns) = Pair();
+            a.AddEffect(new Effect("Burning", k.Id, DurationKind.SaveEnds, a.Id) { Ongoing = { new OngoingDamage(5, DamageTypes.Fire) } }, k.Id);
+            int start = a.HitPoints.Current;
+            party.Commands.Enqueue(CombatCommand.SwitchTo(b));
+            s.RunTurn(); // A's turn starts: 5 fire, then pauses
+            Assert.AreEqual(start - 5, a.HitPoints.Current);
+            Assert.IsTrue(a.Effects.Any(e => e.Name == "Burning"), "no saving throw yet: A's turn hasn't ended");
+            s.RunTurn(); // B
+            s.RunTurn(); // A resumes and ends: its save (rolls 10) happens now, its start doesn't repeat
+            Assert.AreEqual(start - 5, a.HitPoints.Current);
+            Assert.IsFalse(a.Effects.Any(e => e.Name == "Burning"), "saved at the end of A's turn");
+        }
+
+        [Test]
+        public void SplitTurns_OnlyToAlliesNextInLine()
+        {
+            var (g, a, b, k, party, s, turns) = Pair();
+            party.Commands.Enqueue(CombatCommand.SwitchTo(k));
+            s.RunTurn();
+            StringAssert.Contains("only to an ally next in line", string.Join("\n", party.Refusals));
+            Assert.IsFalse(s.Encounter.IsPaused(a));
+            // After A's turn has ended, B can't switch back to it.
+            party.Commands.Enqueue(CombatCommand.SwitchTo(a));
+            s.RunTurn();
+            Assert.AreEqual(2, party.Refusals.Count);
+        }
         [Test]
         public void Delay_StepsOutAndBackInAfterAnotherTurn()
         {

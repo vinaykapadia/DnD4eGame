@@ -50,6 +50,14 @@ namespace DnD4e.Core.Combat
             foreach (var s in _powers.Values) s.UsedThisTurn = false;
         }
 
+        /// <summary>The powers used this turn (to put back when a paused turn resumes, Brief 09 §6).</summary>
+        public HashSet<string> UsedThisTurnIds() => new HashSet<string>(_powers.Where(kv => kv.Value.UsedThisTurn).Select(kv => kv.Key));
+
+        public void SetUsedThisTurn(HashSet<string> ids)
+        {
+            foreach (var kv in _powers) kv.Value.UsedThisTurn = ids.Contains(kv.Key);
+        }
+
         public void Register(string powerId, PowerUsage usage, params int[] rechargeOn)
         {
             if (string.IsNullOrEmpty(powerId)) throw new ArgumentException("Power id required.", nameof(powerId));

@@ -34,9 +34,6 @@ namespace DnD4e.Core.Play
         public void CommandRefused(CombatSession s, Combatant active, CombatCommand command, string reason) =>
             _refused.Add(command.ToString());
 
-        /// <summary>The computer keeps the initiative order as rolled.</summary>
-        public Combatant ChooseTurn(CombatSession s, IReadOnlyList<Combatant> candidates) => candidates[0];
-
         /// <summary>The computer never delays; a creature handed to it mid-delay steps back in at once.</summary>
         public bool ReturnFromDelay(CombatSession s, Combatant delayer) => true;
 

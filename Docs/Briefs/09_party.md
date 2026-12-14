@@ -66,10 +66,7 @@ covers choosing the party, encounters built for it, whose turn it is, and helpin
 
 ## 5. Defaults taken while building (2026-12-14)
 
-- **Who goes first (P4).** When several of your heroes are next in the turn order together, a small prompt with one
-  button per hero asks who acts first. Choosing must happen before the turn starts, because start-of-turn effects
-  (ongoing damage, recharges, zones) belong to the hero who acts, so it couldn't be a switch inside the turn. Heroes
-  the computer runs keep their place.
+- **Who goes first (P4).** Replaced by §6.
 - **Delay.** A hero delays from the action bar before doing anything else. After each later turn, a yes/no prompt asks
   whether the delaying hero acts now. The computer never delays.
 - **First aid.** Only allies, not yourself, and only when it would do something. "Grant a saving throw" offers both
@@ -81,3 +78,21 @@ covers choosing the party, encounters built for it, whose turn it is, and helpin
   it is to the computer lets the computer finish that turn.
 - **Difficulty.** The hero screen shows each fight's XP, its level for the chosen party size and whether it is easy,
   standard, hard or harder than hard; party level is the average of the heroes' levels. The last party is remembered.
+
+## 6. Split turns for heroes next in line (user's house rule, 2026-12-14)
+
+The user asked for no "who goes first" prompt: the first hero in line is ready to act, clicking another hero's name in
+the turn order switches to that hero, and heroes next in line can split their turns (A moves and takes a minor action,
+B moves and takes a standard action, A takes its standard action, B its minor action). This extends Brief 03 D1; the
+corpus has no rule for it, so these readings keep every hero's turn intact:
+- **Each hero still has one turn.** Its start (ongoing damage, regeneration, recharges, zones that hurt at the start of
+  a turn) happens the first time the hero acts: for the first hero in line, as soon as the group comes up. Its end
+  (saving throws, effects that end, sustaining, guardian attacks, the death saving throw) happens only when you press
+  End turn for that hero. Switching away pauses the turn; nothing starts or ends.
+- **Actions carry over.** A paused hero keeps the actions it has left. So does everything used "this turn": once-per-turn
+  powers and features (Sneak Attack, Hunter's Quarry, the warlock's curse), and each enemy's one opportunity action per
+  turn, which counts per hero's turn, so an enemy that made an opportunity attack during A's turn can't make another
+  when A picks its turn up again.
+- **Who can be switched to:** only allies right after the acting hero in the order who haven't ended their turns this
+  round. Monsters and computer-run heroes play their turns straight through. A hero can still delay if it hasn't taken
+  an action; a delaying hero steps back in only after a turn ends, not at a pause.

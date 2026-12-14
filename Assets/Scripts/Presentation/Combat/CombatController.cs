@@ -382,16 +382,30 @@ namespace DnD4e.Presentation.Combat
                 _hud.Nameplate(c, v.transform.position + Vector3.up * (v.Height + 0.25f), cam, Plate(c),
                     c.Side == Scenario.PartySide ? new Color(0.75f, 0.88f, 1f) : new Color(1f, 0.8f, 0.75f), true);
             }
-            _hud.SetTurnOrder(_bridge.Session.Encounter.Initiative.Order.Select(c => new HudCreature
+            // Heroes next in line with the one acting: click a name to act with that hero (Brief 09 §6).
+            var pending = _bridge.Pending;
+            var switchable = pending != null && pending.Kind == RequestKind.Command && pending.Actor.Side == Scenario.PartySide
+                ? _bridge.Session.SwitchTargets(pending.Actor) : (IReadOnlyList<Combatant>)Array.Empty<Combatant>();
+            var enc = _bridge.Session.Encounter;
+            _hud.SetTurnOrder(enc.Initiative.Order.Select(c => new HudCreature
             {
                 Name = c.Id,
-                Info = Plate(c, line: false),
+                Info = Plate(c, line: false) + (enc.IsPaused(c) ? " · turn paused" : ""),
+                Select = switchable.Contains(c) ? () => SwitchTo(c) : (Action)null,
                 Active = c == _active,
                 Party = c.Side == Scenario.PartySide,
                 Down = c.HitPoints.State != LifeState.Conscious,
                 Computer = c.Side == Scenario.PartySide && _partyDecisions != null && !_partyDecisions.PlayerRuns(c),
                 Toggle = c.Side == Scenario.PartySide && _partyDecisions != null && !_autoplay ? () => ToggleComputer(c) : (Action)null,
             }));
+        }
+
+        /// <summary>Stops the acting hero's turn here and acts with <paramref name="ally"/>; the turn can be picked up again.</summary>
+        private void SwitchTo(Combatant ally)
+        {
+            var r = _bridge?.Pending;
+            if (r == null || r.Kind != RequestKind.Command || !_bridge.Session.SwitchTargets(r.Actor).Contains(ally)) return;
+            Answer(r, CombatCommand.SwitchTo(ally));
         }
 
         /// <summary>
@@ -640,6 +654,8 @@ namespace DnD4e.Presentation.Combat
             string Mark(bool ok) => ok ? "✓" : "✗";
             string title = $"{me.Id}'s turn   Standard {Mark(standard)}   Move {Mark(move)}   Minor {Mark(budget.CanTake(ActionType.Minor))}" +
                            (me.HitPoints.IsAdventurer ? $"   Action points {me.ActionPoints.Count}   Surges {me.HitPoints.SurgesRemaining}" : "");
+            var mates = me.Side == Scenario.PartySide ? _bridge.Session.SwitchTargets(me) : (IReadOnlyList<Combatant>)Array.Empty<Combatant>();
+            if (mates.Count > 0) title += $"\nAlso up now: {string.Join(", ", mates.Select(m => m.Id))}. Click a name in the turn order to switch.";
             var buttons = new List<HudButton>();
             bool prone = me.Conditions.Has(Condition.Prone);
             HudButton ModeButton(string label, Mode m, bool enabled, string tip) => new HudButton
@@ -1121,7 +1137,6 @@ namespace DnD4e.Presentation.Combat
             public bool UseFeature(Combatant u, string q) => P.UseFeature(u, q);
         public int ChooseOption(Combatant u, string q, IReadOnlyList<string> o) => P.ChooseOption(u, q, o);
         public GridPos? ChooseSquare(Combatant u, PowerDefinition p, IReadOnlyList<GridPos> s, string q) => P.ChooseSquare(u, p, s, q);
-            public Combatant ChooseTurn(CombatSession s, IReadOnlyList<Combatant> c) => P.ChooseTurn(s, c);
             public bool ReturnFromDelay(CombatSession s, Combatant d) => P.ReturnFromDelay(s, d);
         }
     }

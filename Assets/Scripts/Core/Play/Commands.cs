@@ -38,6 +38,11 @@ namespace DnD4e.Core.Play
         Delay,
         /// <summary>First aid on an adjacent ally (standard action, Heal check; Brief 09 P6).</summary>
         FirstAid,
+        /// <summary>
+        /// Stop partway through this turn and act with an ally next in line instead; this turn is picked up again later
+        /// (Brief 09 §6).
+        /// </summary>
+        SwitchTo,
     }
 
     /// <summary>What a <see cref="CommandKind.Zone"/> command does with the zone or conjuration.</summary>
@@ -75,6 +80,7 @@ namespace DnD4e.Core.Play
         public Combat.FirstAidTask? Task { get; private set; }
 
         public static CombatCommand Delay() => new CombatCommand { Kind = CommandKind.Delay };
+        public static CombatCommand SwitchTo(Combatant ally) => new CombatCommand { Kind = CommandKind.SwitchTo, Targets = new[] { ally } };
         public static CombatCommand FirstAid(Combatant subject, Combat.FirstAidTask? task = null) =>
             new CombatCommand { Kind = CommandKind.FirstAid, Targets = new[] { subject }, Task = task };
 
@@ -121,6 +127,7 @@ namespace DnD4e.Core.Play
             CommandKind.SheatheWeapon => $"sheathe ({Hand} hand)",
             CommandKind.DropWeapon => $"drop ({Hand} hand)",
             CommandKind.PickUp => $"pick up {Item?.Weapon.Name}",
+            CommandKind.SwitchTo => $"switch to {Targets[0].Id}",
             CommandKind.FirstAid => $"first aid on {Targets[0].Id}" + (Task != null ? $" ({Task})" : ""),
             CommandKind.Zone => Order == ZoneOrder.Move ? $"move {Zone?.Name} to {Destination}" : $"{Order} {Zone?.Name}" + (Targets.Count > 0 ? $" on {Targets[0].Id}" : ""),
             _ => Kind.ToString(),
@@ -144,12 +151,6 @@ namespace DnD4e.Core.Play
 
         /// <summary>Called when a command was refused, so the decider can try something else.</summary>
         void CommandRefused(CombatSession session, Combatant active, CombatCommand command, string reason);
-
-        /// <summary>
-        /// Allies next to each other in the initiative order take their turns in the order their side picks (Brief 03 D1).
-        /// Asked only when there is more than one <paramref name="candidates"/>; return one of them (the first by default).
-        /// </summary>
-        Combatant ChooseTurn(CombatSession session, IReadOnlyList<Combatant> candidates);
 
         /// <summary>Asked after each turn while <paramref name="delayer"/> delays: whether it steps back in and acts now.</summary>
         bool ReturnFromDelay(CombatSession session, Combatant delayer);
