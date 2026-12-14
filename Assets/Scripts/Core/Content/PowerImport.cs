@@ -469,6 +469,14 @@ namespace DnD4e.Core.Content
                     };
                     continue;
                 }
+                // Wolf pack tactics: "Before you attack, you let one ally adjacent to either you or the target shift 1 square as
+                // a free action" (warlord.md PHB p. 145).
+                var before = Regex.Match(plain, @"^Before you attack, you let one ally adjacent to either you or the target shift (?<n>\d+) squares? as a free action$", I);
+                if (before.Success)
+                {
+                    def.BeforeAttack.Add(new EffectStep { Kind = StepKind.Shift, Applies = StepTarget.AllyAdjacentToUserOrTarget, Distance = Int(before.Groups["n"]), Optional = true });
+                    continue;
+                }
                 // More uses at 16th level: heroes are 1st level for now (Brief 07 D1).
                 if (Regex.IsMatch(plain, @"^At 16th level, (?:usable|you can use [a-z ]+) three times per encounter$", I)) continue;
                 gaps.Add($"special: '{sentence}'");
@@ -486,6 +494,8 @@ namespace DnD4e.Core.Content
         private static List<EffectStep> ReadSteps(string what, string text, PowerDefinition def, List<string> gaps)
         {
             var steps = new List<EffectStep>();
+            // "Choose one ally within 10 squares." names the ally that later clauses call "the ally" or "this ally".
+            (StepTarget applies, int within)? chosen = null;
             foreach (var s in Sentences(text))
             {
                 // Higher-level amounts ("The amount of additional hit points regained is 2d6 at 6th level..."): heroes are
@@ -508,6 +518,23 @@ namespace DnD4e.Core.Content
                         previous.OnFirstFailedSave.Add(ParseCondition(first.Groups["c"].Value));
                         continue;
                     }
+                    var pick = Regex.Match(clause, @"^(?:then )?choose (?:(?<adj>one ally adjacent to either you or the target)|one ally within (?<n>\d+) squares(?: of you)?)$", I);
+                    if (pick.Success)
+                    {
+                        chosen = pick.Groups["adj"].Success ? (StepTarget.AllyAdjacentToUserOrTarget, 0) : (StepTarget.OneAlly, Int(pick.Groups["n"]));
+                        continue;
+                    }
+                    var ally = ReadAllyClause(clause, previous, chosen, out var added);
+                    if (ally == true)
+                    {
+                        if (added != null) steps.Add(added);
+                        continue;
+                    }
+                    if (ally == false)
+                    {
+                        gaps.Add($"{what}: '{clause}'");
+                        continue;
+                    }
                     var read = ReadClause(clause);
                     if (read != null) steps.AddRange(read);
                     else gaps.Add($"{what}: '{clause}'");
@@ -516,9 +543,43 @@ namespace DnD4e.Core.Content
             return steps;
         }
 
+        /// <summary>
+        /// Clauses about "the ally" a power named before: the damage bonus of an ally's basic attack (commander's strike,
+        /// hammer and anvil), and the chosen ally of furious smash and white raven onslaught (warlord.md PHB pp. 145–146).
+        /// Returns true when the clause changed <paramref name="previous"/> or produced <paramref name="added"/>, false when it
+        /// is about an ally nothing named, and null when it isn't about the ally.
+        /// </summary>
+        private static bool? ReadAllyClause(string c, EffectStep previous, (StepTarget applies, int within)? chosen, out EffectStep added)
+        {
+            added = null;
+            Match m;
+            if ((m = Regex.Match(c, $@"^the ally (?:gains a bonus to the damage roll equal to|adds) your (?<a>{AbilityWord}) modifier(?: to the damage)?$", I)).Success)
+            {
+                if (previous?.Kind != StepKind.AllyBasicAttack) return false;
+                previous.Ability = ParseAbility(m.Groups["a"].Value);
+                return true;
+            }
+            if ((m = Regex.Match(c, $@"^this ally applies your (?<a>{AbilityWord}) modifier as a power bonus to the attack roll and the damage roll on his or her next attack against the target$", I)).Success)
+            {
+                if (chosen == null) return false;
+                added = new EffectStep { Kind = StepKind.AllyNextAttackBonus, Applies = chosen.Value.applies, Within = chosen.Value.within, Ability = ParseAbility(m.Groups["a"].Value), PowerBonus = true };
+                return true;
+            }
+            // Furious smash: the bonus lasts to the end of the ally's next turn, which AllyNextAttackBonus already does.
+            if (Regex.IsMatch(c, @"^if the ally does not attack the target by the end of his or her next turn, the bonus is lost$", I))
+                return previous?.Kind == StepKind.AllyNextAttackBonus ? true : false;
+            if ((m = Regex.Match(c, $@"^the ally slides an adjacent ally (?<n>\d+) squares? after making a successful attack {Duration}$", I)).Success)
+            {
+                if (chosen == null) return false;
+                added = new EffectStep { Kind = StepKind.SlideAllyAfterHit, Applies = chosen.Value.applies, Within = chosen.Value.within, Distance = Int(m.Groups["n"]), Duration = ParseDuration(m.Groups["dur"].Value) };
+                return true;
+            }
+            return null;
+        }
+
         /// <summary>Who an ally clause names: "you", "one ally within 5 squares of you", "allies within 5 squares of you"...</summary>
         private static readonly string Who =
-            @"(?<who>the target|you and one adjacent ally|you and each ally within (?<w1>\d+) squares of you|you or one ally within (?<w2>\d+) squares of you|one ally within (?<w3>\d+) squares of you|one ally you can see|allies within (?<w4>\d+) squares of you|you)";
+            @"(?<who>the target|allies in the (?:blast|burst)|one ally adjacent to either you or the target|you and one adjacent ally|you and each ally within (?<w1>\d+) squares of you|you or one ally within (?<w2>\d+) squares of you|one ally within (?<w3>\d+) squares of you|one ally you can see|allies within (?<w4>\d+) squares of you|you)";
 
         private static void SetWho(Match m, EffectStep s)
         {
@@ -526,6 +587,8 @@ namespace DnD4e.Core.Content
             int within = new[] { "w1", "w2", "w3", "w4" }.Where(g => m.Groups[g].Success).Select(g => Int(m.Groups[g])).FirstOrDefault();
             s.Within = within;
             if (who == "the target") s.Applies = StepTarget.Target;
+            else if (who.StartsWith("allies in the")) s.Applies = StepTarget.AlliesInArea;
+            else if (who.StartsWith("one ally adjacent to either")) s.Applies = StepTarget.AllyAdjacentToUserOrTarget;
             else if (who == "you") s.Applies = StepTarget.User;
             else if (who.StartsWith("you and one adjacent")) { s.Applies = StepTarget.UserAndOneAlly; s.Within = 1; }
             else if (who.StartsWith("you and each")) s.Applies = StepTarget.UserAndAllies;
@@ -620,7 +683,7 @@ namespace DnD4e.Core.Content
             }
 
             // Power bonuses to attack rolls or defenses, for you, allies or both.
-            m = Regex.Match(c, $@"^{Who} gains? a (?:\+(?<n>\d+) )?power bonus to (?<what>his or her next attack roll|(?:melee )?attack rolls|AC|all defenses|Fortitude|Reflex|Will)(?<vs> against the target)?(?: equal to (?:(?<base>\d+) \+ )?your (?<ab>{AbilityWord}) modifier)?(?: {Duration})?$", I);
+            m = Regex.Match(c, $@"^{Who} gains? a (?:\+(?<n>\d+) )?power bonus to (?<what>his or her next attack roll|(?:melee )?attack rolls|AC|all defenses|Fortitude|Reflex|Will)(?<vs> against the target(?:['’]s attacks)?)?(?: equal to (?:(?<base>\d+) \+ )?your (?<ab>{AbilityWord}) modifier)?(?: {Duration})?$", I);
             if (m.Success && (m.Groups["n"].Success || m.Groups["ab"].Success))
             {
                 string what = m.Groups["what"].Value.ToLowerInvariant();
@@ -666,6 +729,36 @@ namespace DnD4e.Core.Content
                 SetWho(m, s);
                 return new List<EffectStep> { s };
             }
+
+            // Allies attacking and moving (warlord.md PHB pp. 145–146; fighter.md "Covering Attack"; paladin.md "Piercing
+            // Smite"; cleric.md "Sacred Flame").
+            if (Regex.IsMatch(c, @"^one of your allies can take a free action to make a melee basic attack against the target$", I))
+                return new List<EffectStep> { new EffectStep { Kind = StepKind.AllyBasicAttack, Applies = StepTarget.OneAlly } };
+            if (Regex.IsMatch(c, @"^one ally adjacent to the target makes a melee basic attack against it as a free action$", I))
+                return new List<EffectStep> { new EffectStep { Kind = StepKind.AllyBasicAttack, Applies = StepTarget.AllyAdjacentToTarget } };
+            m = Regex.Match(c, @"^an ally adjacent to the target can shift (?<n>\d+) squares?$", I);
+            if (m.Success) return new List<EffectStep> { new EffectStep { Kind = StepKind.Shift, Applies = StepTarget.AllyAdjacentToTarget, Distance = Int(m.Groups["n"]), Optional = true } };
+            m = Regex.Match(c, @"^you slide an adjacent ally (?<n>\d+) squares?$", I);
+            if (m.Success) return new List<EffectStep> { new EffectStep { Kind = StepKind.Slide, Applies = StepTarget.OneAlly, Within = 1, Distance = Int(m.Groups["n"]) } };
+            m = Regex.Match(c, $@"^whenever you or an ally within (?<r>\d+) squares of you makes a successful attack, the attacker slides an adjacent ally (?<n>\d+) squares? {Duration}$", I);
+            if (m.Success)
+                return new List<EffectStep> { new EffectStep { Kind = StepKind.SlideAllyAfterHit, Applies = StepTarget.User, Amount = Int(m.Groups["r"]), Distance = Int(m.Groups["n"]), Duration = ParseDuration(m.Groups["dur"].Value) } };
+            if (Regex.IsMatch(c, @"^you \(only if you are adjacent to the target\) or one ally adjacent to the target can take a free action to swap places with it, sliding it 1 square and shifting 1 square$", I))
+                return new List<EffectStep> { new EffectStep { Kind = StepKind.SwapWithTarget } };
+            m = Regex.Match(c, $@"^the target and a number of enemies adjacent to you equal to your (?<a>{AbilityWord}) modifier are marked {Duration}$", I);
+            if (m.Success)
+                return new List<EffectStep> { new EffectStep { Kind = StepKind.Mark, Applies = StepTarget.AdjacentEnemiesOtherThanTarget, Ability = ParseAbility(m.Groups["a"].Value), Duration = ParseDuration(m.Groups["dur"].Value) } };
+            m = Regex.Match(c, $@"^one ally you can see chooses either to gain temporary hit points equal to your (?<a>{AbilityWord}) modifier \+ one-half your level or to make a saving throw$", I);
+            if (m.Success)
+                return new List<EffectStep>
+                {
+                    new EffectStep
+                    {
+                        Kind = StepKind.AllyChoice, Applies = StepTarget.OneAlly,
+                        Steps = { new EffectStep { Kind = StepKind.TemporaryHitPoints, Applies = StepTarget.OneAlly, Ability = ParseAbility(m.Groups["a"].Value), HalfLevel = true } },
+                        Otherwise = { new EffectStep { Kind = StepKind.SavingThrow, Applies = StepTarget.OneAlly } },
+                    },
+                };
 
             var single = ReadSingle(c);
             return single == null ? null : new List<EffectStep> { single };

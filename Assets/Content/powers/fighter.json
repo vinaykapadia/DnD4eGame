@@ -315,6 +315,14 @@
           "ability": "Strength",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Shift",
+          "applies": "AllyAdjacentToTarget",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 2,
+          "optional": true
         }
       ],
       "text": [
@@ -323,7 +331,6 @@
         "Attack: Strength vs. AC",
         "Hit: 2[W] + Strength modifier damage, and an ally adjacent to the target can shift 2 squares."
       ],
-      "unsupported": "hit: 'an ally adjacent to the target can shift 2 squares'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Covering Attack — Fighter Attack 1 (PHB p. 78)"

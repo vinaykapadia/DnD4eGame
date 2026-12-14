@@ -491,6 +491,10 @@ namespace DnD4e.Core.Play
             var attacked = outcome.Targets.Where(t => t.Roll != null).Select(t => t.Target).Distinct().ToList();
             if (attacked.Count > 0)
                 foreach (var line in ClassFeatures.ChallengeAttack(Grid, user, attacked, Encounter.Round)) Say(line);
+            // White raven onslaught: a successful attack slides an adjacent ally.
+            if (outcome.Targets.Any(t => t.Hit))
+                foreach (var line in ClassFeatures.AfterSuccessfulAttack(Grid, user, DecisionsFor(user), _random)) Say(line);
+            foreach (var f in outcome.FollowUps) Report(f.User, f.Outcome);
         }
 
         private (bool, LifeState, string) Snapshot(Combatant c) =>

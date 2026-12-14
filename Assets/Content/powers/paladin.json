@@ -516,6 +516,13 @@
           "ability": "Strength",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Mark",
+          "applies": "AdjacentEnemiesOtherThanTarget",
+          "ability": "Wisdom",
+          "types": "None",
+          "duration": "EndOfNextTurn"
         }
       ],
       "text": [
@@ -524,7 +531,6 @@
         "Attack: Strength vs. Reflex",
         "Hit: 2[W] + Strength modifier damage, and the target and a number of enemies adjacent to you equal to your Wisdom modifier are marked until the end of your next turn."
       ],
-      "unsupported": "hit: 'the target and a number of enemies adjacent to you equal to your Wisdom modifier are marked until the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Piercing Smite — Paladin Attack 1 (PHB p. 92)"

@@ -137,9 +137,33 @@ namespace DnD4e.Core.Combat
         {
             var set = new DnD4e.Core.Rules.ModifierSet();
             foreach (var e in _effects)
-                if (e.DefenseModifier != 0 && (e.DefenseOnly == null || e.DefenseOnly == kind))
+                if (e.DefenseModifier != 0 && e.AgainstId == null && (e.DefenseOnly == null || e.DefenseOnly == kind))
                     set.Add(e.DefenseModifier, e.ModifierType, e.Name);
             return Conditions.DefenseModifier(rangedFromNonadjacent) + set.Total;
+        }
+
+        /// <summary>
+        /// Defense bonuses that apply only against one attacker ("+2 power bonus to AC against the target's attacks":
+        /// guarding attack), on top of <see cref="Defense"/>. Same-type bonuses don't stack with the general ones.
+        /// </summary>
+        public int DefenseModifierAgainst(Combatant attacker, Content.DefenseKind kind)
+        {
+            if (attacker == null) return 0;
+            var all = new DnD4e.Core.Rules.ModifierSet();
+            var general = new DnD4e.Core.Rules.ModifierSet();
+            foreach (var e in _effects)
+            {
+                if (e.DefenseModifier == 0 || (e.DefenseOnly != null && e.DefenseOnly != kind)) continue;
+                if (e.AgainstId == null) general.Add(e.DefenseModifier, e.ModifierType, e.Name);
+                if (e.AgainstId == null || e.AgainstId == attacker.Id) all.Add(e.DefenseModifier, e.ModifierType, e.Name);
+            }
+            return all.Total - general.Total;
+        }
+
+        /// <summary>Ends effects that last until the creature's next attack against <paramref name="target"/> (furious smash).</summary>
+        public void AttackMade(Combatant target)
+        {
+            _effects.RemoveAll(e => e.EndsAfterAttack && (e.AgainstId == null || e.AgainstId == target?.Id));
         }
 
         /// <summary>

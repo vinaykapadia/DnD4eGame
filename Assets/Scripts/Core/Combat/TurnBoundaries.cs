@@ -11,6 +11,7 @@ namespace DnD4e.Core.Combat
         private readonly List<string> _lines = new List<string>();
         public IReadOnlyList<string> Lines => _lines;
         internal void Add(string line) => _lines.Add(line);
+        internal void Insert(int index, string line) => _lines.Insert(index, line);
         public override string ToString() => string.Join("\n", _lines);
     }
 

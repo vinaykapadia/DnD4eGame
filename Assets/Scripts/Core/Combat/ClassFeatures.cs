@@ -230,6 +230,35 @@ namespace DnD4e.Core.Combat
             }
         }
 
+        /// <summary>
+        /// White raven onslaught (warlord.md PHB p. 146): after a successful attack by a creature with the effect, or by an
+        /// ally within the effect's aura of its owner, the attacker slides an adjacent ally (picked by the attacker's side).
+        /// </summary>
+        public static List<string> AfterSuccessfulAttack(BattleGrid grid, Combatant attacker, IPowerChoices choices, IRandomProvider random)
+        {
+            var log = new List<string>();
+            if (choices == null || !grid.IsPlaced(attacker) || attacker.HitPoints.State != LifeState.Conscious) return log;
+            var at = grid.SpaceOf(attacker);
+            int distance = grid.Combatants.Where(c => c.HitPoints.State != LifeState.Dead && grid.IsPlaced(c))
+                .SelectMany(c => c.Effects.Where(e => e.SlideAllyAfterHit > 0
+                    && (c == attacker || (e.SlideAllyAura > 0 && attacker.IsAllyOf(c) && Targeting.Range(grid, grid.SpaceOf(c), at) <= e.SlideAllyAura)))
+                    .Select(e => e.SlideAllyAfterHit))
+                .DefaultIfEmpty(0).Max();
+            if (distance == 0) return log;
+            var allies = grid.Combatants.Where(c => c != attacker && c.IsAllyOf(attacker) && c.HitPoints.State != LifeState.Dead
+                && c.Conditions.CanBeForceMoved && GridGeometry.Adjacent(at, grid.SpaceOf(c))).ToList();
+            if (allies.Count == 0) return log;
+            var ally = allies.Count == 1 ? allies[0] : choices.ChooseCreature(attacker, allies);
+            if (ally == null) return log;
+            var path = choices.ForcedMovePath(attacker, ally, ForcedMoveKind.Slide, distance) ?? Array.Empty<GridPos>();
+            if (path.Count == 0) return log;
+            var check = ForcedMovement.Validate(grid, ally, ForcedMoveKind.Slide, at, distance, path);
+            if (!check.Legal) return log;
+            var end = ForcedMovement.Apply(grid, ally, check, path, random);
+            log.Add($"{attacker.Id} slides {ally.Id} to {end} (white raven onslaught).");
+            return log;
+        }
+
         /// <summary>Arcane Implement Mastery can be used: the feature, its implement held, not yet used this encounter.</summary>
         public static bool CanUseMastery(Combatant wizard, ClassFeature mastery)
         {

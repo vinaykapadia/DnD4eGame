@@ -157,3 +157,10 @@ thrown weapon uses Strength. Readings the corpus leaves open, taken as plain def
 - **Orb of imposition** is offered when a wizard power puts a save-ends effect on an enemy (the saving-throw option).
   The extended-duration option isn't offered yet.
 - **Divine challenge** damage happens after the marked creature's attack power resolves.
+- **Ally attacks** (commander's strike, hammer and anvil): the ally must be able to act and have the target in reach of
+  its melee basic attack; the attack is reported after the power. Effects that end "after the ally's next attack against
+  the target" (furious smash) end once that attack's damage is dealt.
+- **Swapping places** (leaf on the wind, and switching places with an ally): the two creatures' spaces must be the same
+  size, so a Small and a Medium creature can swap.
+- **Sacred flame:** the ally is asked only when it has a save-ends effect to save against; otherwise it takes the
+  temporary hit points.

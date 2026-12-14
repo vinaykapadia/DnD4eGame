@@ -339,6 +339,32 @@ namespace DnD4e.Core.Content
         SecondaryAttack,
         /// <summary>"Switch places with a willing adjacent ally": a slide of the ally into your space, then your shift into its square.</summary>
         SwapWithAlly,
+        /// <summary>
+        /// The chosen ally makes a melee basic attack against the target as a free action, adding the user's
+        /// <see cref="EffectStep.Ability"/> modifier to the damage (commander's strike, hammer and anvil).
+        /// </summary>
+        AllyBasicAttack,
+        /// <summary>
+        /// Leaf on the wind: the user (if adjacent to the target) or an ally adjacent to it swaps places with the target,
+        /// sliding it 1 square and shifting 1 square.
+        /// </summary>
+        SwapWithTarget,
+        /// <summary>
+        /// White raven onslaught: until the step's duration ends, the recipient (and, with <see cref="EffectStep.Within"/>,
+        /// its allies within that many squares of it) slides an adjacent ally <see cref="EffectStep.Distance"/> squares after
+        /// each successful attack.
+        /// </summary>
+        SlideAllyAfterHit,
+        /// <summary>
+        /// Furious smash: the user's <see cref="EffectStep.Ability"/> modifier as a power bonus to the recipient's attack roll
+        /// and damage roll on its next attack against the target, lost at the end of the recipient's next turn.
+        /// </summary>
+        AllyNextAttackBonus,
+        /// <summary>
+        /// Sacred flame: the recipient chooses <see cref="EffectStep.Steps"/> or <see cref="EffectStep.Otherwise"/> (temporary
+        /// hit points or a saving throw).
+        /// </summary>
+        AllyChoice,
     }
 
     /// <summary>Who an effect step applies to.</summary>
@@ -358,6 +384,14 @@ namespace DnD4e.Core.Content
         Allies,
         /// <summary>"You and each ally within N squares of you".</summary>
         UserAndAllies,
+        /// <summary>"One ally adjacent to the target" (chosen by the user).</summary>
+        AllyAdjacentToTarget,
+        /// <summary>"One ally adjacent to either you or the target" (chosen by the user).</summary>
+        AllyAdjacentToUserOrTarget,
+        /// <summary>"Allies in the blast": each of the user's allies in the power's area.</summary>
+        AlliesInArea,
+        /// <summary>"A number of enemies adjacent to you equal to your X modifier", other than the target (chosen by the user).</summary>
+        AdjacentEnemiesOtherThanTarget,
     }
 
     /// <summary>Conditions an effect step can test.</summary>
@@ -421,6 +455,8 @@ namespace DnD4e.Core.Content
         public bool ChosenType { get; set; }
         /// <summary>Use half the ability modifier (rounded down).</summary>
         public bool HalfAbility { get; set; }
+        /// <summary>Add one-half the user's level (temporary hit points "equal to your Charisma modifier + one-half your level").</summary>
+        public bool HalfLevel { get; set; }
         public DamageTypes Types { get; set; }
         /// <summary>Extra damage per square the user has shifted since the start of its turn (Brief 05 §4 D4).</summary>
         public int PerSquareShifted { get; set; }
@@ -454,7 +490,10 @@ namespace DnD4e.Core.Content
         public bool PowerBonus { get; set; }
         /// <summary>The ability modifier in <see cref="Ability"/> is subtracted ("a penalty equal to your Wisdom modifier").</summary>
         public bool Penalty { get; set; }
-        /// <summary>The modifier applies only to attacks or damage against the power's target.</summary>
+        /// <summary>
+        /// The modifier applies only to attacks or damage against the power's target; for a defense modifier, only against
+        /// the target's attacks ("a +2 power bonus to AC against the target's attacks").
+        /// </summary>
         public bool AgainstTarget { get; set; }
         /// <summary>Only melee attack rolls.</summary>
         public bool MeleeOnly { get; set; }
@@ -568,6 +607,8 @@ namespace DnD4e.Core.Content
         public bool ChannelDivinity { get; set; }
         /// <summary>Movement the user may make before or after the attack.</summary>
         public ManeuverDefinition Maneuver { get; set; }
+        /// <summary>Steps before the attack ("Before you attack, you let one ally ... shift 1 square": wolf pack tactics).</summary>
+        public List<EffectStep> BeforeAttack { get; set; } = new List<EffectStep>();
         public List<EffectStep> Hit { get; set; } = new List<EffectStep>();
         public List<EffectStep> Miss { get; set; } = new List<EffectStep>();
         public List<EffectStep> Effect { get; set; } = new List<EffectStep>();

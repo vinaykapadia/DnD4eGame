@@ -398,6 +398,30 @@
           "ability": "Wisdom",
           "types": "Radiant",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "AllyChoice",
+          "applies": "OneAlly",
+          "types": "None",
+          "duration": "SaveEnds",
+          "steps": [
+            {
+              "kind": "TemporaryHitPoints",
+              "applies": "OneAlly",
+              "ability": "Charisma",
+              "halfLevel": true,
+              "types": "None",
+              "duration": "SaveEnds"
+            }
+          ],
+          "otherwise": [
+            {
+              "kind": "SavingThrow",
+              "applies": "OneAlly",
+              "types": "None",
+              "duration": "SaveEnds"
+            }
+          ]
         }
       ],
       "scaling": [
@@ -413,7 +437,6 @@
         "Hit: 1d6 + Wisdom modifier radiant damage, and one ally you can see chooses either to gain temporary hit points equal to your Charisma modifier + one-half your level or to make a saving throw.",
         "Scaling: 2d6 + Wisdom modifier at 21st level."
       ],
-      "unsupported": "hit: 'one ally you can see chooses either to gain temporary hit points equal to your Charisma modifier + one-half your level or to make a saving throw'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Sacred Flame — Cleric Attack 1 (PHB p. 63)"
@@ -497,6 +520,16 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "AttackModifier",
+          "applies": "AlliesInArea",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfNextTurn",
+          "powerBonus": true
+        }
+      ],
       "text": [
         "Encounter ✦ Divine, Implement, Radiant · Standard Action · Close blast 3",
         "Target: Each enemy in blast",
@@ -504,7 +537,6 @@
         "Hit: 1d8 + Wisdom modifier radiant damage.",
         "Effect: Allies in the blast gain a +2 power bonus to attack rolls until the end of your next turn."
       ],
-      "unsupported": "effect: 'Allies in the blast gain a +2 power bonus to attack rolls until the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Divine Glow — Cleric Attack 1 (PHB p. 63)"

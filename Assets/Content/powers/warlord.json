@@ -66,12 +66,20 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "AllyBasicAttack",
+          "applies": "OneAlly",
+          "ability": "Intelligence",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "At-Will ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
         "Effect: One of your allies can take a free action to make a melee basic attack against the target. The ally gains a bonus to the damage roll equal to your Intelligence modifier."
       ],
-      "unsupported": "effect: 'One of your allies can take a free action to make a melee basic attack against the target'; effect: 'The ally gains a bonus to the damage roll equal to your Intelligence modifier'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Commander's Strike — Warlord Attack 1 (PHB p. 145)"
@@ -110,6 +118,14 @@
           "ability": "Strength",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "AllyNextAttackBonus",
+          "applies": "AllyAdjacentToUserOrTarget",
+          "ability": "Charisma",
+          "types": "None",
+          "duration": "SaveEnds",
+          "powerBonus": true
         }
       ],
       "text": [
@@ -118,7 +134,6 @@
         "Attack: Strength vs. Fortitude",
         "Hit: Deal damage equal to your Strength modifier, and then choose one ally adjacent to either you or the target. This ally applies your Charisma modifier as a power bonus to the attack roll and the damage roll on his or her next attack against the target. If the ally does not attack the target by the end of his or her next turn, the bonus is lost."
       ],
-      "unsupported": "hit: 'then choose one ally adjacent to either you or the target'; hit: 'This ally applies your Charisma modifier as a power bonus to the attack roll and the damage roll on his or her next attack against the target'; hit: 'If the ally does not attack the target by the end of his or her next turn, the bonus is lost'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Furious Smash — Warlord Attack 1 (PHB p. 145)"
@@ -206,6 +221,16 @@
         "ability": "Strength",
         "defense": "AC"
       },
+      "beforeAttack": [
+        {
+          "kind": "Shift",
+          "applies": "AllyAdjacentToUserOrTarget",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "optional": true
+        }
+      ],
       "hit": [
         {
           "kind": "Damage",
@@ -230,7 +255,6 @@
         "Hit: 1[W] + Strength modifier damage.",
         "Scaling: Increase damage to 2[W] + Strength modifier at 21st level."
       ],
-      "unsupported": "special: 'Before you attack, you let one ally adjacent to either you or the target shift 1 square as a free action'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Wolf Pack Tactics — Warlord Attack 1 (PHB p. 145)"
@@ -270,6 +294,21 @@
           "ability": "Strength",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "AllyAdjacentToUserOrTarget",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfNextTurn",
+          "defense": "AC",
+          "powerBonus": true,
+          "againstTarget": true,
+          "rider": {
+            "feature": "InspiringPresence",
+            "amount": 1,
+            "ability": "Charisma"
+          }
         }
       ],
       "text": [
@@ -279,7 +318,6 @@
         "Hit: 2[W] + Strength modifier damage. Until the end of your next turn, one ally adjacent to either you or the target gains a +2 power bonus to AC against the target's attacks.",
         "Inspiring Presence: The power bonus to AC equals 1 + your Charisma modifier."
       ],
-      "unsupported": "hit: 'one ally adjacent to either you or the target gains a +2 power bonus to AC against the target's attacks Until the end of your next turn'; inspiring presence rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Guarding Attack — Warlord Attack 1 (PHB p. 145)"
@@ -319,6 +357,13 @@
           "ability": "Strength",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "AllyBasicAttack",
+          "applies": "AllyAdjacentToTarget",
+          "ability": "Charisma",
+          "types": "None",
+          "duration": "SaveEnds"
         }
       ],
       "text": [
@@ -327,7 +372,6 @@
         "Attack: Strength vs. Reflex",
         "Hit: 1[W] + Strength modifier damage. One ally adjacent to the target makes a melee basic attack against it as a free action. The ally adds your Charisma modifier to the damage."
       ],
-      "unsupported": "hit: 'One ally adjacent to the target makes a melee basic attack against it as a free action'; hit: 'The ally adds your Charisma modifier to the damage'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Hammer and Anvil — Warlord Attack 1 (PHB p. 145)"
@@ -367,6 +411,12 @@
           "ability": "Strength",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "SwapWithTarget",
+          "applies": "Target",
+          "types": "None",
+          "duration": "SaveEnds"
         }
       ],
       "text": [
@@ -375,7 +425,6 @@
         "Attack: Strength vs. AC",
         "Hit: 2[W] + Strength modifier damage. You (only if you are adjacent to the target) or one ally adjacent to the target can take a free action to swap places with it, sliding it 1 square and shifting 1 square."
       ],
-      "unsupported": "hit: 'You (only if you are adjacent to the target) or one ally adjacent to the target can take a free action to swap places with it, sliding it 1 square and shifting 1 square'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Leaf on the Wind — Warlord Attack 1 (PHB p. 145)"
@@ -672,6 +721,32 @@
           "ability": "Strength",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Slide",
+          "applies": "OneAlly",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "within": 1
+        },
+        {
+          "kind": "SlideAllyAfterHit",
+          "applies": "User",
+          "types": "None",
+          "amount": 10,
+          "duration": "EndOfEncounter",
+          "distance": 1
+        }
+      ],
+      "miss": [
+        {
+          "kind": "SlideAllyAfterHit",
+          "applies": "OneAlly",
+          "types": "None",
+          "duration": "EndOfEncounter",
+          "distance": 1,
+          "within": 10
         }
       ],
       "text": [
@@ -681,7 +756,6 @@
         "Hit: 3[W] + Strength modifier damage, and you slide an adjacent ally 1 square. Until the end of the encounter, whenever you or an ally within 10 squares of you makes a successful attack, the attacker slides an adjacent ally 1 square.",
         "Miss: Choose one ally within 10 squares. Until the end of the encounter, the ally slides an adjacent ally 1 square after making a successful attack."
       ],
-      "unsupported": "hit: 'you slide an adjacent ally 1 square'; hit: 'whenever you or an ally within 10 squares of you makes a successful attack, the attacker slides an adjacent ally 1 square Until the end of the encounter'; miss: 'Choose one ally within 10 squares'; miss: 'the ally slides an adjacent ally 1 square after making a successful attack Until the end of the encounter'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "White Raven Onslaught — Warlord Attack 1 (PHB p. 146)"

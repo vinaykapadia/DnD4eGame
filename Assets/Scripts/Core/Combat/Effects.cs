@@ -111,6 +111,12 @@ namespace DnD4e.Core.Combat
         public bool MeleeOnly { get; set; }
         /// <summary>The effect ends after the creature's next attack roll it applies to ("his or her next attack roll").</summary>
         public bool EndsAfterAttackRoll { get; set; }
+        /// <summary>The effect ends once the creature has made an attack it applies to, damage included (furious smash).</summary>
+        public bool EndsAfterAttack { get; set; }
+        /// <summary>White raven onslaught: after a successful attack, slide an adjacent ally this many squares.</summary>
+        public int SlideAllyAfterHit { get; set; }
+        /// <summary>With <see cref="SlideAllyAfterHit"/>: allies within this many squares of the creature do the same.</summary>
+        public int SlideAllyAura { get; set; }
         /// <summary>The creature can't shift while the effect lasts.</summary>
         public bool CannotShift { get; set; }
         /// <summary>The effect helps its target (Brief 03 §4 D4). Used when a creature delays.</summary>
