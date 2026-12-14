@@ -123,7 +123,12 @@ namespace DnD4e.Core.Play
                 case CommandKind.SpendActionPoint:
                     if (!Encounter.SpendActionPoint(cmd.ExtraAction)) return "can't spend an action point now";
                     Say($"{c.Id} spends an action point for an extra {cmd.ExtraAction.ToString().ToLowerInvariant()} action.");
+                    // Inspiring Presence heals; Tactical Presence helps an extra attack (an extra standard action).
+                    foreach (var line in ClassFeatures.ActionPointSpent(Grid, c, cmd.ExtraAction == ActionType.Standard)) Say(line);
                     return null;
+                case CommandKind.HuntersQuarry:
+                case CommandKind.WarlocksCurse:
+                    return Designate(c, cmd);
                 case CommandKind.DrawWeapon:
                 case CommandKind.SheatheWeapon:
                 case CommandKind.DropWeapon:
@@ -133,6 +138,34 @@ namespace DnD4e.Core.Play
                 default:
                     return null;
             }
+        }
+
+        // ---- Hunter's Quarry and Warlock's Curse (ranger.md PHB p. 104; warlock.md PHB p. 131) ----
+
+        private string Designate(Combatant c, CombatCommand cmd)
+        {
+            var target = cmd.Targets.FirstOrDefault();
+            if (target == null) return "no target chosen";
+            bool quarry = cmd.Kind == CommandKind.HuntersQuarry;
+            var why = quarry ? ClassFeatures.WhyNoQuarry(Grid, c, target) : ClassFeatures.WhyNoCurse(Grid, c, target);
+            if (why != null) return why;
+            if (!Encounter.TakeAction(ActionType.Minor)) return "no minor action left";
+            if (quarry)
+            {
+                ClassFeatures.DesignateQuarry(c, target);
+                Say($"{c.Id} makes {target.Id} its quarry.");
+            }
+            else
+            {
+                ClassFeatures.Curse(c, target);
+                Say($"{c.Id} places a Warlock's Curse on {target.Id}.");
+            }
+            return null;
+        }
+
+        private void CheckDefeated()
+        {
+            foreach (var line in ClassFeatures.CheckDefeated(Grid, Combatants, DecisionsFor)) Say(line);
         }
 
         // ---- Weapons in hand (Brief 08 G11; 02 "Manipulating Objects (RC pp. 244–246)") ----
@@ -466,6 +499,7 @@ namespace DnD4e.Core.Play
         /// </summary>
         private void Announce()
         {
+            CheckDefeated();
             foreach (var c in Combatants)
             {
                 var now = Snapshot(c);

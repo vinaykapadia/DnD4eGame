@@ -625,6 +625,7 @@ namespace DnD4e.Presentation.Combat
                     },
                 });
             }
+            AddFeatureButtons(r, me, budget, buttons);
             AddWeaponButtons(r, me, budget, buttons);
             if (prone) buttons.Add(new HudButton { Label = "Stand up", Enabled = move, OnClick = () => Answer(r, CombatCommand.StandUp()) });
             if (me.CanSecondWind)
@@ -644,6 +645,35 @@ namespace DnD4e.Presentation.Combat
                 });
             buttons.Add(new HudButton { Label = "End turn", Tooltip = "Enter", OnClick = () => Answer(r, CombatCommand.EndTurn()) });
             _hud.SetActionBar(title, buttons);
+        }
+
+        /// <summary>Hunter's Quarry and Warlock's Curse: a minor action on the nearest enemy you can see.</summary>
+        private void AddFeatureButtons(Request r, Combatant me, ActionBudget budget, List<HudButton> buttons)
+        {
+            bool minor = budget.CanTake(ActionType.Minor);
+            void Add(string label, string tip, List<Combatant> candidates, bool used, Func<Combatant, CombatCommand> make)
+            {
+                string why = used ? "Already used this turn." : candidates.Count == 0 ? "No enemy in sight." : null;
+                buttons.Add(new HudButton
+                {
+                    Label = label, Detail = "Minor", Enabled = minor && why == null,
+                    Tooltip = (why != null ? $"<color=#ffb070>{why}</color>\n" : "") + tip,
+                    OnClick = () =>
+                    {
+                        if (candidates.Count == 1) { Answer(r, make(candidates[0])); return; }
+                        _hud.ShowPrompt($"{label}: which enemy?", candidates.Select(c => (c.Id, (Action)(() => Answer(r, make(c)))))
+                            .Append(("Cancel", (Action)(() => _hud.HidePrompt()))).ToArray());
+                    },
+                });
+            }
+            if (me.Has(ClassFeature.HuntersQuarry))
+                Add("Hunter's Quarry", "Minor action, once per turn: the nearest enemy you can see becomes your quarry. Once per round your first hit on it deals +"
+                        + ClassFeatures.QuarryDice(me.Level) + " damage.",
+                    ClassFeatures.NearestVisibleEnemies(Grid, me), me.Feature.QuarryDesignatedThisTurn, CombatCommand.Quarry);
+            if (me.Has(ClassFeature.WarlocksCurse))
+                Add("Warlock's Curse", "Minor action, once per turn: curse the nearest uncursed enemy you can see. Your first hit on a cursed enemy each turn deals +"
+                        + ClassFeatures.CurseDice(me.Level) + " damage. When a cursed enemy drops, you gain your pact boon.",
+                    ClassFeatures.NearestVisibleEnemies(Grid, me, e => !ClassFeatures.IsCursed(e)), me.Feature.CurseDesignatedThisTurn, CombatCommand.Curse);
         }
 
         /// <summary>Weapons in hand (Brief 08 G11): draw, put away, drop, pick up and load.</summary>
@@ -835,6 +865,21 @@ namespace DnD4e.Presentation.Combat
         /// </summary>
         private Dictionary<GridPos, List<GridPos>> ShiftDestinations(Request r)
         {
+            if (r.Teleport)
+            {
+                var result = new Dictionary<GridPos, List<GridPos>>();
+                var at = Grid.PositionOf(r.Actor);
+                var me = Grid.SpaceOf(r.Actor);
+                for (int dy = -r.Distance; dy <= r.Distance; dy++)
+                for (int dx = -r.Distance; dx <= r.Distance; dx++)
+                {
+                    var p = at.Offset(dx, dy);
+                    var space = BattleGrid.SpaceAt(r.Actor, p);
+                    if ((dx == 0 && dy == 0) || !Grid.InBounds(space) || Targeting.Range(Grid, me, space) > r.Distance) continue;
+                    if (Teleport.CanTeleport(Grid, r.Actor, r.Actor, p, out _)) result[p] = new List<GridPos> { p };
+                }
+                return result;
+            }
             var mode = r.Mode == MoveMode.Walk ? MoveMode.Walk : MoveMode.Shift;
             var options = Pathfinder.Reachable(Grid, r.Actor, mode, r.Distance - Movement.Allowance(r.Actor, mode)).Values
                 .Where(o => o.Path.Count <= r.Distance);
@@ -916,6 +961,7 @@ namespace DnD4e.Presentation.Combat
             public Combatant ChooseCreature(Combatant u, IReadOnlyList<Combatant> c) => P.ChooseCreature(u, c);
             public bool TakeOptional(Combatant u, EffectStep s) => P.TakeOptional(u, s);
             public IReadOnlyList<GridPos> ManeuverPath(Combatant m, PowerDefinition p, IReadOnlyList<Combatant> t, int d, bool b) => P.ManeuverPath(m, p, t, d, b);
+            public GridPos? TeleportDestination(Combatant m, int d, string w) => P.TeleportDestination(m, d, w);
         }
     }
 }

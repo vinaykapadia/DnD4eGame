@@ -86,6 +86,8 @@ namespace DnD4e.Core.Combat
         public int AttackModifier { get; set; }
         /// <summary>The creature grants combat advantage to all attackers while the effect lasts (e.g. running).</summary>
         public bool GrantsCombatAdvantage { get; set; }
+        /// <summary>The creature has partial concealment against melee and ranged attacks (Shadow Walk).</summary>
+        public bool Concealed { get; set; }
         /// <summary>The creature grants combat advantage to this creature only ("grants combat advantage to you").</summary>
         public string GrantsCombatAdvantageTo { get; set; }
         /// <summary>Modifier to the creature's damage rolls while the effect lasts (villain's menace).</summary>

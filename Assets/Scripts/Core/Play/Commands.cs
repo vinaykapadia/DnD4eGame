@@ -15,6 +15,10 @@ namespace DnD4e.Core.Play
         SecondWind,
         TotalDefense,
         SpendActionPoint,
+        /// <summary>Ranger Hunter's Quarry (minor action): the target is the nearest enemy you can see.</summary>
+        HuntersQuarry,
+        /// <summary>Warlock's Curse (minor action): the target is the nearest uncursed enemy you can see.</summary>
+        WarlocksCurse,
         EndTurn,
         /// <summary>Minor action: draw a stowed weapon.</summary>
         DrawWeapon,
@@ -52,6 +56,8 @@ namespace DnD4e.Core.Play
         public static CombatCommand Drop(Combat.HandSlot hand) => new CombatCommand { Kind = CommandKind.DropWeapon, Hand = hand };
         public static CombatCommand PickUp(Combat.GroundItem item) => new CombatCommand { Kind = CommandKind.PickUp, Item = item };
         public static CombatCommand Load() => new CombatCommand { Kind = CommandKind.LoadWeapon };
+        public static CombatCommand Quarry(Combatant target) => new CombatCommand { Kind = CommandKind.HuntersQuarry, Targets = new[] { target } };
+        public static CombatCommand Curse(Combatant target) => new CombatCommand { Kind = CommandKind.WarlocksCurse, Targets = new[] { target } };
 
         public static CombatCommand Move(IReadOnlyList<GridPos> path, MoveMode mode = MoveMode.Walk, bool doubleMove = false) =>
             new CombatCommand { Kind = CommandKind.Move, Path = path, Mode = mode, DoubleMove = doubleMove };

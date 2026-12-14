@@ -45,6 +45,23 @@ namespace DnD4e.Core.Play
             bool artillery = me.Role.IndexOf("Artillery", StringComparison.OrdinalIgnoreCase) >= 0;
             bool adjacentToEnemy = enemies.Any(e => Adjacent(grid, me, e));
 
+            // Hunter's Quarry and Warlock's Curse cost a minor action the AI rarely needs otherwise.
+            if (s.Encounter.Budget.CanTake(ActionType.Minor))
+            {
+                if (me.Has(ClassFeature.HuntersQuarry) && !me.Feature.QuarryDesignatedThisTurn)
+                {
+                    var current = me.Feature.QuarryId == null ? null : enemies.FirstOrDefault(e => e.Id == me.Feature.QuarryId);
+                    var nearest = ClassFeatures.NearestVisibleEnemies(grid, me);
+                    if ((current == null || !nearest.Contains(current)) && nearest.Count > 0)
+                        return CombatCommand.Quarry(nearest.OrderBy(e => e.HitPoints.Current).First());
+                }
+                if (me.Has(ClassFeature.WarlocksCurse) && !me.Feature.CurseDesignatedThisTurn)
+                {
+                    var nearest = ClassFeatures.NearestVisibleEnemies(grid, me, e => !ClassFeatures.IsCursed(e));
+                    if (nearest.Count > 0)
+                        return CombatCommand.Curse(nearest.OrderBy(e => e.HitPoints.Current).First());
+                }
+            }
             var weapons = ManageWeapons(s, me, enemies, adjacentToEnemy);
             if (weapons != null) return weapons;
 
@@ -227,6 +244,30 @@ namespace DnD4e.Core.Play
             var p = _plannedShift ?? Array.Empty<GridPos>();
             _plannedShift = null;
             return p.Count <= distance ? p : p.Take(distance).ToList();
+        }
+
+        /// <summary>Teleports away only when an enemy is adjacent: to the square farthest from the nearest enemy.</summary>
+        public GridPos? TeleportDestination(Combatant mover, int distance, string why)
+        {
+            var grid = _lastGrid;
+            if (grid == null || !grid.IsPlaced(mover)) return null;
+            var enemies = grid.Combatants.Where(e => !e.IsAllyOf(mover) && e.HitPoints.State == LifeState.Conscious).ToList();
+            var me = grid.SpaceOf(mover);
+            if (enemies.Count == 0 || !enemies.Any(e => GridGeometry.Adjacent(me, grid.SpaceOf(e)))) return null;
+            var at = grid.PositionOf(mover);
+            GridPos? best = null;
+            int bestScore = 1;
+            for (int dy = -distance; dy <= distance; dy++)
+            for (int dx = -distance; dx <= distance; dx++)
+            {
+                var p = at.Offset(dx, dy);
+                var space = BattleGrid.SpaceAt(mover, p);
+                if (!grid.InBounds(space) || Targeting.Range(grid, me, space) > distance) continue;
+                if (!Teleport.CanTeleport(grid, mover, mover, p, out _)) continue;
+                int score = enemies.Min(e => Targeting.Range(grid, space, grid.SpaceOf(e)));
+                if (score > bestScore) { bestScore = score; best = p; }
+            }
+            return best;
         }
 
         public IReadOnlyList<GridPos> ForcedMovePath(Combatant user, Combatant target, ForcedMoveKind kind, int distance)

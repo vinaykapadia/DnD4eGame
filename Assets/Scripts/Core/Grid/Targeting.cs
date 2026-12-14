@@ -241,6 +241,8 @@ namespace DnD4e.Core.Grid
                 }
                 if (level < best) best = level;
             }
+            // Concealment from an effect on the target (warlock Shadow Walk).
+            if (best < ConcealmentLevel.Partial && target.Effects.Any(e => e.Concealed)) best = ConcealmentLevel.Partial;
             return best;
         }
     }
@@ -252,6 +254,20 @@ namespace DnD4e.Core.Grid
     /// </summary>
     public static class AttackContext
     {
+        /// <summary>
+        /// Whether the attacker has combat advantage against the target: the target's conditions and effects, flanking in
+        /// melee, or rogue First Strike against a creature that hasn't acted yet (rogue.md PHB p. 117); the attacker must
+        /// see the target.
+        /// </summary>
+        public static bool HasCombatAdvantage(BattleGrid grid, Combatant attacker, Combatant target, AttackKind kind)
+        {
+            bool melee = kind == AttackKind.Melee;
+            bool ca = target.GrantsCombatAdvantage(melee, attacker)
+                      || (melee && Targeting.IsFlanking(grid, attacker, target))
+                      || (attacker.Has(Content.ClassFeature.FirstStrike) && !target.HasActed);
+            return ca && attacker.Conditions.CanSee && GridGeometry.LineOfSight(grid, grid.SpaceOf(attacker), grid.SpaceOf(target));
+        }
+
         public static ModifierSet Build(BattleGrid grid, Combatant attacker, Combatant target, AttackKind kind,
             GridRect? origin = null, bool longRange = false, bool attackIncludesMarker = false)
         {
@@ -259,9 +275,7 @@ namespace DnD4e.Core.Grid
             var from = origin ?? grid.SpaceOf(attacker);
 
             bool melee = kind == AttackKind.Melee;
-            bool combatAdvantage = target.GrantsCombatAdvantage(melee, attacker)
-                                   || (melee && Targeting.IsFlanking(grid, attacker, target));
-            if (combatAdvantage && attacker.Conditions.CanSee && GridGeometry.LineOfSight(grid, grid.SpaceOf(attacker), grid.SpaceOf(target)))
+            if (HasCombatAdvantage(grid, attacker, target, kind))
                 set.Add(AttackRolls.Situational.CombatAdvantage, BonusType.Untyped, "combat advantage");
 
             switch (Targeting.Cover(grid, attacker, from, target, kind))

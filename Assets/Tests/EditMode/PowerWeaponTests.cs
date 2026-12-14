@@ -81,8 +81,8 @@ namespace DnD4e.Tests.EditMode
             var r = Hero(g, "example-ranger", "R", 1, 1);
             var far = Kobold(g, "Far", 7, 1);
             var o = Use(g, r, "ranger-careful-attack", new SameRoll(3), null, far);
-            // Ranged: Dexterity + 2 (power) + 2 (longbow proficiency), 1[W] d10 + Dexterity.
-            Assert.AreEqual(Mod(r, Ability.Dexterity) + 2 + 2, o.Targets[0].AttackBonus);
+            // Ranged: Dexterity + 2 (power) + 2 (longbow proficiency) + 1 (Prime Shot: no ally nearer the target).
+            Assert.AreEqual(Mod(r, Ability.Dexterity) + 2 + 2 + 1, o.Targets[0].AttackBonus);
 
             var near = Kobold(g, "Near", 2, 1);
             // With the bow in hand the ranger shoots even an adjacent enemy; with two swords it fights in melee.
@@ -118,7 +118,7 @@ namespace DnD4e.Tests.EditMode
             Assert.AreEqual(new[] { a, b }, o.Targets.Select(t => t.Target).ToArray());
             foreach (var t in o.Targets)
             {
-                Assert.AreEqual(Mod(r, Ability.Dexterity) + 2, t.AttackBonus);
+                Assert.AreEqual(Mod(r, Ability.Dexterity) + 2 + 1, t.AttackBonus, "longbow proficiency, Prime Shot");
                 Assert.AreEqual(10, t.Damage.Sum(d => d.Final), "1[W] per attack, no modifier: a longbow d10");
             }
         }

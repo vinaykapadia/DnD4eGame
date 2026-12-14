@@ -38,6 +38,8 @@ namespace DnD4e.Presentation.Combat
         /// <summary>For a power's maneuver: the power, and whether the movement comes before its attack.</summary>
         public PowerDefinition Power { get; internal set; }
         public bool Before { get; internal set; }
+        /// <summary>A Squares request for a teleport destination (any square in range and sight).</summary>
+        public bool Teleport { get; internal set; }
         public string LastRefusal { get; internal set; }
 
         internal object Answer;
@@ -216,6 +218,16 @@ namespace DnD4e.Presentation.Combat
                     : $"Take the optional {step.Kind} for {user.Id}?",
             });
 
+        public GridPos? TeleportDestination(Combatant mover, int distance, string why)
+        {
+            var path = (IReadOnlyList<GridPos>)_bridge.Ask(new Request
+            {
+                Kind = RequestKind.Squares, Actor = mover, Teleport = true, Distance = distance,
+                Text = $"{why}: teleport {mover.Id} up to {distance} squares?",
+            });
+            return path != null && path.Count > 0 ? path[path.Count - 1] : (GridPos?)null;
+        }
+
         public IReadOnlyList<GridPos> ManeuverPath(Combatant mover, PowerDefinition power, IReadOnlyList<Combatant> targets, int distance, bool beforeAttack) =>
             (IReadOnlyList<GridPos>)_bridge.Ask(new Request
             {
@@ -254,5 +266,6 @@ namespace DnD4e.Presentation.Combat
         public Combatant ChooseCreature(Combatant u, IReadOnlyList<Combatant> c) => D.ChooseCreature(u, c);
         public bool TakeOptional(Combatant u, EffectStep s) => D.TakeOptional(u, s);
         public IReadOnlyList<GridPos> ManeuverPath(Combatant m, PowerDefinition p, IReadOnlyList<Combatant> t, int d, bool b) => D.ManeuverPath(m, p, t, d, b);
+        public GridPos? TeleportDestination(Combatant m, int d, string w) => D.TeleportDestination(m, d, w);
     }
 }

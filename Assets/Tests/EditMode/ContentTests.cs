@@ -23,6 +23,8 @@ namespace DnD4e.Tests.EditMode
         public IReadOnlyList<GridPos> ShiftPath(Combatant mover, int distance) => Shift(mover, distance);
         public Combatant ChooseCreature(Combatant user, IReadOnlyList<Combatant> candidates) => Choose(candidates);
         public bool TakeOptional(Combatant user, EffectStep step) => Optional;
+        public GridPos? Teleport { get; set; }
+        public GridPos? TeleportDestination(Combatant mover, int distance, string why) => Teleport;
         public IReadOnlyList<GridPos> ManeuverPath(Combatant mover, PowerDefinition power, IReadOnlyList<Combatant> targets, int distance, bool beforeAttack) =>
             Shift(mover, distance);
     }

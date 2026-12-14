@@ -46,7 +46,17 @@ namespace DnD4e.Core.Combat
         public void Start(IEnumerable<Combatant> surprised = null)
         {
             var surprisedList = surprised?.ToList() ?? new List<Combatant>();
+            foreach (var c in _combatants)
+            {
+                c.Feature.Reset();
+                c.CursedBy = null;
+                c.HasActed = false;
+            }
+            // Combat Leader: +2 power bonus to initiative (warlord.md PHB p. 144), for this roll only.
+            var leader = _combatants.ToDictionary(c => c, c => ClassFeatures.CombatLeaderBonus(Grid, c));
+            foreach (var kv in leader) kv.Key.InitiativeModifier += kv.Value;
             Initiative.Roll(_combatants, _random, surprisedList);
+            foreach (var kv in leader) kv.Key.InitiativeModifier -= kv.Value;
             foreach (var c in _combatants)
             {
                 c.ActionPoints.NewEncounter();
@@ -74,7 +84,19 @@ namespace DnD4e.Core.Combat
             var c = Active;
             var log = new TurnLog();
             SyncRound(log);
-            foreach (var x in _combatants) x.OpportunityActionUsedThisTurn = false;
+            foreach (var x in _combatants)
+            {
+                x.OpportunityActionUsedThisTurn = false;
+                x.Feature.AnyTurnStarts();
+            }
+            c.HasActed = true; // rogue First Strike
+            if (!resuming)
+            {
+                c.Feature.QuarryDamageDealt = false; // Hunter's Quarry: again from the start of your next turn
+                c.Feature.FateOfTheVoidReady = c.Feature.FateOfTheVoid;
+                c.Feature.FateOfTheVoid = 0;
+                c.Feature.TurnStart = Grid != null && Grid.IsPlaced(c) ? Grid.PositionOf(c) : (GridPos?)null;
+            }
 
             if (resuming)
             {
@@ -443,7 +465,18 @@ namespace DnD4e.Core.Combat
         public TurnLog EndTurn()
         {
             RequireTurn();
-            var log = TurnBoundaries.EndOfTurn(Active, _combatants, _random);
+            var log = new TurnLog();
+            // Shadow Walk: moved at least 3 squares away from where the turn started (straight distance, Brief 08 G4):
+            // concealment until the end of your next turn (warlock.md PHB p. 131).
+            var me = Active;
+            if (me.Has(Content.ClassFeature.ShadowWalk) && me.Feature.TurnStart != null && Grid != null && Grid.IsPlaced(me)
+                && Targeting.Range(Grid, BattleGrid.SpaceAt(me, me.Feature.TurnStart.Value), Grid.SpaceOf(me)) >= 3)
+            {
+                me.AddEffect(new Effect("Shadow Walk (concealment)", me.Id, DurationKind.EndOfNextTurn, me.Id) { Concealed = true }, me.Id);
+                log.Add($"{me.Id} has concealment (Shadow Walk).");
+            }
+            me.Feature.FateOfTheVoidReady = 0;
+            foreach (var line in TurnBoundaries.EndOfTurn(Active, _combatants, _random).Lines) log.Add(line);
             Budget = null;
             Initiative.EndTurn();
             SyncRound(log);

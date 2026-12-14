@@ -1,0 +1,273 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using DnD4e.Core.Content;
+using DnD4e.Core.Grid;
+using DnD4e.Core.Rules;
+
+namespace DnD4e.Core.Combat
+{
+    /// <summary>
+    /// What a hero's class features remember during a fight: its quarry, its curses, and which once-per-turn extras it has
+    /// used (Brief 08 step 2). "This turn" flags clear at the start of every creature's turn.
+    /// </summary>
+    public sealed class FeatureState
+    {
+        /// <summary>The ranger's current quarry (by id), or null.</summary>
+        public string QuarryId { get; set; }
+        /// <summary>Hunter's Quarry damage dealt since the start of the ranger's own turn.</summary>
+        public bool QuarryDamageDealt { get; set; }
+        public bool QuarryDesignatedThisTurn { get; set; }
+        public bool CurseDesignatedThisTurn { get; set; }
+        public bool CurseDamageThisTurn { get; set; }
+        public bool SneakAttackThisTurn { get; set; }
+        /// <summary>Fate of the Void: bonus to the next attack roll or saving throw during the warlock's next turn (G3).</summary>
+        public int FateOfTheVoid { get; set; }
+        /// <summary>Fate of the Void bonuses earned before this turn, usable now.</summary>
+        public int FateOfTheVoidReady { get; set; }
+        /// <summary>Where the creature started its turn (Shadow Walk).</summary>
+        public GridPos? TurnStart { get; set; }
+        /// <summary>Warlord Tactical Presence: bonus to the attack roll of the extra attack bought with an action point.</summary>
+        public int ActionPointAttackBonus { get; set; }
+
+        internal void Reset()
+        {
+            QuarryId = null;
+            QuarryDamageDealt = false;
+            FateOfTheVoid = 0;
+            FateOfTheVoidReady = 0;
+            TurnStart = null;
+            ActionPointAttackBonus = 0;
+            AnyTurnStarts();
+        }
+
+        internal void AnyTurnStarts()
+        {
+            QuarryDesignatedThisTurn = false;
+            CurseDesignatedThisTurn = false;
+            CurseDamageThisTurn = false;
+            SneakAttackThisTurn = false;
+        }
+    }
+
+    /// <summary>
+    /// The class features that change attacks and damage (Brief 08 step 2).
+    /// Ref: ranger.md "Ranger Class Features (PHB p. 104)" (Hunter's Quarry, Prime Shot); rogue.md "Rogue Class Features
+    /// (PHB p. 117)" (First Strike, Artful Dodger, Brutal Scoundrel, Rogue Weapon Talent, Sneak Attack); warlock.md
+    /// "Warlock Class Features (PHB pp. 130–131)" (Eldritch Pact boons, Prime Shot, Shadow Walk, Warlock's Curse); warlord.md
+    /// "Warlord Class Features (PHB p. 144)" (Combat Leader, Inspiring Presence, Tactical Presence).
+    /// 02_combat_and_conditions.md: extra damage shares the attack's types; a critical hit deals maximum damage.
+    /// </summary>
+    public static class ClassFeatures
+    {
+        /// <summary>Extra damage dice by level: Hunter's Quarry and Warlock's Curse 1d6/2d6/3d6, Sneak Attack 2d6/3d6/5d6.</summary>
+        public static string QuarryDice(int level) => level >= 21 ? "3d6" : level >= 11 ? "2d6" : "1d6";
+        public static string CurseDice(int level) => level >= 21 ? "3d6" : level >= 11 ? "2d6" : "1d6";
+        public static string SneakAttackDice(int level) => level >= 21 ? "5d6" : level >= 11 ? "3d6" : "2d6";
+
+        /// <summary>The enemies nearest to <paramref name="c"/> that it can see (the choices for a quarry or a curse).</summary>
+        public static List<Combatant> NearestVisibleEnemies(BattleGrid grid, Combatant c, Func<Combatant, bool> allowed = null)
+        {
+            if (!c.Conditions.CanSee) return new List<Combatant>();
+            var me = grid.SpaceOf(c);
+            var seen = grid.Combatants.Where(e => !e.IsAllyOf(c) && e.HitPoints.State != LifeState.Dead
+                                                  && GridGeometry.LineOfSight(grid, me, grid.SpaceOf(e))
+                                                  && (allowed == null || allowed(e))).ToList();
+            if (seen.Count == 0) return seen;
+            int min = seen.Min(e => Targeting.Range(grid, me, grid.SpaceOf(e)));
+            return seen.Where(e => Targeting.Range(grid, me, grid.SpaceOf(e)) == min).ToList();
+        }
+
+        /// <summary>Why <paramref name="c"/> can't make <paramref name="target"/> its quarry now (minor action, once per turn).</summary>
+        public static string WhyNoQuarry(BattleGrid grid, Combatant c, Combatant target)
+        {
+            if (!c.Has(ClassFeature.HuntersQuarry)) return "no Hunter's Quarry";
+            if (c.Feature.QuarryDesignatedThisTurn) return "already designated a quarry this turn";
+            if (!NearestVisibleEnemies(grid, c).Contains(target)) return $"{target.Id} isn't the nearest enemy you can see";
+            return null;
+        }
+
+        /// <summary>A creature can bear only one Warlock's Curse: none of yours or anyone else's.</summary>
+        public static bool IsCursed(Combatant c) => c.CursedBy != null;
+
+        public static string WhyNoCurse(BattleGrid grid, Combatant c, Combatant target)
+        {
+            if (!c.Has(ClassFeature.WarlocksCurse)) return "no Warlock's Curse";
+            if (c.Feature.CurseDesignatedThisTurn) return "already placed a curse this turn";
+            if (IsCursed(target)) return $"{target.Id} is already cursed";
+            if (!NearestVisibleEnemies(grid, c, e => !IsCursed(e)).Contains(target)) return $"{target.Id} isn't the nearest uncursed enemy you can see";
+            return null;
+        }
+
+        public static void DesignateQuarry(Combatant c, Combatant target)
+        {
+            c.Feature.QuarryId = target.Id;
+            c.Feature.QuarryDesignatedThisTurn = true;
+        }
+
+        public static void Curse(Combatant c, Combatant target)
+        {
+            target.CursedBy = c.Id;
+            c.Feature.CurseDesignatedThisTurn = true;
+        }
+
+        /// <summary>Rogue Weapon Talent: +1 to weapon attack rolls with daggers.</summary>
+        public static int WeaponAttackBonus(Combatant c, WeaponDefinition weapon) =>
+            weapon != null && c.Has(ClassFeature.RogueWeaponTalent) && weapon.Id == "dagger" ? 1 : 0;
+
+        /// <summary>Rogue Weapon Talent: a shuriken's damage die is one size larger (d4 to d6).</summary>
+        public static string WeaponDamage(Combatant c, WeaponDefinition weapon)
+        {
+            var d = weapon?.Damage ?? "1d4";
+            if (weapon != null && c.Has(ClassFeature.RogueWeaponTalent) && weapon.Id == "shuriken") d = d.Replace("d4", "d6");
+            return d;
+        }
+
+        /// <summary>Prime Shot: +1 to ranged attack rolls when no ally is nearer to the target than the attacker.</summary>
+        public static int PrimeShot(BattleGrid grid, Combatant c, Combatant target, AttackKind kind)
+        {
+            if (kind != AttackKind.Ranged || !c.Has(ClassFeature.PrimeShot)) return 0;
+            var t = grid.SpaceOf(target);
+            int mine = Targeting.Range(grid, grid.SpaceOf(c), t);
+            bool allyNearer = grid.Combatants.Any(a => a != c && a.IsAllyOf(c) && a.HitPoints.State != LifeState.Dead
+                                                         && Targeting.Range(grid, grid.SpaceOf(a), t) < mine);
+            return allyNearer ? 0 : 1;
+        }
+
+        /// <summary>Sneak Attack needs a light blade, a hand crossbow, a shortbow or a sling.</summary>
+        public static bool SneakAttackWeapon(WeaponDefinition w) =>
+            w != null && (w.Groups.Any(g => string.Equals(g, "Light blade", StringComparison.OrdinalIgnoreCase))
+                          || w.Id == "hand-crossbow" || w.Id == "shortbow" || w.Id == "sling");
+
+        /// <summary>
+        /// The class extra damage a hit deals: Hunter's Quarry, Warlock's Curse and Sneak Attack, each on the first hit that
+        /// qualifies (Brief 08 G1). Returns the extra amount and a note per feature; marks each feature used.
+        /// </summary>
+        public static (int amount, List<string> notes) ExtraDamage(Combatant user, Combatant target, WeaponDefinition weapon,
+            bool combatAdvantage, bool crit, IRandomProvider random)
+        {
+            int total = 0;
+            var notes = new List<string>();
+            int Roll(string dice)
+            {
+                var e = DiceExpression.Parse(dice);
+                return crit ? e.Maximum : e.Roll(random).Total;
+            }
+            if (user.Has(ClassFeature.HuntersQuarry) && user.Feature.QuarryId == target.Id && !user.Feature.QuarryDamageDealt)
+            {
+                int n = Roll(QuarryDice(user.Level));
+                total += n;
+                user.Feature.QuarryDamageDealt = true;
+                notes.Add($"Hunter's Quarry +{n}");
+            }
+            if (user.Has(ClassFeature.WarlocksCurse) && target.CursedBy == user.Id && !user.Feature.CurseDamageThisTurn)
+            {
+                int n = Roll(CurseDice(user.Level));
+                total += n;
+                user.Feature.CurseDamageThisTurn = true;
+                notes.Add($"Warlock's Curse +{n}");
+            }
+            if (user.Has(ClassFeature.SneakAttack) && combatAdvantage && !target.IsAllyOf(user) && SneakAttackWeapon(weapon)
+                && !user.Feature.SneakAttackThisTurn)
+            {
+                int n = Roll(SneakAttackDice(user.Level));
+                if (user.Has(ClassFeature.BrutalScoundrel)) n += user.AbilityModifier(Ability.Strength);
+                total += n;
+                user.Feature.SneakAttackThisTurn = true;
+                notes.Add($"Sneak Attack +{n}");
+            }
+            return (total, notes);
+        }
+
+        /// <summary>
+        /// A cursed enemy at 0 hit points or fewer: the curse ends and its warlock gains the pact boon (warlock.md PHB p. 130,
+        /// "Eldritch Pact"). A defeated quarry stops being a quarry. Returns what happened.
+        /// </summary>
+        public static List<string> CheckDefeated(BattleGrid grid, IEnumerable<Combatant> everyone, Func<Combatant, IPowerChoices> choicesFor)
+        {
+            var log = new List<string>();
+            var all = everyone.ToList();
+            foreach (var c in all)
+            {
+                if (c.HitPoints.Current > 0) continue;
+                foreach (var r in all.Where(r => r.Feature.QuarryId == c.Id)) r.Feature.QuarryId = null;
+                if (c.CursedBy == null) continue;
+                var warlock = all.FirstOrDefault(w => w.Id == c.CursedBy);
+                c.CursedBy = null;
+                if (warlock == null || warlock.HitPoints.State == LifeState.Dead) continue;
+                PactBoon(grid, warlock, c, choicesFor?.Invoke(warlock), log);
+            }
+            return log;
+        }
+
+        private static void PactBoon(BattleGrid grid, Combatant warlock, Combatant fallen, IPowerChoices choices, List<string> log)
+        {
+            if (warlock.Has(ClassFeature.InfernalPact))
+            {
+                // Dark One's Blessing: temporary hit points equal to your level.
+                warlock.HitPoints.GainTemporary(warlock.Level);
+                log.Add($"Dark One's Blessing: {warlock.Id} gains {warlock.Level} temporary hit points.");
+            }
+            else if (warlock.Has(ClassFeature.StarPact))
+            {
+                // Fate of the Void: +1 to one d20 roll during your next turn, cumulative (Brief 08 G3: the next attack roll).
+                warlock.Feature.FateOfTheVoid++;
+                log.Add($"Fate of the Void: {warlock.Id} gains +{warlock.Feature.FateOfTheVoid} to its next attack roll during its next turn.");
+            }
+            else if (warlock.Has(ClassFeature.FeyPact))
+            {
+                // Misty Step: teleport 3 squares as a free action.
+                if (warlock.HitPoints.State != LifeState.Conscious || grid == null || !grid.IsPlaced(warlock) || choices == null) return;
+                var dest = choices.TeleportDestination(warlock, 3, $"Misty Step ({fallen.Id} fell)");
+                if (dest == null) return;
+                if (Targeting.Range(grid, grid.SpaceOf(warlock), BattleGrid.SpaceAt(warlock, dest.Value)) > 3
+                    || !Teleport.CanTeleport(grid, warlock, warlock, dest.Value, out _)) return;
+                grid.Place(warlock, dest.Value);
+                log.Add($"Misty Step: {warlock.Id} teleports to ({dest.Value.X},{dest.Value.Y}).");
+            }
+        }
+
+        /// <summary>
+        /// Combat Leader: +2 power bonus to initiative for a warlord and allies within 10 squares who can see it (hearing is
+        /// assumed). Bonuses from two warlords don't stack.
+        /// </summary>
+        public static int CombatLeaderBonus(BattleGrid grid, Combatant c)
+        {
+            if (grid == null || !grid.IsPlaced(c)) return 0;
+            bool any = grid.Combatants.Any(w => w.Has(ClassFeature.CombatLeader) && w.IsAllyOf(c)
+                && (w == c || (Targeting.Range(grid, grid.SpaceOf(w), grid.SpaceOf(c)) <= 10
+                               && c.Conditions.CanSee && GridGeometry.LineOfSight(grid, grid.SpaceOf(c), grid.SpaceOf(w)))));
+            return any ? 2 : 0;
+        }
+
+        /// <summary>
+        /// An ally spends an action point for an extra action. Inspiring Presence: it regains ½ level + Charisma modifier
+        /// hit points. Tactical Presence: its next attack this turn (the extra attack) gets +½ Intelligence modifier. Each
+        /// needs a warlord the ally can see (other than the ally itself); the best warlord applies.
+        /// </summary>
+        public static List<string> ActionPointSpent(BattleGrid grid, Combatant ally, bool extraStandard)
+        {
+            var log = new List<string>();
+            if (grid == null || !grid.IsPlaced(ally)) return log;
+            var warlords = grid.Combatants.Where(w => w != ally && w.IsAllyOf(ally) && w.HitPoints.State == LifeState.Conscious
+                && GridGeometry.LineOfSight(grid, grid.SpaceOf(ally), grid.SpaceOf(w))).ToList();
+            // Inspiring Presence: "an ally who can see you".
+            var inspiring = warlords.Where(w => w.Has(ClassFeature.InspiringPresence) && ally.Conditions.CanSee)
+                .Select(w => w.Level / 2 + w.AbilityModifier(Ability.Charisma)).DefaultIfEmpty(0).Max();
+            if (inspiring > 0)
+            {
+                int healed = ally.Heal(inspiring);
+                log.Add($"Inspiring Presence: {ally.Id} regains {healed} hit points.");
+            }
+            // Tactical Presence: "an ally you can see" (the warlord sees the ally).
+            var tactical = warlords.Where(w => w.Has(ClassFeature.TacticalPresence) && w.Conditions.CanSee)
+                .Select(w => RulesMath.FloorDiv(w.AbilityModifier(Ability.Intelligence), 2)).DefaultIfEmpty(0).Max();
+            if (tactical > 0 && extraStandard)
+            {
+                ally.Feature.ActionPointAttackBonus = tactical;
+                log.Add($"Tactical Presence: {ally.Id} gains +{tactical} to the attack roll of its extra attack.");
+            }
+            return log;
+        }
+    }
+}

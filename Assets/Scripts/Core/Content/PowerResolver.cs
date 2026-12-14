@@ -32,6 +32,9 @@ namespace DnD4e.Core.Content
         /// <paramref name="targets"/> are the power's targets (before the attack they must still be targets afterwards).
         /// </summary>
         IReadOnlyList<GridPos> ManeuverPath(Combatant mover, PowerDefinition power, IReadOnlyList<Combatant> targets, int distance, bool beforeAttack);
+
+        /// <summary>Where <paramref name="mover"/> teleports, up to <paramref name="distance"/> squares; null to stay (Misty Step).</summary>
+        GridPos? TeleportDestination(Combatant mover, int distance, string why);
     }
 
     /// <summary>A triggered power a creature could use now (Brief 05 §4 D7).</summary>
@@ -500,6 +503,9 @@ namespace DnD4e.Core.Content
             if (a.PowerBonus != 0) others.Add(a.PowerBonus, BonusType.Untyped, power.Id); // "Strength + 2 vs. AC": part of the power's attack
             if (power.HasKeyword("Weapon") && weapon != null && weapon.ProficiencyBonus != 0)
                 others.Add(weapon.ProficiencyBonus, BonusType.Proficiency, weapon.Id);
+            // Rogue Weapon Talent: +1 to weapon attack rolls with daggers (rogue.md PHB p. 117).
+            if (power.HasKeyword("Weapon") && ClassFeatures.WeaponAttackBonus(user, weapon) != 0)
+                others.Add(ClassFeatures.WeaponAttackBonus(user, weapon), BonusType.Untyped, "Rogue Weapon Talent");
             var ability = ranged && a.RangedAbility != null ? a.RangedAbility.Value : AttackAbility(user, power, a).Value;
             if (HeavyThrownBasic(power, weapon, ranged)) ability = Ability.Strength;
             return AttackRolls.AdventurerAttackModifier(user.Level, user.AbilityModifier(ability), others);
@@ -568,6 +574,8 @@ namespace DnD4e.Core.Content
             /// <summary>Which of a power's attacks is being resolved, and whether the first one hit (two-attack powers).</summary>
             private int _attackIndex;
             private bool _firstAttackHit;
+            /// <summary>The attacker had combat advantage for the current attack roll (Sneak Attack).</summary>
+            private bool _combatAdvantage;
 
             public Context(BattleGrid grid, Combatant user, PowerDefinition power, IRandomProvider random,
                 IPowerChoices choices, string turnId, PowerOutcome outcome, ResolveOptions options, bool ranged = false)
@@ -606,6 +614,14 @@ namespace DnD4e.Core.Content
                 var mods = AttackContext.Build(_grid, _user, target, kind, origin, longRange: longRange,
                     attackIncludesMarker: _user.MarkedBy != null && _user.MarkedBy == target.Id);
                 tr.AttackBonus = AttackBonus(_user, _power, attack, _options, weapon, _ranged) + mods.Total;
+                _combatAdvantage = AttackContext.HasCombatAdvantage(_grid, _user, target, kind);
+                tr.AttackBonus += ClassFeatures.PrimeShot(_grid, _user, target, kind);
+                // Tactical Presence: the extra attack bought with an action point (warlord.md PHB p. 144).
+                tr.AttackBonus += _user.Feature.ActionPointAttackBonus;
+                _user.Feature.ActionPointAttackBonus = 0;
+                // Fate of the Void: +1 per boon to the next attack roll during the warlock's next turn (Brief 08 G3).
+                tr.AttackBonus += _user.Feature.FateOfTheVoidReady;
+                _user.Feature.FateOfTheVoidReady = 0;
                 // Valiant strike: "+ 1 per enemy adjacent to you" (paladin.md "Valiant Strike").
                 if (attack.BonusPerAdjacentEnemy != 0)
                 {
@@ -615,6 +631,9 @@ namespace DnD4e.Core.Content
                 }
                 bool adjacent = GridGeometry.Adjacent(_grid.SpaceOf(_user), _grid.SpaceOf(target));
                 tr.Defense = target.Defense(attack.Defense, rangedFromNonadjacent: kind == AttackKind.Ranged && !adjacent);
+                // Artful Dodger: +Charisma modifier to AC against opportunity attacks (rogue.md PHB p. 117).
+                if (_options != null && _options.OpportunityAttack && attack.Defense == DefenseKind.AC && target.Has(ClassFeature.ArtfulDodger))
+                    tr.Defense += Math.Max(0, target.AbilityModifier(Ability.Charisma));
                 var roll = natural != null ? AttackRolls.Resolve(natural.Value, tr.AttackBonus, tr.Defense) : AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense);
                 tr.Roll = roll;
                 if (attackIndex == 0) _firstAttackHit = roll.IsHit;
@@ -756,6 +775,18 @@ namespace DnD4e.Core.Content
                     int amount = kv.Value.amount;
                     // Bonuses to damage rolls against this creature (villain's menace), for the attack's damage roll.
                     if (result?.Roll != null && kv.Key == target) amount = Math.Max(0, amount + _user.DamageRollModifier(target));
+                    // Hunter's Quarry, Warlock's Curse, Sneak Attack: extra damage on a hit that deals damage, with the
+                    // attack's types (02 "Extra damage"); maximized on a critical hit (02 "Critical hit"). Brief 08 G1.
+                    if (kv.Key == target && result?.Roll != null && result.Roll.Value.IsHit && !fromMiss && ReferenceEquals(steps, _hitSteps)
+                        && !kv.Value.half)
+                    {
+                        var (extra, notes) = ClassFeatures.ExtraDamage(_user, target, _weapon, _combatAdvantage, crit, _random);
+                        if (extra > 0)
+                        {
+                            amount += extra;
+                            Log.Add($"{string.Join(", ", notes)}.");
+                        }
+                    }
                     var inst = new DamageInstance(amount, kv.Value.types)
                     {
                         FromMiss = fromMiss,
@@ -886,7 +917,7 @@ namespace DnD4e.Core.Content
                 if (weaponDice > 0)
                 {
                     var weapon = _weapon ?? _user.MainWeapon;
-                    var w = DiceExpression.Parse(weapon?.Damage ?? "1d4");
+                    var w = DiceExpression.Parse(ClassFeatures.WeaponDamage(_user, weapon));
                     for (int i = 0; i < weaponDice; i++) total += crit ? w.Maximum : w.Roll(_random).Total;
                     if (weapon != null && weapon == _user.MainWeapon && weapon.HasProperty("Versatile") && _user.WieldingTwoHanded
                         && _user.Size != CreatureSize.Small)

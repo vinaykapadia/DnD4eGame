@@ -91,6 +91,12 @@ namespace DnD4e.Core.Combat
         /// <summary>Choices made at character creation for powers (ability, damage type), by power id (Brief 07).</summary>
         public Dictionary<string, Content.PowerChoice> PowerChoices { get; } = new Dictionary<string, Content.PowerChoice>();
         public bool Has(Content.ClassFeature f) => Features.Contains(f);
+        /// <summary>What the class features remember during a fight (quarry, curses, once-per-turn extras).</summary>
+        public FeatureState Feature { get; } = new FeatureState();
+        /// <summary>The warlock whose Warlock's Curse is on this creature, or null.</summary>
+        public string CursedBy { get; set; }
+        /// <summary>The creature has taken a turn or an action this encounter (rogue First Strike).</summary>
+        public bool HasActed { get; set; }
 
         /// <summary>The melee basic attack (also used for opportunity attacks and charges; 02 "Basic Attacks (RC pp. 238–239)").</summary>
         public Content.PowerDefinition MeleeBasicAttack =>
