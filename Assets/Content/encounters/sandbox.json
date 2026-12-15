@@ -4,11 +4,29 @@
       "id": "sandbox-skirmish",
       "name": "Skirmish (Quickblade and two Tunnelers)",
       "map": "sandbox-room",
-      "heroes": [ { "id": "example-fighter", "x": 2, "y": 8 } ],
+      "heroes": [
+        {
+          "id": "example-fighter",
+          "x": 2,
+          "y": 8
+        }
+      ],
       "monsters": [
-        { "id": "kobold-quickblade", "x": 10, "y": 1 },
-        { "id": "kobold-tunneler", "x": 9, "y": 5 },
-        { "id": "kobold-tunneler", "x": 7, "y": 3 }
+        {
+          "id": "kobold-quickblade",
+          "x": 10,
+          "y": 1
+        },
+        {
+          "id": "kobold-tunneler",
+          "x": 9,
+          "y": 5
+        },
+        {
+          "id": "kobold-tunneler",
+          "x": 7,
+          "y": 3
+        }
       ],
       "design": "Brief 06 D6: 150 XP against one level 1 hero (the level 1 budget is about 100 XP per hero)."
     },
@@ -16,12 +34,34 @@
       "id": "sandbox-hard",
       "name": "Hard (Dragonshield, Slinger and two Tunnelers)",
       "map": "sandbox-room",
-      "heroes": [ { "id": "example-fighter", "x": 2, "y": 8 } ],
+      "heroes": [
+        {
+          "id": "example-fighter",
+          "x": 2,
+          "y": 8
+        }
+      ],
       "monsters": [
-        { "id": "kobold-dragonshield", "x": 8, "y": 3 },
-        { "id": "kobold-slinger", "x": 10, "y": 1 },
-        { "id": "kobold-tunneler", "x": 9, "y": 5 },
-        { "id": "kobold-tunneler", "x": 7, "y": 6 }
+        {
+          "id": "kobold-dragonshield",
+          "x": 8,
+          "y": 3
+        },
+        {
+          "id": "kobold-slinger",
+          "x": 10,
+          "y": 1
+        },
+        {
+          "id": "kobold-tunneler",
+          "x": 9,
+          "y": 5
+        },
+        {
+          "id": "kobold-tunneler",
+          "x": 7,
+          "y": 6
+        }
       ],
       "design": "Brief 06 D6: the harder setup, 275 XP against one level 1 hero."
     },
@@ -30,19 +70,62 @@
       "name": "Party: Quickblade, Slinger and four Tunnelers (easy for four)",
       "map": "party-hall",
       "heroes": [
-        { "id": "example-fighter", "x": 4, "y": 5 },
-        { "id": "example-cleric", "x": 2, "y": 7 },
-        { "id": "example-rogue", "x": 4, "y": 8 },
-        { "id": "example-wizard", "x": 1, "y": 6 },
-        { "x": 2, "y": 9 }
+        {
+          "id": "example-fighter",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "example-cleric",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "example-rogue",
+          "x": 4,
+          "y": 8
+        },
+        {
+          "id": "example-wizard",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 9
+        }
       ],
       "monsters": [
-        { "id": "kobold-quickblade", "x": 13, "y": 5 },
-        { "id": "kobold-slinger", "x": 15, "y": 2 },
-        { "id": "kobold-tunneler", "x": 11, "y": 3 },
-        { "id": "kobold-tunneler", "x": 11, "y": 7 },
-        { "id": "kobold-tunneler", "x": 12, "y": 9 },
-        { "id": "kobold-tunneler", "x": 13, "y": 10 }
+        {
+          "id": "kobold-quickblade",
+          "x": 13,
+          "y": 5
+        },
+        {
+          "id": "kobold-slinger",
+          "x": 15,
+          "y": 2
+        },
+        {
+          "id": "kobold-tunneler",
+          "x": 11,
+          "y": 3
+        },
+        {
+          "id": "kobold-tunneler",
+          "x": 11,
+          "y": 7
+        },
+        {
+          "id": "kobold-tunneler",
+          "x": 12,
+          "y": 9
+        },
+        {
+          "id": "kobold-tunneler",
+          "x": 13,
+          "y": 10
+        }
       ],
       "design": "Brief 09 §3.2: 300 XP (100 + 100 + 4 × 25). For four level 1 heroes that is below the level 1 budget of 400, so easy (RC pp. 285–288). Four minions, as DMG2 p. 51 asks for small groups."
     },
@@ -51,20 +134,67 @@
       "name": "Party: Dragonshield, Quickblade, Slinger and four Tunnelers (standard for four)",
       "map": "party-hall",
       "heroes": [
-        { "id": "example-fighter", "x": 4, "y": 5 },
-        { "id": "example-cleric", "x": 2, "y": 7 },
-        { "id": "example-rogue", "x": 4, "y": 8 },
-        { "id": "example-wizard", "x": 1, "y": 6 },
-        { "x": 2, "y": 9 }
+        {
+          "id": "example-fighter",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "example-cleric",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "example-rogue",
+          "x": 4,
+          "y": 8
+        },
+        {
+          "id": "example-wizard",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 9
+        }
       ],
       "monsters": [
-        { "id": "kobold-dragonshield", "x": 12, "y": 5 },
-        { "id": "kobold-quickblade", "x": 13, "y": 8 },
-        { "id": "kobold-slinger", "x": 15, "y": 1 },
-        { "id": "kobold-tunneler", "x": 11, "y": 3 },
-        { "id": "kobold-tunneler", "x": 11, "y": 7 },
-        { "id": "kobold-tunneler", "x": 13, "y": 10 },
-        { "id": "kobold-tunneler", "x": 12, "y": 2 }
+        {
+          "id": "kobold-dragonshield",
+          "x": 12,
+          "y": 5
+        },
+        {
+          "id": "kobold-quickblade",
+          "x": 13,
+          "y": 8
+        },
+        {
+          "id": "kobold-slinger",
+          "x": 15,
+          "y": 1
+        },
+        {
+          "id": "kobold-tunneler",
+          "x": 11,
+          "y": 3
+        },
+        {
+          "id": "kobold-tunneler",
+          "x": 11,
+          "y": 7
+        },
+        {
+          "id": "kobold-tunneler",
+          "x": 13,
+          "y": 10
+        },
+        {
+          "id": "kobold-tunneler",
+          "x": 12,
+          "y": 2
+        }
       ],
       "design": "Brief 09 §3.2: 425 XP (125 + 100 + 100 + 4 × 25), a level 1 encounter for four heroes (budget 400; level 2 would need 500), so standard. A soldier, a skirmisher, an artillery and minions (DMG p. 57 roles)."
     },
@@ -73,22 +203,77 @@
       "name": "Party: two Dragonshields, two Quickblades, a Slinger and four Tunnelers (hard for four)",
       "map": "party-hall",
       "heroes": [
-        { "id": "example-fighter", "x": 4, "y": 5 },
-        { "id": "example-cleric", "x": 2, "y": 7 },
-        { "id": "example-rogue", "x": 4, "y": 8 },
-        { "id": "example-wizard", "x": 1, "y": 6 },
-        { "x": 2, "y": 9 }
+        {
+          "id": "example-fighter",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "example-cleric",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "example-rogue",
+          "x": 4,
+          "y": 8
+        },
+        {
+          "id": "example-wizard",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 9
+        }
       ],
       "monsters": [
-        { "id": "kobold-dragonshield", "x": 12, "y": 5 },
-        { "id": "kobold-dragonshield", "x": 12, "y": 8 },
-        { "id": "kobold-quickblade", "x": 13, "y": 3 },
-        { "id": "kobold-quickblade", "x": 13, "y": 10 },
-        { "id": "kobold-slinger", "x": 15, "y": 1 },
-        { "id": "kobold-tunneler", "x": 11, "y": 2 },
-        { "id": "kobold-tunneler", "x": 11, "y": 4 },
-        { "id": "kobold-tunneler", "x": 12, "y": 9 },
-        { "id": "kobold-tunneler", "x": 14, "y": 6 }
+        {
+          "id": "kobold-dragonshield",
+          "x": 12,
+          "y": 5
+        },
+        {
+          "id": "kobold-dragonshield",
+          "x": 12,
+          "y": 8
+        },
+        {
+          "id": "kobold-quickblade",
+          "x": 13,
+          "y": 3
+        },
+        {
+          "id": "kobold-quickblade",
+          "x": 13,
+          "y": 10
+        },
+        {
+          "id": "kobold-slinger",
+          "x": 15,
+          "y": 1
+        },
+        {
+          "id": "kobold-tunneler",
+          "x": 11,
+          "y": 2
+        },
+        {
+          "id": "kobold-tunneler",
+          "x": 11,
+          "y": 4
+        },
+        {
+          "id": "kobold-tunneler",
+          "x": 12,
+          "y": 9
+        },
+        {
+          "id": "kobold-tunneler",
+          "x": 14,
+          "y": 6
+        }
       ],
       "design": "Brief 09 §3.2: 650 XP (2 × 125 + 2 × 100 + 100 + 4 × 25), a level 3 encounter for four heroes (budget 600; level 4 would need 700), so hard (party level +2)."
     },
@@ -97,20 +282,67 @@
       "name": "Party: two Goblin Cutthroats, a Guard Drake and four Goblin Snipers (standard for four)",
       "map": "party-hall",
       "heroes": [
-        { "id": "example-fighter", "x": 4, "y": 5 },
-        { "id": "example-cleric", "x": 2, "y": 7 },
-        { "id": "example-rogue", "x": 4, "y": 8 },
-        { "id": "example-wizard", "x": 1, "y": 6 },
-        { "x": 2, "y": 9 }
+        {
+          "id": "example-fighter",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "example-cleric",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "example-rogue",
+          "x": 4,
+          "y": 8
+        },
+        {
+          "id": "example-wizard",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 9
+        }
       ],
       "monsters": [
-        { "id": "goblin-cutthroat", "x": 12, "y": 4 },
-        { "id": "goblin-cutthroat", "x": 12, "y": 8 },
-        { "id": "guard-drake", "x": 13, "y": 6 },
-        { "id": "goblin-sniper", "x": 16, "y": 1 },
-        { "id": "goblin-sniper", "x": 16, "y": 3 },
-        { "id": "goblin-sniper", "x": 16, "y": 9 },
-        { "id": "goblin-sniper", "x": 15, "y": 12 }
+        {
+          "id": "goblin-cutthroat",
+          "x": 12,
+          "y": 4
+        },
+        {
+          "id": "goblin-cutthroat",
+          "x": 12,
+          "y": 8
+        },
+        {
+          "id": "guard-drake",
+          "x": 13,
+          "y": 6
+        },
+        {
+          "id": "goblin-sniper",
+          "x": 16,
+          "y": 1
+        },
+        {
+          "id": "goblin-sniper",
+          "x": 16,
+          "y": 3
+        },
+        {
+          "id": "goblin-sniper",
+          "x": 16,
+          "y": 9
+        },
+        {
+          "id": "goblin-sniper",
+          "x": 15,
+          "y": 12
+        }
       ],
       "design": "425 XP (2 × 100 + 125 + 4 × 25): a level 1 encounter for four heroes (budget 400; level 2 would need 500), so standard (RC pp. 285–288). Skirmishers, a brute and artillery minions (DMG p. 57 roles)."
     },
@@ -119,17 +351,52 @@
       "name": "Party: two Common Bandits and two Gray Wolves (standard for four)",
       "map": "party-hall",
       "heroes": [
-        { "id": "example-fighter", "x": 4, "y": 5 },
-        { "id": "example-cleric", "x": 2, "y": 7 },
-        { "id": "example-rogue", "x": 4, "y": 8 },
-        { "id": "example-wizard", "x": 1, "y": 6 },
-        { "x": 2, "y": 9 }
+        {
+          "id": "example-fighter",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "example-cleric",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "example-rogue",
+          "x": 4,
+          "y": 8
+        },
+        {
+          "id": "example-wizard",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 9
+        }
       ],
       "monsters": [
-        { "id": "common-bandit", "x": 12, "y": 4 },
-        { "id": "common-bandit", "x": 12, "y": 8 },
-        { "id": "gray-wolf", "x": 15, "y": 2 },
-        { "id": "gray-wolf", "x": 14, "y": 10 }
+        {
+          "id": "common-bandit",
+          "x": 12,
+          "y": 4
+        },
+        {
+          "id": "common-bandit",
+          "x": 12,
+          "y": 8
+        },
+        {
+          "id": "gray-wolf",
+          "x": 15,
+          "y": 2
+        },
+        {
+          "id": "gray-wolf",
+          "x": 14,
+          "y": 10
+        }
       ],
       "design": "500 XP (4 × 125): a level 2 encounter for four level 1 heroes (budget 500; level 3 would need 600), so standard at party level +1 (RC pp. 285–288). Four skirmishers that flank: combat advantage feeds the bandits' extra damage and the wolves' trip."
     },
@@ -138,21 +405,72 @@
       "name": "Party: two Spitting Drakes and six Decrepit Skeletons (standard for four)",
       "map": "party-hall",
       "heroes": [
-        { "id": "example-fighter", "x": 4, "y": 5 },
-        { "id": "example-cleric", "x": 2, "y": 7 },
-        { "id": "example-rogue", "x": 4, "y": 8 },
-        { "id": "example-wizard", "x": 1, "y": 6 },
-        { "x": 2, "y": 9 }
+        {
+          "id": "example-fighter",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "example-cleric",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "example-rogue",
+          "x": 4,
+          "y": 8
+        },
+        {
+          "id": "example-wizard",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 9
+        }
       ],
       "monsters": [
-        { "id": "spitting-drake", "x": 16, "y": 2 },
-        { "id": "spitting-drake", "x": 16, "y": 10 },
-        { "id": "decrepit-skeleton", "x": 11, "y": 2 },
-        { "id": "decrepit-skeleton", "x": 11, "y": 5 },
-        { "id": "decrepit-skeleton", "x": 11, "y": 8 },
-        { "id": "decrepit-skeleton", "x": 12, "y": 10 },
-        { "id": "decrepit-skeleton", "x": 13, "y": 3 },
-        { "id": "decrepit-skeleton", "x": 13, "y": 7 }
+        {
+          "id": "spitting-drake",
+          "x": 16,
+          "y": 2
+        },
+        {
+          "id": "spitting-drake",
+          "x": 16,
+          "y": 10
+        },
+        {
+          "id": "decrepit-skeleton",
+          "x": 11,
+          "y": 2
+        },
+        {
+          "id": "decrepit-skeleton",
+          "x": 11,
+          "y": 5
+        },
+        {
+          "id": "decrepit-skeleton",
+          "x": 11,
+          "y": 8
+        },
+        {
+          "id": "decrepit-skeleton",
+          "x": 12,
+          "y": 10
+        },
+        {
+          "id": "decrepit-skeleton",
+          "x": 13,
+          "y": 3
+        },
+        {
+          "id": "decrepit-skeleton",
+          "x": 13,
+          "y": 7
+        }
       ],
       "design": "450 XP (2 × 150 + 6 × 25): a level 1 encounter for four heroes (budget 400; level 2 would need 500), so standard (RC pp. 285–288). Artillery behind a screen of minions; the skeletons resist necrotic and are vulnerable to radiant damage."
     },
@@ -161,22 +479,77 @@
       "name": "Party: Cutthroat, Bandit, Wolf, two drakes and four Snipers (hard for four)",
       "map": "party-hall",
       "heroes": [
-        { "id": "example-fighter", "x": 4, "y": 5 },
-        { "id": "example-cleric", "x": 2, "y": 7 },
-        { "id": "example-rogue", "x": 4, "y": 8 },
-        { "id": "example-wizard", "x": 1, "y": 6 },
-        { "x": 2, "y": 9 }
+        {
+          "id": "example-fighter",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "example-cleric",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "example-rogue",
+          "x": 4,
+          "y": 8
+        },
+        {
+          "id": "example-wizard",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 9
+        }
       ],
       "monsters": [
-        { "id": "goblin-cutthroat", "x": 12, "y": 4 },
-        { "id": "common-bandit", "x": 12, "y": 8 },
-        { "id": "gray-wolf", "x": 13, "y": 10 },
-        { "id": "guard-drake", "x": 13, "y": 6 },
-        { "id": "spitting-drake", "x": 16, "y": 6 },
-        { "id": "goblin-sniper", "x": 16, "y": 1 },
-        { "id": "goblin-sniper", "x": 16, "y": 3 },
-        { "id": "goblin-sniper", "x": 16, "y": 9 },
-        { "id": "goblin-sniper", "x": 11, "y": 2 }
+        {
+          "id": "goblin-cutthroat",
+          "x": 12,
+          "y": 4
+        },
+        {
+          "id": "common-bandit",
+          "x": 12,
+          "y": 8
+        },
+        {
+          "id": "gray-wolf",
+          "x": 13,
+          "y": 10
+        },
+        {
+          "id": "guard-drake",
+          "x": 13,
+          "y": 6
+        },
+        {
+          "id": "spitting-drake",
+          "x": 16,
+          "y": 6
+        },
+        {
+          "id": "goblin-sniper",
+          "x": 16,
+          "y": 1
+        },
+        {
+          "id": "goblin-sniper",
+          "x": 16,
+          "y": 3
+        },
+        {
+          "id": "goblin-sniper",
+          "x": 16,
+          "y": 9
+        },
+        {
+          "id": "goblin-sniper",
+          "x": 11,
+          "y": 2
+        }
       ],
       "design": "625 XP (100 + 125 + 125 + 125 + 150 + 4 × 25): a level 3 encounter for four heroes (budget 600; level 4 would need 700), so hard (party level +2)."
     },
@@ -185,19 +558,62 @@
       "name": "Party: two Town Guards and four Human Goons (standard for four)",
       "map": "party-hall",
       "heroes": [
-        { "id": "example-fighter", "x": 4, "y": 5 },
-        { "id": "example-cleric", "x": 2, "y": 7 },
-        { "id": "example-rogue", "x": 4, "y": 8 },
-        { "id": "example-wizard", "x": 1, "y": 6 },
-        { "x": 2, "y": 9 }
+        {
+          "id": "example-fighter",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "example-cleric",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "example-rogue",
+          "x": 4,
+          "y": 8
+        },
+        {
+          "id": "example-wizard",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 9
+        }
       ],
       "monsters": [
-        { "id": "town-guard", "x": 13, "y": 4 },
-        { "id": "town-guard", "x": 13, "y": 8 },
-        { "id": "human-goon", "x": 11, "y": 3 },
-        { "id": "human-goon", "x": 11, "y": 5 },
-        { "id": "human-goon", "x": 11, "y": 7 },
-        { "id": "human-goon", "x": 12, "y": 10 }
+        {
+          "id": "town-guard",
+          "x": 13,
+          "y": 4
+        },
+        {
+          "id": "town-guard",
+          "x": 13,
+          "y": 8
+        },
+        {
+          "id": "human-goon",
+          "x": 11,
+          "y": 3
+        },
+        {
+          "id": "human-goon",
+          "x": 11,
+          "y": 5
+        },
+        {
+          "id": "human-goon",
+          "x": 11,
+          "y": 7
+        },
+        {
+          "id": "human-goon",
+          "x": 12,
+          "y": 10
+        }
       ],
       "design": "424 XP (2 × 150 + 4 × 31): a level 1 encounter for four heroes (budget 400; level 2 would need 500), so standard (RC pp. 285–288). The goons start within 5 squares of each other for mob rule; the guards mark and punish heroes who attack others."
     },
@@ -206,22 +622,182 @@
       "name": "Party: two Hobgoblin Battle Guards, a Spear Soldier and four Goblin Snipers (standard for four)",
       "map": "party-hall",
       "heroes": [
-        { "id": "example-fighter", "x": 4, "y": 5 },
-        { "id": "example-cleric", "x": 2, "y": 7 },
-        { "id": "example-rogue", "x": 4, "y": 8 },
-        { "id": "example-wizard", "x": 1, "y": 6 },
-        { "x": 2, "y": 9 }
+        {
+          "id": "example-fighter",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "example-cleric",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "example-rogue",
+          "x": 4,
+          "y": 8
+        },
+        {
+          "id": "example-wizard",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 9
+        }
       ],
       "monsters": [
-        { "id": "hobgoblin-battle-guard", "x": 12, "y": 5 },
-        { "id": "hobgoblin-battle-guard", "x": 12, "y": 7 },
-        { "id": "hobgoblin-spear-soldier", "x": 13, "y": 6 },
-        { "id": "goblin-sniper", "x": 16, "y": 1 },
-        { "id": "goblin-sniper", "x": 16, "y": 3 },
-        { "id": "goblin-sniper", "x": 16, "y": 9 },
-        { "id": "goblin-sniper", "x": 15, "y": 12 }
+        {
+          "id": "hobgoblin-battle-guard",
+          "x": 12,
+          "y": 5
+        },
+        {
+          "id": "hobgoblin-battle-guard",
+          "x": 12,
+          "y": 7
+        },
+        {
+          "id": "hobgoblin-spear-soldier",
+          "x": 13,
+          "y": 6
+        },
+        {
+          "id": "goblin-sniper",
+          "x": 16,
+          "y": 1
+        },
+        {
+          "id": "goblin-sniper",
+          "x": 16,
+          "y": 3
+        },
+        {
+          "id": "goblin-sniper",
+          "x": 16,
+          "y": 9
+        },
+        {
+          "id": "goblin-sniper",
+          "x": 15,
+          "y": 12
+        }
       ],
       "design": "550 XP (3 × 150 + 4 × 25): a level 2 encounter for four level 1 heroes (budget 500; level 3 would need 600), so standard at party level +1 (RC pp. 285–288). A shield line with a spear behind it and goblin archers at the back."
+    },
+    {
+      "id": "party-beast-pack",
+      "name": "Party: a Hobgoblin Beast Master with two Gray Wolves and a Dire Rat (standard for four)",
+      "map": "party-hall",
+      "heroes": [
+        {
+          "id": "example-fighter",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "example-cleric",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "example-rogue",
+          "x": 4,
+          "y": 8
+        },
+        {
+          "id": "example-wizard",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 9
+        }
+      ],
+      "monsters": [
+        {
+          "id": "hobgoblin-beast-master",
+          "x": 14,
+          "y": 6
+        },
+        {
+          "id": "gray-wolf",
+          "x": 12,
+          "y": 5
+        },
+        {
+          "id": "gray-wolf",
+          "x": 12,
+          "y": 8
+        },
+        {
+          "id": "dire-rat",
+          "x": 11,
+          "y": 6
+        }
+      ],
+      "design": "500 XP (150 + 2 × 125 + 100): standard for four level 1 heroes (budget 500; RC pp. 285–288). The beast master commands and whips from behind its beasts; a bitten hero risks filth fever."
+    },
+    {
+      "id": "party-hex-and-grasp",
+      "name": "Party: a Goblin Hex Hurler with two Grasping Zombies and two Dire Rats (standard for four)",
+      "map": "party-hall",
+      "heroes": [
+        {
+          "id": "example-fighter",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "example-cleric",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "example-rogue",
+          "x": 4,
+          "y": 8
+        },
+        {
+          "id": "example-wizard",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 9
+        }
+      ],
+      "monsters": [
+        {
+          "id": "goblin-hex-hurler",
+          "x": 15,
+          "y": 6
+        },
+        {
+          "id": "grasping-zombie",
+          "x": 12,
+          "y": 5
+        },
+        {
+          "id": "grasping-zombie",
+          "x": 12,
+          "y": 8
+        },
+        {
+          "id": "dire-rat",
+          "x": 10,
+          "y": 6
+        },
+        {
+          "id": "dire-rat",
+          "x": 10,
+          "y": 7
+        }
+      ],
+      "design": "550 XP (150 + 2 × 100 + 2 × 100): a level 2 encounter for four level 1 heroes, standard at party level +1 (RC pp. 285–288). Zombies grab and hold heroes in place while the rats bite and the hex hurler blinds and clouds the battlefield."
     }
   ]
 }

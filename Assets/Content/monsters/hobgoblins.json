@@ -275,6 +275,178 @@
           ]
         }
       ]
+    },
+    {
+      "id": "hobgoblin-beast-master",
+      "name": "Hobgoblin Beast Master",
+      "level": 3,
+      "role": "Controller (Leader)",
+      "size": "Medium",
+      "origin": "natural",
+      "type": "humanoid",
+      "keywords": [],
+      "xp": 150,
+      "hitPoints": 47,
+      "initiative": 3,
+      "defenses": {
+        "ac": 17,
+        "fortitude": 17,
+        "reflex": 15,
+        "will": 15
+      },
+      "perception": 1,
+      "speed": 6,
+      "senses": [
+        "low-light vision"
+      ],
+      "abilityScores": {
+        "Strength": 19,
+        "Dexterity": 14,
+        "Wisdom": 10,
+        "Constitution": 15,
+        "Intelligence": 10,
+        "Charisma": 15
+      },
+      "alignment": "evil",
+      "languages": [
+        "Common",
+        "Goblin"
+      ],
+      "equipment": [
+        "leather armor",
+        "goad (war pick)",
+        "whip"
+      ],
+      "mathEra": "MM3/MV",
+      "source": {
+        "file": "07_monsters_and_traps/10_heroic_part4of10.md",
+        "heading": "Hobgoblin Beast Master — Level 3 Controller (Leader) (MV p. 156) [MM3/MV Updated Math]"
+      },
+      "traits": [
+        {
+          "kind": "BeastHitTemporaryHitPoints",
+          "amount": 5,
+          "name": "Beast Master's Exhortation",
+          "text": "When an allied beast or magical beast that is adjacent to the hobgoblin hits with an attack, that beast gains 5 temporary hit points."
+        }
+      ],
+      "powers": [
+        {
+          "id": "goad",
+          "name": "Goad",
+          "usage": "AtWill",
+          "keywords": [
+            "weapon"
+          ],
+          "action": "Standard",
+          "basicAttack": true,
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 8,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "1d8",
+              "flat": 6
+            }
+          ]
+        },
+        {
+          "id": "war-whip",
+          "name": "War Whip",
+          "usage": "AtWill",
+          "keywords": [
+            "weapon"
+          ],
+          "action": "Standard",
+          "range": {
+            "kind": "Melee",
+            "distance": 3
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 8,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "2d4",
+              "flat": 5
+            },
+            {
+              "kind": "Condition",
+              "conditions": [
+                "Prone"
+              ],
+              "duration": "UntilRemoved"
+            }
+          ],
+          "effect": [
+            {
+              "kind": "Slide",
+              "applies": "Target",
+              "distance": 1,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "id": "attack-command",
+          "name": "Attack Command",
+          "usage": "AtWill",
+          "action": "Standard",
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Ally",
+            "count": 1,
+            "keywords": [
+              "beast"
+            ]
+          },
+          "effect": [
+            {
+              "kind": "TargetBasicAttack",
+              "applies": "Target"
+            }
+          ]
+        },
+        {
+          "id": "phalanx-movement",
+          "name": "Phalanx Movement",
+          "usage": "AtWill",
+          "action": "Move",
+          "range": {
+            "kind": "Personal"
+          },
+          "target": {
+            "kind": "Self"
+          },
+          "effect": [
+            {
+              "kind": "PhalanxShift",
+              "applies": "User",
+              "distance": 1,
+              "optional": true
+            }
+          ]
+        }
+      ]
     }
   ]
 }

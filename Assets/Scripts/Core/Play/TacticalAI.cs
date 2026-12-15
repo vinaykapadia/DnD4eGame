@@ -62,6 +62,16 @@ namespace DnD4e.Core.Play
             bool artillery = me.Role.IndexOf("Artillery", StringComparison.OrdinalIgnoreCase) >= 0;
             bool adjacentToEnemy = enemies.Any(e => Adjacent(grid, me, e));
 
+            // Grabbed: attack first if there is something to attack; otherwise use the move action to escape (RC p. 243).
+            if (Grabs.GrabsOn(me).Any() && budget.CanTake(ActionType.Move)
+                && (!budget.CanTake(ActionType.Standard) || BestAttack(s, me, enemies, artillery) == null))
+                return CombatCommand.Escape();
+            // Hiding: an archer with nothing left to do but move, out of reach, tucks itself out of sight (RC pp. 152-154).
+            if (me.Side == Scenario.MonsterSide && budget.CanTake(ActionType.Move) && !budget.CanTake(ActionType.Standard) && !adjacentToEnemy
+                && me.Sniper && !Stealth.IsHidden(s.Combatants, me)
+                && Stealth.HideCandidates(grid, s.Combatants, me).Any())
+                return CombatCommand.Hide();
+
             // Hunter's Quarry and Warlock's Curse cost a minor action the AI rarely needs otherwise.
             if (s.Encounter.Budget.CanTake(ActionType.Minor))
             {
@@ -120,6 +130,10 @@ namespace DnD4e.Core.Play
                     var closeIn = Approach(s, me, enemies, artillery);
                     if (closeIn != null && !_refused.Contains(closeIn.ToString())) return closeIn;
                 }
+                // Phalanx movement: when it lets the hobgoblin and its neighbours flank an adjacent enemy.
+                if (adjacentToEnemy && budget.CanTake(ActionType.Move) && me.Powers.IsRegistered("phalanx-movement") && me.Powers.IsAvailable("phalanx-movement")
+                    && AttackShift(me, 1) != null && PowerResolver.CheckUse(grid, me, me.PowerDefinition("phalanx-movement"), Array.Empty<Combatant>()) == null)
+                    return CombatCommand.Power("phalanx-movement");
                 var attack = BestAttack(s, me, enemies, artillery);
                 if (attack != null) return attack;
 
@@ -292,7 +306,19 @@ namespace DnD4e.Core.Play
             var budget = s.Encounter.Budget;
             foreach (var z in grid.Zones.Where(z => z.Owner == me).ToList())
             {
-                if (z.CanSustain && budget.CanTake(Encounter.ToActionType(z.Def.SustainAction.Value))) return CombatCommand.Sustain(z);
+                if (z.CanSustain && budget.CanTake(Encounter.ToActionType(z.Def.SustainAction.Value)))
+                {
+                    // A zone that moves when sustained (vexing cloud) goes where it covers the most enemies.
+                    if (z.Def.MoveOnSustain)
+                    {
+                        int now = EnemiesIn(grid, me, z.Area);
+                        var best = Zones.AreaMoveOrigins(grid, z)
+                            .OrderByDescending(o => EnemiesIn(grid, me, new GridRect(o.X, o.Y, z.Area.Width, z.Area.Height)))
+                            .ThenBy(o => o.Y).ThenBy(o => o.X).FirstOrDefault();
+                        if (EnemiesIn(grid, me, new GridRect(best.X, best.Y, z.Area.Width, z.Area.Height)) > now) return CombatCommand.SustainAndMove(z, best);
+                    }
+                    return CombatCommand.Sustain(z);
+                }
                 if (z.CanAttack && budget.CanTake(Encounter.ToActionType(z.Def.AttackAction.Value)))
                 {
                     var target = Zones.AttackTargets(grid, z).Where(t => !t.IsAllyOf(me) && t.HitPoints.State == LifeState.Conscious)
@@ -300,6 +326,16 @@ namespace DnD4e.Core.Play
                     if (target != null) return CombatCommand.ZoneAttack(z, target);
                 }
             }
+            // An area zone without an attack that hinders enemies (vexing cloud): over at least two enemies.
+            if (budget.CanTake(ActionType.Standard))
+                foreach (var p in me.PowerDefinitions.Where(p => p.Attack == null && !p.IsTriggered && me.Powers.IsAvailable(p.Id) && PowerResolver.UsesArea(p)
+                                                                 && Encounter.ToActionType(p.Action) == ActionType.Standard
+                                                                 && p.Effect.Any(st => st.Kind == StepKind.Zone && st.Zone != null && st.Zone.EnemyAttackPenalty > 0)))
+                {
+                    var area = PowerResolver.AreaChoices(grid, me, p).OrderByDescending(a => EnemiesIn(grid, me, a)).FirstOrDefault();
+                    if (EnemiesIn(grid, me, area) >= 2 && PowerResolver.CheckUse(grid, me, p, PowerResolver.AreaTargets(grid, me, p, area), area) == null)
+                        return CombatCommand.PowerInArea(p.Id, area);
+                }
             if (budget.CanTake(ActionType.Standard))
                 foreach (var p in me.PowerDefinitions.Where(p => p.Target.Kind == TargetKind.None && !p.IsTriggered && me.Powers.IsAvailable(p.Id)
                                                                  && PowerResolver.ConjurationOf(p) != null && Encounter.ToActionType(p.Action) == ActionType.Standard))
@@ -311,6 +347,9 @@ namespace DnD4e.Core.Play
                 }
             return null;
         }
+
+        private static int EnemiesIn(BattleGrid grid, Combatant me, GridRect area) =>
+            Enemies(grid, me).Count(e => grid.SpaceOf(e).Squares().Any(area.Contains));
 
         /// <summary>After its attack, the computer moves a conjuration next to more enemies (move action).</summary>
         private static CombatCommand MoveZones(CombatSession s, Combatant me)

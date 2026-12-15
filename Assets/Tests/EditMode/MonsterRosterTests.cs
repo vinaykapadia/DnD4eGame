@@ -67,6 +67,8 @@ namespace DnD4e.Tests.EditMode
         [TestCase("hobgoblin-spear-soldier")]
         [TestCase("grasping-zombie")]
         [TestCase("dire-rat")]
+        [TestCase("goblin-hex-hurler")]
+        [TestCase("hobgoblin-beast-master")]
         public void NewMonsters_Load(string id)
         {
             var m = Lib.Monster(id);
@@ -596,6 +598,171 @@ namespace DnD4e.Tests.EditMode
             Assert.IsEmpty(z.DiseaseExposures);
         }
 
+        // ---- Goblin hex hurler (MV p. 155) ----
+
+        private static PowerOutcome CastCloud(BattleGrid g, Combatant hexer)
+        {
+            var area = new GridRect(2, 2, 7, 7);
+            var power = Power(hexer, "vexing-cloud");
+            return PowerResolver.Resolve(g, hexer, power, PowerResolver.AreaTargets(g, hexer, power, area), new Fixed(10, 1), new TestChoices(), hexer.Id,
+                new ResolveOptions { Area = area });
+        }
+
+        /// <summary>A shooter on the party's side: the goblin sniper's bow.</summary>
+        private static PowerOutcome ShootAt(BattleGrid g, Combatant target)
+        {
+            var sniper = Monster(g, "goblin-sniper", "P", 1, 3);
+            sniper.Side = Scenario.PartySide;
+            var bow = sniper.PowerDefinitions.First(p => p.Range.Kind == RangeKind.Ranged);
+            var monsters = new ScriptedDecisions();
+            return PowerResolver.Resolve(g, sniper, bow, new[] { target }, new Fixed(19, 1), new TestChoices(), sniper.Id,
+                new ResolveOptions { ChoicesFor = c => c.Side == Scenario.MonsterSide ? monsters : null });
+        }
+
+        [Test]
+        public void BlindingHex_BlindsTheTarget()
+        {
+            var g = new BattleGrid(12, 12);
+            var hero = Hero(g, "H", 2, 3);
+            var hexer = Monster(g, "goblin-hex-hurler", "X", 8, 3);
+            Use(g, hexer, "blinding-hex", hero);
+            Assert.IsTrue(hero.Conditions.Has(Condition.Blinded));
+        }
+
+        [Test]
+        public void StingingHex_HurtsOnlyWhenTheTargetMovesOnItsTurn_OncePerTurn()
+        {
+            var g = new BattleGrid(12, 12);
+            var hero = Hero(g, "H", 2, 3);
+            var hexer = Monster(g, "goblin-hex-hurler", "X", 8, 3);
+            Use(g, hexer, "stinging-hex", hero);
+            int hp = hero.HitPoints.Current;
+            var start = g.SpaceOf(hero);
+            EffectHooks.Moved(g, hero, start, ownTurn: false, new Fixed(10, 3));
+            Assert.AreEqual(hp, hero.HitPoints.Current, "a move on someone else's turn (or a pull) doesn't count");
+            g.Place(hero, new GridPos(2, 4));
+            EffectHooks.Moved(g, hero, start, ownTurn: true, new Fixed(10, 3));
+            Assert.AreEqual(hp - 10, hero.HitPoints.Current, "3d6 + 1 with every die 3");
+            var again = g.SpaceOf(hero);
+            g.Place(hero, new GridPos(2, 5));
+            EffectHooks.Moved(g, hero, again, ownTurn: true, new Fixed(10, 3));
+            Assert.AreEqual(hp - 10, hero.HitPoints.Current, "once per turn");
+        }
+
+        [Test]
+        public void VexingCloud_GivesEnemiesInsideMinus2ToAttack()
+        {
+            var g = new BattleGrid(14, 14);
+            var hero = Hero(g, "H", 4, 4);
+            var hexer = Monster(g, "goblin-hex-hurler", "X", 10, 10);
+            var goon = Monster(g, "human-goon", "G", 5, 4);
+            int before = AttackContext.Build(g, hero, goon, AttackKind.Melee).Total;
+            var o = CastCloud(g, hexer);
+            Assert.IsTrue(o.Used, o.Reason);
+            Assert.AreEqual(1, g.Zones.Count);
+            Assert.AreEqual(before - 2, AttackContext.Build(g, hero, goon, AttackKind.Melee).Total);
+            var (allyPenalty, _) = Zones.AttackPenalty(g, goon);
+            Assert.AreEqual(0, allyPenalty, "the goblin's allies aren't hindered");
+        }
+
+        [Test]
+        public void VexingCloud_MovesUpTo5SquaresWhenSustained()
+        {
+            var g = new BattleGrid(20, 20);
+            var hero = Hero(g, "H", 4, 4);
+            var hexer = Monster(g, "goblin-hex-hurler", "X", 10, 10);
+            CastCloud(g, hexer);
+            var z = g.Zones.Single();
+            Assert.IsFalse(z.CanMove, "it moves only as part of sustaining it");
+            var origins = Zones.AreaMoveOrigins(g, z);
+            Assert.Contains(new GridPos(7, 2), origins);
+            Assert.IsFalse(origins.Contains(new GridPos(8, 2)), "6 squares is too far");
+            Assert.IsNull(Zones.MoveArea(g, z, new GridPos(7, 7)));
+            Assert.AreEqual(new GridRect(7, 7, 7, 7), z.Area);
+        }
+
+        [Test]
+        public void LeadFromTheRear_SendsARangedHitToAnAdjacentLowerLevelAlly()
+        {
+            var g = new BattleGrid(14, 14);
+            var hexer = Monster(g, "goblin-hex-hurler", "X", 8, 3);
+            var cutthroat = Monster(g, "goblin-cutthroat", "C", 8, 4);
+            var o = ShootAt(g, hexer);
+            StringAssert.Contains("Lead from the Rear", o.ToString());
+            Assert.AreEqual(cutthroat, o.Targets[0].Target);
+            Assert.AreEqual(hexer.HitPoints.Maximum, hexer.HitPoints.Current);
+            Assert.Less(cutthroat.HitPoints.Current, cutthroat.HitPoints.Maximum, o.ToString());
+        }
+
+        [Test]
+        public void LeadFromTheRear_NotWithoutAnAdjacentAlly()
+        {
+            var g = new BattleGrid(14, 14);
+            var hexer = Monster(g, "goblin-hex-hurler", "X", 8, 3);
+            var o = ShootAt(g, hexer);
+            Assert.AreEqual(hexer, o.Targets[0].Target);
+        }
+
+        // ---- Hobgoblin beast master (MV p. 156) ----
+
+        [Test]
+        public void WarWhip_HitsAtRange3_AndKnocksProne()
+        {
+            var g = new BattleGrid(12, 12);
+            var hero = Hero(g, "H", 3, 3);
+            var master = Monster(g, "hobgoblin-beast-master", "M", 6, 3);
+            var o = Use(g, master, "war-whip", hero);
+            Assert.IsTrue(hero.Conditions.Has(Condition.Prone), o.ToString());
+        }
+
+        [Test]
+        public void AttackCommand_LetsAnAdjacentBeastMakeABasicAttack_ButNotAHobgoblin()
+        {
+            var g = new BattleGrid(12, 12);
+            var hero = Hero(g, "H", 3, 3);
+            var master = Monster(g, "hobgoblin-beast-master", "M", 5, 3);
+            var wolf = Monster(g, "gray-wolf", "W", 4, 4);
+            var guard = Monster(g, "hobgoblin-battle-guard", "B", 6, 3);
+            var o = Use(g, master, "attack-command", wolf);
+            Assert.AreEqual(1, o.FollowUps.Count, o.ToString());
+            Assert.AreEqual(wolf, o.FollowUps[0].User);
+            Assert.IsNotNull(PowerResolver.CheckUse(g, master, Power(master, "attack-command"), new[] { guard }), "a hobgoblin isn't a beast");
+        }
+
+        [Test]
+        public void Exhortation_AnAdjacentBeastGainsTemporaryHitPointsWhenItHits()
+        {
+            var g = new BattleGrid(12, 12);
+            var hero = Hero(g, "H", 3, 3);
+            var wolf = Monster(g, "gray-wolf", "W", 4, 3);
+            var master = Monster(g, "hobgoblin-beast-master", "M", 5, 3);
+            Use(g, wolf, "bite", hero);
+            Assert.AreEqual(5, wolf.HitPoints.Temporary);
+            g.Place(master, new GridPos(9, 9));
+            wolf.HitPoints.ClearTemporary();
+            Use(g, wolf, "bite", hero);
+            Assert.AreEqual(0, wolf.HitPoints.Temporary, "too far from the master");
+        }
+
+        [Test]
+        public void AI_AGrabbedCreatureEscapesAfterItsAttack()
+        {
+            var g = new BattleGrid(10, 10);
+            var hero = Hero(g, "H", 3, 3);
+            var z = Monster(g, "grasping-zombie", "Z", 4, 3);
+            Use(g, z, "zombie-grasp", hero);
+            z.HasActed = false;
+            var s = new CombatSession(g, new[] { hero, z }, new Rolls(15, 20, 1), new Dictionary<string, ICombatDecisions>
+            {
+                [Scenario.PartySide] = new TacticalAI(),
+                [Scenario.MonsterSide] = new TacticalAI(),
+            });
+            s.Start();
+            Assert.AreEqual(hero, s.Encounter.Initiative.Order[0]);
+            s.RunTurn();
+            StringAssert.Contains("tries to escape", string.Join("\n", s.Log));
+        }
+
         [TestCase("party-goblins", 1)]
         [TestCase("party-goblins", 2)]
         [TestCase("party-bandits", 3)]
@@ -608,6 +775,10 @@ namespace DnD4e.Tests.EditMode
         [TestCase("party-town-watch", 10)]
         [TestCase("party-hobgoblins", 11)]
         [TestCase("party-hobgoblins", 12)]
+        [TestCase("party-beast-pack", 13)]
+        [TestCase("party-beast-pack", 14)]
+        [TestCase("party-hex-and-grasp", 15)]
+        [TestCase("party-hex-and-grasp", 16)]
         public void NewEncounters_ComputerVsComputer_Finish(string encounter, int seed)
         {
             var scenario = Scenario.Build(Lib, encounter);

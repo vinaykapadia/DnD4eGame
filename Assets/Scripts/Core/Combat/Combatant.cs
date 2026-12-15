@@ -27,6 +27,8 @@ namespace DnD4e.Core.Combat
         public int PassivePerception => 10 + Skill("Perception");
         /// <summary>Zombie weakness (MV Grasping Zombie): a critical hit reduces the creature to 0 hit points.</summary>
         public bool CriticalHitKills { get; set; }
+        /// <summary>Beast master's exhortation (MV p. 156): temporary hit points an adjacent allied beast gains when it hits (0: none).</summary>
+        public int ExhortationTemporaryHitPoints { get; set; }
         /// <summary>Sniper (goblin sniper, MV p. 153): a ranged miss while hidden doesn't end hiding.</summary>
         public bool Sniper { get; set; }
         /// <summary>

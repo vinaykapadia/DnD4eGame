@@ -57,6 +57,7 @@ namespace DnD4e.Core.Content
             {
                 if (t.Kind == MonsterTraitKind.CriticalHitKills) c.CriticalHitKills = true;
                 if (t.Kind == MonsterTraitKind.Sniper) c.Sniper = true;
+                if (t.Kind == MonsterTraitKind.BeastHitTemporaryHitPoints) c.ExhortationTemporaryHitPoints = t.Amount;
                 if (t.Kind == MonsterTraitKind.ThreateningReach) c.ThreateningReach = true;
                 if (t.Kind == MonsterTraitKind.MobRule) c.MobRule = new MobRule { Within = t.Within, Others = t.Count, Bonus = t.Amount };
             }

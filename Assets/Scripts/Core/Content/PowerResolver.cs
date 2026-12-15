@@ -712,7 +712,8 @@ namespace DnD4e.Core.Content
             /// "Resolving an Attack". <paramref name="origin"/> is an area attack's origin square (cover is checked from it).
             /// </summary>
             public void AttackTarget(Combatant target, TargetResult tr, AttackDefinition attack, List<EffectStep> hit,
-                List<EffectStep> miss, AttackKind kind, GridRect? origin, bool offHand = false, int? natural = null, int attackIndex = 0)
+                List<EffectStep> miss, AttackKind kind, GridRect? origin, bool offHand = false, int? natural = null, int attackIndex = 0,
+                bool redirected = false)
             {
                 var weapon = DefaultWeapon(_user, _power, _ranged);
                 if (_power.HasKeyword("Weapon") && !_ranged && (offHand || attack.OffHand) && _user.OffHandWeapon != null) weapon = _user.OffHandWeapon;
@@ -805,6 +806,30 @@ namespace DnD4e.Core.Content
                     roll = AttackRolls.Resolve(roll.Natural, tr.AttackBonus, tr.Defense);
                     Log.Add($"{target.Id} uses the staff of defense (+{con}).");
                 }
+                // Lead from the rear (MV Goblin Hex Hurler p. 155): "An enemy hits the goblin with a ranged attack"; immediate
+                // interrupt: the attack's target becomes an adjacent ally of the goblin's level or lower. The same d20 roll is
+                // checked again with the new target's modifiers and defense.
+                if (!redirected && roll.IsHit && kind == AttackKind.Ranged && target != _user && !target.IsAllyOf(_user)
+                    && target.Id != _turnId && target.ImmediateActionAvailable && target.Conditions.CanTakeImmediateOrOpportunityActions
+                    && _grid.IsPlaced(target) && ChoicesOf(target) is IPowerChoices leader)
+                {
+                    var lead = target.PowerDefinitions.FirstOrDefault(p => p.Trigger == TriggerKind.HitByRangedAttack
+                                                                          && (!target.Powers.IsRegistered(p.Id) || target.Powers.IsAvailable(p.Id)));
+                    var shield = lead == null ? null : _grid.Combatants
+                        .Where(a => a != target && a != _user && a.IsAllyOf(target) && a.Level <= target.Level && a.HitPoints.State == LifeState.Conscious
+                                    && GridGeometry.Adjacent(_grid.SpaceOf(a), _grid.SpaceOf(target)))
+                        .OrderByDescending(a => a.HitPoints.Current).ThenBy(a => a.Id, StringComparer.Ordinal).ToList();
+                    if (shield != null && shield.Count > 0
+                        && leader.UseFeature(target, $"{lead.Name}: make {_user.Id}'s attack hit {shield[0].Id} instead (immediate interrupt)?"))
+                    {
+                        var ally = leader.ChooseCreature(target, shield) ?? shield[0];
+                        target.ImmediateActionAvailable = false;
+                        Log.Add($"{target.Id} uses {lead.Name}: {_user.Id}'s attack goes to {ally.Id} instead.");
+                        tr.Target = ally;
+                        AttackTarget(ally, tr, attack, hit, miss, kind, origin, offHand, roll.Natural, attackIndex, redirected: true);
+                        return;
+                    }
+                }
                 // Share shield (MV Hobgoblin Battle Guard p. 157): "An adjacent ally is hit by an attack against AC or Reflex"; the
                 // ally gains +2 to AC and Reflex against it (immediate interrupt). Offered only when it turns the hit into a miss.
                 if (roll.IsHit && !roll.AutomaticHit && (attack.Defense == DefenseKind.AC || attack.Defense == DefenseKind.Reflex)
@@ -855,7 +880,19 @@ namespace DnD4e.Core.Content
                 bool crit = roll.Outcome == AttackOutcome.CriticalHit;
                 var previous = _hitSteps;
                 _hitSteps = hit;
-                if (roll.IsHit) Apply(hit, target, crit, fromMiss: false, result: tr);
+                if (roll.IsHit)
+                {
+                    // Beast master's exhortation: an allied beast adjacent to the hobgoblin gains temporary hit points when it hits.
+                    if (_user.Keywords.Contains("beast") && _grid.IsPlaced(_user))
+                        foreach (var master in _grid.Combatants.Where(m => m != _user && m.ExhortationTemporaryHitPoints > 0 && m.IsAllyOf(_user)
+                                     && m.HitPoints.State == LifeState.Conscious && GridGeometry.Adjacent(_grid.SpaceOf(m), _grid.SpaceOf(_user))))
+                        {
+                            _user.HitPoints.GainTemporary(master.ExhortationTemporaryHitPoints);
+                            Log.Add($"{master.Id}'s exhortation: {_user.Id} gains {master.ExhortationTemporaryHitPoints} temporary hit points.");
+                            break;
+                        }
+                    Apply(hit, target, crit, fromMiss: false, result: tr);
+                }
                 else Apply(miss, target, crit: false, fromMiss: true, result: tr);
                 _hitSteps = previous;
                 _user.AttackMade(target); // "his or her next attack against the target" bonuses are used up
@@ -1518,8 +1555,10 @@ namespace DnD4e.Core.Content
                     case StepKind.Disease:
                         if (who == null || string.IsNullOrEmpty(step.Disease)) break;
                         if (step.DiseaseDefinition != null && !who.ImmuneKeywords.Contains("disease")) who.DiseaseExposures.Add(step.DiseaseDefinition);
-                        Log.Add($"{who.Id} is exposed to {step.Disease.Replace('-', ' ')} (a saving throw at the end of the encounter).");
+                        if (who.ImmuneKeywords.Contains("disease")) Log.Add($"{who.Id} is immune to disease.");
+                        else Log.Add($"{who.Id} is exposed to {step.DiseaseDefinition?.Name ?? step.Disease} (a saving throw at the end of the encounter).");
                         break;
+                    case StepKind.RedirectAttack:
                     case StepKind.SurviveOnRoll:
                         break; // carried out when the creature drops to 0 (Combatant.TakeDamage)
                     case StepKind.BasicAttack:

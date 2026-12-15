@@ -291,6 +291,9 @@ namespace DnD4e.Core.Grid
             }
             if (longRange) set.Add(AttackRolls.Situational.LongRange, BonusType.Untyped, "long range");
 
+            var (zonePenalty, zoneName) = Zones.AttackPenalty(grid, attacker);
+            if (zonePenalty != 0) set.Add(-zonePenalty, BonusType.Untyped, zoneName);
+
             int own = attacker.AttackRollModifier(attackIncludesMarker, target, melee);
             if (own != 0) set.Add(own, BonusType.Untyped, "conditions and effects");
             return set;

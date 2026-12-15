@@ -835,9 +835,11 @@ namespace DnD4e.Core.Play
                     if (z.CreatedThisTurn) return "you can't sustain it on the turn you create it";
                     if (z.SustainedThisTurn) return "already sustained this turn";
                     action = Encounter.ToActionType(z.Def.SustainAction.Value);
+                    if (cmd.MovesZone && !Zones.AreaMoveOrigins(Grid, z).Contains(cmd.Destination)) return $"the {z.Name} can't move there";
                     if (!Encounter.TakeAction(action)) return $"no {action.ToString().ToLowerInvariant()} action left";
                     z.Sustain();
                     Say($"{c.Id} sustains the {z.Name}.");
+                    if (cmd.MovesZone && Zones.MoveArea(Grid, z, cmd.Destination) == null) Say($"{c.Id} moves the {z.Name}.");
                     return null;
                 case ZoneOrder.Dismiss:
                     if (!z.Def.DismissAsMinor) return $"the {z.Name} can't be ended early";

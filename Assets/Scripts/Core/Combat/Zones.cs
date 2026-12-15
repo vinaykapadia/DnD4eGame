@@ -35,7 +35,7 @@ namespace DnD4e.Core.Combat
         public void Sustain() => SustainedThisTurn = true;
 
         public bool CanSustain => Def.Lasts == ZoneLasts.Sustained && Def.SustainAction != null && !CreatedThisTurn && !SustainedThisTurn;
-        public bool CanMove => Def.MoveDistance > 0 && !(Def.MoveOncePerRound && MovedThisRound);
+        public bool CanMove => Def.MoveDistance > 0 && !Def.MoveOnSustain && !(Def.MoveOncePerRound && MovedThisRound);
         public bool CanAttack => Def.AttackAction != null && Power.Attack != null;
 
         public override string ToString() => $"{Owner.Id}'s {Name} at {Area}";
@@ -264,6 +264,47 @@ namespace DnD4e.Core.Combat
                 log.Add($"{z.Owner.Id}'s {z.Name} ends.");
             }
             return log;
+        }
+
+        /// <summary>
+        /// Where a zone that moves when sustained (<see cref="ZoneDefinition.MoveOnSustain"/>) can move: its corner shifted up to
+        /// its move distance in each direction, staying on the grid.
+        /// </summary>
+        public static List<GridPos> AreaMoveOrigins(BattleGrid grid, PowerZone z)
+        {
+            var list = new List<GridPos>();
+            if (!z.Def.MoveOnSustain || z.Def.MoveDistance <= 0) return list;
+            int d = z.Def.MoveDistance;
+            for (int dy = -d; dy <= d; dy++)
+            for (int dx = -d; dx <= d; dx++)
+            {
+                if (dx == 0 && dy == 0) continue;
+                var o = z.Area.Origin.Offset(dx, dy);
+                if (grid.InBounds(new GridRect(o.X, o.Y, z.Area.Width, z.Area.Height))) list.Add(o);
+            }
+            return list;
+        }
+
+        /// <summary>Moves a zone that moves when sustained to a new corner.</summary>
+        public static string MoveArea(BattleGrid grid, PowerZone z, GridPos origin)
+        {
+            if (!AreaMoveOrigins(grid, z).Contains(origin)) return $"the {z.Name} can't move there";
+            z.Area = new GridRect(origin.X, origin.Y, z.Area.Width, z.Area.Height);
+            return null;
+        }
+
+        /// <summary>
+        /// The attack penalty from zones the attacker stands in that hinder their owner's enemies (vexing cloud, MV p. 155).
+        /// Zones of the same name don't stack.
+        /// </summary>
+        public static (int Penalty, string Name) AttackPenalty(BattleGrid grid, Combatant attacker)
+        {
+            if (!grid.IsPlaced(attacker)) return (0, null);
+            var me = grid.SpaceOf(attacker);
+            var z = grid.Zones.Where(x => x.Def.EnemyAttackPenalty > 0 && x.Owner != attacker && !x.Owner.IsAllyOf(attacker)
+                                          && me.Squares().Any(x.Area.Contains))
+                .OrderByDescending(x => x.Def.EnemyAttackPenalty).FirstOrDefault();
+            return z == null ? (0, null) : (z.Def.EnemyAttackPenalty, z.Name);
         }
 
         /// <summary>Moves a conjuration (the action is the caller's).</summary>

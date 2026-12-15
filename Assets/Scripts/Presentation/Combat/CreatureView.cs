@@ -76,6 +76,8 @@ namespace DnD4e.Presentation.Combat
             if (hp.IsBloodied) c = Color.Lerp(c, new Color(0.45f, 0.05f, 0.05f), 0.45f);
             bool down = hp.State != LifeState.Conscious;
             if (down) c = Color.Lerp(c, Color.gray, 0.7f);
+            // Hidden from the other side (Stealth, RC pp. 152-154): drawn dimmed, so the player can still see where it is.
+            if (!down && Grid != null && Stealth.IsHidden(Grid.Combatants, Creature)) c = Color.Lerp(c, new Color(0.12f, 0.12f, 0.14f), 0.65f);
             _block.SetColor("_BaseColor", c);
             _body.SetPropertyBlock(_block);
             _body.transform.localRotation = down || Creature.Conditions.Has(Condition.Prone)

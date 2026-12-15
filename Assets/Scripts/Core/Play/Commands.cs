@@ -94,6 +94,11 @@ namespace DnD4e.Core.Play
             new CombatCommand { Kind = CommandKind.FirstAid, Targets = new[] { subject }, Task = task };
 
         public static CombatCommand Sustain(Combat.PowerZone z) => new CombatCommand { Kind = CommandKind.Zone, Zone = z, Order = ZoneOrder.Sustain };
+        /// <summary>Sustains a zone that moves when sustained, moving it so its corner is at <paramref name="origin"/>.</summary>
+        public static CombatCommand SustainAndMove(Combat.PowerZone z, GridPos origin) =>
+            new CombatCommand { Kind = CommandKind.Zone, Zone = z, Order = ZoneOrder.Sustain, Destination = origin, MovesZone = true };
+        /// <summary>For a sustain order: the zone moves to <see cref="Destination"/> too.</summary>
+        public bool MovesZone { get; private set; }
         public static CombatCommand Dismiss(Combat.PowerZone z) => new CombatCommand { Kind = CommandKind.Zone, Zone = z, Order = ZoneOrder.Dismiss };
         public static CombatCommand MoveZone(Combat.PowerZone z, GridPos to) => new CombatCommand { Kind = CommandKind.Zone, Zone = z, Order = ZoneOrder.Move, Destination = to };
         public static CombatCommand ZoneAttack(Combat.PowerZone z, Combatant target) =>

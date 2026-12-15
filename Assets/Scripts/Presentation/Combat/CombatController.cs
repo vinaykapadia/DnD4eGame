@@ -792,6 +792,29 @@ namespace DnD4e.Presentation.Combat
             AddZoneButtons(r, me, budget, buttons);
             AddWeaponButtons(r, me, budget, buttons);
             if (prone) buttons.Add(new HudButton { Label = "Stand up", Enabled = move, Action = "Move", OnClick = () => Answer(r, CombatCommand.StandUp()) });
+            if (Grabs.GrabsOn(me).Any())
+                buttons.Add(new HudButton
+                {
+                    Label = "Escape", Enabled = move, Action = "Move",
+                    Tooltip = "Move action: Acrobatics against the grabber's Reflex or Athletics against its Fortitude (or the grab's escape DC). On a success you are free and can shift 1 square.",
+                    OnClick = () => Answer(r, CombatCommand.Escape()),
+                });
+            {
+                bool canHide = Stealth.HideCandidates(Grid, Grid.Combatants.ToList(), me).Any();
+                buttons.Add(new HudButton
+                {
+                    Label = "Hide", Enabled = move && canHide, Action = "Move",
+                    Tooltip = "Move action: a Stealth check against each enemy's passive Perception. Needs superior cover or total concealment (or no line of sight) against the enemy; attacking ends it." + (canHide ? "" : " Nothing here to hide behind."),
+                    OnClick = () => Answer(r, CombatCommand.Hide()),
+                });
+                if (Stealth.HiddenFrom(me).Any())
+                    buttons.Add(new HudButton
+                    {
+                        Label = "Find hidden", Enabled = budget.CanTake(ActionType.Minor), Action = "Minor",
+                        Tooltip = "Minor action: a Perception check against the Stealth result of each enemy hidden from you.",
+                        OnClick = () => Answer(r, CombatCommand.FindHidden()),
+                    });
+            }
             if (me.CanSecondWind)
                 buttons.Add(new HudButton
                 {

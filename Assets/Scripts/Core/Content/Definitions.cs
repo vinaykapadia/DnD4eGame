@@ -297,6 +297,13 @@ namespace DnD4e.Core.Content
         public AttackDefinition EndAdjacentAttack { get; set; }
         /// <summary>"On a hit, the attack deals ... damage" for <see cref="EndAdjacentAttack"/>.</summary>
         public EffectStep EndAdjacentHit { get; set; }
+        /// <summary>"Enemies take a –2 penalty to attack rolls while in the zone" (MV Goblin Hex Hurler's vexing cloud): 2.</summary>
+        public int EnemyAttackPenalty { get; set; }
+        /// <summary>
+        /// "Sustain minor: the zone persists ..., and the goblin can move it up to 5 squares": the whole zone moves up to
+        /// <see cref="MoveDistance"/> squares as part of sustaining it (no other action).
+        /// </summary>
+        public bool MoveOnSustain { get; set; }
     }
 
     /// <summary>
@@ -466,6 +473,11 @@ namespace DnD4e.Core.Content
         Grab,
         /// <summary>"Roll a d20. On a 15 or higher, the zombie is instead reduced to 1 hit point": <see cref="EffectStep.Amount"/> is the roll needed.</summary>
         SurviveOnRoll,
+        /// <summary>
+        /// "The goblin can change the attack's target to an adjacent ally of the goblin's level or lower" (MV Goblin Hex Hurler's
+        /// lead from the rear): carried out where the attack is resolved, for a <see cref="TriggerKind.HitByRangedAttack"/> power.
+        /// </summary>
+        RedirectAttack,
         /// <summary>
         /// "The target can make a basic attack as a free action" (MV Hobgoblin Beast Master's attack command): the ally that
         /// is the power's target makes a melee or ranged basic attack against an enemy of its choice.

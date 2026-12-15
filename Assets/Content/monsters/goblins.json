@@ -300,6 +300,224 @@
           ]
         }
       ]
+    },
+    {
+      "id": "goblin-hex-hurler",
+      "name": "Goblin Hex Hurler",
+      "level": 3,
+      "role": "Controller (Leader)",
+      "size": "Small",
+      "origin": "natural",
+      "type": "humanoid",
+      "keywords": [],
+      "xp": 150,
+      "hitPoints": 46,
+      "initiative": 3,
+      "defenses": {
+        "ac": 17,
+        "fortitude": 14,
+        "reflex": 15,
+        "will": 16
+      },
+      "perception": 2,
+      "speed": 6,
+      "senses": [
+        "low-light vision"
+      ],
+      "abilityScores": {
+        "Strength": 10,
+        "Dexterity": 15,
+        "Wisdom": 13,
+        "Constitution": 14,
+        "Intelligence": 9,
+        "Charisma": 18
+      },
+      "skills": {
+        "Stealth": 10,
+        "Thievery": 10
+      },
+      "alignment": "evil",
+      "languages": [
+        "Common",
+        "Goblin"
+      ],
+      "equipment": [
+        "leather robes",
+        "staff"
+      ],
+      "mathEra": "MM3/MV",
+      "source": {
+        "file": "07_monsters_and_traps/10_heroic_part4of10.md",
+        "heading": "Goblin Hex Hurler — Level 3 Controller (Leader) (MV p. 155) [MM3/MV Updated Math]"
+      },
+      "powers": [
+        {
+          "id": "staff",
+          "name": "Staff",
+          "usage": "AtWill",
+          "keywords": [
+            "weapon"
+          ],
+          "action": "Standard",
+          "basicAttack": true,
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 8,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "1d6",
+              "flat": 7
+            },
+            {
+              "kind": "Slide",
+              "distance": 1,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "id": "blinding-hex",
+          "name": "Blinding Hex",
+          "usage": "AtWill",
+          "action": "Standard",
+          "range": {
+            "kind": "Ranged",
+            "distance": 10
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 6,
+            "defense": "Fortitude"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "2d6",
+              "flat": 1
+            },
+            {
+              "kind": "Condition",
+              "conditions": [
+                "Blinded"
+              ],
+              "duration": "EndOfNextTurn"
+            }
+          ]
+        },
+        {
+          "id": "stinging-hex",
+          "name": "Stinging Hex",
+          "usage": "RechargeDice",
+          "rechargeOn": [
+            5,
+            6
+          ],
+          "action": "Standard",
+          "range": {
+            "kind": "Ranged",
+            "distance": 10
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 6,
+            "defense": "Will"
+          },
+          "hit": [
+            {
+              "kind": "DamageIfMoves",
+              "dice": "3d6",
+              "flat": 1,
+              "duration": "SaveEnds"
+            }
+          ]
+        },
+        {
+          "id": "vexing-cloud",
+          "name": "Vexing Cloud",
+          "usage": "Encounter",
+          "keywords": [
+            "zone"
+          ],
+          "action": "Standard",
+          "range": {
+            "kind": "AreaBurst",
+            "distance": 10,
+            "size": 3
+          },
+          "target": {
+            "kind": "EachCreature"
+          },
+          "effect": [
+            {
+              "kind": "Zone",
+              "applies": "User",
+              "zone": {
+                "name": "vexing cloud",
+                "lasts": "Sustained",
+                "sustainAction": "Minor",
+                "moveDistance": 5,
+                "moveOnSustain": true,
+                "enemyAttackPenalty": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "goblin-tactics",
+          "name": "Goblin Tactics",
+          "usage": "AtWill",
+          "action": "ImmediateReaction",
+          "trigger": "MissedByMeleeAttack",
+          "range": {
+            "kind": "Personal"
+          },
+          "target": {
+            "kind": "Self"
+          },
+          "effect": [
+            {
+              "kind": "Shift",
+              "applies": "User",
+              "distance": 1
+            }
+          ]
+        },
+        {
+          "id": "lead-from-the-rear",
+          "name": "Lead from the Rear",
+          "usage": "AtWill",
+          "action": "ImmediateInterrupt",
+          "trigger": "HitByRangedAttack",
+          "range": {
+            "kind": "Personal"
+          },
+          "target": {
+            "kind": "Self"
+          },
+          "effect": [
+            {
+              "kind": "RedirectAttack",
+              "applies": "User"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
