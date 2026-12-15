@@ -102,7 +102,7 @@ namespace DnD4e.Core.Grid
         /// </summary>
         public static int Allowance(Combatant mover, MoveMode mode)
         {
-            int speed = mover.Speed;
+            int speed = Math.Max(0, mover.Speed + mover.SpeedModifier);
             if (mover.Conditions.Has(Condition.Slowed)) speed = Math.Min(speed, 2);
             switch (mode)
             {

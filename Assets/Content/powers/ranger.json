@@ -788,13 +788,21 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "SkillCheck",
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter ✦ Martial · Immediate Reaction · Ranged 5",
         "Trigger: An ally within range that you can see or hear makes a skill check using a skill in which you're trained",
         "Effect: Grant the ally the ability to reroll the skill check, with a power bonus equal to your Wisdom modifier."
       ],
-      "unsupported": "trigger: 'An ally within range that you can see or hear makes a skill check using a skill in which you're trained'; effect: 'Grant the ally the ability to reroll the skill check, with a power bonus equal to your Wisdom modifier'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Crucial Advice — Ranger Utility 2 (PHB p. 106)"
@@ -1361,11 +1369,19 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Martial · No Action · Ranged sight",
         "Effect: At the start of a surprise round in which any allies are surprised, use this power to allow a number of allies equal to your Wisdom modifier to avoid being surprised."
       ],
-      "unsupported": "effect: 'At the start of a surprise round in which any allies are surprised, use this power to allow a number of allies equal to your Wisdom modifier to avoid being surprised'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Evade Ambush — Ranger Utility 6 (PHB p. 107)"
@@ -1388,17 +1404,25 @@
         "attackKind": "Ranged"
       },
       "target": {
-        "kind": "Creature",
+        "kind": "Ally",
         "count": 1
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Martial · Minor Action · Ranged 10",
         "Target: One ally",
         "Effect: Any ally within 10 squares of you who attempts an untrained check with a skill in which you are trained gains a power bonus to checks with a single skill of your choice equal to your Wisdom modifier. The ally must be able to see or hear you to gain this bonus. The benefit lasts until the end of the encounter or for 5 minutes."
       ],
-      "unsupported": "target: 'One ally'; effect: 'Any ally within 10 squares of you who attempts an untrained check with a skill in which you are trained gains a power bonus to checks with a single skill of your choice equal to your Wisdom modifier'; effect: 'The ally must be able to see or hear you to gain this bonus'; effect: 'The benefit lasts until the end of the encounter or for 5 minutes'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Skilled Companion — Ranger Utility 6 (PHB p. 107)"
@@ -1550,6 +1574,7 @@
       "requirement": "None",
       "trigger": "None",
       "attack": {
+        "ability": "Dexterity",
         "defense": "AC"
       },
       "text": [
@@ -1558,7 +1583,7 @@
         "Attack: Dexterity vs. AC, one attack per target",
         "Hit: 2[W] + Dexterity modifier damage (first shot) and 1[W] + Dexterity modifier damage (second shot)."
       ],
-      "unsupported": "attack: 'Dexterity vs. AC, one attack per target'; hit: '2[W] + Dexterity modifier damage (first shot) and 1[W] + Dexterity modifier damage (second shot)'",
+      "unsupported": "hit: '2[W] + Dexterity modifier damage (first shot) and 1[W] + Dexterity modifier damage (second shot)'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Spikes of the Manticore — Ranger Attack 7 (PHB p. 108)"
@@ -1600,6 +1625,24 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distanceAbility": "Wisdom"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved"
         }
       ],
       "text": [
@@ -1609,7 +1652,6 @@
         "Attack: Strength vs. AC",
         "Hit: 1[W] + Strength modifier damage, and you push the target a number of squares equal to your Wisdom modifier and it is knocked prone."
       ],
-      "unsupported": "hit: 'you push the target a number of squares equal to your Wisdom modifier and it is knocked prone'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Sweeping Whirlwind — Ranger Attack 7 (PHB p. 108)"
@@ -1692,7 +1734,7 @@
         "attackKind": "Ranged"
       },
       "target": {
-        "kind": "Creature",
+        "kind": "Enemy",
         "count": 1
       },
       "requirement": "None",
@@ -1727,7 +1769,7 @@
         "Hit: 4[W] + Dexterity modifier damage.",
         "Miss: Half damage."
       ],
-      "unsupported": "target: 'One adjacent enemy'; attack: 'Dexterity vs. AC. This attack does not provoke opportunity attacks.'",
+      "unsupported": "attack: 'Dexterity vs. AC. This attack does not provoke opportunity attacks.'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Close Quarters Shot — Ranger Attack 9 (PHB p. 108)"
@@ -1818,6 +1860,7 @@
       "requirement": "TwoMeleeWeapons",
       "trigger": "None",
       "attack": {
+        "ability": "Strength",
         "defense": "AC"
       },
       "hit": [
@@ -1848,7 +1891,6 @@
         "Hit: 2[W] + Strength modifier damage.",
         "Miss: Half damage."
       ],
-      "unsupported": "attack: 'Strength vs. AC, one attack per target'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Swirling Leaves of Steel — Ranger Attack 9 (PHB p. 108)"

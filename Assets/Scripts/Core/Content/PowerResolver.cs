@@ -273,6 +273,10 @@ namespace DnD4e.Core.Content
             }
         }
 
+        /// <summary>Whether the weapon is in one of the named weapon groups ("Light blade", "Spear"...).</summary>
+        internal static bool WeaponInGroups(WeaponDefinition w, IEnumerable<string> groups) =>
+            w != null && groups.Any(g => w.Groups.Any(y => string.Equals(y, g, StringComparison.OrdinalIgnoreCase)));
+
         /// <summary>The melee weapon in the main hand, or null.</summary>
         public static WeaponDefinition MeleeWeaponOf(Combatant user) =>
             user.MainWeapon != null && !user.MainWeapon.Ranged ? user.MainWeapon : null;
@@ -598,6 +602,14 @@ namespace DnD4e.Core.Content
                     others.Add(1, BonusType.Untyped, "Fighter Weapon Talent");
             }
             if (a.PowerBonus != 0) others.Add(a.PowerBonus, BonusType.Untyped, power.Id); // "Strength + 2 vs. AC": part of the power's attack
+            // "Weapon: If you're wielding a light blade or a spear, you gain a bonus to the attack roll equal to your Dexterity modifier."
+            var cb = a.ConditionalBonus;
+            if (cb != null && (cb.Groups.Count == 0 || WeaponInGroups(weapon, cb.Groups)) && (cb.Feature == null || user.Has(cb.Feature.Value)))
+            {
+                int wb = user.AbilityModifier(cb.Ability);
+                if (cb.Half) wb = RulesMath.FloorDiv(wb, 2);
+                if (wb != 0) others.Add(wb, BonusType.Untyped, power.Name);
+            }
             if (power.HasKeyword("Weapon") && weapon != null && weapon.ProficiencyBonus != 0)
                 others.Add(weapon.ProficiencyBonus, BonusType.Proficiency, weapon.Id);
             // Rogue Weapon Talent: +1 to weapon attack rolls with daggers (rogue.md PHB p. 117).
@@ -747,6 +759,7 @@ namespace DnD4e.Core.Content
                 else if (mods.Total != 0) parts.Add((mods.Total, "situational"));
                 _combatAdvantage = AttackContext.HasCombatAdvantage(_grid, _user, target, kind);
                 tr.AttackBonus += ClassFeatures.PrimeShot(_grid, _user, target, kind);
+                tr.AttackBonus += target.AttackBonusAgainstMe(kind == AttackKind.Ranged);
                 // Bushwhack (MV Bugbear Thug): a bonus against a creature with no allies adjacent to it.
                 if (_user.BushwhackBonus != 0 && !HasAdjacentAlly(_grid, target))
                 {
@@ -1033,8 +1046,13 @@ namespace DnD4e.Core.Content
                     case StepTarget.UserOrOneAlly:
                     {
                         var candidates = (step.Applies == StepTarget.UserOrOneAlly ? new[] { _user } : new Combatant[0]).Concat(AlliesNear(step)).ToList();
-                        var pick = candidates.Count == 0 ? null : candidates.Count == 1 ? candidates[0] : _choices?.ChooseCreature(_user, candidates);
-                        if (pick != null) list.Add(pick);
+                        for (int n = Math.Max(1, step.Count); n > 0 && candidates.Count > 0; n--)
+                        {
+                            var pick = candidates.Count == 1 ? candidates[0] : _choices?.ChooseCreature(_user, candidates);
+                            if (pick == null) break;
+                            list.Add(pick);
+                            candidates.Remove(pick);
+                        }
                         break;
                     }
                     case StepTarget.UserAndOneAlly:
@@ -1046,7 +1064,24 @@ namespace DnD4e.Core.Content
                         break;
                     }
                     case StepTarget.Allies:
+                    case StepTarget.AlliesNearNotUser:
                         list.AddRange(AlliesNear(step));
+                        break;
+                    case StepTarget.CreaturesAdjacentToTarget:
+                        if (target != null && _grid.IsPlaced(target))
+                        {
+                            var around = _grid.SpaceOf(target);
+                            list.AddRange(_grid.Combatants.Where(c => c != target && c.HitPoints.State != LifeState.Dead && _grid.IsPlaced(c)
+                                && GridGeometry.Adjacent(around, _grid.SpaceOf(c))));
+                        }
+                        break;
+                    case StepTarget.BloodiedAlliesWithin:
+                        list.AddRange(AlliesNear(step).Where(c => c.HitPoints.IsBloodied));
+                        break;
+                    case StepTarget.UserAndAlliesAdjacentToTarget:
+                        if (!_appliedOnce.Add(step)) break;
+                        list.Add(_user);
+                        list.AddRange(AlliesAdjacent(StepTarget.AllyAdjacentToTarget, target));
                         break;
                     case StepTarget.AllyAdjacentToTarget:
                     case StepTarget.AllyAdjacentToUserOrTarget:
@@ -1225,6 +1260,11 @@ namespace DnD4e.Core.Content
                     switch (step.Kind)
                     {
                         case StepKind.Damage:
+                            if (step.Applies == StepTarget.CreaturesAdjacentToTarget)
+                            {
+                                foreach (var near in Recipients(step, target)) AddDamage(damage, near, RollDamage(step, crit), TypesOf(step), half: false);
+                                break;
+                            }
                             var who = Recipient(step, target);
                             if (who == null) break;
                             AddDamage(damage, who, RollDamage(step, crit), TypesOf(step), half: false);
@@ -1308,6 +1348,14 @@ namespace DnD4e.Core.Content
                         return !Grabs.HasGrabbed(_grid, _user);
                     case StepCondition.TargetProne:
                         return target != null && target.Conditions.Has(Condition.Prone);
+                    case StepCondition.FirstAttack:
+                        return _attackIndex == 0;
+                    case StepCondition.UserUsingShield:
+                        return _user.Shield != null;
+                    case StepCondition.UserBloodied:
+                        return _user.HitPoints.IsBloodied;
+                    case StepCondition.WieldingWeaponGroup:
+                        return WeaponInGroups(_weapon, step.Groups);
                     case StepCondition.UserWithinOfAlly:
                         return _grid.IsPlaced(_user) && _grid.Combatants.Any(c => c != _user && c.IsAllyOf(_user)
                             && c.HitPoints.State != LifeState.Dead && _grid.IsPlaced(c)
@@ -1349,6 +1397,15 @@ namespace DnD4e.Core.Content
                     case StepKind.Slide:
                         s.Distance = rider.Amount;
                         s.DistanceAbility = rider.Ability;
+                        break;
+                    case StepKind.Teleport:
+                        s.Distance = rider.Amount + (rider.Ability != null ? _user.AbilityModifier(rider.Ability.Value) : 0);
+                        break;
+                    case StepKind.Shift when s.Applies == StepTarget.OneAlly:
+                        s.Count = Math.Max(1, rider.Ability != null ? _user.AbilityModifier(rider.Ability.Value) : 1); // "the number of allies who can shift"
+                        break;
+                    case StepKind.Shift:
+                        s.Distance = Math.Max(0, rider.Amount + (rider.Ability != null ? _user.AbilityModifier(rider.Ability.Value) : 0));
                         break;
                     default:
                         s.Amount = rider.Amount;
@@ -1464,10 +1521,11 @@ namespace DnD4e.Core.Content
                 {
                     case StepKind.OngoingDamage:
                     {
-                        var ongoing = new Effect(EffectName("ongoing"), _user.Id, step.Duration, Holder(step, who)).WithOngoing(step.Amount, step.Types);
+                        int ongoingAmount = step.Amount + (step.Ability != null ? Math.Max(0, _user.AbilityModifier(step.Ability.Value)) : 0);
+                        var ongoing = new Effect(EffectName("ongoing"), _user.Id, step.Duration, Holder(step, who)).WithOngoing(ongoingAmount, step.Types);
                         ongoing.NoSaveIfAttacked = step.NoSaveIfAttacked;
                         who.AddEffect(ongoing, _turnId);
-                        Log.Add($"{who.Id} takes ongoing {step.Amount} damage ({step.Duration}).");
+                        Log.Add($"{who.Id} takes ongoing {ongoingAmount} damage ({step.Duration}).");
                         OfferOrb(ongoing, who);
                         break;
                     }
@@ -1482,7 +1540,7 @@ namespace DnD4e.Core.Content
                         }
                         var timed = step.Conditions.Where(c => c != Condition.Prone).ToArray();
                         if (timed.Length == 0 && !step.CombatAdvantageToUser && !step.GrantsCombatAdvantage && step.Amount == 0 && !step.InvisibleToTarget
-                            && step.AttackVulnerability == 0 && step.HealingPowerBonus == 0) break;
+                            && step.AttackVulnerability == 0 && step.HealingPowerBonus == 0 && step.DefensePenalty == 0) break;
                         var parts = timed.Select(c => c.ToString()).ToList();
                         if (step.CombatAdvantageToUser) parts.Add("combat advantage");
                         if (step.GrantsCombatAdvantage) parts.Add("grants combat advantage");
@@ -1490,15 +1548,22 @@ namespace DnD4e.Core.Content
                         if (step.AttackVulnerability > 0) parts.Add($"vulnerable {step.AttackVulnerability} to {_user.Id}'s attacks");
                         if (step.HealingPowerBonus > 0) parts.Add($"healing powers restore +{step.HealingPowerBonus} hit points");
                         if (step.Amount > 0) parts.Add("ongoing");
+                        if (step.DefensePenalty != 0) parts.Add($"−{step.DefensePenalty} to {(step.Defense?.ToString() ?? "all defenses")}");
                         var effect = new Effect(EffectName(string.Join(", ", parts)), _user.Id, step.Duration, Holder(step, who)).With(timed);
                         if (step.CombatAdvantageToUser) effect.GrantsCombatAdvantageTo = _user.Id;
+                        if (step.CombatAdvantageToSide) effect.GrantsCombatAdvantageToSide = _user.Side;
                         if (step.GrantsCombatAdvantage) effect.GrantsCombatAdvantage = true;
                         effect.NoSaveIfAttacked = step.NoSaveIfAttacked;
                         if (step.InvisibleToTarget) effect.CannotSeeId = _user.Id;
                         effect.AttackVulnerability = step.AttackVulnerability;
                         effect.HealingPowerBonus = step.HealingPowerBonus;
                         effect.Beneficial = step.HealingPowerBonus > 0;
-                        if (step.Amount > 0) effect.WithOngoing(step.Amount, step.Types);
+                        if (step.Amount > 0) effect.WithOngoing(step.Amount + (step.Ability != null ? Math.Max(0, _user.AbilityModifier(step.Ability.Value)) : 0), step.Types);
+                        if (step.DefensePenalty != 0)
+                        {
+                            effect.DefenseModifier = -step.DefensePenalty;
+                            effect.DefenseOnly = step.Defense;
+                        }
                         // "If the target fails its first saving throw against this power, the target becomes unconscious"
                         // (sleep): a failed-save chain, convention R1 (10_runtime/01_gm_procedure.md §9).
                         if (step.OnFirstFailedSave.Count > 0)
@@ -1539,6 +1604,7 @@ namespace DnD4e.Core.Content
                             DefenseOnly = step.Defense,
                             AgainstId = step.AgainstTarget ? target?.Id : null,
                             ModifierType = step.PowerBonus && v > 0 ? BonusType.Power : BonusType.Untyped,
+                            EndsAfterAttack = step.EndsOnAttack,
                             Beneficial = v > 0,
                         }, _turnId);
                         Log.Add($"{who.Id} {(v > 0 ? "gains" : "takes")} {v:+0;-0} to {(step.Defense?.ToString() ?? "all defenses")}"
@@ -1581,6 +1647,7 @@ namespace DnD4e.Core.Content
                         int extra = string.IsNullOrEmpty(surgeDice) ? 0 : DiceExpression.Parse(surgeDice).Roll(_random).Total;
                         // Healer's Lore: a cleric healing power adds the cleric's Wisdom modifier (cleric.md PHB p. 62, errata).
                         extra += HealingExtra(spendsSurge: true);
+                        if (step.Ability != null && !(step.NoBonusToUser && who == _user)) extra += _user.AbilityModifier(step.Ability.Value); // "regains additional hit points equal to your Charisma modifier"
                         int before = who.HitPoints.Current;
                         who.HitPoints.HealWithSurge(extra);
                         Log.Add($"{who.Id} spends a healing surge and regains {who.HitPoints.Current - Math.Max(0, before)} hit points.");
@@ -1591,10 +1658,60 @@ namespace DnD4e.Core.Content
                         if (who.HitPoints.State == LifeState.Dead) break;
                         int before = Math.Max(0, who.HitPoints.Current);
                         // No surge is spent, so Healer's Lore doesn't apply (cleric.md PHB p. 62, errata).
-                        who.Heal(who.HitPoints.SurgeValue + HealingExtra(spendsSurge: false));
+                        int surges = Math.Max(1, step.Amount); // "as if it had spent two healing surges"
+                        int bonus = step.Ability != null ? _user.AbilityModifier(step.Ability.Value) : 0;
+                        who.Heal(who.HitPoints.SurgeValue * surges + bonus + HealingExtra(spendsSurge: false));
                         Log.Add($"{who.Id} regains {who.HitPoints.Current - before} hit points.");
                         break;
                     }
+                    case StepKind.AttackBonusAgainst:
+                        who.AddEffect(new Effect(EffectName($"+{step.Amount} to attacks against it"), _user.Id, step.Duration, Holder(step, who))
+                            { BonusToAttacksAgainst = step.Amount, BonusToAttacksAgainstRangedOnly = step.RangedOnly }, _turnId);
+                        Log.Add($"Attack rolls against {who.Id}{(step.RangedOnly ? " (ranged)" : "")} gain +{step.Amount} ({step.Duration}).");
+                        break;
+                    case StepKind.NoCombatEffect:
+                        Log.Add($"{_power.Name} has no effect in a fight.");
+                        break;
+                    case StepKind.RegainSecondWind:
+                        if (who == null || who.HitPoints.State == LifeState.Dead) break;
+                        who.SecondWindUsed = false;
+                        Log.Add($"{who.Id} regains the use of its second wind.");
+                        break;
+                    case StepKind.SpeedModifier:
+                        if (who == null || step.Amount == 0) break;
+                        who.AddEffect(new Effect(EffectName(step.Amount > 0 ? "speed bonus" : "speed penalty"), _user.Id, step.Duration, Holder(step, who))
+                            { SpeedModifier = step.Amount, Beneficial = step.Amount > 0 }, _turnId);
+                        Log.Add($"{who.Id}'s speed {(step.Amount > 0 ? "increases" : "decreases")} by {Math.Abs(step.Amount)} ({step.Duration}).");
+                        break;
+                    case StepKind.Regeneration:
+                    {
+                        int regen = step.Amount + (step.Ability != null ? _user.AbilityModifier(step.Ability.Value) : 0);
+                        if (who == null || regen <= 0) break;
+                        who.AddEffect(new Effect(EffectName($"regeneration {regen}"), _user.Id, step.Duration, Holder(step, who))
+                            { Regeneration = regen, RegenerationWhenBloodied = step.When == StepCondition.UserBloodied, Beneficial = true }, _turnId);
+                        Log.Add($"{who.Id} gains regeneration {regen}{(step.When == StepCondition.UserBloodied ? " while bloodied" : "")} ({step.Duration}).");
+                        break;
+                    }
+                    case StepKind.SavingThrowAll:
+                    {
+                        if (who == null) break;
+                        var effects = who.Effects.Where(e => e.Duration == DurationKind.SaveEnds && !e.Beneficial).ToList();
+                        if (effects.Count == 0) Log.Add($"{who.Id} has nothing to save against.");
+                        var asker = ChoicesOf(who) ?? _choices;
+                        foreach (var e in effects)
+                            TurnBoundaries.MakeSavingThrow(who, e, Dice.RollD20(_random), Log, endOfTurn: false,
+                                ask: asker == null ? null : (Func<Combatant, string, bool>)((c, q) => asker.UseFeature(c, q)));
+                        break;
+                    }
+                    case StepKind.AllyCombatAdvantage:
+                        if (target == null || who == null) break;
+                        target.AddEffect(new Effect(EffectName($"grants combat advantage to {who.Id}"), _user.Id, step.Duration, Holder(step, target))
+                            { GrantsCombatAdvantageTo = who.Id }, _turnId);
+                        Log.Add($"{who.Id} has combat advantage against {target.Id} ({step.Duration}).");
+                        break;
+                    case StepKind.SwitchPlaces:
+                        SwitchPlaces(target);
+                        break;
                     case StepKind.PreventShift:
                         who.AddEffect(new Effect(EffectName("can't shift"), _user.Id, step.Duration, Holder(step, who)) { CannotShift = true }, _turnId);
                         Log.Add($"{who.Id} can't shift ({step.Duration}).");
@@ -1668,7 +1785,7 @@ namespace DnD4e.Core.Content
                     {
                         if (who.HitPoints.State == LifeState.Dead) break;
                         int before = Math.Max(0, who.HitPoints.Current);
-                        who.Heal(step.Amount + HealingExtra(spendsSurge: false));
+                        who.Heal(step.Amount + (step.Ability != null ? _user.AbilityModifier(step.Ability.Value) : 0) + HealingExtra(spendsSurge: false));
                         Log.Add($"{who.Id} regains {who.HitPoints.Current - before} hit points.");
                         break;
                     }
@@ -2079,6 +2196,24 @@ namespace DnD4e.Core.Content
                 _grid.Place(_user, theirs);
                 _user.SquaresShiftedThisTurn += 1;
                 Log.Add($"{_user.Id} and {ally.Id} switch places.");
+                _outcome.Triggers.AddRange(MovementTriggers(_grid, _user, mine, new[] { theirs }, shifted: true));
+            }
+
+            /// <summary>"You switch places with the target": the same swap as with an ally, for a creature of the user's size.</summary>
+            private void SwitchPlaces(Combatant other)
+            {
+                if (other == null || other == _user || other.HitPoints.State == LifeState.Dead || !_grid.IsPlaced(other) || other.Size != _user.Size) return;
+                if (!_user.CanShift || (_options.BeforeShift != null && !_options.BeforeShift(_user)))
+                {
+                    Log.Add($"{_user.Id} can't shift, so it doesn't switch places.");
+                    return;
+                }
+                var mine = _grid.PositionOf(_user);
+                var theirs = _grid.PositionOf(other);
+                _grid.Remove(_user);
+                _grid.Place(other, mine);
+                _grid.Place(_user, theirs);
+                Log.Add($"{_user.Id} and {other.Id} switch places.");
                 _outcome.Triggers.AddRange(MovementTriggers(_grid, _user, mine, new[] { theirs }, shifted: true));
             }
 

@@ -783,11 +783,22 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "Regeneration",
+          "applies": "User",
+          "ability": "Constitution",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfEncounter",
+          "when": "UserBloodied"
+        }
+      ],
       "text": [
         "Daily ✦ Healing, Martial, Stance · Minor Action · Personal",
         "Effect: You gain regeneration 2 + your Constitution modifier when you are bloodied."
       ],
-      "unsupported": "effect: 'You gain regeneration 2 + your Constitution modifier when you are bloodied'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Boundless Endurance — Fighter Utility 2 (PHB p. 78)"
@@ -810,7 +821,7 @@
         "attackKind": "Melee"
       },
       "target": {
-        "kind": "Creature",
+        "kind": "Ally",
         "count": 1
       },
       "requirement": "None",
@@ -820,7 +831,7 @@
         "Target: One willing adjacent ally",
         "Effect: You slide the target 2 squares to a square that is adjacent to you."
       ],
-      "unsupported": "target: 'One willing adjacent ally'; effect: 'You slide the target 2 squares to a square that is adjacent to you'; no attack or effect read",
+      "unsupported": "effect: 'You slide the target 2 squares to a square that is adjacent to you'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Get Over Here — Fighter Utility 2 (PHB p. 78)"
@@ -927,7 +938,14 @@
       "trigger": "None",
       "attack": {
         "ability": "Strength",
-        "defense": "Reflex"
+        "defense": "Reflex",
+        "conditionalBonus": {
+          "groups": [
+            "Light blade",
+            "Spear"
+          ],
+          "ability": "Dexterity"
+        }
       },
       "hit": [
         {
@@ -938,6 +956,28 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "groups": [
+            "Light blade",
+            "Spear"
+          ],
+          "types": "None",
+          "duration": "SaveEnds",
+          "when": "WieldingWeaponGroup",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "ability": "Dexterity",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds"
+            }
+          ]
         }
       ],
       "text": [
@@ -948,7 +988,6 @@
         "Hit: 1[W] + Strength modifier damage.",
         "Weapon: If you're wielding a light blade or a spear, you gain a bonus to the damage roll equal to your Dexterity modifier."
       ],
-      "unsupported": "weapon rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Armor-Piercing Thrust — Fighter Attack 3 (PHB p. 79)"
@@ -989,6 +1028,29 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "groups": [
+            "Axe",
+            "Hammer",
+            "Mace"
+          ],
+          "types": "None",
+          "duration": "SaveEnds",
+          "when": "WieldingWeaponGroup",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "ability": "Constitution",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds"
+            }
+          ]
         }
       ],
       "text": [
@@ -998,7 +1060,6 @@
         "Hit: 2[W] + Strength modifier damage.",
         "Weapon: If you're wielding an axe, a hammer, or a mace, you gain a bonus to the damage roll equal to your Constitution modifier."
       ],
-      "unsupported": "weapon rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Crushing Blow — Fighter Attack 3 (PHB p. 79)"
@@ -1039,6 +1100,30 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "groups": [
+            "Polearm",
+            "Heavy blade"
+          ],
+          "types": "None",
+          "duration": "SaveEnds",
+          "when": "WieldingWeaponGroup",
+          "steps": [
+            {
+              "kind": "Condition",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "conditions": [
+                "Immobilized"
+              ],
+              "duration": "EndOfNextTurn"
+            }
+          ]
         }
       ],
       "text": [
@@ -1048,7 +1133,6 @@
         "Hit: 2[W] + Strength modifier damage.",
         "Weapon: If you're wielding a polearm or a heavy blade, the target is immobilized until the end of your next turn."
       ],
-      "unsupported": "weapon rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Dance of Steel — Fighter Attack 3 (PHB p. 79)"
@@ -1126,7 +1210,9 @@
       "requirement": "None",
       "trigger": "None",
       "attack": {
-        "defense": "AC"
+        "ability": "Strength",
+        "defense": "AC",
+        "attacks": 2
       },
       "hit": [
         {
@@ -1145,7 +1231,7 @@
         "Hit: 1[W] damage.",
         "Weapon: If you're wielding a flail, a light blade, or a spear and have Dexterity 15 or higher, make the attack a third time against either the target or a different creature."
       ],
-      "unsupported": "attack: 'Strength vs. AC, two attacks'; weapon rider",
+      "unsupported": "weapon rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Rain of Blows — Fighter Attack 3 (PHB p. 79)"
@@ -1176,7 +1262,17 @@
       "trigger": "None",
       "attack": {
         "ability": "Strength",
-        "defense": "AC"
+        "defense": "AC",
+        "conditionalBonus": {
+          "groups": [
+            "Axe",
+            "Flail",
+            "Heavy blade",
+            "Pick"
+          ],
+          "ability": "Strength",
+          "half": true
+        }
       },
       "hit": [
         {
@@ -1196,7 +1292,6 @@
         "Weapon: If you're wielding an axe, a flail, a heavy blade, or a pick, you gain a bonus to the attack roll equal to one-half your Strength modifier.",
         "Hit: 1[W] + Strength modifier damage."
       ],
-      "unsupported": "weapon rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Sweeping Blow — Fighter Attack 3 (PHB p. 79)"
@@ -1238,6 +1333,16 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "defensePenalty": 2,
+          "types": "None",
+          "amount": 5,
+          "duration": "SaveEnds",
+          "defense": "AC"
         }
       ],
       "text": [
@@ -1246,7 +1351,6 @@
         "Attack: Strength vs. AC",
         "Hit: 2[W] + Strength modifier damage, and the target takes ongoing 5 damage and a –2 penalty to AC (save ends both)."
       ],
-      "unsupported": "hit: 'the target takes ongoing 5 damage and a –2 penalty to AC (save ends both)'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Crack the Shell — Fighter Attack 5 (PHB p. 79)"
@@ -1400,11 +1504,42 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfEncounter",
+          "defense": "Fortitude",
+          "powerBonus": true
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfEncounter",
+          "defense": "Reflex",
+          "powerBonus": true
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfEncounter",
+          "defense": "Will",
+          "powerBonus": true
+        }
+      ],
       "text": [
         "Daily ✦ Martial, Stance · Minor Action · Personal",
         "Effect: You assume the defensive training stance. Until the stance ends, you gain a +2 power bonus to Fortitude, Reflex, and Will."
       ],
-      "unsupported": "effect: 'You assume the defensive training stance'; effect: 'Until the stance ends, you gain a +2 power bonus to Fortitude, Reflex'; effect: 'Will'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Defensive Training — Fighter Utility 6 (PHB p. 80)"
@@ -1577,6 +1712,40 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "when": "UserUsingShield",
+          "steps": [
+            {
+              "kind": "DefenseModifier",
+              "applies": "User",
+              "hook": "None",
+              "types": "None",
+              "amount": 2,
+              "duration": "EndOfNextTurn",
+              "defense": "AC",
+              "powerBonus": true
+            }
+          ],
+          "otherwise": [
+            {
+              "kind": "DefenseModifier",
+              "applies": "User",
+              "hook": "None",
+              "types": "None",
+              "amount": 1,
+              "duration": "EndOfNextTurn",
+              "defense": "AC",
+              "powerBonus": true
+            }
+          ]
+        }
+      ],
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -1584,7 +1753,6 @@
         "Hit: 2[W] + Strength modifier damage.",
         "Effect: You gain a +1 power bonus to AC (or a +2 bonus if you're using a shield) until the end of your next turn."
       ],
-      "unsupported": "effect: 'You gain a +1 power bonus to AC (or a +2 bonus if you're using a shield) until the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Iron Bulwark — Fighter Attack 7 (PHB p. 80)"
@@ -1613,6 +1781,8 @@
       "requirement": "None",
       "trigger": "None",
       "attack": {
+        "ability": "Strength",
+        "powerBonus": -2,
         "defense": "AC"
       },
       "hit": [
@@ -1632,7 +1802,6 @@
         "Attack: Strength –2 vs. AC",
         "Hit: 3[W] + Strength modifier damage."
       ],
-      "unsupported": "attack: 'Strength –2 vs. AC'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Reckless Strike — Fighter Attack 7 (PHB p. 80)"
@@ -1852,6 +2021,14 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "HealAsSurge",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 1,
+          "duration": "SaveEnds"
         }
       ],
       "text": [
@@ -1860,7 +2037,6 @@
         "Attack: Strength vs. AC",
         "Hit: 3[W] + Strength modifier damage, and you regain hit points as if you had spent a healing surge."
       ],
-      "unsupported": "hit: 'you regain hit points as if you had spent a healing surge'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Victorious Surge — Fighter Attack 9 (PHB p. 81)"

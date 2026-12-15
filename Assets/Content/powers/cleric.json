@@ -1059,6 +1059,7 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
+          "amount": 1,
           "duration": "SaveEnds"
         }
       ],
@@ -1136,12 +1137,22 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "DefenseModifier",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 5,
+          "duration": "EndOfNextTurn",
+          "endsOnAttack": true
+        }
+      ],
       "text": [
         "Encounter ✦ Divine · Standard Action · Ranged 10",
         "Target: You or one creature",
         "Effect: The target receives a +5 bonus to all defenses. The effect lasts until the target attacks or until the end of your next turn."
       ],
-      "unsupported": "effect: 'The target receives a +5 bonus to all defenses'; effect: 'The effect lasts until the target attacks or until the end of your next turn'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Sanctuary — Cleric Utility 2 (PHB p. 64)"
@@ -1227,6 +1238,16 @@
           "hook": "None",
           "types": "Radiant",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "AttackBonusAgainst",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 4,
+          "duration": "EndOfNextTurn",
+          "powerBonus": true,
+          "rangedOnly": true
         }
       ],
       "text": [
@@ -1235,7 +1256,6 @@
         "Attack: Strength vs. AC",
         "Hit: 1[W] + Strength modifier radiant damage, and all ranged attack rolls against the target gain a +4 power bonus until the end of your next turn."
       ],
-      "unsupported": "hit: 'all ranged attack rolls against the target gain a +4 power bonus until the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Blazing Beacon — Cleric Attack 3 (PHB p. 65)"
@@ -1279,6 +1299,34 @@
             "Dazed"
           ],
           "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "ChooseOne",
+          "applies": "Target",
+          "hook": "None",
+          "options": [
+            {
+              "kind": "Condition",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "conditions": [
+                "Prone"
+              ],
+              "duration": "UntilRemoved"
+            },
+            {
+              "kind": "Slide",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds",
+              "distance": 3,
+              "distanceAbility": "Charisma"
+            }
+          ],
+          "types": "None",
+          "duration": "SaveEnds"
         }
       ],
       "text": [
@@ -1287,7 +1335,6 @@
         "Attack: Wisdom vs. Will",
         "Hit: The target is dazed until the end of your next turn. In addition, you can choose to knock the target prone or slide the target a number of squares equal to 3 + your Charisma modifier."
       ],
-      "unsupported": "hit: 'you can choose to knock the target prone or slide the target a number of squares equal to 3 + your Charisma modifier'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Command — Cleric Attack 3 (PHB p. 65)"
@@ -1332,6 +1379,15 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "AllyCombatAdvantage",
+          "applies": "OneAlly",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn"
+        }
+      ],
       "text": [
         "Encounter ✦ Divine, Implement, Radiant · Standard Action · Ranged 10",
         "Target: One creature",
@@ -1339,7 +1395,6 @@
         "Hit: 2d10 + Wisdom modifier radiant damage.",
         "Effect: One ally you can see gains combat advantage against the target until the end of your next turn."
       ],
-      "unsupported": "effect: 'One ally you can see gains combat advantage against the target until the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Daunting Light — Cleric Attack 3 (PHB p. 65)"
@@ -1381,6 +1436,24 @@
           "hook": "None",
           "types": "Thunder",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 2
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved"
         }
       ],
       "text": [
@@ -1389,7 +1462,6 @@
         "Attack: Strength vs. Fortitude",
         "Hit: 1[W] + Strength modifier thunder damage, and you push the target 2 squares and knock it prone."
       ],
-      "unsupported": "hit: 'you push the target 2 squares and knock it prone'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Split the Sky — Cleric Attack 3 (PHB p. 65)"
@@ -1596,6 +1668,7 @@
         {
           "kind": "SpendHealingSurge",
           "applies": "Target",
+          "ability": "Charisma",
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
@@ -1606,7 +1679,6 @@
         "Target: You or one ally",
         "Effect: The target can spend a healing surge. Add your Charisma modifier to the hit points regained."
       ],
-      "unsupported": "effect: 'Add your Charisma modifier to the hit points regained'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Bastion of Health — Cleric Utility 6 (PHB p. 66)"
@@ -1634,12 +1706,21 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "HealAsSurge",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Divine, Healing · Standard Action · Melee touch",
         "Target: You or one creature",
         "Effect: The target regains hit points as if it had spent two healing surges."
       ],
-      "unsupported": "effect: 'The target regains hit points as if it had spent two healing surges'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Cure Serious Wounds — Cleric Utility 6 (PHB p. 66)"
@@ -1668,12 +1749,20 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "RegainSecondWind",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Divine, Healing · Minor Action · Close burst 5",
         "Targets: You and each ally in burst",
         "Effect: Each target regains the use of his or her second wind."
       ],
-      "unsupported": "effect: 'Each target regains the use of his or her second wind'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Divine Vigor — Cleric Utility 6 (PHB p. 66)"
@@ -1702,11 +1791,19 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "At-Will ✦ Conjuration, Divine · Standard Action · Ranged 3",
         "Effect: You conjure a lantern that appears in 1 square within range and sheds light 5 squares in all directions. You and allies in the light gain a +2 power bonus to Perception and Insight checks. You can move the lantern up to your speed as a minor action. The lantern lasts for 10 hours, but you can have only a single *holy lantern* active at a time."
       ],
-      "unsupported": "effect: 'You conjure a lantern that appears in 1 square within range and sheds light 5 squares in all directions'; effect: 'You and allies in the light gain a +2 power bonus to Perception and Insight checks'; effect: 'You can move the lantern up to your speed as a minor action'; effect: 'The lantern lasts for 10 hours, but you can have only a single *holy lantern* active at a time'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Holy Lantern — Cleric Utility 6 (PHB p. 66)"
@@ -1927,6 +2024,14 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "UserAndAlliesAdjacentToTarget",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
         }
       ],
       "text": [
@@ -1935,7 +2040,6 @@
         "Attack: Strength vs. AC",
         "Hit: 2[W] + Strength modifier damage, and you and each ally adjacent to the target can spend a healing surge. Add your Charisma modifier to the hit points regained."
       ],
-      "unsupported": "hit: 'you and each ally adjacent to the target can spend a healing surge'; hit: 'Add your Charisma modifier to the hit points regained'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Strengthen the Faithful — Cleric Attack 7 (PHB p. 66)"
@@ -2111,6 +2215,15 @@
           "hook": "None",
           "types": "Fire",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Fire",
+          "amount": 5,
+          "duration": "SaveEnds"
         }
       ],
       "miss": [
@@ -2129,7 +2242,6 @@
         "Hit: 2d10 + Wisdom modifier fire damage, and ongoing 5 + Wisdom modifier fire damage (save ends).",
         "Miss: Half damage, and no ongoing fire damage."
       ],
-      "unsupported": "hit: 'ongoing 5 + Wisdom modifier fire damage (save ends)'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Flame Strike — Cleric Attack 9 (PHB p. 66–67)"
@@ -2152,7 +2264,7 @@
         "attackKind": "Melee"
       },
       "target": {
-        "kind": "Creature",
+        "kind": "Ally",
         "count": 1
       },
       "requirement": "None",
@@ -2162,7 +2274,7 @@
         "Target: One willing ally",
         "Effect: The target is whisked away to a place of safety in the Astral Sea for 3 rounds. While there, the target can spend a healing surge each round but cannot take any other actions. At the end of the effect, the target reappears in the space he or she left or, if the space is not vacant, in the nearest unoccupied space."
       ],
-      "unsupported": "target: 'One willing ally'; effect: 'The target is whisked away to a place of safety in the Astral Sea for 3 rounds'; effect: 'While there, the target can spend a healing surge each round but cannot take any other actions'; effect: 'At the end of the effect, the target reappears in the space he or she left or, if the space is not vacant, in the nearest unoccupied space'; no attack or effect read",
+      "unsupported": "effect: 'The target is whisked away to a place of safety in the Astral Sea for 3 rounds'; effect: 'While there, the target can spend a healing surge each round but cannot take any other actions'; effect: 'At the end of the effect, the target reappears in the space he or she left or, if the space is not vacant, in the nearest unoccupied space'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Astral Refuge — Cleric Utility 10 (PHB p. 67)"
@@ -2224,12 +2336,22 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "HealAsSurge",
+          "applies": "Target",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "amount": 1,
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Divine, Healing · Standard Action · Close burst 5",
         "Targets: You and each ally in burst",
         "Effect: The targets regain hit points as if they had spent a healing surge. Add your Charisma modifier to the hit points regained."
       ],
-      "unsupported": "effect: 'The targets regain hit points as if they had spent a healing surge'; effect: 'Add your Charisma modifier to the hit points regained'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Mass Cure Light Wounds — Cleric Utility 10 (PHB p. 67)"

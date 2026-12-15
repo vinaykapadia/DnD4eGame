@@ -1108,12 +1108,20 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Arcane · Free Action · Ranged 10",
         "Trigger: You or one creature in range falls",
         "Effect: You or the creature takes no damage from the fall, regardless of its distance, and does not fall prone at the end of the fall."
       ],
-      "unsupported": "trigger: 'You or one creature in range falls'; effect: 'You or the creature takes no damage from the fall, regardless of its distance'; effect: 'does not fall prone at the end of the fall'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Feather Fall — Wizard Utility 2 (PHB p. 160)"
@@ -1141,12 +1149,20 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter ✦ Arcane · Move Action · Ranged 10",
         "Target: You or one creature",
         "Effect: The target makes an Athletics check as a free action to jump with a +10 power bonus. The target can move as many squares as the check allows and is considered to have a running start."
       ],
-      "unsupported": "effect: 'The target makes an Athletics check as a free action to jump with a +10 power bonus'; effect: 'The target can move as many squares as the check allows and is considered to have a running start'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Jump — Wizard Utility 2 (PHB p. 161)"
@@ -1351,7 +1367,8 @@
       "requirement": "None",
       "trigger": "None",
       "attack": {
-        "defense": "AC"
+        "ability": "Intelligence",
+        "defense": "Reflex"
       },
       "hit": [
         {
@@ -1393,7 +1410,6 @@
         "Hit: 1d10 + Intelligence modifier cold damage, and the target is immobilized until the end of your next turn.",
         "Miss: The target is slowed until the end of your next turn."
       ],
-      "unsupported": "attack: 'Intelligence vs. Reflex, one attack per target'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Icy Rays — Wizard Attack 3 (PHB p. 161)"
@@ -1709,11 +1725,20 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "Teleport",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 10
+        }
+      ],
       "text": [
         "Daily ✦ Arcane, Teleportation · Move Action · Personal",
         "Effect: Teleport 10 squares. You can't take other creatures with you."
       ],
-      "unsupported": "effect: 'Teleport 10 squares'; effect: 'You can't take other creatures with you'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Dimension Door — Wizard Utility 6 (PHB p. 162)"
@@ -1742,11 +1767,19 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Arcane, Illusion · Minor Action · Personal",
         "Effect: You make yourself, your clothing, and your equipment look different. You can take on the appearance of any creature of similar build and size, including a specific individual whom you've seen. You gain neither the abilities or mannerisms of the chosen form, nor the tactile or audible properties of your form or gear. For example, if you took on the illusion of a dwarf fighter in plate armor, anyone touching you would realize you weren't wearing plate armor, and you would not clank, creak, or jingle as you walked. The illusion lasts for 1 hour, although you can end it as a minor action. You must keep the same appearance for the entire duration. Anyone who attempts to see through your ruse makes an Insight check opposed by your Bluff check, and you gain a +5 power bonus to your check."
       ],
-      "unsupported": "effect: 'You make yourself, your clothing'; effect: 'your equipment look different'; effect: 'You can take on the appearance of any creature of similar build and size, including a specific individual whom you've seen'; effect: 'You gain neither the abilities or mannerisms of the chosen form, nor the tactile or audible properties of your form or gear'; effect: 'For example, if you took on the illusion of a dwarf fighter in plate armor, anyone touching you would realize you weren't wearing plate armor'; effect: 'you would not clank, creak, or jingle as you walked'; effect: 'The illusion lasts for 1 hour, although you can end it as a minor action'; effect: 'You must keep the same appearance for the entire duration'; effect: 'Anyone who attempts to see through your ruse makes an Insight check opposed by your Bluff check'; effect: 'you gain a +5 power bonus to your check'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Disguise Self — Wizard Utility 6 (PHB p. 162)"
@@ -1975,7 +2008,7 @@
       },
       "target": {
         "kind": "Creature",
-        "count": 1
+        "count": 3
       },
       "requirement": "None",
       "trigger": "None",
@@ -2010,7 +2043,6 @@
         "Hit: 2d6 + Intelligence modifier lightning damage.",
         "Miss: Half damage."
       ],
-      "unsupported": "target: 'One, two, or three creatures'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Lightning Bolt — Wizard Attack 7 (PHB p. 162)"
@@ -2053,6 +2085,24 @@
           "hook": "None",
           "types": "Force",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 3
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved"
         }
       ],
       "text": [
@@ -2062,7 +2112,7 @@
         "Hit: 2d10 + Intelligence modifier force damage, and you push the target 3 squares and it is knocked prone.",
         "Miss: You push the target up to 3 squares."
       ],
-      "unsupported": "hit: 'you push the target 3 squares and it is knocked prone'; miss: 'You push the target up to 3 squares'",
+      "unsupported": "miss: 'You push the target up to 3 squares'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Spectral Ram — Wizard Attack 7 (PHB p. 163)"
@@ -2258,6 +2308,17 @@
           "hook": "None",
           "types": "Lightning",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Poison",
+          "amount": 5,
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "SaveEnds"
         }
       ],
       "miss": [
@@ -2286,7 +2347,6 @@
         "Hit: 2d12 + Intelligence modifier lightning damage, and the target takes ongoing 5 poison damage and is slowed (save ends both).",
         "Miss: Half damage, and the target is slowed (save ends)."
       ],
-      "unsupported": "hit: 'the target takes ongoing 5 poison damage and is slowed (save ends both)'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Lightning Serpent — Wizard Attack 9 (PHB p. 163)"

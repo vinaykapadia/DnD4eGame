@@ -71,6 +71,19 @@ namespace DnD4e.Core.Content
             p.Heading.Contains("(PHB p.") && (((p.KindLabel == "Attack" || p.KindLabel == "Utility") && p.Level >= 1 && p.Level <= MaxLevel)
                                               || p.KindLabel == "Feature");
 
+        /// <summary>
+        /// Powers whose whole effect is a skill bonus, a trip across terrain or a trick of disguise: nothing in them changes a
+        /// fight (skill checks are no part of combat here, Brief 08 G3). They can be chosen and used, and do nothing in combat;
+        /// the importer gives them a <see cref="StepKind.NoCombatEffect"/> step. Remove an id when its power gets a real effect.
+        /// </summary>
+        public static readonly HashSet<string> NoCombatEffects = new HashSet<string>
+        {
+            "cleric-holy-lantern", "paladin-astral-speech", "paladin-one-heart-one-mind", "ranger-crucial-advice", "ranger-evade-ambush",
+            "ranger-skilled-companion", "rogue-master-of-deceit", "rogue-quick-fingers", "rogue-nimble-climb", "rogue-dangerous-theft",
+            "rogue-mob-mentality", "rogue-great-leap", "warlock-beguiling-tongue", "warlock-ambassador-imp", "warlock-spider-climb",
+            "wizard-feather-fall", "wizard-jump", "wizard-disguise-self",
+        };
+
         public static bool TakeFromRaceFile(CorpusPower p) => RacialHeadings.Contains(p.Heading);
 
         /// <summary>
@@ -87,6 +100,13 @@ namespace DnD4e.Core.Content
                 {
                     var gaps = new List<string>();
                     var def = PowerImport.Convert(block, file, gaps);
+                    if (NoCombatEffects.Contains(def.Id))
+                    {
+                        gaps.Clear();
+                        def.Effect.Clear();
+                        def.Effect.Add(new EffectStep { Kind = StepKind.NoCombatEffect, Applies = StepTarget.User });
+                        if (def.IsTriggered && def.Trigger == TriggerKind.None) def.Trigger = TriggerKind.SkillCheck;
+                    }
                     gaps.AddRange(EngineSupport.Gaps(def));
                     def.Unsupported = gaps.Count == 0 ? null : string.Join("; ", gaps.Distinct());
                     result.Add(def);

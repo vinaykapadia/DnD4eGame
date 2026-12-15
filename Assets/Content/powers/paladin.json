@@ -919,11 +919,19 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Divine · Minor Action · Personal",
         "Effect: You gain a +4 power bonus to Diplomacy checks until the end of the encounter."
       ],
-      "unsupported": "effect: 'You gain a +4 power bonus to Diplomacy checks until the end of the encounter'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Astral Speech — Paladin Utility 2 (PHB p. 93)"
@@ -1020,6 +1028,7 @@
       "requirement": "None",
       "trigger": "None",
       "attack": {
+        "ability": "Strength",
         "defense": "AC"
       },
       "hit": [
@@ -1046,7 +1055,6 @@
         "Attack: Strength vs. AC, one attack per target",
         "Hit: 1[W] + Strength modifier damage, and the target is marked until the end of your next turn."
       ],
-      "unsupported": "attack: 'Strength vs. AC, one attack per target'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Arcing Smite — Paladin Attack 3 (PHB p. 93)"
@@ -1088,6 +1096,35 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "when": "UserBloodied",
+          "steps": [
+            {
+              "kind": "RegainHitPoints",
+              "applies": "User",
+              "ability": "Wisdom",
+              "hook": "None",
+              "types": "None",
+              "amount": 5,
+              "duration": "SaveEnds"
+            }
+          ]
+        },
+        {
+          "kind": "RegainHitPoints",
+          "applies": "BloodiedAlliesWithin",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "amount": 5,
+          "duration": "SaveEnds",
+          "within": 5
         }
       ],
       "text": [
@@ -1096,7 +1133,6 @@
         "Attack: Charisma vs. Will",
         "Hit: 2[W] + Charisma modifier damage. If you are bloodied, you regain hit points equal to 5 + your Wisdom modifier. Bloodied allies within 5 squares of you also regain hit points equal to 5 + your Wisdom modifier."
       ],
-      "unsupported": "hit: 'If you are bloodied, you regain hit points equal to 5 + your Wisdom modifier'; hit: 'Bloodied allies within 5 squares of you also regain hit points equal to 5 + your Wisdom modifier'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Invigorating Smite — Paladin Attack 3 (PHB p. 93)"
@@ -1443,12 +1479,20 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Divine · Minor Action · Close burst 6",
         "Targets: You and each ally in burst",
         "Effect: Until the end of the encounter, targets can communicate telepathically with each other out to a range of 20 squares, and your aid another actions give a +4 bonus instead of +2."
       ],
-      "unsupported": "effect: 'targets can communicate telepathically with each other out to a range of 20 squares'; effect: 'your aid another actions give a +4 bonus instead of +2 Until the end of the encounter'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "One Heart, One Mind — Paladin Utility 6 (PHB p. 94)"
@@ -1476,12 +1520,22 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "DamageModifier",
+          "applies": "Target",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfEncounter",
+          "powerBonus": true
+        }
+      ],
       "text": [
         "Daily ✦ Divine · Minor Action · Close burst 1",
         "Targets: You and each ally in burst",
         "Effect: The targets gain a power bonus to damage rolls equal to your Charisma modifier until the end of the encounter."
       ],
-      "unsupported": "effect: 'The targets gain a power bonus to damage rolls equal to your Charisma modifier until the end of the encounter'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Wrath of the Gods — Paladin Utility 6 (PHB p. 94)"
@@ -1950,12 +2004,21 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "SavingThrow",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter ✦ Divine · Minor Action · Ranged 5",
         "Target: You or one ally",
         "Effect: The target makes a saving throw with a +2 bonus."
       ],
-      "unsupported": "effect: 'The target makes a saving throw with a +2 bonus'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Cleansing Spirit — Paladin Utility 10 (PHB p. 95)"
@@ -2017,12 +2080,20 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "SavingThrowAll",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Divine · Standard Action · Close burst 3",
         "Targets: You and each ally in burst",
         "Effect: The targets make saving throws against every effect that a save can end."
       ],
-      "unsupported": "effect: 'The targets make saving throws against every effect that a save can end'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Turn the Tide — Paladin Utility 10 (PHB p. 95)"

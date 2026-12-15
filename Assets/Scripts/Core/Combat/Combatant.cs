@@ -248,7 +248,12 @@ namespace DnD4e.Core.Combat
         /// </summary>
         public bool GrantsCombatAdvantage(bool meleeAttack, Combatant attacker = null) =>
             Conditions.GrantsCombatAdvantage(meleeAttack) || Squeezing
-            || _effects.Any(e => e.GrantsCombatAdvantage || (attacker != null && e.GrantsCombatAdvantageTo == attacker.Id));
+            || _effects.Any(e => e.GrantsCombatAdvantage || (attacker != null && (e.GrantsCombatAdvantageTo == attacker.Id
+                                 || (e.GrantsCombatAdvantageToSide != null && e.GrantsCombatAdvantageToSide == attacker.Side))));
+
+        /// <summary>The bonus every attacker gets to its attack roll against this creature from its effects (blazing beacon).</summary>
+        public int AttackBonusAgainstMe(bool ranged) =>
+            _effects.Where(e => e.BonusToAttacksAgainst != 0 && (!e.BonusToAttacksAgainstRangedOnly || ranged)).Sum(e => e.BonusToAttacksAgainst);
 
         /// <summary>
         /// Modifier to this creature's own attack rolls from conditions, effects (running −5, power bonuses) and squeezing
@@ -299,7 +304,11 @@ namespace DnD4e.Core.Combat
         public bool IsInsubstantial => InsubstantialTrait || _effects.Any(e => e.Insubstantial);
 
         /// <summary>Only the largest regeneration applies.</summary>
-        public int Regeneration => Math.Max(RegenerationTrait, _effects.Select(e => e.Regeneration).DefaultIfEmpty(0).Max());
+        public int Regeneration => Math.Max(RegenerationTrait,
+            _effects.Where(e => !e.RegenerationWhenBloodied || HitPoints.IsBloodied).Select(e => e.Regeneration).DefaultIfEmpty(0).Max());
+
+        /// <summary>The bonus or penalty to speed the creature's effects give (quick step).</summary>
+        public int SpeedModifier => _effects.Sum(e => e.SpeedModifier);
 
         /// <summary>
         /// Every condition on the creature: from effects, from its hit point state (dying; a knocked-out monster

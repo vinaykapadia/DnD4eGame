@@ -842,11 +842,19 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter ✦ Arcane · Minor Action · Personal",
         "Effect: You gain a +5 power bonus to your next Bluff, Diplomacy, or Intimidate check during this encounter."
       ],
-      "unsupported": "effect: 'You gain a +5 power bonus to your next Bluff, Diplomacy, or Intimidate check during this encounter'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Beguiling Tongue — Warlock (Fey) Utility 2 (PHB p. 133)"
@@ -997,12 +1005,14 @@
       },
       "target": {
         "kind": "Creature",
-        "count": 1
+        "count": 2,
+        "withinEachOther": 5
       },
       "requirement": "None",
       "trigger": "None",
       "attack": {
-        "defense": "AC"
+        "ability": "Charisma",
+        "defense": "Reflex"
       },
       "hit": [
         {
@@ -1012,7 +1022,11 @@
           "ability": "Charisma",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "rider": {
+            "feature": "FeyPact",
+            "extraAbility": "Intelligence"
+          }
         }
       ],
       "text": [
@@ -1022,7 +1036,6 @@
         "Hit: 2d8 + Charisma modifier damage.",
         "Fey Pact: Gain a bonus to each attack's damage roll equal to your Intelligence modifier."
       ],
-      "unsupported": "target: 'One creature, or two creatures no more than 5 squares apart from each other'; attack: 'Charisma vs. Reflex, one attack per target'; fey pact rider",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Eldritch Rain — Warlock (Fey) Attack 3 (PHB p. 133)"
@@ -1065,6 +1078,19 @@
           "hook": "None",
           "types": "Fire",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Damage",
+          "applies": "CreaturesAdjacentToTarget",
+          "dice": "1d6",
+          "ability": "Constitution",
+          "hook": "None",
+          "types": "Fire",
+          "duration": "SaveEnds",
+          "rider": {
+            "feature": "InfernalPact",
+            "extraAbility": "Intelligence"
+          }
         }
       ],
       "text": [
@@ -1074,7 +1100,6 @@
         "Hit: 3d6 + Constitution modifier fire damage, and creatures adjacent to the target take 1d6 + Constitution modifier fire damage.",
         "Infernal Pact: Creatures adjacent to the target take extra fire damage equal to your Intelligence modifier."
       ],
-      "unsupported": "hit: 'creatures adjacent to the target take 1d6 + Constitution modifier fire damage'; infernal pact rider",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Fiery Bolt — Warlock (Infernal) Attack 3 (PHB p. 133)"
@@ -1118,6 +1143,28 @@
           "hook": "None",
           "types": "Cold",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "combatAdvantageToUser": true,
+          "duration": "EndOfNextTurn",
+          "combatAdvantageToSide": true
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "defense": "AC",
+          "rider": {
+            "feature": "StarPact",
+            "ability": "Intelligence",
+            "penalty": true
+          }
         }
       ],
       "text": [
@@ -1127,7 +1174,6 @@
         "Hit: 2d8 + Constitution modifier cold damage, and the target grants combat advantage to you and your allies until the end of your next turn.",
         "Star Pact: The target takes a penalty to AC equal to your Intelligence modifier until the end of your next turn."
       ],
-      "unsupported": "hit: 'the target grants combat advantage to you and your allies until the end of your next turn'; star pact rider",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Frigid Darkness — Warlock (Star) Attack 3 (PHB p. 133)"
@@ -1182,6 +1228,21 @@
           "duration": "EndOfNextTurn"
         }
       ],
+      "effect": [
+        {
+          "kind": "Teleport",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 5,
+          "rider": {
+            "feature": "FeyPact",
+            "amount": 5,
+            "ability": "Intelligence"
+          }
+        }
+      ],
       "text": [
         "Encounter ✦ Arcane, Implement, Teleportation · Standard Action · Close burst 1",
         "Target: Each creature in burst",
@@ -1190,7 +1251,6 @@
         "Effect: You teleport 5 squares.",
         "Fey Pact: You teleport a number of squares equal to 5 + your Intelligence modifier."
       ],
-      "unsupported": "effect: 'You teleport 5 squares'; fey pact rider",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Otherwind Stride — Warlock (Fey) Attack 3 (PHB p. 134)"
@@ -1523,11 +1583,40 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfEncounter",
+          "defense": "AC",
+          "powerBonus": true
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfEncounter",
+          "defense": "Fortitude",
+          "powerBonus": true
+        },
+        {
+          "kind": "SpeedModifier",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": -2,
+          "duration": "EndOfEncounter"
+        }
+      ],
       "text": [
         "Daily ✦ Arcane · Minor Action · Personal",
         "Effect: You change your skin into living steel. You gain a +2 power bonus to AC and Fortitude defense but take a –2 penalty to speed until the end of the encounter. You can end this effect as a minor action."
       ],
-      "unsupported": "effect: 'You change your skin into living steel'; effect: 'You gain a +2 power bonus to AC and Fortitude defense but take a –2 penalty to speed until the end of the encounter'; effect: 'You can end this effect as a minor action'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Shroud of Black Steel — Warlock (Infernal) Utility 6 (PHB p. 134)"
@@ -1555,11 +1644,19 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter ✦ Arcane · Move Action · Personal",
         "Effect: On this move action, you move with a climb speed equal to your speed."
       ],
-      "unsupported": "effect: 'On this move action, you move with a climb speed equal to your speed'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Spider Climb — Warlock (Infernal) Utility 6 (PHB p. 134)"
@@ -1671,6 +1768,16 @@
             "feature": "InfernalPact",
             "extraAbility": "Intelligence"
           }
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn"
         }
       ],
       "text": [
@@ -1680,7 +1787,6 @@
         "Hit: 2d8 + Constitution modifier poison damage, and the target is held immobilized 5 feet off the ground until the end of your next turn.",
         "Infernal Pact: You gain a bonus to the damage roll equal to your Intelligence modifier."
       ],
-      "unsupported": "hit: 'the target is held immobilized 5 feet off the ground until the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Infernal Moon Curse — Warlock (Infernal) Attack 7 (PHB p. 135)"
@@ -2057,11 +2163,19 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Arcane, Conjuration · Standard Action · Ranged 100 miles",
         "Effect: You whisper a message into the air, and an implike presence appears next to the creature you wish to speak to and delivers your message. If the creature has a reply, the imp appears adjacent to you at the end of your next turn to utter it. If the creature has no reply or is not within range, the imp appears adjacent to you at the end of your next turn to tell you so. The imp then disappears."
       ],
-      "unsupported": "range: 'Ranged 100 miles'; effect: 'You whisper a message into the air'; effect: 'an implike presence appears next to the creature you wish to speak to and delivers your message'; effect: 'If the creature has a reply, the imp appears adjacent to you at the end of your next turn to utter it'; effect: 'If the creature has no reply or is not within range, the imp appears adjacent to you at the end of your next turn to tell you so'; effect: 'The imp then disappears'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Ambassador Imp — Warlock (Infernal) Utility 10 (PHB p. 136)"
@@ -2157,11 +2271,21 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "Teleport",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 6
+        }
+      ],
       "text": [
         "Daily ✦ Arcane, Teleportation · Move Action · Personal",
         "Effect: You teleport 6 squares. You do not need line of sight to the destination, but if you attempt to teleport to a space you can't occupy, you don't move."
       ],
-      "unsupported": "effect: 'You teleport 6 squares'; effect: 'You do not need line of sight to the destination, but if you attempt to teleport to a space you can't occupy, you don't move'; no attack or effect read",
+      "unsupported": "effect: 'You do not need line of sight to the destination, but if you attempt to teleport to a space you can't occupy, you don't move'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Warlock's Leap — Warlock (Fey) Utility 10 (PHB p. 136)"

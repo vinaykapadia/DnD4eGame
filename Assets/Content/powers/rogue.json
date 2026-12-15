@@ -745,12 +745,20 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "At-Will ✦ Martial · Move Action · Personal",
         "Prerequisite: You must be trained in Athletics.",
         "Effect: Make a high jump or a long jump. Determine the DC of the Athletics check as though you had a running start. The distance you jump can exceed your speed."
       ],
-      "unsupported": "prerequisite rider; effect: 'Make a high jump or a long jump'; effect: 'Determine the DC of the Athletics check as though you had a running start'; effect: 'The distance you jump can exceed your speed'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Great Leap — Rogue Utility 2 (PHB p. 119)"
@@ -778,13 +786,21 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter ✦ Martial · Free Action · Personal",
         "Trigger: You roll a Bluff check and dislike the result",
         "Prerequisite: You must be trained in Bluff.",
         "Effect: Reroll the Bluff check. You decide whether to make the reroll before the DM announces the result."
       ],
-      "unsupported": "trigger: 'You roll a Bluff check and dislike the result'; prerequisite rider; effect: 'Reroll the Bluff check'; effect: 'You decide whether to make the reroll before the DM announces the result'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Master of Deceit — Rogue Utility 2 (PHB p. 119)"
@@ -812,12 +828,20 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter ✦ Martial · Minor Action · Personal",
         "Prerequisite: You must be trained in Thievery.",
         "Effect: Make a Thievery check as part of this action, even if the check is normally a standard action."
       ],
-      "unsupported": "prerequisite rider; effect: 'Make a Thievery check as part of this action, even if the check is normally a standard action'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Quick Fingers — Rogue Utility 2 (PHB p. 119)"
@@ -891,6 +915,26 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "SwitchPlaces",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "optional": true,
+          "rider": {
+            "feature": "ArtfulDodger",
+            "ability": "Charisma"
+          }
         }
       ],
       "text": [
@@ -901,7 +945,6 @@
         "Hit: 2[W] + Dexterity modifier damage. In addition, you switch places with the target and can then shift 1 square.",
         "Artful Dodger: You can shift a number of squares equal to your Charisma modifier."
       ],
-      "unsupported": "hit: 'you switch places with the target and can then shift 1 square'; artful dodger rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Bait and Switch — Rogue Attack 3 (PHB p. 119)"
@@ -988,7 +1031,11 @@
       "trigger": "None",
       "attack": {
         "ability": "Dexterity",
-        "defense": "AC"
+        "defense": "AC",
+        "conditionalBonus": {
+          "feature": "BrutalScoundrel",
+          "ability": "Strength"
+        }
       },
       "hit": [
         {
@@ -1019,7 +1066,6 @@
         "Brutal Scoundrel: You gain a bonus to the attack roll equal to your Strength modifier.",
         "Hit: 1[W] + Dexterity modifier damage, and the target is knocked prone."
       ],
-      "unsupported": "brutal scoundrel rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Topple Over — Rogue Attack 3 (PHB p. 120)"
@@ -1060,6 +1106,15 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "duration": "StartOfNextTurn",
+          "defense": "AC"
         }
       ],
       "text": [
@@ -1069,7 +1124,6 @@
         "Attack: Dexterity vs. AC",
         "Hit: 2[W] + Dexterity modifier damage. Add your Charisma modifier to your AC until the start of your next turn."
       ],
-      "unsupported": "hit: 'Add your Charisma modifier to your AC until the start of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Trickster's Blade — Rogue Attack 3 (PHB p. 120)"
@@ -1161,6 +1215,15 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "amount": 5,
+          "duration": "SaveEnds"
         }
       ],
       "miss": [
@@ -1180,7 +1243,6 @@
         "Hit: 2[W] + Dexterity modifier damage, and ongoing damage equal to 5 + your Strength modifier (save ends).",
         "Miss: Half damage, and no ongoing damage."
       ],
-      "unsupported": "hit: 'ongoing damage equal to 5 + your Strength modifier (save ends)'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Deep Cut — Rogue Attack 5 (PHB p. 120)"
@@ -1346,13 +1408,21 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter ✦ Martial · Standard Action · Close burst 10",
         "Prerequisite: You must be trained in Intimidate.",
         "Targets: You and each ally in burst",
         "Effect: The targets gain a +2 power bonus to Charisma-based skill and ability checks until the end of your next turn."
       ],
-      "unsupported": "prerequisite rider; effect: 'The targets gain a +2 power bonus to Charisma-based skill and ability checks until the end of your next turn'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Mob Mentality — Rogue Utility 6 (PHB p. 120)"
@@ -1380,12 +1450,20 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "At-Will ✦ Martial · Move Action · Personal",
         "Prerequisite: You must be trained in Athletics.",
         "Effect: You make an Athletics check to climb. If the check succeeds, you gain a +4 power bonus to your speed while climbing during this move."
       ],
-      "unsupported": "prerequisite rider; effect: 'You make an Athletics check to climb'; effect: 'If the check succeeds, you gain a +4 power bonus to your speed while climbing during this move'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Nimble Climb — Rogue Utility 6 (PHB p. 120)"
@@ -1511,6 +1589,34 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": -1,
+          "duration": "EndOfNextTurn",
+          "defense": "AC",
+          "rider": {
+            "feature": "BrutalScoundrel",
+            "ability": "Strength",
+            "penalty": true
+          }
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": -1,
+          "duration": "EndOfNextTurn",
+          "defense": "Reflex",
+          "rider": {
+            "feature": "BrutalScoundrel",
+            "ability": "Strength",
+            "penalty": true
+          }
         }
       ],
       "text": [
@@ -1521,7 +1627,6 @@
         "Hit: 1[W] + Dexterity modifier damage, and the target takes a –1 penalty to AC and Reflex defense until the end of your next turn.",
         "Brutal Scoundrel: The penalty to AC and Reflex defense is equal to your Strength modifier."
       ],
-      "unsupported": "hit: 'the target takes a –1 penalty to AC and Reflex defense until the end of your next turn'; brutal scoundrel rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Imperiling Strike — Rogue Attack 7 (PHB p. 121)"
@@ -1561,7 +1666,11 @@
         "sameTarget": true,
         "attack": {
           "ability": "Dexterity",
-          "defense": "AC"
+          "defense": "AC",
+          "conditionalBonus": {
+            "feature": "ArtfulDodger",
+            "ability": "Charisma"
+          }
         },
         "hit": [
           {
@@ -1586,6 +1695,15 @@
           "duration": "SaveEnds"
         }
       ],
+      "miss": [
+        {
+          "kind": "SecondaryAttack",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
         "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
@@ -1597,7 +1715,6 @@
         "Artful Dodger: You gain a bonus to the attack roll for the secondary attack equal to your Charisma modifier.",
         "Hit: 1[W] + Dexterity modifier damage."
       ],
-      "unsupported": "miss: 'Make a secondary attack against the target'; artful dodger rider; secondary attack never made",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Rogue's Luck — Rogue Attack 7 (PHB p. 121)"
@@ -1697,6 +1814,16 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "amount": 5,
+          "combatAdvantageToUser": true,
+          "duration": "SaveEnds"
         }
       ],
       "miss": [
@@ -1716,7 +1843,6 @@
         "Hit: 2[W] + Dexterity modifier damage, and the target takes ongoing damage equal to 5 + your Strength modifier and grants combat advantage to you (save ends both).",
         "Miss: Half damage, and no ongoing damage."
       ],
-      "unsupported": "hit: 'the target takes ongoing damage equal to 5 + your Strength modifier and grants combat advantage to you (save ends both)'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Crimson Edge — Rogue Attack 9 (PHB p. 121)"
@@ -1932,12 +2058,20 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter ✦ Martial · Free Action · Personal",
         "Prerequisite: You must be trained in Thievery.",
         "Effect: On your next action, ignore the –10 penalty when you make a Thievery check to pick a pocket during combat."
       ],
-      "unsupported": "prerequisite rider; effect: 'On your next action, ignore the –10 penalty when you make a Thievery check to pick a pocket during combat'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Dangerous Theft — Rogue Utility 10 (PHB p. 122)"

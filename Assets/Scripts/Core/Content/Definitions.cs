@@ -351,6 +351,23 @@ namespace DnD4e.Core.Content
         public int BonusPerAdjacentEnemy { get; set; }
         /// <summary>"Make two attack rolls, take the higher result, and apply it to both targets" (split the tree).</summary>
         public bool RollTwiceTakeHigher { get; set; }
+        /// <summary>"Weapon: If you're wielding a light blade or a spear, you gain a bonus to the attack roll equal to your Dexterity modifier."</summary>
+        public ConditionalAttackBonus ConditionalBonus { get; set; }
+    }
+
+    /// <summary>
+    /// A bonus to an attack roll that depends on the weapon (armor-piercing thrust, sweeping blow) or on a class feature (the
+    /// Brutal Scoundrel line of topple over).
+    /// </summary>
+    public sealed class ConditionalAttackBonus
+    {
+        /// <summary>Weapon groups ("Light blade", "Spear", "Axe"...); empty: any weapon.</summary>
+        public List<string> Groups { get; set; } = new List<string>();
+        /// <summary>The class feature the user must have, or null.</summary>
+        public ClassFeature? Feature { get; set; }
+        public Ability Ability { get; set; }
+        /// <summary>"One-half your Strength modifier".</summary>
+        public bool Half { get; set; }
     }
 
     /// <summary>"Increase damage to 2[W] + Strength modifier at 21st level."</summary>
@@ -410,6 +427,28 @@ namespace DnD4e.Core.Content
         SpendHealingSurge,
         /// <summary>The recipient can't shift for the duration ("the target ... cannot shift").</summary>
         PreventShift,
+        /// <summary>
+        /// "All ranged attack rolls against the target gain a +4 power bonus" (blazing beacon): <see cref="EffectStep.Amount"/>
+        /// to every attacker's roll against the recipient, ranged ones only with <see cref="EffectStep.RangedOnly"/>.
+        /// </summary>
+        AttackBonusAgainst,
+        /// <summary>
+        /// "One ally you can see gains combat advantage against the target" (daunting light): the chosen ally (the recipient) has
+        /// combat advantage against the power's target for the duration.
+        /// </summary>
+        AllyCombatAdvantage,
+        /// <summary>A skill, travel or roleplay effect that does nothing in a fight (astral speech, feather fall): using it only spends the power.</summary>
+        NoCombatEffect,
+        /// <summary>"Each target regains the use of his or her second wind" (divine vigor).</summary>
+        RegainSecondWind,
+        /// <summary>"Increase the ally's speed by 2", "a –2 penalty to speed" (quick step, shroud of black steel): <see cref="EffectStep.Amount"/>, negative for a penalty.</summary>
+        SpeedModifier,
+        /// <summary>"Regeneration 2 + your Constitution modifier when you are bloodied" (boundless endurance); with <see cref="EffectStep.When"/> = UserBloodied only while bloodied.</summary>
+        Regeneration,
+        /// <summary>"The targets make saving throws against every effect that a save can end" (turn the tide).</summary>
+        SavingThrowAll,
+        /// <summary>"You switch places with the target" (bait and switch): the user and the target (of the same size) swap squares.</summary>
+        SwitchPlaces,
         /// <summary>Make the power's secondary attack (<see cref="PowerDefinition.Secondary"/>).</summary>
         SecondaryAttack,
         /// <summary>"Switch places with a willing adjacent ally": a slide of the ally into your space, then your shift into its square.</summary>
@@ -530,6 +569,14 @@ namespace DnD4e.Core.Content
         AdjacentEnemiesOtherThanTarget,
         /// <summary>"You and all your allies in the burst": the user and each of its allies in the power's area.</summary>
         UserAndAlliesInArea,
+        /// <summary>"You and each ally adjacent to the target" (strengthen the faithful).</summary>
+        UserAndAlliesAdjacentToTarget,
+        /// <summary>"Each ally within N squares of you" without the user (stand the fallen).</summary>
+        AlliesNearNotUser,
+        /// <summary>"Bloodied allies within N squares of you" (invigorating smite).</summary>
+        BloodiedAlliesWithin,
+        /// <summary>"Creatures adjacent to the target" (fiery bolt): everyone next to the target, friend or foe, the target itself aside.</summary>
+        CreaturesAdjacentToTarget,
     }
 
     /// <summary>Conditions an effect step can test.</summary>
@@ -552,6 +599,14 @@ namespace DnD4e.Core.Content
         TargetGrabbed,
         /// <summary>"If it does not have a creature grabbed" (MV Grasping Zombie).</summary>
         UserHasNoCreatureGrabbed,
+        /// <summary>The attack being resolved is the power's first one (main weapon: "(first shot)" damage).</summary>
+        FirstAttack,
+        /// <summary>"If you're wielding an axe, a hammer, or a mace": the user's weapon is in one of the step's <see cref="EffectStep.Groups"/>.</summary>
+        WieldingWeaponGroup,
+        /// <summary>"If you are bloodied" (invigorating smite).</summary>
+        UserBloodied,
+        /// <summary>"(or a +2 bonus if you're using a shield)" (iron bulwark).</summary>
+        UserUsingShield,
         /// <summary>"If the bugbear is hidden from its target" (MV Bugbear Backstabber's expert ambusher).</summary>
         UserHiddenFromTarget,
     }
@@ -624,6 +679,14 @@ namespace DnD4e.Core.Content
         public List<EffectStep> Options { get; set; } = new List<EffectStep>();
         /// <summary>For a <see cref="StepKind.Zone"/> step: the zone or conjuration the power creates.</summary>
         public ZoneDefinition Zone { get; set; }
+        /// <summary>For a <see cref="StepCondition.WieldingWeaponGroup"/> condition: the weapon groups it names.</summary>
+        public List<string> Groups { get; set; } = new List<string>();
+        /// <summary>
+        /// For a <see cref="StepKind.Condition"/> step: a penalty (a positive number) to the defense in <see cref="Defense"/> (all
+        /// defenses if null) that ends with it ("ongoing 5 damage and a –2 penalty to AC (save ends both)"). The step's
+        /// <see cref="Ability"/> adds that modifier to its ongoing damage ("ongoing damage equal to 5 + your Strength modifier").
+        /// </summary>
+        public int DefensePenalty { get; set; }
         /// <summary>For a <see cref="StepKind.Condition"/> step: the creature can't see the user ("you are invisible to the target").</summary>
         public bool InvisibleToTarget { get; set; }
         /// <summary>For a <see cref="StepKind.Condition"/> step: "vulnerability N to all your attacks".</summary>
@@ -675,6 +738,19 @@ namespace DnD4e.Core.Content
         public bool AgainstTarget { get; set; }
         /// <summary>Only melee attack rolls.</summary>
         public bool MeleeOnly { get; set; }
+        /// <summary>Only ranged attack rolls (<see cref="StepKind.AttackBonusAgainst"/>).</summary>
+        public bool RangedOnly { get; set; }
+        /// <summary>
+        /// For a <see cref="StepKind.Condition"/> step that grants combat advantage: to the user and its allies, not just the user
+        /// ("the target grants combat advantage to you and your allies").
+        /// </summary>
+        public bool CombatAdvantageToSide { get; set; }
+        /// <summary>For a modifier step: the effect ends when its holder attacks ("lasts until the target attacks or until the end of your next turn").</summary>
+        public bool EndsOnAttack { get; set; }
+        /// <summary>How many allies a "one ally" step affects (steel monsoon's Tactical Presence): 0 or 1 is one.</summary>
+        public int Count { get; set; }
+        /// <summary>For a healing step with an ability bonus: the user doesn't get it ("Your ally (but not you) gains additional hit points").</summary>
+        public bool NoBonusToUser { get; set; }
         /// <summary>Only the recipient's next attack roll (the effect ends once it is used).</summary>
         public bool NextAttackOnly { get; set; }
         /// <summary>For ally recipients: within this many squares of the user (0 = any ally the user can see).</summary>
@@ -739,6 +815,8 @@ namespace DnD4e.Core.Content
         ReducedToZeroNotByCrit,
         /// <summary>"An enemy hits the goblin with a ranged attack" (MV Goblin Hex Hurler's lead from the rear).</summary>
         HitByRangedAttack,
+        /// <summary>A skill check by the owner or an ally (crucial advice): skill checks aren't made in fights, so it is never offered.</summary>
+        SkillCheck,
     }
 
     /// <summary>Named requirements a power checks before use.</summary>

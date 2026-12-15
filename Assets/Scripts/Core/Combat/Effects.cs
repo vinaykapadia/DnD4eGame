@@ -115,6 +115,10 @@ namespace DnD4e.Core.Combat
         public string MarkerId { get; set; }
         public bool Insubstantial { get; set; }
         public int Regeneration { get; set; }
+        /// <summary>The regeneration works only while the holder is bloodied (boundless endurance).</summary>
+        public bool RegenerationWhenBloodied { get; set; }
+        /// <summary>A bonus or penalty to the holder's speed (quick step, shroud of black steel).</summary>
+        public int SpeedModifier { get; set; }
         /// <summary>Untyped bonus (or penalty) to all defenses while the effect lasts, e.g. second wind, total defense.</summary>
         public int DefenseModifier { get; set; }
         /// <summary>When set, <see cref="DefenseModifier"/> applies to this defense only ("a −2 penalty to Will").</summary>
@@ -135,6 +139,11 @@ namespace DnD4e.Core.Combat
         public int ChallengeRound { get; set; } = -1;
         /// <summary>The creature grants combat advantage to this creature only ("grants combat advantage to you").</summary>
         public string GrantsCombatAdvantageTo { get; set; }
+        /// <summary>The creature grants combat advantage to every creature on this side ("to you and your allies").</summary>
+        public string GrantsCombatAdvantageToSide { get; set; }
+        /// <summary>A bonus to every attack roll against the creature (blazing beacon); <see cref="BonusToAttacksAgainstRangedOnly"/>: ranged ones.</summary>
+        public int BonusToAttacksAgainst { get; set; }
+        public bool BonusToAttacksAgainstRangedOnly { get; set; }
         /// <summary>Modifier to the creature's damage rolls while the effect lasts (villain's menace).</summary>
         public int DamageModifier { get; set; }
         /// <summary>
