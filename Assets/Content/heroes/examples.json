@@ -84,6 +84,7 @@
       "armor": "leather-armor",
       "mainWeapon": "dagger",
       "rangedWeapon": "sling",
+      "gear": ["thieves-tools"],
       "design": "Brief 07 §3.2: the trickster rogue (rogue.md 'Rogue Builds (PHB p. 117)') with a dagger for Rogue Weapon Talent."
     },
     {

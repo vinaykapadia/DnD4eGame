@@ -75,6 +75,7 @@ namespace DnD4e.Core.Content
                 Will = sheet.Defenses[DefenseKind.Will].Total,
             };
             foreach (var f in sheet.Features) c.Features.Add(f);
+            ApplyRaceTraits(c, sheet);
             c.Implement = sheet.Implement?.Id;
             foreach (var kv in build.PowerChoices) c.PowerChoices[kv.Key] = kv.Value;
 
@@ -104,8 +105,19 @@ namespace DnD4e.Core.Content
             foreach (var kv in fresh.AbilityScores) c.AbilityScores[kv.Key] = kv.Value;
             foreach (var kv in fresh.SkillModifiers) c.SkillModifiers[kv.Key] = kv.Value;
             foreach (var kv in fresh.PowerChoices) c.PowerChoices[kv.Key] = kv.Value;
+            ApplyRaceTraits(c, sheet); // fire resistance grows with level; same-type resistance keeps the highest
             c.PowerDefinitions.Clear();
             RegisterPowers(c, build, sheet, library);
+        }
+
+        /// <summary>
+        /// Racial traits that change how a combatant takes damage. Tiefling Fire Resistance: fire resistance equal to
+        /// 5 + one-half level. Ref: 04_character_creation_and_classes/01a_races.md "Tiefling (HOFK p. 270)" Racial Traits.
+        /// </summary>
+        private static void ApplyRaceTraits(Combatant c, CharacterSheet sheet)
+        {
+            if (sheet.Race != null && sheet.Race.Has(RaceTrait.FireResistance))
+                c.Traits.Resist(DamageTypes.Fire, 5 + sheet.Level / 2);
         }
 
         private static void RegisterPowers(Combatant c, CharacterBuild build, CharacterSheet sheet, ContentLibrary library)

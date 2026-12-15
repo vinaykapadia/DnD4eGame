@@ -261,9 +261,23 @@ namespace DnD4e.Core.Content
             OffHandWeapon = _lib.TryWeapon(Build.OffHandWeapon);
             RangedWeapon = _lib.TryWeapon(Build.RangedWeapon);
             Implement = _lib.TryImplement(Build.Implement);
+            Gear = (Build.Gear ?? new List<string>()).Select(id => _lib.TryGear(id)).Where(g => g != null).ToList();
             GoldSpent = (Armor?.PriceGp ?? 0) + (Shield?.PriceGp ?? 0) + (MainWeapon?.PriceGp ?? 0)
-                        + (OffHandWeapon?.PriceGp ?? 0) + (RangedWeapon?.PriceGp ?? 0) + (Implement?.PriceGp ?? 0);
+                        + (OffHandWeapon?.PriceGp ?? 0) + (RangedWeapon?.PriceGp ?? 0) + (Implement?.PriceGp ?? 0)
+                        + Gear.Sum(g => g.PriceGp ?? 0);
         }
+
+        /// <summary>Adventuring gear carried (known ids only).</summary>
+        public List<GearDefinition> Gear { get; private set; } = new List<GearDefinition>();
+
+        /// <summary>
+        /// The bonus carried gear gives to one use of a skill, such as +2 to Thievery to open a lock with thieves' tools.
+        /// Several items don't add: the best one counts.
+        /// Ref: 06_equipment_and_magic_items/01_mundane_equipment.md "Thieves' Tools"; 01_core_mechanics_and_skills.md Thievery.
+        /// </summary>
+        public int SkillUseBonus(string skillId, string use) =>
+            Gear.Select(g => g.SkillUseBonuses != null && g.SkillUseBonuses.TryGetValue(skillId, out var uses) && uses.TryGetValue(use, out var v) ? v : 0)
+                .DefaultIfEmpty(0).Max();
 
         private void ComputePrepared()
         {
@@ -565,6 +579,7 @@ namespace DnD4e.Core.Content
             if (b.OffHandWeapon != null && sheet.OffHandWeapon == null) problems.Add($"Unknown weapon '{b.OffHandWeapon}'.");
             if (b.RangedWeapon != null && sheet.RangedWeapon == null) problems.Add($"Unknown weapon '{b.RangedWeapon}'.");
             if (b.Implement != null && sheet.Implement == null) problems.Add($"Unknown implement '{b.Implement}'.");
+            foreach (var g in (b.Gear ?? new List<string>()).Where(g => sheet.Gear.All(k => k.Id != g))) problems.Add($"Unknown gear '{g}'.");
 
             var main = sheet.MainWeapon;
             bool twoHands = main != null && (main.TwoHanded || b.WieldTwoHanded);

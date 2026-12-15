@@ -322,7 +322,7 @@ namespace DnD4e.Presentation.Combat
                 int str = hero.Sheet.Modifier(Ability.Strength) + hero.Level / 2;
                 options.Add(($"Force: {hero.Creature.Id} ({str:+0;-0})", () => { _hud.HidePrompt(); _world.Force(d, hero); AfterDoorCheck(d); }));
                 if (d.Locked)
-                    options.Add(($"Pick the lock: {hero.Creature.Id} ({hero.Skill("thievery"):+0;-0})", () => { _hud.HidePrompt(); _world.PickLock(d, hero); AfterDoorCheck(d); }));
+                    options.Add(($"Pick the lock: {hero.Creature.Id} ({hero.SkillFor("thievery", "open-lock"):+0;-0})", () => { _hud.HidePrompt(); _world.PickLock(d, hero); AfterDoorCheck(d); }));
             }
             options.Add(("Leave it", () => { _hud.HidePrompt(); _doorTarget = null; }));
             _hud.ShowPrompt(d.Locked ? "The door is locked." : "A closed door.", options.ToArray());

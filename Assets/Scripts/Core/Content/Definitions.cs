@@ -126,6 +126,24 @@ namespace DnD4e.Core.Content
         public SourceRef PriceSource { get; set; }
     }
 
+    /// <summary>
+    /// Adventuring gear a hero carries, such as thieves' tools. Ref: 06_equipment_and_magic_items/01_mundane_equipment.md
+    /// "Adventuring Gear" (Thieves' Tools).
+    /// </summary>
+    public sealed class GearDefinition
+    {
+        public string Id { get; set; }
+        public string Name { get; set; }
+        public string Notes { get; set; }
+        public double? PriceGp { get; set; }
+        public double? WeightLb { get; set; }
+        /// <summary>Bonus to a skill use while carrying the item: skill id, then use id ("open-lock", "disable-trap") → bonus.</summary>
+        public Dictionary<string, Dictionary<string, int>> SkillUseBonuses { get; set; } = new Dictionary<string, Dictionary<string, int>>();
+        public SourceRef Source { get; set; }
+        /// <summary>Where the price comes from.</summary>
+        public SourceRef PriceSource { get; set; }
+    }
+
     // ---------------------------------------------------------------- Powers
     // Ref: 02_combat_and_conditions.md §5 "Understanding Powers".
 
@@ -1514,6 +1532,7 @@ namespace DnD4e.Core.Content
         public List<ArmorDefinition> Armor { get; set; } = new List<ArmorDefinition>();
         public List<ShieldDefinition> Shields { get; set; } = new List<ShieldDefinition>();
         public List<ImplementDefinition> Implements { get; set; } = new List<ImplementDefinition>();
+        public List<GearDefinition> Gear { get; set; } = new List<GearDefinition>();
         public List<PowerDefinition> Powers { get; set; } = new List<PowerDefinition>();
         public List<MonsterDefinition> Monsters { get; set; } = new List<MonsterDefinition>();
         public List<ClassDefinition> Classes { get; set; } = new List<ClassDefinition>();

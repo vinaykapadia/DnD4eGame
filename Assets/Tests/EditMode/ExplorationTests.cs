@@ -233,7 +233,7 @@ namespace DnD4e.Tests.EditMode
             Assert.That(door.Locked, Is.True);
             var picker = s.HeroesAt(door).OrderByDescending(p => p.Skill("thievery")).First();
             var r = s.PickLock(door, picker);
-            Assert.That(r.Success, Is.EqualTo(15 + picker.Skill("thievery") >= SkillChecks.HardDc(1)), r.Text);
+            Assert.That(r.Success, Is.EqualTo(15 + picker.SkillFor("thievery", "open-lock") >= SkillChecks.HardDc(1)), r.Text);
             if (door.Locked)
             {
                 var strong = s.HeroesAt(door).OrderByDescending(p => p.Sheet.Modifier(Ability.Strength)).First();

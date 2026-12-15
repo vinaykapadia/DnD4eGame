@@ -25,7 +25,12 @@ namespace DnD4e.Core.Exploration
         public CharacterSheet Sheet { get; internal set; }
         public Combatant Creature { get; internal set; }
         public int Level => Build.Level;
-        public int Skill(string id) => SkillChecks.HeroSkill(Sheet, id);
+        internal ExplorationSession Session { get; set; }
+        /// <summary>A skill modifier, with the +1 racial bonus to Perception an elf ally nearby grants (Group Awareness).</summary>
+        public int Skill(string id) => SkillChecks.HeroSkill(Sheet, id)
+            + (string.Equals(id, "perception", StringComparison.OrdinalIgnoreCase) ? Session?.GroupAwarenessBonus(this) ?? 0 : 0);
+        /// <summary>The modifier for one use of a skill, with the bonus carried gear gives it (thieves' tools: +2 to open a lock).</summary>
+        public int SkillFor(string id, string use) => Skill(id) + Sheet.SkillUseBonus(id, use);
         public int PassivePerception => SkillChecks.Passive(Skill("perception"));
         public bool IsDead => Creature.HitPoints.IsDead;
         public bool IsUp => Creature.HitPoints.State == LifeState.Conscious;
@@ -172,7 +177,7 @@ namespace DnD4e.Core.Exploration
                 }
                 var c = HeroFactory.Create(b, library, Scenario.PartySide, name);
                 Grid.Place(c, new GridPos(Level.Start[i].X, Level.Start[i].Y));
-                Party.Add(new PartyMember { Build = b, Sheet = CharacterSheet.Compute(b, library), Creature = c });
+                Party.Add(new PartyMember { Build = b, Sheet = CharacterSheet.Compute(b, library), Creature = c, Session = this });
             }
             Progress = progress ?? new PartyProgress(library.Advancement, party.Max(b => b.Level));
             var counts = new Dictionary<string, int>();
@@ -366,6 +371,19 @@ namespace DnD4e.Core.Exploration
             CheckAwareness(doorOpened: false);
             if (State != ExplorationState.Exploring) StopMoving();
             return moved;
+        }
+
+        /// <summary>
+        /// Elf Group Awareness: non-elf allies within 5 squares of an elf get a +1 racial bonus to Perception checks. The
+        /// bonus is racial, so several elves don't add. A hero who is down grants nothing.
+        /// Ref: 04_character_creation_and_classes/01a_races.md "Elf (HOFL p. 260)" Group Awareness.
+        /// </summary>
+        internal int GroupAwarenessBonus(PartyMember who)
+        {
+            if (who.Sheet.Race == null || who.Sheet.Race.Has(RaceTrait.GroupAwareness) || !Grid.IsPlaced(who.Creature)) return 0;
+            var here = Grid.PositionOf(who.Creature);
+            return Party.Any(p => p != who && p.IsUp && p.Sheet.Race != null && p.Sheet.Race.Has(RaceTrait.GroupAwareness)
+                                  && Grid.IsPlaced(p.Creature) && Chebyshev(here, Grid.PositionOf(p.Creature)) <= 5) ? 1 : 0;
         }
 
         private static int Chebyshev(GridPos a, GridPos b) => Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));
@@ -1119,7 +1137,8 @@ namespace DnD4e.Core.Exploration
             if (!d.Locked) return new CheckResult { Success = true, Text = "It isn't locked." };
             if (!HeroesAt(d).Contains(hero)) return new CheckResult { Text = $"{hero.Creature.Id} isn't next to the door." };
             int dc = d.Definition.LockDc ?? SkillChecks.HardDc(hero.Level);
-            int total = SkillChecks.D20(_random) + hero.Skill("thievery");
+            // Thieves' tools: +2 to Thievery to open a lock (01_mundane_equipment.md Thieves' Tools; 01_core Thievery).
+            int total = SkillChecks.D20(_random) + hero.SkillFor("thievery", "open-lock");
             bool ok = total >= dc;
             if (ok) d.Locked = false;
             string text = $"{hero.Creature.Id} works at the lock: Thievery {total} against DC {dc}: " + (ok ? "it clicks open." : "no luck.");

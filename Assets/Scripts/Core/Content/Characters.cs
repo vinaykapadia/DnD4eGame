@@ -443,6 +443,8 @@ namespace DnD4e.Core.Content
         /// and the ranged weapon is stowed (Brief 08 G11).</summary>
         public bool StartWithRangedWeapon { get; set; }
         public string Implement { get; set; }
+        /// <summary>Adventuring gear carried (<see cref="GearDefinition"/> ids), such as thieves' tools.</summary>
+        public List<string> Gear { get; set; } = new List<string>();
         /// <summary>Hold a versatile main weapon in both hands.</summary>
         public bool WieldTwoHanded { get; set; }
         public Alignment Alignment { get; set; } = Alignment.Unaligned;
@@ -475,6 +477,7 @@ namespace DnD4e.Core.Content
         {
             var b = (CharacterBuild)MemberwiseClone();
             b.PowerChoices = new Dictionary<string, PowerChoice>(PowerChoices);
+            b.Gear = new List<string>(Gear ?? new List<string>());
             return b;
         }
     }

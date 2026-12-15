@@ -18,6 +18,7 @@ namespace DnD4e.Core.Content
         private readonly Dictionary<string, ArmorDefinition> _armor = new Dictionary<string, ArmorDefinition>();
         private readonly Dictionary<string, ShieldDefinition> _shields = new Dictionary<string, ShieldDefinition>();
         private readonly Dictionary<string, ImplementDefinition> _implements = new Dictionary<string, ImplementDefinition>();
+        private readonly Dictionary<string, GearDefinition> _gear = new Dictionary<string, GearDefinition>();
         private readonly Dictionary<string, PowerDefinition> _powers = new Dictionary<string, PowerDefinition>();
         private readonly Dictionary<string, MonsterDefinition> _monsters = new Dictionary<string, MonsterDefinition>();
         private readonly Dictionary<string, DiseaseDefinition> _diseases = new Dictionary<string, DiseaseDefinition>();
@@ -39,6 +40,7 @@ namespace DnD4e.Core.Content
         public IEnumerable<ArmorDefinition> Armor => _armor.Values;
         public IEnumerable<ShieldDefinition> Shields => _shields.Values;
         public IEnumerable<ImplementDefinition> Implements => _implements.Values;
+        public IEnumerable<GearDefinition> Gear => _gear.Values;
         /// <summary>Stand-alone powers (class powers). Monster powers live on their monster.</summary>
         public IEnumerable<PowerDefinition> Powers => _powers.Values;
         public IEnumerable<MonsterDefinition> Monsters => _monsters.Values;
@@ -70,6 +72,7 @@ namespace DnD4e.Core.Content
         public ShieldDefinition TryShield(string id) => Find(_shields, id);
         public WeaponDefinition TryWeapon(string id) => Find(_weapons, id);
         public ImplementDefinition TryImplement(string id) => Find(_implements, id);
+        public GearDefinition TryGear(string id) => Find(_gear, id);
         public DeityDefinition TryDeity(string id) => Find(_deities, id);
         public SkillDefinition TrySkill(string id) => Find(_skills, id);
 
@@ -182,6 +185,7 @@ namespace DnD4e.Core.Content
             foreach (var a in Armor) yield return ($"armor {a.Id}", a.Source);
             foreach (var s in Shields) yield return ($"shield {s.Id}", s.Source);
             foreach (var i in Implements) yield return ($"implement {i.Id}", i.Source);
+            foreach (var g in Gear) yield return ($"gear {g.Id}", g.Source);
             foreach (var p in Powers) yield return ($"power {p.Id}", p.Source);
             foreach (var c in Classes) yield return ($"class {c.Id}", c.Source);
             foreach (var r in Races) yield return ($"race {r.Id}", r.Source);
@@ -189,6 +193,7 @@ namespace DnD4e.Core.Content
             foreach (var k in Skills) yield return ($"skill {k.Id}", k.Source);
             foreach (var d in Deities) yield return ($"deity {d.Id}", d.Source);
             foreach (var i in Implements.Where(i => i.PriceSource != null)) yield return ($"implement {i.Id} price", i.PriceSource);
+            foreach (var g in Gear.Where(g => g.PriceSource != null)) yield return ($"gear {g.Id} price", g.PriceSource);
             foreach (var d in Diseases) yield return ($"disease {d.Id}", d.Source);
             foreach (var m in Monsters)
             {
@@ -219,6 +224,8 @@ namespace DnD4e.Core.Content
                 if (Put(_shields, s.Id, s, where, "shield")) RequireSource(s.Source, $"shield {s.Id}", where);
             foreach (var i in file.Implements ?? new List<ImplementDefinition>())
                 if (Put(_implements, i.Id, i, where, "implement")) RequireSource(i.Source, $"implement {i.Id}", where);
+            foreach (var g in file.Gear ?? new List<GearDefinition>())
+                if (Put(_gear, g.Id, g, where, "gear")) RequireSource(g.Source, $"gear {g.Id}", where);
             foreach (var p in file.Powers ?? new List<PowerDefinition>())
                 if (Put(_powers, p.Id, p, where, "power")) CheckPower(p, $"power {p.Id}", where, requireSource: true);
             foreach (var d in file.Diseases ?? new List<DiseaseDefinition>())
