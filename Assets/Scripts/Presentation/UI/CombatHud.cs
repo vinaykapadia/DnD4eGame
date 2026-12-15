@@ -373,7 +373,8 @@ namespace DnD4e.Presentation.UI
                 var hb = b;
                 var btn = new Button(() => { if (hb.Enabled) hb.OnClick?.Invoke(); })
                 {
-                    text = string.IsNullOrEmpty(b.Detail) ? b.Label : $"{b.Label}\n<size=10>{b.Detail}</size>",
+                    // The usage bar and the action tag say what the detail line used to, so a marked button shows just its name.
+                    text = string.IsNullOrEmpty(b.Detail) || b.Usage != HudUsage.None || b.Action != null ? b.Label : $"{b.Label}\n<size=10>{b.Detail}</size>",
                 };
                 if (!string.IsNullOrEmpty(b.Tooltip))
                 {
@@ -384,8 +385,8 @@ namespace DnD4e.Presentation.UI
                 Decorate(btn, b.Usage, b.Action);
                 // Unavailable buttons stay hoverable so their description still shows; the click handler ignores them.
                 if (!b.Enabled) { btn.style.opacity = 0.45f; btn.AddToClassList("hud-unavailable"); }
-                btn.style.minWidth = 92;
-                btn.style.height = 46;
+                btn.style.minWidth = 112; // wide enough for two-line names like "Melee Basic Attack"
+                btn.style.minHeight = 46; // grows for a three-line name so the text stays clear of the usage bar
                 btn.style.whiteSpace = WhiteSpace.Normal;
                 if (b.Selected)
                 {
@@ -549,6 +550,9 @@ namespace DnD4e.Presentation.UI
 
         public void Tick()
         {
+            // The hint line sits just above the action bar, however many rows of buttons it has.
+            float barTop = _bar.resolvedStyle.display == DisplayStyle.Flex && !float.IsNaN(_bar.layout.height) ? _bar.layout.height + 12 : 0;
+            _hint.style.bottom = Mathf.Max(120, barTop + 8);
             if (_hovered != null && _orderInfo.style.display == DisplayStyle.Flex) _orderInfo.text = _hovered();
             for (int i = _floaters.Count - 1; i >= 0; i--)
             {
