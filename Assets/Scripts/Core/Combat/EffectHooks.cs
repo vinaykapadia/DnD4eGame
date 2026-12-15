@@ -94,7 +94,8 @@ namespace DnD4e.Core.Combat
             if (!Alive(active) || !grid.IsPlaced(active)) return log;
             foreach (var holder in grid.Combatants.Where(h => h != active && !h.IsAllyOf(active) && Alive(h)
                          && GridGeometry.Adjacent(grid.SpaceOf(h), grid.SpaceOf(active))).ToList())
-                foreach (var e in holder.Effects.Where(x => x.Hook == EffectHook.StartsTurnAdjacentDamage).ToList())
+                foreach (var e in holder.Effects.Where(x => x.Hook == EffectHook.StartsTurnAdjacentDamage
+                                                            && (!x.HookNeedsOpportunity || holder.Conditions.CanTakeImmediateOrOpportunityActions)).ToList())
                     log.Add(Damage(active, e, random, e.Name));
             return log;
         }
@@ -165,6 +166,26 @@ namespace DnD4e.Core.Combat
             foreach (var c in everyone)
                 c.IgnoredOngoingThisTurn = holders.Count > 0 && grid.IsPlaced(c)
                     && holders.Any(h => h != c && h.IsAllyOf(c) && GridGeometry.Adjacent(grid.SpaceOf(h), grid.SpaceOf(c)));
+        }
+
+        /// <summary>
+        /// Stalwart guard: the shield bonus to <paramref name="kind"/> that allies adjacent to a holder get. The biggest one counts
+        /// (shield bonuses don't stack). Zero when nobody gives one.
+        /// </summary>
+        public static (int Bonus, string Name) AdjacentAllyDefense(BattleGrid grid, Combatant target, Content.DefenseKind kind)
+        {
+            if (grid == null || !grid.IsPlaced(target)) return (0, null);
+            var me = grid.SpaceOf(target);
+            int best = 0;
+            string name = null;
+            foreach (var holder in grid.Combatants.Where(h => h != target && h.IsAllyOf(target) && Alive(h) && grid.IsPlaced(h)
+                         && h.HitPoints.State == LifeState.Conscious && GridGeometry.Adjacent(grid.SpaceOf(h), me)))
+                foreach (var e in holder.Effects.Where(x => x.AdjacentAllyAc > 0))
+                {
+                    int bonus = kind == Content.DefenseKind.AC ? e.AdjacentAllyAc : kind == Content.DefenseKind.Reflex ? e.AdjacentAllyReflex : 0;
+                    if (bonus > best) { best = bonus; name = e.Name; }
+                }
+            return (best, name);
         }
 
         /// <summary>The slide distance of the attacker's trick strike against <paramref name="target"/>, or 0.</summary>

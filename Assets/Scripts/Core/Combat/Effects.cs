@@ -185,6 +185,13 @@ namespace DnD4e.Core.Combat
         public int HookCount { get; set; }
         /// <summary>Riposte strike: the riposte attack. Warlock curses: the minor action follow-up.</summary>
         public Content.PowerDefinition HookPower { get; set; }
+        /// <summary>Rain of steel: the hook works only while the holder can make opportunity attacks.</summary>
+        public bool HookNeedsOpportunity { get; set; }
+        /// <summary>Stalwart guard: allies adjacent to the holder gain this shield bonus to AC (and, with <see cref="AdjacentAllyReflex"/>, to Reflex).</summary>
+        public int AdjacentAllyAc { get; set; }
+        public int AdjacentAllyReflex { get; set; }
+        /// <summary>Divine bodyguard: the holder (the protected ally) passes half of the damage it takes to this creature.</summary>
+        public Combatant Bodyguard { get; set; }
         /// <summary>
         /// Curse of the black frost: the damage the holder takes the first time it moves on each of its turns (dice, flat, types);
         /// <see cref="MoveDamageUsed"/> once taken this turn.

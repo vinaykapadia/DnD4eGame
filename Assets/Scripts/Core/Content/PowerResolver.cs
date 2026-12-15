@@ -89,6 +89,8 @@ namespace DnD4e.Core.Content
         public List<TriggerOffer> Triggers { get; } = new List<TriggerOffer>();
         /// <summary>Enemies that may make an opportunity attack because a ranged or area power was used next to them.</summary>
         public List<Combatant> ProvokedOpportunityAttacks { get; } = new List<Combatant>();
+        /// <summary>A bonus to the user's initiative result (battle awareness); the session applies it to the initiative order.</summary>
+        public int InitiativeBonus { get; internal set; }
         /// <summary>Attacks allies made as part of the power (commander's strike, hammer and anvil).</summary>
         public List<FollowUpAttack> FollowUps { get; } = new List<FollowUpAttack>();
         /// <summary>Creatures the power makes move away from the user (cause fear), and how many squares; the session moves them.</summary>
@@ -186,6 +188,8 @@ namespace DnD4e.Core.Content
             var reason = options.Zone != null && options.Zone.Def.OccupiesTarget
                 ? (targets.Count != 1 || !grid.IsPlaced(targets[0]) || !grid.SpaceOf(targets[0]).Overlaps(options.Zone.Area)
                     ? "the attack is on the creature in the weapon's square" : CheckUse(grid, user, power, targets))
+                : options.Zone != null && options.ZoneWide && options.Zone.Def.SustainSecondaryNextToAnchor
+                ? (targets.Count == 0 ? "no target" : null)
                 : options.Zone != null && options.ZoneWide
                 ? (targets.Count == 0 ? "no target" : targets.Any(t => !grid.IsPlaced(t) || !grid.SpaceOf(t).Overlaps(options.Zone.Area)) ? "a target isn't in the zone" : null)
                 : options.Zone != null
@@ -243,8 +247,18 @@ namespace DnD4e.Core.Content
             else order.AddRange(targets);
             var results = new Dictionary<Combatant, TargetResult>();
             if (a != null && (kind == AttackKind.Close || kind == AttackKind.Area)) ctx.OfferNobleShield(targets);
-            for (int i = 0; i < order.Count; i++)
+            // Rain of blows: "make the attack a third time against either the target or a different creature".
+            bool extraAttack = a?.ExtraAttack != null && !ranged && ExtraAttackAllowed(user, a.ExtraAttack);
+            int attackCount = order.Count + (extraAttack ? 1 : 0);
+            for (int i = 0; i < attackCount; i++)
             {
+                if (i == order.Count)
+                {
+                    var again = ExtraAttackTarget(grid, user, power, order, choices);
+                    if (again == null) break;
+                    order.Add(again);
+                    outcome.Log.Add($"{user.Id} attacks a third time ({power.Name}).");
+                }
                 var target = order[i];
                 // A creature the first attack killed isn't attacked again.
                 if (i > 0 && order[i - 1] == target && target.HitPoints.State == LifeState.Dead) continue;
@@ -252,7 +266,7 @@ namespace DnD4e.Core.Content
                 outcome.Targets.Add(tr);
                 if (a != null)
                 {
-                    bool offHand = a.OffHand || (attacks > 1 && i == 1 && !ranged);
+                    bool offHand = a.OffHand || (attacks > 1 && i == 1 && !ranged && !a.SameWeapon);
                     ctx.AttackTarget(target, tr, a, power.Hit, power.Miss, kind, origin: attackFrom?.Area, offHand: offHand, natural: natural, attackIndex: i);
                     // "After the first or the second attack, you can shift..." (cut and run).
                     if (power.AfterEachAttack.Count > 0 && user.HitPoints.State != LifeState.Dead)
@@ -339,6 +353,23 @@ namespace DnD4e.Core.Content
             }
         }
 
+        /// <summary>Whether the user's weapon and ability allow the extra attack of a power such as rain of blows.</summary>
+        private static bool ExtraAttackAllowed(Combatant user, ExtraAttackRule rule) =>
+            WeaponInGroups(user.MainWeapon, rule.Groups) && user.AbilityScores.TryGetValue(rule.Ability, out var score) && score >= rule.MinScore;
+
+        /// <summary>
+        /// The target of a power's extra attack: the creature the first attack was made against, or another enemy within reach
+        /// ("either the target or a different creature"); the user picks when there is a choice.
+        /// </summary>
+        private static Combatant ExtraAttackTarget(BattleGrid grid, Combatant user, PowerDefinition power, List<Combatant> order, IPowerChoices choices)
+        {
+            var candidates = grid.Combatants
+                .Where(c => !c.IsAllyOf(user) && c.HitPoints.State != LifeState.Dead && grid.IsPlaced(c) && InRange(grid, user, power, c, false) == null)
+                .OrderBy(c => order.Contains(c) ? 0 : 1).ToList();
+            if (candidates.Count == 0) return null;
+            return candidates.Count == 1 ? candidates[0] : choices?.ChooseCreature(user, candidates) ?? candidates[0];
+        }
+
         /// <summary>Whether the weapon is in one of the named weapon groups ("Light blade", "Spear"...).</summary>
         internal static bool WeaponInGroups(WeaponDefinition w, IEnumerable<string> groups) =>
             w != null && groups.Any(g => w.Groups.Any(y => string.Equals(y, g, StringComparison.OrdinalIgnoreCase)));
@@ -405,7 +436,7 @@ namespace DnD4e.Core.Content
 
         /// <summary>The zone (not a one-square conjuration) a power creates in its area: consecrated ground, stinking cloud, wall of fire.</summary>
         public static ZoneDefinition AreaZoneOf(PowerDefinition power) =>
-            power.Effect.FirstOrDefault(s => s.Kind == StepKind.Zone && s.Zone != null && !s.Zone.Conjuration)?.Zone;
+            power.Effect.FirstOrDefault(s => s.Kind == StepKind.Zone && s.Zone != null && !s.Zone.Conjuration && s.Zone.Anchor == ZoneAnchor.None)?.Zone;
 
         /// <summary>
         /// Every area the user could pick for a close or area power. Ref: 02 "Areas of Effect (RC pp. 108–110)": a blast N
@@ -519,6 +550,11 @@ namespace DnD4e.Core.Content
             if (unmet != null) return unmet;
             if (power.Requirement == RequirementKind.Hidden && !Stealth.IsHidden(grid.Combatants, user)) return "you must be hidden";
             if (power.Effect.Any(s => s.Kind == StepKind.SecondWind) && !Encounter.SecondWindAllowed(user)) return "second wind already used";
+            // One stands alone: "You cannot use this power if any allies are within 5 squares of you."
+            if (power.NoAlliesWithin > 0 && grid.IsPlaced(user)
+                && grid.Combatants.Any(c => c != user && c.IsAllyOf(user) && c.HitPoints.State != LifeState.Dead && grid.IsPlaced(c)
+                                            && Targeting.Range(grid, grid.SpaceOf(user), grid.SpaceOf(c)) <= power.NoAlliesWithin))
+                return $"an ally is within {power.NoAlliesWithin} squares";
             if (power.Attack != null && power.Attack.SpendsHealingSurge && user.HitPoints.SurgesRemaining < 1) return "no healing surge to spend";
             if (TriggerInfo.UsesSubject(power.Trigger) && targets.Count == 0) return null;
             if (power.Range.IsPersonal || power.Target.Kind == TargetKind.Self)
@@ -632,6 +668,13 @@ namespace DnD4e.Core.Content
             var to = grid.SpaceOf(target);
             int distance = Targeting.Range(grid, from, to);
             int max;
+            // Benign transposition: "One ally within a number of squares equal to your Wisdom modifier".
+            if (power.Target.WithinAbility != null && target.IsAllyOf(user))
+            {
+                int reach = Math.Max(0, user.AbilityModifier(power.Target.WithinAbility.Value));
+                if (distance > reach) return $"{target.Id} is out of range ({distance} > {reach})";
+                return GridGeometry.LineOfEffect(grid, from, to) ? null : $"no line of effect to {target.Id}";
+            }
             var kind = power.Range.Kind;
             if (kind == RangeKind.MeleeOrRangedWeapon) kind = ranged == true ? RangeKind.RangedWeapon : RangeKind.MeleeWeapon;
             switch (kind)
@@ -944,6 +987,10 @@ namespace DnD4e.Core.Content
                 var (zoneBonus, zoneName) = Zones.DefenseBonus(_grid, target, attack.Defense);
                 if (zoneBonus != 0)
                     tr.Defense += target.ExtraDefenseModifier(zoneBonus, BonusType.Power, zoneName, attack.Defense);
+                // Stalwart guard: a shield bonus to AC (and Reflex) for allies next to the fighter.
+                var (guardBonus, guardName) = EffectHooks.AdjacentAllyDefense(_grid, target, attack.Defense);
+                if (guardBonus != 0)
+                    tr.Defense += target.ExtraDefenseModifier(guardBonus, BonusType.Shield, guardName, attack.Defense);
                 // Mob rule (MV Human Goon p. 170): a power bonus to all defenses while enough goons are near.
                 if (MobRuleHolds(_grid, target))
                     tr.Defense += target.ExtraDefenseModifier(target.MobRule.Bonus, BonusType.Power, "Mob Rule", attack.Defense);
@@ -1510,6 +1557,17 @@ namespace DnD4e.Core.Content
                 if (Created != null) return Created;
                 var def = step.Zone;
                 bool ownTurn = _turnId == _user.Id;
+                if (def.Anchor != ZoneAnchor.None)
+                {
+                    // Crown of glory follows the paladin; radiant pulse follows its primary target.
+                    var anchor = def.Anchor == ZoneAnchor.Owner ? _user : nextTo;
+                    if (anchor == null || !_grid.IsPlaced(anchor)) return null;
+                    Created = Zones.Create(_grid, _user, _power, def, _grid.SpaceOf(anchor), ownTurn);
+                    Created.Anchor = anchor;
+                    Log.Add($"{_power.Name} lasts while sustained" + (anchor == _user ? "." : $", centred on {anchor.Id}."));
+                    _outcome.Zone = Created;
+                    return Created;
+                }
                 if (!def.Conjuration)
                 {
                     if (_options?.Area == null) return null;
@@ -2243,6 +2301,24 @@ namespace DnD4e.Core.Content
                     case StepKind.TeleportSwap:
                         TeleportSwap(who);
                         break;
+                    case StepKind.InitiativeBonus:
+                        _outcome.InitiativeBonus += step.Amount;
+                        Log.Add($"{_user.Id} gains +{step.Amount} to its initiative check.");
+                        break;
+                    case StepKind.AdjacentAllyDefense:
+                    {
+                        bool shield = _user.Shield != null;
+                        int ac = shield && step.ShieldAmount > 0 ? step.ShieldAmount : step.Amount;
+                        _user.AddEffect(new Effect(EffectName("allies next to it gain a shield bonus"), _user.Id, step.Duration)
+                            { AdjacentAllyAc = ac, AdjacentAllyReflex = shield ? step.ShieldAmount : 0, Beneficial = true }, _turnId);
+                        Log.Add($"{_user.Id}: allies adjacent to it gain a +{ac} shield bonus to AC{(shield ? " and Reflex" : "")}.");
+                        break;
+                    }
+                    case StepKind.Bodyguard:
+                        if (who == null || who == _user || who.HitPoints.State == LifeState.Dead) break;
+                        who.AddEffect(new Effect(_power.Name, _user.Id, step.Duration) { Bodyguard = _user, Beneficial = true }, _turnId);
+                        Log.Add($"{_user.Id} takes half of {who.Id}'s damage ({step.Duration}).");
+                        break;
                     case StepKind.IgnoreOngoingNearUser:
                         _user.AddEffect(new Effect(EffectName("allies ignore ongoing damage next to it"), _user.Id, DurationKind.EndOfEncounter)
                             { IgnoresOngoingForAdjacentAllies = true, Beneficial = true }, _turnId);
@@ -2402,12 +2478,16 @@ namespace DnD4e.Core.Content
                     case StepKind.Pull:
                     case StepKind.Slide:
                         ForcedMove(step, who);
+                        // Come and get it: "If the target is adjacent to you after the pull, it takes 1[W] damage."
+                        if (step.Steps.Count > 0 && who != null && who.HitPoints.State != LifeState.Dead && _grid.IsPlaced(who)
+                            && GridGeometry.Adjacent(_grid.SpaceOf(_user), _grid.SpaceOf(who)))
+                            Apply(step.Steps, who, crit: false, fromMiss: false);
                         break;
                     case StepKind.Shift:
                         Shift(step, target, step.Applies == StepTarget.User || step.Applies == StepTarget.Target ? _user : who);
                         break;
                     case StepKind.Zone:
-                        if (_options.Zone == null && Created == null) Conjure(step, step.Zone != null && step.Zone.OccupiesTarget ? target : null);
+                        if (_options.Zone == null && Created == null) Conjure(step, step.Zone != null && (step.Zone.OccupiesTarget || step.Zone.Anchor == ZoneAnchor.Target) ? target : null);
                         break;
                     case StepKind.SecondWind:
                         // Dwarven resilience (01a_races.md, HOFL p. 248): the second wind, as a minor action.
@@ -2495,7 +2575,8 @@ namespace DnD4e.Core.Content
                 {
                     Hook = step.Hook,
                     HookCreatureId = other?.Id,
-                    HookDice = step.Dice,
+                    HookDice = step.WeaponDice > 0 ? string.Join("+", Enumerable.Repeat(ClassFeatures.WeaponDamage(_user, _user.MainWeapon), step.WeaponDice)) : step.Dice,
+                    HookNeedsOpportunity = step.RequiresOpportunity,
                     HookFlat = step.Hook == EffectHook.SlideOnHit || step.Hook == EffectHook.MinorActionSlide || step.Hook == EffectHook.SlidesTargetBeforeMeleeAttack ? Math.Max(1, step.Distance) : step.Flat + StepAbilityModifier(step),
                     HookTypes = TypesOf(step),
                     HookCount = step.Hook == EffectHook.MinorActionSlide || step.Hook == EffectHook.MinorActionPower ? 1 : who.TimesDamaged,
@@ -2856,6 +2937,7 @@ namespace DnD4e.Core.Content
                     Log.Add($"{_power.Name}: {kind.ToString().ToLowerInvariant()} not made ({check.Reason}).");
                     return;
                 }
+                if (step.EndsAdjacentToUser && path.Count == 0 && GridGeometry.Adjacent(_grid.SpaceOf(_user), _grid.SpaceOf(who))) return; // already next to the user
                 if (step.EndsAdjacentToUser && (path.Count == 0 || !GridGeometry.Adjacent(_grid.SpaceOf(_user), BattleGrid.SpaceAt(who, path[path.Count - 1]))))
                 {
                     Log.Add($"{_power.Name}: {kind.ToString().ToLowerInvariant()} not made (it must end next to {_user.Id}).");

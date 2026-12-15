@@ -255,7 +255,12 @@ namespace DnD4e.Core.Content
         public bool GrabbedByUser { get; set; }
         /// <summary>"One creature that is your quarry" (shadow wasp strike): every target must be the user's quarry.</summary>
         public bool QuarryOnly { get; set; }
+        /// <summary>"One ally within a number of squares equal to your Wisdom modifier" (benign transposition): the range of an ally target.</summary>
+        public Ability? WithinAbility { get; set; }
     }
+
+    /// <summary>The creature a zone follows.</summary>
+    public enum ZoneAnchor { None, Owner, Target }
 
     /// <summary>How long a zone or conjuration lasts. Ref: 02 §5 "Conjuration (RC p. 117)", "Zone (RC p. 121)"; §8 "Durations".</summary>
     public enum ZoneLasts
@@ -347,6 +352,12 @@ namespace DnD4e.Core.Content
         public bool SustainSecondaryAttack { get; set; }
         /// <summary>"When you sustain the sword, it attacks again" (Mordenkainen's sword): sustaining repeats the power's attack against a creature next to the conjuration.</summary>
         public bool SustainRepeatsAttack { get; set; }
+        /// <summary>The creature the zone follows (crown of glory: the paladin; radiant pulse: the primary target); the zone has no area of its own.</summary>
+        public ZoneAnchor Anchor { get; set; }
+        /// <summary>"Any enemy that starts its turn adjacent to you is slowed until the end of your next turn": applied to enemies of the owner starting their turns next to the anchor.</summary>
+        public EffectStep AuraCondition { get; set; }
+        /// <summary>"You can repeat the secondary attack (the primary target is the same each time)": sustaining attacks the enemies adjacent to the anchor.</summary>
+        public bool SustainSecondaryNextToAnchor { get; set; }
         /// <summary>Spiritual weapon: "appears in the target's square": the conjuration shares the target's space instead of standing in an empty square.</summary>
         public bool OccupiesTarget { get; set; }
         // ---- Big conjurations (Brief 13): Bigby's icy grasp, astral defenders, knights of unyielding valor ----
@@ -398,6 +409,10 @@ namespace DnD4e.Core.Content
         public bool NoOpportunity { get; set; }
         /// <summary>"To a square where you have cover or concealment" (shadow stride): the move must end where the user can stay hidden.</summary>
         public bool EndsInShelter { get; set; }
+        /// <summary>"Move a number of squares equal to your Dexterity modifier (minimum 1)" (sudden surge): at least one square.</summary>
+        public bool MinimumOne { get; set; }
+        /// <summary>"As long as you can end your move adjacent to an enemy" (into the fray): the move must end next to an enemy.</summary>
+        public bool EndAdjacentToEnemy { get; set; }
     }
 
     public sealed class AttackDefinition
@@ -436,6 +451,20 @@ namespace DnD4e.Core.Content
         public bool IgnoreCover { get; set; }
         /// <summary>"This attack does not provoke opportunity attacks" (close quarters shot).</summary>
         public bool NoOpportunity { get; set; }
+        /// <summary>"Strength vs. AC, two attacks": every attack uses the main weapon (no off-hand weapon is named).</summary>
+        public bool SameWeapon { get; set; }
+        /// <summary>"If you're wielding a flail, a light blade, or a spear and have Dexterity 15 or higher, make the attack a third time" (rain of blows).</summary>
+        public ExtraAttackRule ExtraAttack { get; set; }
+    }
+
+    /// <summary>A weapon-and-ability condition under which a power's attack is made once more (rain of blows).</summary>
+    public sealed class ExtraAttackRule
+    {
+        /// <summary>Weapon groups ("Flail", "Light blade", "Spear").</summary>
+        public List<string> Groups { get; set; } = new List<string>();
+        public Ability Ability { get; set; }
+        /// <summary>The ability score needed (15).</summary>
+        public int MinScore { get; set; }
     }
 
     /// <summary>
@@ -688,6 +717,15 @@ namespace DnD4e.Core.Content
         ProneIfMovesFar,
         /// <summary>"You automatically succeed on an Acrobatics check to escape from a grab" (rogue certain freedom): every grab on the user ends.</summary>
         EscapeGrab,
+        /// <summary>"You gain a +10 bonus to your initiative check" (battle awareness): <see cref="EffectStep.Amount"/>.</summary>
+        InitiativeBonus,
+        /// <summary>
+        /// "Any ally gains a +1 shield bonus to AC while adjacent to you. If you are using a shield, the bonus increases to +2 and applies
+        /// to Reflex defense as well" (stalwart guard): <see cref="EffectStep.Amount"/>, and <see cref="EffectStep.ShieldAmount"/> with a shield.
+        /// </summary>
+        AdjacentAllyDefense,
+        /// <summary>"You take half that ally's damage until the end of the encounter" (divine bodyguard): the target is the protected ally.</summary>
+        Bodyguard,
     }
 
     /// <summary>What an <see cref="StepKind.AttackInterrupt"/> step does to the triggering attack.</summary>
@@ -911,6 +949,10 @@ namespace DnD4e.Core.Content
         public bool EndsAdjacentToUser { get; set; }
         /// <summary>The step happens at most once in one use of the power, however many times its list comes round.</summary>
         public bool OnceInPower { get; set; }
+        /// <summary>A hook that works "as long as you are able to make opportunity attacks" (rain of steel).</summary>
+        public bool RequiresOpportunity { get; set; }
+        /// <summary>The bonus of <see cref="StepKind.AdjacentAllyDefense"/> while the user is using a shield (+2); it then applies to Reflex too.</summary>
+        public int ShieldAmount { get; set; }
 
         // Bonuses and penalties (attack, defense and damage modifiers)
         /// <summary>A power bonus (bonuses of the same type don't stack); otherwise untyped.</summary>
@@ -1031,6 +1073,8 @@ namespace DnD4e.Core.Content
         TargetedByCloseOrAreaAttack,
         /// <summary>"You or an ally is attacked by a creature" (ranger disruptive strike).</summary>
         YouOrAllyAttacked,
+        /// <summary>"Use this power after rolling your initiative" (fighter battle awareness): offered once initiative is rolled.</summary>
+        InitiativeRolled,
         /// <summary>"An ally charges" (warlord guide the charge).</summary>
         AllyCharges,
         /// <summary>"You make a roll you dislike" (warlock dark one's own luck).</summary>
@@ -1134,6 +1178,8 @@ namespace DnD4e.Core.Content
         public PowerAction? SustainAction { get; set; }
         /// <summary>Movement the user may make before or after the attack.</summary>
         public ManeuverDefinition Maneuver { get; set; }
+        /// <summary>"You cannot use this power if any allies are within 5 squares of you" (one stands alone): the number of squares; 0 for none.</summary>
+        public int NoAlliesWithin { get; set; }
         /// <summary>Steps before the attack ("Before you attack, you let one ally ... shift 1 square": wolf pack tactics).</summary>
         public List<EffectStep> BeforeAttack { get; set; } = new List<EffectStep>();
         /// <summary>Steps after each of the power's attacks ("After the first or the second attack, you can shift..."); a step with

@@ -464,6 +464,15 @@ namespace DnD4e.Core.Combat
             int resisted = damage.Types == DamageTypes.None ? 0
                 : _effects.Where(e => e.ResistAmount > 0 && (damage.Types & ~e.ResistTypes) == DamageTypes.None).Select(e => e.ResistAmount).DefaultIfEmpty(0).Max();
             var result = DamageCalculator.Calculate(damage, Traits, IsMinion, IsInsubstantial, Math.Max(conditions.ResistAll, resisted));
+            // Divine bodyguard: the guard takes half of the damage (rounded down), which nothing reduces.
+            var guarded = _effects.FirstOrDefault(e => e.Bodyguard != null && e.Bodyguard != this && e.Bodyguard.HitPoints.State == LifeState.Conscious);
+            if (guarded != null && result.Final > 1)
+            {
+                int shared = result.Final / 2;
+                result.Final -= shared;
+                guarded.Bodyguard.TakeSharedDamage(shared);
+                DamageNotes.Add($"{guarded.Bodyguard.Id} takes {shared} of the damage ({guarded.Name}).");
+            }
             if (result.Final > 0)
             {
                 TimesDamaged++;
@@ -496,6 +505,16 @@ namespace DnD4e.Core.Combat
                                 + (lives ? "it is at 1 hit point instead." : "it falls."));
             }
             return result;
+        }
+
+        /// <summary>Damage taken for a protected ally (divine bodyguard): no resistance, vulnerability or immunity applies to it.</summary>
+        internal void TakeSharedDamage(int amount)
+        {
+            if (amount <= 0) return;
+            TimesDamaged++;
+            var before = HitPoints.State;
+            HitPoints.TakeDamage(amount);
+            if (before == LifeState.Conscious && (HitPoints.State == LifeState.Dying || HitPoints.State == LifeState.KnockedOut)) _prone = true;
         }
 
         /// <summary>Healing, with the dying rules in <see cref="HitPoints.Heal"/>. The creature stays prone.</summary>

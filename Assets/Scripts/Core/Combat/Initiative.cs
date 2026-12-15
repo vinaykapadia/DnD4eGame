@@ -53,6 +53,19 @@ namespace DnD4e.Core.Combat
         public IReadOnlyList<Combatant> Order => _order.Select(s => s.Combatant).ToList();
 
         public int InitiativeOf(Combatant c) => Find(c).Total;
+
+        /// <summary>
+        /// A bonus to a creature's initiative result after it was rolled (battle awareness): the creature moves up the order to
+        /// where its new result puts it, behind creatures with the same result. Only before the first turn.
+        /// </summary>
+        public void Adjust(Combatant c, int bonus)
+        {
+            var slot = Find(c);
+            _order.Remove(slot);
+            slot.Total += bonus;
+            int at = _order.FindIndex(s => s.Total < slot.Total);
+            _order.Insert(at < 0 ? _order.Count : at, slot);
+        }
         public bool IsDelaying(Combatant c) => Find(c).Delaying;
 
         /// <summary>Rolls initiative once for the encounter. Creatures in <paramref name="surprised"/> sit out the surprise round;

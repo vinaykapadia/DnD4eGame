@@ -58,6 +58,10 @@ namespace DnD4e.Core.Content
         {
             if (Regex.IsMatch(t, @"^You and one willing ally$", I)) return new TargetDefinition { Kind = TargetKind.Ally, Count = 1 };
             if (Regex.IsMatch(t, @"^The attacking creature$", I)) return new TargetDefinition { Kind = TargetKind.Enemy, Count = 1 };
+            // Come and get it; benign transposition.
+            if (Regex.IsMatch(t, @"^Each enemy you can see in the burst$", I)) return new TargetDefinition { Kind = TargetKind.EachEnemy };
+            var within = Regex.Match(t, $@"^One ally within a number of squares equal to your (?<a>{AbilityWord}) modifier$", I);
+            if (within.Success) return new TargetDefinition { Kind = TargetKind.Ally, Count = 1, WithinAbility = Ab(within, "a") };
             if (Regex.IsMatch(t, @"^One creature that is your quarry$", I))
                 return new TargetDefinition { Kind = TargetKind.Creature, Count = 1, QuarryOnly = true };
             return null;
@@ -71,6 +75,13 @@ namespace DnD4e.Core.Content
             {
                 def.AfterEachAttack.Add(new EffectStep { Kind = StepKind.Shift, Applies = StepTarget.User, Distance = Int(m.Groups["n"]),
                     DistanceAbility = Ab(m, "a"), Optional = true, OnceInPower = true });
+                return true;
+            }
+            // One stands alone.
+            var alone = Regex.Match(plain, @"^You cannot use this power if any allies are within (?<n>\d+) squares of you$", I);
+            if (alone.Success)
+            {
+                def.NoAlliesWithin = Int(alone.Groups["n"]);
                 return true;
             }
             if (Regex.IsMatch(plain, @"^Before or after these attacks, you can move your speed without provoking opportunity attacks$", I))

@@ -91,9 +91,32 @@ namespace DnD4e.Core.Play
         public void Start()
         {
             Encounter.Start(Surprised);
+            OfferInitiativePowers();
             _roundSeen = Encounter.Round;
             foreach (var c in Combatants) _seen[c] = Snapshot(c);
             Say("Initiative: " + string.Join(", ", Encounter.Initiative.Order.Select(c => $"{c.Id} {Encounter.Initiative.InitiativeOf(c)}")) + ".");
+        }
+
+        /// <summary>
+        /// Powers used "after rolling your initiative" (fighter battle awareness: a +10 bonus to the initiative check): each creature
+        /// that has one is asked once, and the order is adjusted when it uses it.
+        /// </summary>
+        private void OfferInitiativePowers()
+        {
+            foreach (var c in Encounter.Initiative.Order.ToList())
+            {
+                if (!IsUp(c)) continue;
+                var p = c.PowerDefinitions.FirstOrDefault(x => x.Trigger == TriggerKind.InitiativeRolled
+                                                               && (!c.Powers.IsRegistered(x.Id) || c.Powers.IsAvailable(x.Id)));
+                if (p == null) continue;
+                var decisions = DecisionsFor(c);
+                if (!decisions.UseFeature(c, $"{p.Name}: add the bonus to {c.Id}'s initiative check (now {Encounter.Initiative.InitiativeOf(c)})?")) continue;
+                if (!c.Powers.IsRegistered(p.Id)) c.Powers.Register(p.Id, p.Usage, p.RechargeOn.ToArray());
+                c.Powers.TryUse(p.Id);
+                var outcome = PowerResolver.Resolve(Grid, c, p, Array.Empty<Combatant>(), _random, decisions, null, new ResolveOptions { ChoicesFor = DecisionsFor });
+                foreach (var line in outcome.Log.Lines) Say(line);
+                if (outcome.InitiativeBonus != 0) Encounter.Initiative.Adjust(c, outcome.InitiativeBonus);
+            }
         }
 
         /// <summary>Plays turns until one side is down (or the turn limit, a guard against a stuck fight).</summary>
@@ -613,6 +636,7 @@ namespace DnD4e.Core.Play
             var m = power.Maneuver;
             int distance = m.Distance + (m.DistanceAbility != null ? c.AbilityModifier(m.DistanceAbility.Value) : 0)
                            + (m.Speed ? Movement.Allowance(c, MoveMode.Walk) : 0);
+            if (m.MinimumOne) distance = Math.Max(1, distance);
             var mode = m.Shift ? MoveMode.Shift : MoveMode.Walk;
             if (distance <= 0 || (m.Shift && !c.CanShift)) return false;
             for (int attempt = 0; attempt < 3; attempt++)
@@ -635,6 +659,16 @@ namespace DnD4e.Core.Play
                     if (!shelter)
                     {
                         Say($"{c.Id} needs a square with cover or concealment.");
+                        continue;
+                    }
+                }
+                // Into the fray: "as long as you can end your move adjacent to an enemy".
+                if (m.EndAdjacentToEnemy)
+                {
+                    var end = BattleGrid.SpaceAt(c, check.End);
+                    if (!Grid.Combatants.Any(e => !e.IsAllyOf(c) && e != c && IsUp(e) && Grid.IsPlaced(e) && GridGeometry.Adjacent(end, Grid.SpaceOf(e))))
+                    {
+                        Say($"{power.Name}: the move must end next to an enemy.");
                         continue;
                     }
                 }
@@ -981,6 +1015,15 @@ namespace DnD4e.Core.Play
                                 new ResolveOptions { Zone = z, ZoneWide = true, BeforeShift = BeforeShift, ChoicesFor = DecisionsFor });
                             Report(c, outcome);
                         }
+                    }
+                    // Radiant pulse: "you can repeat the secondary attack" against the enemies next to the primary target.
+                    if (z.Def.SustainSecondaryNextToAnchor && z.Power.Secondary?.Attack != null)
+                    {
+                        var near = Zones.EnemiesNextToAnchor(Grid, z);
+                        if (near.Count > 0)
+                            Report(c, PowerResolver.Resolve(Grid, c, Zones.SecondaryPower(z), near, _random, DecisionsFor(c), c.Id,
+                                new ResolveOptions { Zone = z, ZoneWide = true, BeforeShift = BeforeShift, ChoicesFor = DecisionsFor }));
+                        else Say($"No enemy is next to {z.Anchor?.Id}.");
                     }
                     return null;
                 case ZoneOrder.Dismiss:

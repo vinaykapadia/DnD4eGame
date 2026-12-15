@@ -39,6 +39,8 @@ namespace DnD4e.Core.Combat
         public Combatant Owner { get; internal set; }
         /// <summary>The other conjurations of the same use of the power, or null when it made one.</summary>
         public ZoneGroup Group { get; internal set; }
+        /// <summary>The creature the zone follows (<see cref="ZoneDefinition.Anchor"/>), or null.</summary>
+        public Combatant Anchor { get; internal set; }
         /// <summary>The zone's squares, or the conjuration's square.</summary>
         public GridRect Area { get; internal set; }
         public bool Conjuration => Def.Conjuration;
@@ -99,6 +101,28 @@ namespace DnD4e.Core.Combat
         }
 
         public static void End(BattleGrid grid, PowerZone z) => grid.Zones.Remove(z);
+
+        /// <summary>A zone that follows a creature moves with it and ends when the creature is gone (dead or off the grid).</summary>
+        public static void FollowAnchors(BattleGrid grid)
+        {
+            foreach (var z in grid.Zones.ToList())
+            {
+                if (z.Anchor == null) continue;
+                if (!Alive(z.Anchor) || !grid.IsPlaced(z.Anchor)) { grid.Zones.Remove(z); continue; }
+                z.Area = grid.SpaceOf(z.Anchor);
+            }
+        }
+
+        /// <summary>The living enemies of the zone's owner adjacent to its anchor (radiant pulse's repeated secondary attack).</summary>
+        public static List<Combatant> EnemiesNextToAnchor(BattleGrid grid, PowerZone z)
+        {
+            FollowAnchors(grid);
+            if (z.Anchor == null || !grid.Zones.Contains(z)) return new List<Combatant>();
+            var space = grid.SpaceOf(z.Anchor);
+            return grid.Combatants.Where(c => Alive(c) && c != z.Anchor && c != z.Owner && !c.IsAllyOf(z.Owner)
+                                              && GridGeometry.Adjacent(space, grid.SpaceOf(c)) && GridGeometry.LineOfEffect(grid, space, grid.SpaceOf(c)))
+                .OrderBy(c => c.Id, StringComparer.Ordinal).ToList();
+        }
 
         /// <summary>
         /// Squares a conjuration can be put in: within the power's range of the owner, in line of effect, not blocked and
@@ -251,6 +275,7 @@ namespace DnD4e.Core.Combat
         public static List<string> TurnStarts(BattleGrid grid, Combatant active, IRandomProvider random)
         {
             var log = new List<string>();
+            FollowAnchors(grid);
             foreach (var z in grid.Zones.ToList())
             {
                 z.DamagedThisTurn.Clear();
@@ -283,6 +308,16 @@ namespace DnD4e.Core.Combat
                         active.Heal(amount);
                         log.Add($"{active.Id} regains {Math.Max(0, active.HitPoints.Current - had)} hit points from {z.Owner.Id}'s {z.Name}.");
                     }
+                }
+                // Crown of glory: an enemy of the owner starting its turn next to the owner takes the aura's condition.
+                if (z.Def.AuraCondition != null && z.Anchor != null && Alive(z.Owner) && active.IsAllyOf(z.Owner) == false && active != z.Owner
+                    && GridGeometry.Adjacent(me, grid.SpaceOf(z.Anchor)))
+                {
+                    var step = z.Def.AuraCondition;
+                    var timed = step.Conditions.ToArray();
+                    active.AddEffect(new Effect(z.Name + " (" + string.Join(", ", timed.Select(c => c.ToString())) + ")", z.Owner.Id, step.Duration, z.Owner.Id)
+                        .With(timed).FromZone(z), active.Id);
+                    log.Add($"{active.Id} starts its turn next to {z.Owner.Id}'s {z.Name} and is {string.Join(", ", timed.Select(c => c.ToString().ToLowerInvariant()))}.");
                 }
                 if (z.Def.StartAdjacentDamage != null && !me.Overlaps(z.Area) && GridGeometry.Adjacent(me, z.Area)) // in the wall: not next to it
                     log.Add(Damage(z, z.Def.StartAdjacentDamage, active, random));

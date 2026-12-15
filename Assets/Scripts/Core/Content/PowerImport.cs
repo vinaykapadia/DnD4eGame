@@ -236,7 +236,12 @@ namespace DnD4e.Core.Content
                     {
                         case "Attack": sec.Attack = ReadAttack(text, gaps); continue;
                         case "Hit": sec.Hit.AddRange(ReadSteps("secondary hit", text, def, gaps)); continue;
-                        case "Miss": sec.Miss.AddRange(ReadSteps("secondary miss", text, def, gaps)); continue;
+                        case "Miss":
+                            // Radiant pulse: "Half damage, and no secondary attack" is the primary attack's miss (listed last).
+                            var noSecondary = Regex.Match(text.Trim(), @"^(?<m>.*?),? and no secondary attack\.?$", I);
+                            if (noSecondary.Success) def.Miss.AddRange(ReadSteps("miss", noSecondary.Groups["m"].Value + ".", def, gaps));
+                            else sec.Miss.AddRange(ReadSteps("secondary miss", text, def, gaps));
+                            continue;
                         case "Effect": sec.Effect.AddRange(ReadSteps("secondary effect", text, def, gaps)); continue;
                     }
                     // A class-feature line inside the secondary attack's lines changes the secondary attack (rogue's luck).
@@ -269,7 +274,7 @@ namespace DnD4e.Core.Content
                         def.Miss.AddRange(ReadSteps("miss", text, def, gaps));
                         break;
                     case "Effect":
-                        if (ReadZone(text, def, gaps)) break;
+                        if (ReadZone(text, def, gaps) || ReadManeuverEffect(text, def)) break;
                         var whole = WholeEffect(text);
                         if (whole != null) def.Effect.Add(whole);
                         else def.Effect.AddRange(ReadSteps("effect", text, def, gaps));
@@ -317,7 +322,7 @@ namespace DnD4e.Core.Content
             // The chosen damage type of dragon breath ("Varies") goes on its damage steps.
             if (def.ChooseAtCreation && def.DamageTypeOptions.Count > 0)
                 foreach (var s in def.Hit.Concat(def.Miss).Concat(def.Effect).Where(s => s.Kind == StepKind.Damage)) s.ChosenType = true;
-            if (def.Attack == null && def.Kind != PowerKind.Feature && def.Effect.Count == 0 && def.Hit.Count == 0)
+            if (def.Attack == null && def.Kind != PowerKind.Feature && def.Effect.Count == 0 && def.Hit.Count == 0 && def.Maneuver == null)
                 gaps.Add("no attack or effect read");
             // "Make a secondary attack against the target": the primary target again (sudden strike).
             if (def.Secondary != null && p.Entries.Any(e => Regex.IsMatch(e.Value, @"secondary attack against the target\b", I)))
@@ -333,13 +338,24 @@ namespace DnD4e.Core.Content
         /// Constitution modifier" and its relatives (fighter.md level 3 powers): a bonus to the attack roll, to the damage roll,
         /// or an effect on the Hit line, when the weapon is in one of the named groups.
         /// </summary>
-        private static bool ReadWeaponRider(string text, PowerDefinition def, List<string> gaps)
-        {
-            var m = Regex.Match(text.Trim().TrimEnd('.'), @"^If you['’]re wielding (?<g>.+?), (?<rest>(?:you|the target) .+)$", I);
-            if (!m.Success) return false;
-            var groups = Regex.Split(m.Groups["g"].Value, @",\s*(?:or\s+)?|\s+or\s+")
+        private static List<string> WeaponGroupList(string text) =>
+            Regex.Split(text, @",\s*(?:or\s+)?|\s+or\s+")
                 .Select(x => Regex.Replace(x.Trim(), @"^(?:an?|the)\s+", "", I)).Where(x => x.Length > 0)
                 .Select(x => char.ToUpperInvariant(x[0]) + x.Substring(1).ToLowerInvariant()).ToList();
+
+        private static bool ReadWeaponRider(string text, PowerDefinition def, List<string> gaps)
+        {
+            // Rain of blows: a third attack with the right weapon and enough Dexterity.
+            var third = Regex.Match(text.Trim().TrimEnd('.'), $@"^If you['’]re wielding (?<g>.+?) and have (?<a>{AbilityWord}) (?<n>\d+) or higher, make the attack a third time against either the target or a different creature$", I);
+            if (third.Success)
+            {
+                if (def.Attack == null) return false;
+                def.Attack.ExtraAttack = new ExtraAttackRule { Groups = WeaponGroupList(third.Groups["g"].Value), Ability = ParseAbility(third.Groups["a"].Value), MinScore = Int(third.Groups["n"]) };
+                return true;
+            }
+            var m = Regex.Match(text.Trim().TrimEnd('.'), @"^If you['’]re wielding (?<g>.+?), (?<rest>(?:you|the target) .+)$", I);
+            if (!m.Success) return false;
+            var groups = WeaponGroupList(m.Groups["g"].Value);
             string rest = m.Groups["rest"].Value;
             Match r;
             if ((r = Regex.Match(rest, $@"^you gain a bonus to the attack roll equal to (?<half>one-half )?your (?<a>{AbilityWord}) modifier$", I)).Success)
@@ -361,6 +377,18 @@ namespace DnD4e.Core.Content
             {
                 sec.Target = new TargetDefinition { Kind = TargetKind.EachCreature };
                 sec.InZone = true;
+                return;
+            }
+            if (Regex.IsMatch(t, @"^One enemy$", I))
+            {
+                sec.Target = new TargetDefinition { Kind = TargetKind.Enemy, Count = 1 };
+                return;
+            }
+            if (Regex.IsMatch(t, @"^Each enemy adjacent to the primary target$", I))
+            {
+                sec.Target = new TargetDefinition { Kind = TargetKind.EachEnemy };
+                sec.BurstOnPrimary = 1;
+                sec.OtherThanPrimary = true;
                 return;
             }
             var m = Regex.Match(t, @"^(?<k>One creature|Each creature in the burst|Each enemy in the burst) other than the primary target$", I);
@@ -642,6 +670,13 @@ namespace DnD4e.Core.Content
                 invisible.Duration = DurationKind.Sustain;
                 return true;
             }
+            // Radiant pulse: no zone line; the sustained "zone" follows the primary target and repeats the secondary attack.
+            if (zone == null && action.Success && def.Secondary != null
+                && Regex.IsMatch(text.Trim().TrimEnd('.'), @"^When you sustain this power, you can repeat the secondary attack \(the primary target is the same each time\)$", I))
+            {
+                zone = new ZoneDefinition { Name = def.Name.ToLowerInvariant(), Anchor = ZoneAnchor.Target, SustainSecondaryNextToAnchor = true };
+                def.Effect.Add(new EffectStep { Kind = StepKind.Zone, Zone = zone });
+            }
             if (zone == null || !action.Success) return false;
             zone.Lasts = ZoneLasts.Sustained;
             zone.SustainAction = (PowerAction)Enum.Parse(typeof(PowerAction), action.Groups["a"].Value, true);
@@ -650,6 +685,8 @@ namespace DnD4e.Core.Content
                 if (ReadConjurationSustain(s, zone)) continue;
                 if (Regex.IsMatch(s, @"^You can sustain this power until the end of the encounter$", I)) continue;
                 if (Regex.IsMatch(s, @"^The (?:zone|wall|barrier) persists$", I)) continue;
+                if (Regex.IsMatch(s, @"^When you sustain this power, you can repeat the secondary attack \(the primary target is the same each time\)$", I)) continue;
+                if (zone.Anchor == ZoneAnchor.Owner && Regex.IsMatch(s, @"^You can sustain the power's effect$", I)) continue;
                 if (Regex.IsMatch(s, @"^When you sustain the power, you make a secondary attack$", I)) { zone.SustainSecondaryAttack = true; continue; }
                 if (Regex.IsMatch(s, @"^When you sustain the [a-z ]+, it attacks again$", I)) { zone.SustainRepeatsAttack = true; continue; }
                 if (zone.OccupiesTarget && Regex.IsMatch(s, @"^When you sustain the power, repeat the attack$", I)) { zone.SustainRepeatsAttack = true; continue; }
@@ -697,7 +734,7 @@ namespace DnD4e.Core.Content
             if (m.Success)
             {
                 var a = new AttackDefinition { PowerBonus = m.Groups["bonus"].Success ? (m.Groups["sign"].Value == "+" ? 1 : -1) * Int(m.Groups["bonus"]) : 0, Defense = ParseDefense(m.Groups["d"].Value),
-                    Attacks = m.Groups["two"].Success ? 2 : 0 };
+                    Attacks = m.Groups["two"].Success ? 2 : 0, SameWeapon = m.Groups["two"].Success };
                 if (m.Groups["b"].Success) a.AbilityOptions.AddRange(new[] { ParseAbility(m.Groups["a"].Value), ParseAbility(m.Groups["b"].Value) });
                 else a.Ability = ParseAbility(m.Groups["a"].Value);
                 return a;
@@ -866,7 +903,7 @@ namespace DnD4e.Core.Content
                     else gaps.Add($"{what}: '{s}'");
                     continue;
                 }
-                var special = ReadConjurationSentence(s, def) ?? ReadSentenceSpecial(s, def, steps);
+                var special = ReadConjurationSentence(s, def) ?? ReadFighterPaladinSentence(s, def, steps) ?? ReadSentenceSpecial(s, def, steps);
                 if (special != null)
                 {
                     steps.AddRange(special);

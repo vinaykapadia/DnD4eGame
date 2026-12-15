@@ -357,7 +357,7 @@ namespace DnD4e.Core.Content
                 _errors.Add($"{where}: {what} attack needs a bonus or an ability");
             if (p.Attack == null && (p.Hit.Count > 0 || p.Miss.Count > 0))
                 _errors.Add($"{where}: {what} has Hit or Miss lines but no attack");
-            if (p.Attack == null && p.Effect.Count == 0 && p.Unsupported == null)
+            if (p.Attack == null && p.Effect.Count == 0 && p.Maneuver == null && p.Unsupported == null)
                 _errors.Add($"{where}: {what} does nothing");
             foreach (var s in p.Hit) CheckStep(s, what + " hit", where, inMiss: false);
             foreach (var s in p.Miss) CheckStep(s, what + " miss", where, inMiss: true);

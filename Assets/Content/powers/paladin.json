@@ -1014,7 +1014,8 @@
             "moveAction": "Move",
             "obscured": "None",
             "defenseBonus": 1,
-            "defenseBonusKind": "AC"
+            "defenseBonusKind": "AC",
+            "anchor": "None"
           },
           "types": "None",
           "duration": "SaveEnds"
@@ -1325,7 +1326,8 @@
             "lasts": "Encounter",
             "moveAction": "Move",
             "obscured": "None",
-            "defenseBonus": 1
+            "defenseBonus": 1,
+            "anchor": "None"
           },
           "types": "None",
           "duration": "SaveEnds"
@@ -1488,16 +1490,24 @@
         "attackKind": "Ranged"
       },
       "target": {
-        "kind": "Creature",
+        "kind": "Ally",
         "count": 1
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "Bodyguard",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfEncounter"
+        }
+      ],
       "text": [
         "Daily ✦ Divine · Minor Action · Ranged 5",
         "Effect: Choose an ally within 5 squares of you. You take half that ally's damage until the end of the encounter or until you end the effect as a free action. No power or effect can reduce the damage you take from this power."
       ],
-      "unsupported": "effect: 'Choose an ally within 5 squares of you'; effect: 'You take half that ally's damage until the end of the encounter or until you end the effect as a free action'; effect: 'No power or effect can reduce the damage you take from this power'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Divine Bodyguard — Paladin Utility 6 (PHB p. 94)"
@@ -1662,14 +1672,15 @@
         "attackKind": "Melee"
       },
       "target": {
-        "kind": "Creature",
-        "count": 1
+        "kind": "Ally",
+        "count": 1,
+        "withinAbility": "Wisdom"
       },
       "requirement": "None",
       "trigger": "None",
       "secondary": {
         "target": {
-          "kind": "Creature",
+          "kind": "Enemy",
           "count": 1
         },
         "attack": {
@@ -1688,6 +1699,22 @@
           }
         ]
       },
+      "effect": [
+        {
+          "kind": "TeleportSwap",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "SecondaryAttack",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter ✦ Divine, Teleportation, Weapon · Standard Action · Melee weapon",
         "Primary Target: One ally within a number of squares equal to your Wisdom modifier",
@@ -1696,7 +1723,6 @@
         "Secondary Attack: Charisma vs. AC",
         "Hit: 2[W] + Charisma modifier damage."
       ],
-      "unsupported": "target: 'One ally within a number of squares equal to your Wisdom modifier'; effect: 'You and the target swap places'; effect: 'If an enemy is now within your melee reach, you can make a secondary attack against it'; secondary target: 'One enemy'; no attack or effect read; secondary attack never made",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Benign Transposition — Paladin Attack 7 (PHB p. 94)"
@@ -1861,6 +1887,33 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "Target",
+          "hook": "None",
+          "zone": {
+            "name": "crown of glory",
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "Owner",
+            "auraCondition": {
+              "kind": "Condition",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "conditions": [
+                "Slowed"
+              ],
+              "duration": "EndOfNextTurn"
+            }
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Divine, Implement, Radiant · Standard Action · Close burst 1",
         "Target: Each enemy in burst",
@@ -1869,7 +1922,6 @@
         "Effect: Any enemy that starts its turn adjacent to you is slowed until the end of your next turn.",
         "Sustain Minor: You can sustain the power's effect."
       ],
-      "unsupported": "effect: 'Any enemy that starts its turn adjacent to you is slowed until the end of your next turn'; sustain",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Crown of Glory — Paladin Attack 9 (PHB p. 94)"
@@ -1903,6 +1955,7 @@
         "ability": "Charisma",
         "defense": "Will"
       },
+      "noAlliesWithin": 5,
       "hit": [
         {
           "kind": "Damage",
@@ -1914,6 +1967,18 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Weakened"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Divine, Implement, Radiant · Standard Action · Close burst 1",
         "Target: Each enemy in burst",
@@ -1922,7 +1987,6 @@
         "Effect: The targets are weakened (save ends).",
         "Special: You cannot use this power if any allies are within 5 squares of you."
       ],
-      "unsupported": "effect: 'The targets are weakened (save ends)'; special: 'You cannot use this power if any allies are within 5 squares of you'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "One Stands Alone — Paladin Attack 9 (PHB p. 94)"
@@ -1958,9 +2022,11 @@
       },
       "secondary": {
         "target": {
-          "kind": "Creature",
+          "kind": "EachEnemy",
           "count": 1
         },
+        "otherThanPrimary": true,
+        "burstOnPrimary": 1,
         "attack": {
           "ability": "Charisma",
           "defense": "Fortitude"
@@ -1983,15 +2049,6 @@
             "duration": "SaveEnds",
             "distance": 3
           }
-        ],
-        "miss": [
-          {
-            "kind": "HalfDamage",
-            "applies": "Target",
-            "hook": "None",
-            "types": "None",
-            "duration": "SaveEnds"
-          }
         ]
       },
       "hit": [
@@ -2012,6 +2069,33 @@
           "duration": "SaveEnds"
         }
       ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "Target",
+          "hook": "None",
+          "zone": {
+            "name": "radiant pulse",
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "Target",
+            "sustainSecondaryNextToAnchor": true
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Divine, Implement, Radiant · Standard Action · Ranged 10",
         "Primary Target: One creature",
@@ -2023,7 +2107,6 @@
         "Sustain Minor: When you sustain this power, you can repeat the secondary attack (the primary target is the same each time).",
         "Miss: Half damage, and no secondary attack."
       ],
-      "unsupported": "secondary target: 'Each enemy adjacent to the primary target'; sustain; secondary miss: 'no secondary attack'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Radiant Pulse — Paladin Attack 9 (PHB p. 95)"

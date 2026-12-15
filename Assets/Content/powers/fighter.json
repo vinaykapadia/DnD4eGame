@@ -1231,7 +1231,17 @@
       "attack": {
         "ability": "Strength",
         "defense": "AC",
-        "attacks": 2
+        "attacks": 2,
+        "sameWeapon": true,
+        "extraAttack": {
+          "groups": [
+            "Flail",
+            "Light blade",
+            "Spear"
+          ],
+          "ability": "Dexterity",
+          "minScore": 15
+        }
       },
       "hit": [
         {
@@ -1250,7 +1260,6 @@
         "Hit: 1[W] damage.",
         "Weapon: If you're wielding a flail, a light blade, or a spear and have Dexterity 15 or higher, make the attack a third time against either the target or a different creature."
       ],
-      "unsupported": "weapon rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Rain of Blows — Fighter Attack 3 (PHB p. 79)"
@@ -1458,11 +1467,21 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "Hook",
+          "applies": "User",
+          "weaponDice": 1,
+          "hook": "StartsTurnAdjacentDamage",
+          "types": "None",
+          "duration": "EndOfEncounter",
+          "requiresOpportunity": true
+        }
+      ],
       "text": [
         "Daily ✦ Martial, Stance, Weapon · Minor Action · Personal",
         "Effect: Any enemy that starts its turn adjacent to you takes 1[W] damage, as long as you are able to make opportunity attacks."
       ],
-      "unsupported": "effect: 'Any enemy that starts its turn adjacent to you takes 1[W] damage, as long as you are able to make opportunity attacks'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Rain of Steel — Fighter Attack 5 (PHB p. 79)"
@@ -1489,16 +1508,26 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "InitiativeRolled",
+      "effect": [
+        {
+          "kind": "InitiativeBonus",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 10,
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Martial · No Action · Personal",
         "Effect: You gain a +10 bonus to your initiative check. Use this power after rolling your initiative."
       ],
-      "unsupported": "effect: 'You gain a +10 bonus to your initiative check'; effect: 'Use this power after rolling your initiative'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Battle Awareness — Fighter Utility 6 (PHB p. 80)"
-      }
+      },
+      "isTriggered": true
     },
     {
       "id": "fighter-defensive-training",
@@ -1627,7 +1656,7 @@
         "attackKind": "Close"
       },
       "target": {
-        "kind": "Creature",
+        "kind": "EachEnemy",
         "count": 1
       },
       "requirement": "None",
@@ -1636,13 +1665,33 @@
         "ability": "Strength",
         "defense": "Will"
       },
+      "hit": [
+        {
+          "kind": "Pull",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 2,
+          "endsAdjacentToUser": true,
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "weaponDice": 1,
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds"
+            }
+          ]
+        }
+      ],
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Close burst 3",
         "Target: Each enemy you can see in the burst",
         "Attack: Strength vs. Will",
         "Hit: You pull the target up to 2 squares, but only if it can end the pull adjacent to you. If the target is adjacent to you after the pull, it takes 1[W] damage."
       ],
-      "unsupported": "target: 'Each enemy you can see in the burst'; hit: 'You pull the target up to 2 squares, but only if it can end the pull adjacent to you'; hit: 'If the target is adjacent to you after the pull, it takes 1[W] damage'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Come and Get It — Fighter Attack 7 (PHB p. 80)"
@@ -1863,6 +1912,11 @@
         "ability": "Strength",
         "defense": "AC"
       },
+      "maneuver": {
+        "distanceAbility": "Dexterity",
+        "after": true,
+        "minimumOne": true
+      },
       "hit": [
         {
           "kind": "Damage",
@@ -1881,7 +1935,6 @@
         "Hit: 2[W] + Strength modifier damage.",
         "Effect: Move a number of squares equal to your Dexterity modifier (minimum 1)."
       ],
-      "unsupported": "effect: 'Move a number of squares equal to your Dexterity modifier (minimum 1)'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Sudden Surge — Fighter Attack 7 (PHB p. 80)"
@@ -2094,11 +2147,15 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "maneuver": {
+        "distance": 3,
+        "after": true,
+        "endAdjacentToEnemy": true
+      },
       "text": [
         "Encounter ✦ Martial · Minor Action · Personal",
         "Effect: You can move 3 squares, as long as you can end your move adjacent to an enemy."
       ],
-      "unsupported": "effect: 'You can move 3 squares, as long as you can end your move adjacent to an enemy'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Into the Fray — Fighter Utility 10 (PHB p. 81)"
@@ -2188,11 +2245,22 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "AdjacentAllyDefense",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 1,
+          "duration": "EndOfEncounter",
+          "defense": "AC",
+          "shieldAmount": 2
+        }
+      ],
       "text": [
         "Daily ✦ Martial, Stance · Minor Action · Personal",
         "Effect: Any ally gains a +1 shield bonus to AC while adjacent to you. If you are using a shield, the bonus increases to +2 and applies to Reflex defense as well."
       ],
-      "unsupported": "effect: 'Any ally gains a +1 shield bonus to AC while adjacent to you'; effect: 'If you are using a shield, the bonus increases to +2 and applies to Reflex defense as well'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Stalwart Guard — Fighter Utility 10 (PHB p. 81)"
