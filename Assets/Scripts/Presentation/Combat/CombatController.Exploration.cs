@@ -59,7 +59,9 @@ namespace DnD4e.Presentation.Combat
             _worldLevel = levelId;
             var random = new FudgeDice(new SeededRandomProvider(Environment.TickCount)) { Enabled = _hud.FudgeToggle.value };
             _fudge = random;
-            _world = new ExplorationSession(_library, levelId, heroes, random);
+            var progress = HeroStore.LoadProgress(_library.Advancement, heroes.Max(h => h.Level));
+            progress.Changed += () => HeroStore.SaveProgress(progress); // the XP bank survives between runs
+            _world = new ExplorationSession(_library, levelId, heroes, random, null, progress);
             _world.Logged += line => _hud.AppendLog(line);
             foreach (var line in _world.Log) _hud.AppendLog(line);
 

@@ -17,6 +17,29 @@ namespace DnD4e.Core.Rules
         public int Level { get; private set; }
         public int Xp { get; private set; }
 
+        /// <summary>Raised whenever the level or the XP changes, so the game can save the bank.</summary>
+        public event Action Changed;
+
+        /// <summary>The bank as text for the save file: "level" and "xp" lines. A pending level-up is just XP past the threshold.</summary>
+        public string ToSaveText() => $"level={Level}\nxp={Xp}\n";
+
+        /// <summary>
+        /// Rebuilds the bank from <see cref="ToSaveText"/> for a party at <paramref name="partyLevel"/>. A missing, unreadable or
+        /// mismatched save (its level differs from the party's, e.g. an example hero levelled but never saved) starts a fresh bank.
+        /// </summary>
+        public static PartyProgress FromSaveText(AdvancementDefinition table, string text, int partyLevel)
+        {
+            int? level = null, xp = null;
+            foreach (var line in (text ?? "").Split('\n'))
+            {
+                var kv = line.Trim().Split('=');
+                if (kv.Length != 2 || !int.TryParse(kv[1].Trim(), out int v) || v < 0) continue;
+                if (kv[0].Trim() == "level") level = v;
+                else if (kv[0].Trim() == "xp") xp = v;
+            }
+            return level == partyLevel && xp != null ? new PartyProgress(table, partyLevel, xp) : new PartyProgress(table, partyLevel);
+        }
+
         public PartyProgress(AdvancementDefinition table, int level = 1, int? xp = null)
         {
             _table = table ?? throw new ArgumentNullException(nameof(table));
@@ -38,13 +61,14 @@ namespace DnD4e.Core.Rules
         {
             int share = Math.Max(0, encounterXp) / Math.Max(1, heroes);
             Xp += share;
+            Changed?.Invoke();
             return share;
         }
 
         /// <summary>Test control (Brief 12 §6 L13): enough XP for the next level.</summary>
         public void GrantToNextLevel()
         {
-            if (NextThreshold is int next && Xp < next) Xp = next;
+            if (NextThreshold is int next && Xp < next) { Xp = next; Changed?.Invoke(); }
         }
 
         public string Describe() =>
@@ -78,7 +102,7 @@ namespace DnD4e.Core.Rules
                 levelled.Add(next);
             }
             if (problems.Count > 0) levelled.Clear();
-            else Level++;
+            else { Level++; Changed?.Invoke(); }
             return problems;
         }
     }

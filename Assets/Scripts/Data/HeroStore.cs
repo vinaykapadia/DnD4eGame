@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using DnD4e.Core.Content;
+using DnD4e.Core.Rules;
 using UnityEngine;
 
 namespace DnD4e.Data
@@ -72,6 +73,28 @@ namespace DnD4e.Data
         {
             Directory.CreateDirectory(Application.persistentDataPath);
             File.WriteAllLines(PartyFile, ids);
+        }
+
+        private static string ProgressFile => Path.Combine(Application.persistentDataPath, "progress.txt");
+
+        /// <summary>The party's XP bank as last saved, or a fresh one when nothing usable was saved for this party level.</summary>
+        public static PartyProgress LoadProgress(AdvancementDefinition table, int partyLevel)
+        {
+            try
+            {
+                return PartyProgress.FromSaveText(table, File.Exists(ProgressFile) ? File.ReadAllText(ProgressFile) : null, partyLevel);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"Couldn't read the saved XP: {e.Message}");
+                return new PartyProgress(table, partyLevel);
+            }
+        }
+
+        public static void SaveProgress(PartyProgress progress)
+        {
+            Directory.CreateDirectory(Application.persistentDataPath);
+            File.WriteAllText(ProgressFile, progress.ToSaveText());
         }
 
         /// <summary>A deep copy, so editing never changes the original until it is saved.</summary>

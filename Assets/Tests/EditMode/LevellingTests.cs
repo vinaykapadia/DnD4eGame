@@ -65,6 +65,38 @@ namespace DnD4e.Tests.EditMode
             Assert.That(p.LevelUpReady, Is.False);
         }
 
+        [Test]
+        public void SavedBankComesBackWithPendingLevelUp()
+        {
+            var p = new PartyProgress(Lib.Advancement);
+            p.GrantToNextLevel();
+            var back = PartyProgress.FromSaveText(Lib.Advancement, p.ToSaveText(), 1);
+            Assert.That(back.Xp, Is.EqualTo(p.Xp));
+            Assert.That(back.LevelUpReady, Is.True);
+        }
+
+        [Test]
+        public void MismatchedOrBrokenSaveStartsFresh()
+        {
+            var p = new PartyProgress(Lib.Advancement);
+            p.GrantToNextLevel();
+            var other = PartyProgress.FromSaveText(Lib.Advancement, p.ToSaveText(), 2);
+            Assert.That(other.Xp, Is.EqualTo(Lib.Advancement.XpFor(2)));
+            Assert.That(PartyProgress.FromSaveText(Lib.Advancement, "junk", 1).Xp, Is.EqualTo(0));
+            Assert.That(PartyProgress.FromSaveText(Lib.Advancement, null, 1).Level, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ChangedFiresOnAwardAndGrant()
+        {
+            var p = new PartyProgress(Lib.Advancement);
+            int n = 0;
+            p.Changed += () => n++;
+            p.Award(100, 4);
+            p.GrantToNextLevel();
+            Assert.That(n, Is.EqualTo(2));
+        }
+
         // ---- Every class, every level ----
 
         [Test]
