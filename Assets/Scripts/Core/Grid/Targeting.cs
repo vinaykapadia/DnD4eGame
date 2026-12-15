@@ -266,7 +266,8 @@ namespace DnD4e.Core.Grid
                       || (melee && Targeting.IsFlanking(grid, attacker, target))
                       || (attacker.Has(Content.ClassFeature.FirstStrike) && !target.HasActed)
                       || (attacker.PackHarrier && PackHarried(grid, attacker, target))
-                      || !target.CanSeeCreature(attacker); // invisible to the target (02 §6 "Invisible")
+                      || !target.CanSeeCreature(attacker) // invisible to the target (02 §6 "Invisible")
+                      || Zones.GrantsCombatAdvantage(grid, attacker, target); // spiritual weapon
             return ca && attacker.CanSeeCreature(target) && GridGeometry.LineOfSight(grid, grid.SpaceOf(attacker), grid.SpaceOf(target));
         }
 

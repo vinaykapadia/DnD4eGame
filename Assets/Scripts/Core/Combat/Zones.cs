@@ -37,6 +37,8 @@ namespace DnD4e.Core.Combat
         public bool CanSustain => Def.Lasts == ZoneLasts.Sustained && Def.SustainAction != null && !CreatedThisTurn && !SustainedThisTurn;
         public bool CanMove => Def.MoveDistance > 0 && !Def.MoveOnSustain && !(Def.MoveOncePerRound && MovedThisRound);
         public bool CanAttack => Def.AttackAction != null && Power.Attack != null;
+        /// <summary>The conjuration's attack is repeated when it is sustained (<see cref="ZoneDefinition.SustainRepeatsAttack"/>).</summary>
+        public bool CanAttackFromSustain => Conjuration && Power.Attack != null;
 
         public override string ToString() => $"{Owner.Id}'s {Name} at {Area}";
     }
@@ -92,6 +94,21 @@ namespace DnD4e.Core.Combat
             return list;
         }
 
+        /// <summary>Spiritual weapon: "Your allies gain combat advantage against the target": the attacker is an ally of the weapon's owner (not the owner), the target an enemy in the weapon's square.</summary>
+        public static bool GrantsCombatAdvantage(BattleGrid grid, Combatant attacker, Combatant target)
+        {
+            if (grid.Zones.Count == 0 || !grid.IsPlaced(target)) return false;
+            var space = grid.SpaceOf(target);
+            return grid.Zones.Any(z => z.Def.AlliesCombatAdvantage && Alive(z.Owner) && attacker != z.Owner && attacker.IsAllyOf(z.Owner)
+                                       && !target.IsAllyOf(z.Owner) && space.Overlaps(z.Area));
+        }
+
+        /// <summary>The creatures a conjuration can attack when it is sustained: next to it, or in its square (spiritual weapon).</summary>
+        public static List<Combatant> SustainAttackTargets(BattleGrid grid, PowerZone z) =>
+            z.Def.OccupiesTarget
+                ? grid.Combatants.Where(c => Alive(c) && c != z.Owner && !c.IsAllyOf(z.Owner) && grid.SpaceOf(c).Overlaps(z.Area)).ToList()
+                : AttackTargets(grid, z).Where(t => !t.IsAllyOf(z.Owner)).ToList();
+
         /// <summary>
         /// Where a conjuration can be moved: up to its move distance, square by square (diagonals allowed), never through
         /// blocking terrain; it can pass creatures but can't end in a creature's space or another conjuration's.
@@ -99,6 +116,12 @@ namespace DnD4e.Core.Combat
         public static List<GridPos> MoveDestinations(BattleGrid grid, PowerZone z)
         {
             var start = z.Area.Origin;
+            // Spiritual weapon: only into another enemy's square, up to its move distance away.
+            if (z.Def.MoveToEnemySquare)
+                return grid.Combatants.Where(c => Alive(c) && !c.IsAllyOf(z.Owner) && !grid.SpaceOf(c).Overlaps(z.Area))
+                    .Select(c => grid.SpaceOf(c).Origin)
+                    .Where(p => Math.Max(Math.Abs(p.X - start.X), Math.Abs(p.Y - start.Y)) <= z.Def.MoveDistance)
+                    .OrderBy(p => p.Y).ThenBy(p => p.X).ToList();
             var seen = new Dictionary<GridPos, int> { [start] = 0 };
             var queue = new Queue<GridPos>();
             queue.Enqueue(start);

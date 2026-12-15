@@ -388,6 +388,104 @@ namespace DnD4e.Tests.EditMode
         }
 
         [Test]
+        public void MordenkainensSword_AttacksWhenConjuredAndAgainWhenSustained()
+        {
+            var g = new BattleGrid(12, 12);
+            var w = Hero(g, "example-wizard", "W", 1, 1);
+            var k = Kobold(g, "K", 5, 1);
+            var p = Learn(w, "wizard-mordenkainens-sword");
+            var z = Zone("wizard-mordenkainens-sword");
+            Assert.IsTrue(z.Conjuration && z.AttacksWhenCreated && z.SustainRepeatsAttack);
+            Assert.AreEqual(ZoneLasts.Sustained, z.Lasts);
+            int hp = k.HitPoints.Current;
+            var o = PowerResolver.Resolve(g, w, p, new[] { k }, new Rolls(19), new TestChoices(), "someone else");
+            Assert.IsTrue(o.Used, o.Reason);
+            Assert.IsNotNull(o.Zone);
+            Assert.Less(k.HitPoints.Current, hp, "it attacks when it appears");
+            hp = k.HitPoints.Current;
+            var s = new DnD4e.Core.Play.CombatSession(g, new[] { w, k }, new Rolls(10, 20, 1), new Dictionary<string, DnD4e.Core.Play.ICombatDecisions>
+            {
+                [Scenario.PartySide] = new DnD4e.Core.Play.TacticalAI(),
+                [Scenario.MonsterSide] = new ScriptedDecisions(),
+            });
+            s.Start();
+            s.RunTurn();
+            var log = string.Join("\n", s.Log);
+            StringAssert.Contains("W sustains the sword of force", log);
+            StringAssert.Contains("W's sword of force attacks K", log);
+        }
+
+        [Test]
+        public void SpiritualWeapon_MarksTheTargetForAlliesMovesToAnotherEnemyAndAttacksWhenSustained()
+        {
+            var g = new BattleGrid(14, 14);
+            var c = Hero(g, "example-cleric", "C", 1, 1);
+            var ally = Hero(g, "example-fighter", "F", 4, 3);
+            var k = Kobold(g, "K", 5, 3);
+            var k2 = Kobold(g, "K2", 9, 6);
+            var p = Learn(c, "cleric-spiritual-weapon");
+            var z = Zone("cleric-spiritual-weapon");
+            Assert.IsTrue(z.Conjuration && z.OccupiesTarget && z.AlliesCombatAdvantage && z.MoveToEnemySquare && z.SustainRepeatsAttack);
+            Assert.AreEqual(10, z.MoveDistance);
+            Assert.IsFalse(AttackContext.HasCombatAdvantage(g, ally, k, AttackKind.Melee), "not before the weapon appears");
+            int hp = k.HitPoints.Current;
+            var o = PowerResolver.Resolve(g, c, p, new[] { k }, new Rolls(19), new TestChoices(), "someone else");
+            Assert.IsTrue(o.Used, o.Reason);
+            Assert.IsNotNull(o.Zone);
+            Assert.Less(k.HitPoints.Current, hp);
+            Assert.AreEqual(g.SpaceOf(k).Origin, o.Zone.Area.Origin, "it appears in the target's square");
+            Assert.IsTrue(AttackContext.HasCombatAdvantage(g, ally, k, AttackKind.Melee), "allies have combat advantage against the target");
+            Assert.IsFalse(AttackContext.HasCombatAdvantage(g, c, k, AttackKind.Ranged), "the cleric doesn't");
+            Assert.IsFalse(AttackContext.HasCombatAdvantage(g, ally, k2, AttackKind.Melee));
+            // Move: only into another enemy's square.
+            Assert.AreEqual(new[] { g.SpaceOf(k2).Origin }, Zones.MoveDestinations(g, o.Zone).ToArray());
+            Assert.IsNull(Zones.Move(g, o.Zone, g.SpaceOf(k2).Origin));
+            Assert.IsTrue(AttackContext.HasCombatAdvantage(g, ally, k2, AttackKind.Melee));
+            Assert.IsFalse(AttackContext.HasCombatAdvantage(g, ally, k, AttackKind.Melee));
+        }
+
+        [Test]
+        public void SpiritualWeapon_RepeatsItsAttackWhenSustained()
+        {
+            var g = new BattleGrid(12, 12);
+            var c = Hero(g, "example-cleric", "C", 1, 1);
+            var k = Kobold(g, "K", 5, 1);
+            var p = Learn(c, "cleric-spiritual-weapon");
+            var o = PowerResolver.Resolve(g, c, p, new[] { k }, new Rolls(19), new TestChoices(), "someone else");
+            Assert.IsNotNull(o.Zone);
+            var s = new DnD4e.Core.Play.CombatSession(g, new[] { c, k }, new Rolls(10, 20, 1), new Dictionary<string, DnD4e.Core.Play.ICombatDecisions>
+            {
+                [Scenario.PartySide] = new DnD4e.Core.Play.TacticalAI(),
+                [Scenario.MonsterSide] = new ScriptedDecisions(),
+            });
+            s.Start();
+            s.RunTurn();
+            var log = string.Join("\n", s.Log);
+            StringAssert.Contains("C sustains the spiritual weapon", log);
+            StringAssert.Contains("C's spiritual weapon attacks K", log);
+        }
+
+        [Test]
+        public void TheComputerCanUseAZonePowerOnAGroupWithoutTrouble()
+        {
+            var g = new BattleGrid(14, 14);
+            var w = Hero(g, "example-wizard", "W", 1, 6);
+            Learn(w, "wizard-stinking-cloud");
+            Learn(w, "wizard-web");
+            var ks = new[] { Kobold(g, "K1", 8, 6), Kobold(g, "K2", 9, 6), Kobold(g, "K3", 8, 7), Kobold(g, "K4", 9, 7) };
+            var s = new DnD4e.Core.Play.CombatSession(g, new[] { w }.Concat(ks), new Rolls(15), new Dictionary<string, DnD4e.Core.Play.ICombatDecisions>
+            {
+                [Scenario.PartySide] = new DnD4e.Core.Play.TacticalAI(),
+                [Scenario.MonsterSide] = new ScriptedDecisions(),
+            });
+            s.Start();
+            s.RunTurn();
+            var log = string.Join("\n", s.Log);
+            Assert.IsTrue(log.Contains("W uses Stinking Cloud") || log.Contains("W uses Web"), log);
+            Assert.IsNotEmpty(g.Zones, "the power left its zone behind");
+        }
+
+        [Test]
         public void ADamagingZoneDoesNotChangeTheLevelOneZones()
         {
             // Cloud of daggers still damages on entering as well as at the start of the turn, allies included.

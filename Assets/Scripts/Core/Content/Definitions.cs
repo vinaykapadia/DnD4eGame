@@ -341,6 +341,14 @@ namespace DnD4e.Core.Content
         public int ExtraMoveCost { get; set; }
         /// <summary>"When you sustain the power, you make a secondary attack" (hunger of hadar): sustaining makes the power's secondary attack against each creature in the zone.</summary>
         public bool SustainSecondaryAttack { get; set; }
+        /// <summary>"When you sustain the sword, it attacks again" (Mordenkainen's sword): sustaining repeats the power's attack against a creature next to the conjuration.</summary>
+        public bool SustainRepeatsAttack { get; set; }
+        /// <summary>Spiritual weapon: "appears in the target's square": the conjuration shares the target's space instead of standing in an empty square.</summary>
+        public bool OccupiesTarget { get; set; }
+        /// <summary>"Your allies gain combat advantage against the target": against a creature in the conjuration's square, the owner's allies have combat advantage.</summary>
+        public bool AlliesCombatAdvantage { get; set; }
+        /// <summary>"You can move the weapon ... to another enemy's square": the conjuration moves only into an enemy's square, up to <see cref="MoveDistance"/> squares away.</summary>
+        public bool MoveToEnemySquare { get; set; }
     }
 
     /// <summary>

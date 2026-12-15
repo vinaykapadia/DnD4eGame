@@ -465,11 +465,16 @@ namespace DnD4e.Core.Content
                 if (Regex.IsMatch(rest, @"blocking line of sight", I)) zone.BlocksSight = true;
                 if (!Regex.IsMatch(rest, @"^(?:\s*that lasts|\s*that fills the area|\s*until|,|\s*$)", I) && rest.Length > 0) { gaps.Add($"effect: '{sentences[0]}'"); }
             }
-            else if ((m = Regex.Match(sentences[0], @"^You conjure an? (?:Medium )?(?<n>[a-z ]+?) that occupies (?:1|a) square within range(?<att>, and the [a-z ]+ attacks)?$", I)).Success)
+            else if ((m = Regex.Match(sentences[0], @"^You conjure an? (?:Medium )?(?<n>[a-z ]+?) (?:that occupies (?:1|a)|in an unoccupied) square within range(?<att>, and (?:the [a-z ]+|it) attacks)?$", I)).Success)
             {
                 zone.Conjuration = true;
                 zone.Name = m.Groups["n"].Value.ToLowerInvariant();
                 zone.AttacksWhenCreated = m.Groups["att"].Success;
+            }
+            else if (Regex.IsMatch(sentences[0], @"^You conjure a weapon that appears in the target's square and attacks$", I))
+            {
+                zone.Conjuration = true;
+                zone.OccupiesTarget = true;
             }
             else if (Regex.IsMatch(sentences[0], @"^You conjure a wall (?:of fire|of contiguous squares filled with [a-z ]+?|that consists of contiguous squares filled with [a-z ]+?)(?: that lasts until the end of your next turn)?$", I)
                      && def.Range.Kind == RangeKind.AreaWall)
@@ -498,7 +503,15 @@ namespace DnD4e.Core.Content
                 else if (Regex.IsMatch(s, @"^The fog's area is heavily obscured and blocks line of sight$", I)) { zone.Obscured = Obscurement.Heavy; zone.BlocksSight = true; }
                 else if (Regex.IsMatch(s, @"^The wall blocks line of sight$", I)) zone.BlocksSight = true;
                 else if (Regex.IsMatch(s, @"^(?:The wall can be|It can be) up to (?:\d+ squares long and up to )?\d+ squares high$", I)) { } // a wall's height doesn't matter on a flat grid
-                else if (Regex.IsMatch(s, @"^The (?:zone|wall|barrier) lasts until the end of your next turn$", I)) { }
+                else if (Regex.IsMatch(s, @"^The [a-z ]+ lasts until the end of your next turn$", I)) { }
+                else if (zone.OccupiesTarget && Regex.IsMatch(s, @"^Your allies gain combat advantage against the target$", I)) zone.AlliesCombatAdvantage = true;
+                else if (zone.OccupiesTarget && (m = Regex.Match(s, @"^You can move the weapon up to (?<n>\d+) squares to another enemy's square as a move action$", I)).Success)
+                {
+                    zone.MoveDistance = Int(m.Groups["n"]);
+                    zone.MoveToEnemySquare = true;
+                }
+                // Mordenkainen's sword: "As a move action, you can move the sword to a new target within range": up to range + range squares.
+                else if (Regex.IsMatch(s, @"^As a move action, you can move the [a-z ]+ to a new target within range$", I)) zone.MoveDistance = 2 * Math.Max(1, def.Range.Distance);
                 else if ((m = Regex.Match(s, $@"^Each square of movement that includes one or more squares of the wall costs (?<n>\d+) extra squares of movement$", I)).Success)
                     zone.ExtraMoveCost = Int(m.Groups["n"]);
                 else if (Regex.IsMatch(s, @"^Any creature that ends its move in the web is immobilized \(save ends\)$", I)) zone.EndMoveImmobilizes = true;
@@ -600,6 +613,9 @@ namespace DnD4e.Core.Content
                 if (Regex.IsMatch(s, @"^You can sustain this power until the end of the encounter$", I)) continue;
                 if (Regex.IsMatch(s, @"^The (?:zone|wall|barrier) persists$", I)) continue;
                 if (Regex.IsMatch(s, @"^When you sustain the power, you make a secondary attack$", I)) { zone.SustainSecondaryAttack = true; continue; }
+                if (Regex.IsMatch(s, @"^When you sustain the [a-z ]+, it attacks again$", I)) { zone.SustainRepeatsAttack = true; continue; }
+                if (zone.OccupiesTarget && Regex.IsMatch(s, @"^When you sustain the power, repeat the attack$", I)) { zone.SustainRepeatsAttack = true; continue; }
+                if (zone.OccupiesTarget && Regex.IsMatch(s, @"^Your allies continue to gain combat advantage against the weapon's target$", I)) continue;
                 var again = Regex.Match(s, @"^As an? (?<a>standard|move|minor) action, you can make another attack with the [a-z ]+$", I);
                 if (again.Success) zone.AttackAction = (PowerAction)Enum.Parse(typeof(PowerAction), again.Groups["a"].Value, true);
                 else gaps.Add($"sustain: '{s}'");

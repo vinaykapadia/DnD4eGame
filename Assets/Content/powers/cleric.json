@@ -1622,6 +1622,27 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "conjuration": true,
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "moveDistance": 10,
+            "moveAction": "Move",
+            "obscured": "None",
+            "sustainRepeatsAttack": true,
+            "occupiesTarget": true,
+            "alliesCombatAdvantage": true,
+            "moveToEnemySquare": true
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Conjuration, Divine, Implement · Standard Action · Ranged 10",
         "Target: One creature",
@@ -1630,7 +1651,6 @@
         "Effect: You conjure a weapon that appears in the target's square and attacks. Your allies gain combat advantage against the target. You can move the weapon up to 10 squares to another enemy's square as a move action. The weapon lasts until the end of your next turn.",
         "Sustain Minor: When you sustain the power, repeat the attack. Your allies continue to gain combat advantage against the weapon's target."
       ],
-      "unsupported": "effect: 'You conjure a weapon that appears in the target's square and attacks'; effect: 'Your allies gain combat advantage against the target'; effect: 'You can move the weapon up to 10 squares to another enemy's square as a move action'; effect: 'The weapon lasts until the end of your next turn'; sustain",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Spiritual Weapon — Cleric Attack 5 (PHB p. 65)"

@@ -842,6 +842,16 @@ namespace DnD4e.Core.Play
                     z.Sustain();
                     Say($"{c.Id} sustains the {z.Name}.");
                     if (cmd.MovesZone && Zones.MoveArea(Grid, z, cmd.Destination) == null) Say($"{c.Id} moves the {z.Name}.");
+                    // Mordenkainen's sword: "When you sustain the sword, it attacks again" (against a creature next to it).
+                    if (z.Def.SustainRepeatsAttack && z.CanAttackFromSustain)
+                    {
+                        var candidates = Zones.SustainAttackTargets(Grid, z);
+                        var pick = cmd.Targets.FirstOrDefault(candidates.Contains)
+                                   ?? (candidates.Count == 0 ? null : candidates.Count == 1 ? candidates[0] : DecisionsFor(c).ChooseCreature(c, candidates) ?? candidates[0]);
+                        if (pick != null)
+                            Report(c, PowerResolver.Resolve(Grid, c, z.Power, new[] { pick }, _random, DecisionsFor(c), c.Id,
+                                new ResolveOptions { Zone = z, BeforeShift = BeforeShift, ChoicesFor = DecisionsFor }));
+                    }
                     // Hunger of hadar: "When you sustain the power, you make a secondary attack" against each creature in the zone.
                     if (z.Def.SustainSecondaryAttack && z.Power.Secondary?.Attack != null)
                     {

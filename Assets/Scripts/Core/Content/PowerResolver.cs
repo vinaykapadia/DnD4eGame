@@ -160,7 +160,10 @@ namespace DnD4e.Core.Content
             if (random == null) throw new ArgumentNullException(nameof(random));
             targets = targets ?? Array.Empty<Combatant>();
 
-            var reason = options.Zone != null && options.ZoneWide
+            var reason = options.Zone != null && options.Zone.Def.OccupiesTarget
+                ? (targets.Count != 1 || !grid.IsPlaced(targets[0]) || !grid.SpaceOf(targets[0]).Overlaps(options.Zone.Area)
+                    ? "the attack is on the creature in the weapon's square" : CheckUse(grid, user, power, targets))
+                : options.Zone != null && options.ZoneWide
                 ? (targets.Count == 0 ? "no target" : targets.Any(t => !grid.IsPlaced(t) || !grid.SpaceOf(t).Overlaps(options.Zone.Area)) ? "a target isn't in the zone" : null)
                 : options.Zone != null
                 ? (targets.Count != 1 ? "one target" : Zones.AttackProblem(grid, options.Zone, targets[0]))
@@ -186,7 +189,8 @@ namespace DnD4e.Core.Content
             // "Before you attack, you let one ally ... shift 1 square" (wolf pack tactics).
             if (power.BeforeAttack.Count > 0) ctx.Apply(power.BeforeAttack, targets[0], crit: false, fromMiss: false);
             // Flaming sphere: "You conjure a Medium flaming sphere ..., and the sphere attacks" (next to its target).
-            var attackFrom = options.Zone;
+            // Spiritual weapon's attack is the user's own ranged attack; the weapon only marks the target.
+            var attackFrom = options.Zone != null && options.Zone.Def.OccupiesTarget ? null : options.Zone;
             var conjured = attackFrom == null ? power.Effect.FirstOrDefault(s => s.Kind == StepKind.Zone && s.Zone?.AttacksWhenCreated == true) : null;
             if (conjured != null)
             {
@@ -1197,6 +1201,15 @@ namespace DnD4e.Core.Content
                     _outcome.Zone = Created;
                     return Created;
                 }
+                if (def.OccupiesTarget)
+                {
+                    // Spiritual weapon: it appears in the target's square.
+                    if (nextTo == null || !_grid.IsPlaced(nextTo)) return null;
+                    Created = Zones.Create(_grid, _user, _power, def, GridRect.Square(_grid.SpaceOf(nextTo).Origin), ownTurn);
+                    Log.Add($"{_user.Id} conjures a {_power.Name.ToLowerInvariant()} in {nextTo.Id}'s square.");
+                    _outcome.Zone = Created;
+                    return Created;
+                }
                 var squares = Zones.PlacementSquares(_grid, _user, _power, nextTo);
                 var at = squares.Count == 0 ? (GridPos?)null : squares.Count == 1 ? squares[0]
                     : _choices?.ChooseSquare(_user, _power, squares, $"{_power.Name}: where does the {def.Name} appear?") ?? squares[0];
@@ -1917,7 +1930,7 @@ namespace DnD4e.Core.Content
                         Shift(step, target, step.Applies == StepTarget.User || step.Applies == StepTarget.Target ? _user : who);
                         break;
                     case StepKind.Zone:
-                        if (_options.Zone == null && Created == null) Conjure(step, null);
+                        if (_options.Zone == null && Created == null) Conjure(step, step.Zone != null && step.Zone.OccupiesTarget ? target : null);
                         break;
                     case StepKind.SecondWind:
                         // Dwarven resilience (01a_races.md, HOFL p. 248): the second wind, as a minor action.

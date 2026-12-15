@@ -362,6 +362,9 @@ namespace DnD4e.Presentation.Combat
             if (z.Def.DifficultTerrain || (types & DamageTypes.Cold) != 0) return new Color(0.55f, 0.85f, 1f);
             if ((types & DamageTypes.Fire) != 0) return new Color(1f, 0.55f, 0.15f);
             if ((types & DamageTypes.Force) != 0) return new Color(0.7f, 0.5f, 1f);
+            if ((types & DamageTypes.Necrotic) != 0) return new Color(0.5f, 0.3f, 0.65f);
+            if ((types & DamageTypes.Poison) != 0) return new Color(0.55f, 0.85f, 0.35f);
+            if (z.Def.Obscured != Obscurement.None || z.Def.BlocksSight) return new Color(0.75f, 0.78f, 0.85f); // fog
             return new Color(1f, 0.92f, 0.6f);
         }
 
@@ -787,7 +790,8 @@ namespace DnD4e.Presentation.Combat
                               + Describe(me, p) + "\n" + PowerText.Full(p),
                     OnClick = () =>
                     {
-                        if (pp.Range.IsPersonal || pp.Target.Kind == TargetKind.Self || pp.Target.Kind == TargetKind.None) Answer(r, CombatCommand.Power(pp.Id));
+                        // A zone or wall with no targets (sacred circle, wall of fire) still asks where to put it.
+                        if (pp.Range.IsPersonal || pp.Target.Kind == TargetKind.Self || (pp.Target.Kind == TargetKind.None && !PowerResolver.UsesArea(pp))) Answer(r, CombatCommand.Power(pp.Id));
                         else SetMode(r, Mode.Power, pp);
                     },
                 });
@@ -1192,14 +1196,16 @@ namespace DnD4e.Presentation.Combat
             foreach (var sq in area.Value.Squares())
                 if (Grid.InBounds(sq)) _board.Highlight(sq, PathColor * 0.6f, 0.08f);
             bool each = _power.Target.Kind == TargetKind.EachCreature || _power.Target.Kind == TargetKind.EachEnemy
-                        || _power.Target.Kind == TargetKind.EachAlly || _power.Target.Kind == TargetKind.SelfAndAllies || _power.Target.Kind == TargetKind.EachUndead;
+                        || _power.Target.Kind == TargetKind.EachAlly || _power.Target.Kind == TargetKind.SelfAndAllies || _power.Target.Kind == TargetKind.EachUndead
+                        || _power.Target.Kind == TargetKind.None; // a zone or wall: only the area is chosen
             var inArea = PowerResolver.AreaTargets(Grid, me, _power, area.Value);
             foreach (var t in inArea)
                 foreach (var sq in Grid.SpaceOf(t).Squares()) _board.Highlight(sq, TargetColor * 0.85f, 0.12f);
             if (each)
             {
                 string vs = _power.Attack == null ? "" : $" · +{PowerResolver.AttackBonus(me, _power)} vs {_power.Attack.Defense}";
-                _hud.SetHint($"{_power.Name}: {inArea.Count} target{(inArea.Count == 1 ? "" : "s")}{vs}" +
+                _hud.SetHint(_power.Target.Kind == TargetKind.None ? $"{_power.Name}: click to place it."
+                             : $"{_power.Name}: {inArea.Count} target{(inArea.Count == 1 ? "" : "s")}{vs}" +
                              (inArea.Any(t => t.IsAllyOf(me)) ? " · includes allies" : ""));
                 if (click) Answer(r, CombatCommand.PowerInArea(_power.Id, area.Value));
                 return;

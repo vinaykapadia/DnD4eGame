@@ -365,7 +365,7 @@ namespace DnD4e.Core.Play
         private static CombatCommand MoveZones(CombatSession s, Combatant me)
         {
             var grid = s.Grid;
-            foreach (var z in grid.Zones.Where(z => z.Owner == me && z.CanMove).ToList())
+            foreach (var z in grid.Zones.Where(z => z.Owner == me && z.CanMove && z.Conjuration).ToList()) // a cloud that fills an area (stinking cloud) isn't moved by the computer yet
             {
                 if (!s.Encounter.Budget.CanTake(Encounter.ToActionType(z.Def.MoveAction))) continue;
                 int now = SquareScore(grid, me, z.Def, z.Area.Origin);

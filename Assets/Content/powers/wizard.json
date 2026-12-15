@@ -2476,6 +2476,26 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "conjuration": true,
+            "name": "sword of force",
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "attacksWhenCreated": true,
+            "moveDistance": 20,
+            "moveAction": "Move",
+            "obscured": "None",
+            "sustainRepeatsAttack": true
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Arcane, Conjuration, Force, Implement · Standard Action · Ranged 10",
         "Effect: You conjure a sword of force in an unoccupied square within range, and it attacks. As a move action, you can move the sword to a new target within range. The sword lasts until the end of your next turn.",
@@ -2484,7 +2504,6 @@
         "Hit: 1d10 + Intelligence modifier force damage.",
         "Sustain Minor: When you sustain the sword, it attacks again."
       ],
-      "unsupported": "effect: 'You conjure a sword of force in an unoccupied square within range'; effect: 'it attacks'; effect: 'As a move action, you can move the sword to a new target within range'; effect: 'The sword lasts until the end of your next turn'; sustain",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Mordenkainen's Sword — Wizard Attack 9 (PHB p. 163)"
