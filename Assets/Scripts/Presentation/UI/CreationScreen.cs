@@ -129,7 +129,7 @@ namespace DnD4e.Presentation.UI
             "Skills: the skills your hero is trained in (+5). Choose from your class's list.",
             "Feats: special talents. A 1st-level hero has one (humans have two).",
             "Powers: your at-will, encounter and daily attack powers.",
-            "Gear: armor, shield, weapons and implement, bought with 100 gold pieces.",
+            "Gear: armor, shield, weapons, implement and adventuring gear, bought with 100 gold pieces.",
             "Name, alignment and deity.",
         };
 
@@ -390,6 +390,7 @@ namespace DnD4e.Presentation.UI
             _b.PreparedDaily = null;
             _b.Armor = _b.Shield = _b.MainWeapon = _b.OffHandWeapon = _b.RangedWeapon = _b.Implement = null;
             _b.StartWithRangedWeapon = _b.WieldTwoHanded = false;
+            _b.Gear.Clear();
             DefaultPowerChoices();
         }
 
@@ -761,6 +762,8 @@ namespace DnD4e.Presentation.UI
                 return $"{sh.Name}: +{sh.Bonus} AC and Reflex" + (sh.CheckPenalty != 0 ? $", check penalty {sh.CheckPenalty}" : "") + $". {sh.PriceGp} gp, {sh.WeightLb} lb.";
             var i = _lib.Implements.FirstOrDefault(x => x.Id == id);
             if (i != null) return $"{i.Name}: {i.PowerSource} implement. {i.Notes} {i.PriceGp} gp.";
+            var g = _lib.TryGear(id);
+            if (g != null) return $"{g.Name}: {g.Notes} {g.PriceGp} gp, {g.WeightLb} lb.";
             return null;
         }
 
@@ -778,7 +781,7 @@ namespace DnD4e.Presentation.UI
                 return;
             }
             _content.Add(Ui.Heading($"Gear: {sheet.GoldSpent:0.##} of {CharacterRules.StartingGold:0} gp spent"));
-            _content.Add(Ui.Line("Combat gear only for now. Only gear you're proficient with is listed.", Ui.Muted));
+            _content.Add(Ui.Line("Only weapons and armor you're proficient with are listed.", Ui.Muted));
             GearRow("Armor", _lib.Armor.Where(a => a.PriceGp != null && sheet.ArmorProficiencies.Contains(a.Kind)).Select(a => (a.Id, $"{a.Name} ({a.PriceGp} gp)")),
                 _b.Armor, v => _b.Armor = v, allowNone: true);
             GearRow("Shield", _lib.Shields.Where(s => sheet.ShieldProficiencies.Contains(s.Heavy ? "heavy" : "light")).Select(s => (s.Id, $"{s.Name} ({s.PriceGp} gp)")),
@@ -807,7 +810,25 @@ namespace DnD4e.Presentation.UI
                 hold.Add(Ui.Choice(sheet.RangedWeapon.Name, _b.StartWithRangedWeapon, true, () => Set(() => _b.StartWithRangedWeapon = true), $"Start each fight with your {sheet.RangedWeapon.Name.ToLowerInvariant()} in hand."));
                 _content.Add(hold);
             }
+            GearToggles();
             _content.Add(Ui.Line("Other weapons are carried. In a fight, drawing or putting away a weapon is a minor action, dropping one is free, and picking one up is a minor action.", Ui.Muted, 11));
+        }
+
+        /// <summary>Adventuring gear carried (thieves' tools...): each item is switched on or off.</summary>
+        private void GearToggles()
+        {
+            var items = _lib.Gear.OrderBy(g => g.Name, StringComparer.Ordinal).ToList();
+            if (items.Count == 0) return;
+            _content.Add(Ui.Heading("Adventuring gear", 14));
+            var row = Ui.Wrap();
+            foreach (var g in items)
+            {
+                var id = g.Id;
+                bool has = _b.Gear.Contains(id);
+                row.Add(Ui.Choice($"{g.Name} ({g.PriceGp} gp)", has, true,
+                    () => Set(() => { if (!_b.Gear.Remove(id)) _b.Gear.Add(id); }), AboutGear(id)));
+            }
+            _content.Add(row);
         }
 
         private void GearRow(string title, IEnumerable<(string id, string label)> items, string current, Action<string> set, bool allowNone)
