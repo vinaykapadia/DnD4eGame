@@ -175,6 +175,8 @@ namespace DnD4e.Core.Combat
     public sealed class DamageResult
     {
         public int Rolled { get; internal set; }
+        /// <summary>The damage types of the instance this result came from.</summary>
+        public DamageTypes Types { get; internal set; }
         public int Vulnerability { get; internal set; }
         public int Resistance { get; internal set; }
         public int Halvings { get; internal set; }
@@ -199,7 +201,7 @@ namespace DnD4e.Core.Combat
         {
             if (damage == null) throw new ArgumentNullException(nameof(damage));
             if (traits == null) throw new ArgumentNullException(nameof(traits));
-            var r = new DamageResult { Rolled = damage.Amount };
+            var r = new DamageResult { Rolled = damage.Amount, Types = damage.Types };
 
             // Ref: Docs/RulesCorpus/02b_glossary_and_keywords.md "minion" (RC p. 313): no damage from a miss.
             if (targetIsMinion && damage.FromMiss)

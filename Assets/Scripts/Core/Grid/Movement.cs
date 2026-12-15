@@ -184,7 +184,7 @@ namespace DnD4e.Core.Grid
                 }
 
                 int stepCost = 1;
-                if (!mover.Phasing && mover.FlySpeed == 0 && entered.Any(p => grid[p].Difficult))
+                if (!mover.Phasing && !(mode == MoveMode.Shift && mover.WildStep) && mover.FlySpeed == 0 && entered.Any(p => grid[p].Difficult))
                 {
                     if (mode == MoveMode.Shift && allowance < 2)
                         return MoveResult.Fail("can't shift into difficult terrain");

@@ -165,6 +165,8 @@ namespace DnD4e.Core.Combat
         public string AgainstId { get; set; }
         /// <summary>The attack modifier applies only to melee attack rolls.</summary>
         public bool MeleeOnly { get; set; }
+        /// <summary>The attack modifier applies only to ranged attack rolls (archer's mobility).</summary>
+        public bool RangedOnly { get; set; }
         /// <summary>The effect ends after the creature's next attack roll it applies to ("his or her next attack roll").</summary>
         public bool EndsAfterAttackRoll { get; set; }
         /// <summary>The effect ends once the creature has made an attack it applies to, damage included (furious smash).</summary>

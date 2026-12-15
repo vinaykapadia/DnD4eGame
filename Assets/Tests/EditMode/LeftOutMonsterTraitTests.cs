@@ -182,5 +182,145 @@ namespace DnD4e.Tests.EditMode
             Assert.IsTrue(s.Log.Any(l => l.Contains("uses hobgoblin resilience")), string.Join("\n", s.Log));
             Assert.IsFalse(cmd.Effects.Any(e => e.Duration == DurationKind.SaveEnds), "d20 19 saves: the effect is gone");
         }
+
+        // ---------------------------------------------------------------- Ghoul
+
+        [Test]
+        public void Ghoul_RadiantDamageLetsAnImmobilizedCreatureSave()
+        {
+            var g = new BattleGrid(12, 10);
+            var ghoul = Monster(g, "ghoul", "Ghoul", 8, 5);
+            var cleric = HeroFactory.Create(Lib.Hero("example-cleric"), Lib, Scenario.PartySide, "C");
+            g.Place(cleric, new GridPos(5, 5));
+            Assert.IsTrue(ghoul.WeakenedParalysis);
+            var fighter = Hero(g, "F", 9, 5);
+            fighter.AddEffect(new Effect("Claws", ghoul.Id, DurationKind.SaveEnds).With(Condition.Immobilized), ghoul.Id);
+            Assert.IsTrue(fighter.Conditions.Has(Condition.Immobilized));
+            fighter.InitiativeModifier = -20; // the cleric acts first
+            var party = new ScriptedDecisions();
+            party.Commands.Enqueue(CombatCommand.Power("cleric-lance-of-faith", ghoul));
+            var s = new CombatSession(g, new[] { cleric, ghoul, fighter }, new Fixed(19, 3), new Dictionary<string, ICombatDecisions>
+            {
+                [Scenario.PartySide] = party,
+                [Scenario.MonsterSide] = new ScriptedDecisions(),
+            });
+            s.Start();
+            for (int i = 0; i < 3 && !s.Log.Any(l => l.Contains("weakened paralysis")); i++) s.RunTurn();
+            Assert.IsTrue(s.Log.Any(l => l.Contains("weakened paralysis")), string.Join("\n", party.Refusals) + string.Join("\n", s.Log));
+            Assert.IsFalse(fighter.Conditions.Has(Condition.Immobilized), "the saving throw (d20 19) succeeded");
+        }
+
+        // ---------------------------------------------------------------- Elf archer
+
+        [Test]
+        public void ElfArcher_ElvenAccuracyRerollsAMissedAttackRollOncePerEncounter()
+        {
+            var g = new BattleGrid(14, 10);
+            var elf = Monster(g, "elf-archer", "Elf", 2, 5);
+            var hero = Hero(g, "F", 9, 5);
+            var bow = elf.PowerDefinitions.Single(p => p.Id == "longbow");
+            // d20 5 + 9 = 14 misses AC 18; the reroll 18 + 9 hits; then the damage die.
+            var o = PowerResolver.Resolve(g, elf, bow, new[] { hero }, new ScriptedRandomProvider(5, 18, 4), new TestChoices(), elf.Id);
+            Assert.IsTrue(o.Targets.Single().Hit, string.Join("\n", o.Log.Lines));
+            Assert.IsTrue(o.Log.Lines.Any(l => l.Contains("Elven Accuracy")));
+            Assert.IsFalse(elf.Powers.IsAvailable("elven-accuracy"));
+            var again = PowerResolver.Resolve(g, elf, bow, new[] { hero }, new ScriptedRandomProvider(5), new TestChoices(), elf.Id);
+            Assert.IsFalse(again.Targets.Single().Hit, "no second reroll");
+        }
+
+        [Test]
+        public void ElfArcher_ArchersMobilityNeedsAMoveOfFourSquares_AndOnlyHelpsRangedAttacks()
+        {
+            foreach (var (squares, expected) in new[] { (3, 0), (4, 2) })
+            {
+                var g = new BattleGrid(16, 10);
+                var elf = Monster(g, "elf-archer", "Elf", 1, 5);
+                var hero = Hero(g, "F", 14, 8);
+                elf.InitiativeModifier = 20;
+                var monsters = new ScriptedDecisions();
+                monsters.Commands.Enqueue(CombatCommand.Move(Enumerable.Range(1, squares).Select(i => new GridPos(1 + i, 5)).ToList()));
+                var s = new CombatSession(g, new[] { elf, hero }, new Fixed(19, 3), new Dictionary<string, ICombatDecisions>
+                {
+                    [Scenario.PartySide] = new ScriptedDecisions(),
+                    [Scenario.MonsterSide] = monsters,
+                });
+                PlayTurnOf(s, elf);
+                Assert.AreEqual(expected, elf.AttackRollModifier(melee: false), $"{squares} squares: ranged");
+                Assert.AreEqual(0, elf.AttackRollModifier(melee: true), $"{squares} squares: melee");
+            }
+        }
+
+        [Test]
+        public void ElfArcher_NotSoCloseShiftsOutOfReachAndShootsTheMeleeAttacker()
+        {
+            var g = new BattleGrid(14, 10);
+            var elf = Monster(g, "elf-archer", "Elf", 5, 5);
+            var hero = Hero(g, "F", 6, 5);
+            hero.InitiativeModifier = 20; // the fighter attacks first
+            var party = new ScriptedDecisions();
+            party.Commands.Enqueue(CombatCommand.Power("melee-basic-attack", elf));
+            var s = new CombatSession(g, new[] { elf, hero }, new Fixed(19, 3), new Dictionary<string, ICombatDecisions>
+            {
+                [Scenario.PartySide] = party,
+                [Scenario.MonsterSide] = new TacticalAI(),
+            });
+            s.Start();
+            s.RunTurn();
+            Assert.IsTrue(s.Log.Any(l => l.Contains("Not So Close")) || s.Log.Any(l => l.Contains("longbow")), string.Join("\n", party.Refusals) + string.Join("\n", s.Log));
+            Assert.IsFalse(GridGeometry.Adjacent(g.SpaceOf(elf), g.SpaceOf(hero)), "the elf shifted away");
+            Assert.IsFalse(elf.Powers.IsAvailable("not-so-close"));
+            Assert.IsTrue(s.Log.Any(l => l.Contains("makes a longbow")), string.Join("\n", s.Log));
+        }
+
+        // ---------------------------------------------------------------- Orc, savage demise
+
+        [Test]
+        public void Orc_SavageDemiseGivesAFreeStandardActionWhenItDropsToZero_OncePerEncounter()
+        {
+            var g = new BattleGrid(12, 10);
+            var orc = Monster(g, "battletested-orc", "Orc", 5, 5);
+            var hero = Hero(g, "F", 6, 5);
+            hero.InitiativeModifier = 20;
+            orc.HitPoints.TakeDamage(orc.HitPoints.Current - 1);
+            var party = new ScriptedDecisions();
+            party.Commands.Enqueue(CombatCommand.Power("melee-basic-attack", orc));
+            var s = new CombatSession(g, new[] { orc, hero }, new Fixed(19, 6), new Dictionary<string, ICombatDecisions>
+            {
+                [Scenario.PartySide] = party,
+                [Scenario.MonsterSide] = new TacticalAI(),
+            });
+            s.Start();
+            s.RunTurn(); // the hero's turn, in which the orc drops
+            Assert.AreNotEqual(LifeState.Conscious, orc.HitPoints.State);
+            Assert.IsTrue(s.Log.Any(l => l.Contains("uses savage demise")), string.Join("\n", party.Refusals) + string.Join("\n", s.Log));
+            Assert.Less(hero.HitPoints.Current, hero.HitPoints.Maximum, "the dying orc's attack hit");
+            Assert.IsTrue(orc.SavageDemiseUsed);
+        }
+
+        // ---------------------------------------------------------------- Duergar guard
+
+        [Test]
+        public void DuergarGuard_InfernalAngerLetsItShiftAfterAnAdjacentEnemyMoves_OnlyWhileTheAngerLasts()
+        {
+            foreach (var angry in new[] { true, false })
+            {
+                var g = new BattleGrid(12, 10);
+                var guard = Monster(g, "duergar-guard", "Guard", 5, 5);
+                var hero = Hero(g, "F", 6, 5);
+                hero.InitiativeModifier = 20;
+                if (angry)
+                    PowerResolver.Resolve(g, guard, guard.PowerDefinitions.Single(p => p.Id == "infernal-anger"), Array.Empty<Combatant>(), new Fixed(19, 3), new TestChoices(), guard.Id);
+                var party = new ScriptedDecisions();
+                party.Commands.Enqueue(CombatCommand.Move(new[] { new GridPos(7, 5) })); // one square: out of the guard's reach
+                var s = new CombatSession(g, new[] { guard, hero }, new Fixed(19, 3), new Dictionary<string, ICombatDecisions>
+                {
+                    [Scenario.PartySide] = party,
+                    [Scenario.MonsterSide] = new TacticalAI(),
+                });
+                s.Start();
+                s.RunTurn();
+                Assert.AreEqual(angry, GridGeometry.Adjacent(g.SpaceOf(guard), g.SpaceOf(hero)), $"angry: {angry}\n" + string.Join("\n", party.Refusals) + string.Join("\n", s.Log));
+            }
+        }
     }
 }

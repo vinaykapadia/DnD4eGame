@@ -118,7 +118,7 @@ namespace DnD4e.Core.Play
             }
             if (!mover.Phasing && Zones.BlocksMover(grid, mover, newSpace) && !Zones.BlocksMover(grid, mover, oldSpace)) return -1; // a conjured knight
             int extra = grid.ExtraMoveCost(entered); // a wall of fire
-            if (!mover.Phasing && entered.Any(p => grid[p].Difficult))
+            if (!mover.Phasing && !(mode == MoveMode.Shift && mover.WildStep) && entered.Any(p => grid[p].Difficult))
             {
                 if (mode == MoveMode.Shift && allowance < 2) return -1;
                 return 2 + extra;

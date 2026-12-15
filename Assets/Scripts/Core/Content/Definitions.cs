@@ -875,6 +875,8 @@ namespace DnD4e.Core.Content
     {
         public StepKind Kind { get; set; }
         public StepTarget Applies { get; set; } = StepTarget.Target;
+        /// <summary>For <see cref="StepKind.BasicAttack"/>: the id of the user's power to make the attack with ("use longbow"), not the first basic attack that reaches.</summary>
+        public string UsePowerId { get; set; }
 
         /// <summary>A shift of this many times the mover's speed (expeditious retreat); 0 to use <see cref="Distance"/>.</summary>
         public int SpeedTimes { get; set; }
@@ -1107,6 +1109,8 @@ namespace DnD4e.Core.Content
         OwnRollDisliked,
         /// <summary>"You are hidden and lose cover or concealment against an opponent" (rogue chameleon): offered where hiding would end.</summary>
         HiddenLosesCover,
+        /// <summary>"An enemy adjacent to the guard moves" (MV Duergar Guard's infernal anger): the enemy was next to the owner when it began to move.</summary>
+        AdjacentEnemyMoves,
     }
 
     public static class TriggerInfo
@@ -1180,6 +1184,11 @@ namespace DnD4e.Core.Content
         public TargetDefinition Target { get; set; } = new TargetDefinition();
         public RequirementKind Requirement { get; set; }
         public TriggerKind Trigger { get; set; }
+        /// <summary>
+        /// The power can be used only while its owner is under an effect of the power with this name ("Until the start of the guard's
+        /// next turn ... if an enemy adjacent to the guard moves, the guard can shift 1 square": MV Duergar Guard's infernal anger).
+        /// </summary>
+        public string WhileEffectOf { get; set; }
         /// <summary>Null for powers without an attack roll.</summary>
         public AttackDefinition Attack { get; set; }
         /// <summary>The power's secondary attack, made by a <see cref="StepKind.SecondaryAttack"/> step.</summary>
@@ -1354,6 +1363,23 @@ namespace DnD4e.Core.Content
         RechargeWhenFirstBloodied,
         /// <summary>Hobgoblin resilience (MV Hobgoblin Commander): an encounter immediate reaction, a saving throw against a save-ends effect just applied.</summary>
         ReactiveSave,
+        /// <summary>
+        /// Weakened paralysis (MV Ghoul): whenever the monster takes radiant damage, one creature immobilized or stunned by it can
+        /// make a saving throw against one of those effects.
+        /// </summary>
+        WeakenedParalysis,
+        /// <summary>
+        /// Archer's mobility (MV Elf Archer): after a move of at least <see cref="MonsterTrait.Amount"/> squares from where it started,
+        /// +2 to ranged attack rolls until the start of its next turn.
+        /// </summary>
+        ArchersMobility,
+        /// <summary>Wild step (MV Elf Archer): difficult terrain costs nothing extra when the monster shifts.</summary>
+        WildStep,
+        /// <summary>
+        /// Savage demise (MV Battletested Orc): once per encounter, when the monster drops to 0 hit points it takes a standard action
+        /// as a free action (the computer picks its best single-target attack).
+        /// </summary>
+        SavageDemise,
     }
 
     /// <summary>A monster trait as printed ("Sniper: If the goblin misses with a ranged attack while hidden, it remains hidden").</summary>

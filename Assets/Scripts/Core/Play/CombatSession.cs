@@ -303,6 +303,38 @@ namespace DnD4e.Core.Play
                 foreach (var note in x.DamageNotes) Say(note);
                 x.DamageNotes.Clear();
             }
+            foreach (var x in Combatants.Where(x => x.SavageDemise && !x.SavageDemiseUsed && x.HitPoints.State != LifeState.Conscious).ToList())
+                SavageDemise(x);
+        }
+
+        /// <summary>
+        /// "Savage Demise (encounter). Trigger: the orc drops to 0 hit points. Effect (free action): the orc takes a standard action"
+        /// (MV Battletested Orc, errata 08/2012: usage Encounter). The monster's best single-target attack that reaches an enemy; the
+        /// ones that need an area are left out. Noticed after the command that dropped it, so before anyone else acts.
+        /// </summary>
+        private void SavageDemise(Combatant c)
+        {
+            c.SavageDemiseUsed = true;
+            if (!Grid.IsPlaced(c)) return;
+            double Damage(PowerDefinition p) => p.Hit.Where(st => st.Kind == StepKind.Damage).Sum(st =>
+                st.Flat + (string.IsNullOrEmpty(st.Dice) ? 0 : DiceExpression.Parse(st.Dice).Count * (DiceExpression.Parse(st.Dice).Sides + 1) / 2.0));
+            var foes = Combatants.Where(f => !f.IsAllyOf(c) && f.HitPoints.State != LifeState.Dead && Grid.IsPlaced(f)).OrderBy(f => f.HitPoints.Current).ThenBy(f => f.Id, StringComparer.Ordinal).ToList();
+            var pick = c.PowerDefinitions
+                .Where(p => p.Attack != null && !p.IsTriggered && p.Action == PowerAction.Standard && c.Powers.IsAvailable(p.Id)
+                            && !PowerResolver.UsesArea(p) && !(p.Maneuver != null && p.Maneuver.Charge))
+                .OrderByDescending(Damage)
+                .SelectMany(p => foes.Select(f => (power: p, foe: f)))
+                .FirstOrDefault(x => PowerResolver.CheckUse(Grid, c, x.power, new[] { x.foe }) == null);
+            if (pick.power == null)
+            {
+                Say($"{c.Id} uses savage demise, but has nothing to attack.");
+                return;
+            }
+            Say($"{c.Id} uses savage demise: a free standard action.");
+            c.Powers.TryUse(pick.power.Id);
+            var outcome = PowerResolver.Resolve(Grid, c, pick.power, new[] { pick.foe }, _random, DecisionsFor(c), Encounter.Active?.Id,
+                new ResolveOptions { ChoicesFor = DecisionsFor, BeforeShift = BeforeShift });
+            Report(c, outcome);
         }
 
         /// <summary>
@@ -489,6 +521,7 @@ namespace DnD4e.Core.Play
             EmitMove(c, start, cmd.Path, result);
             _moveRan = false;
             HandleTriggers(result.Triggers);
+            ArchersMobility(c, start);
             return null;
         }
 
@@ -906,6 +939,18 @@ namespace DnD4e.Core.Play
         // ---- Reporting ----
 
         /// <summary>
+        /// "Archer's Mobility: if the elf moves at least 4 squares from the square where it started its move, it gains a +2 bonus to
+        /// ranged attack rolls until the start of its next turn" (MV Elf Archer).
+        /// </summary>
+        private void ArchersMobility(Combatant c, GridPos start)
+        {
+            if (c.ArchersMobility <= 0 || !IsUp(c) || !Grid.IsPlaced(c)) return;
+            if (GridGeometry.PlainDistance(BattleGrid.SpaceAt(c, start), Grid.SpaceOf(c)) < c.ArchersMobility) return;
+            c.AddEffect(new Effect("Archer's Mobility", c.Id, DurationKind.StartOfNextTurn, c.Id) { AttackModifier = 2, RangedOnly = true, Beneficial = true }, c.Id);
+            Say($"{c.Id} gains +2 to ranged attack rolls until the start of its next turn (archer's mobility).");
+        }
+
+        /// <summary>
         /// "Hobgoblin Resilience (encounter): trigger: the hobgoblin is subject to an effect that a save can end. Immediate
         /// reaction: it can make a saving throw against the triggering effect" (MV Hobgoblin Commander). Run right after the
         /// power that applied the effect has been resolved.
@@ -921,6 +966,28 @@ namespace DnD4e.Core.Play
                 var log = new TurnLog();
                 Say($"{c.Id} uses hobgoblin resilience against {fresh[0].Name}.");
                 TurnBoundaries.MakeSavingThrow(c, fresh[0], Dice.RollD20(_random), log, endOfTurn: false);
+                foreach (var line in log.Lines) Say(line);
+            }
+        }
+
+        /// <summary>
+        /// "Weakened Paralysis: whenever the ghoul takes radiant damage, one creature immobilized or stunned by the ghoul can make a
+        /// saving throw against one of those effects" (MV Ghoul). The creature that is stunned goes first: it is the worse effect.
+        /// </summary>
+        private void WeakenedParalysis(PowerOutcome outcome)
+        {
+            foreach (var t in outcome.Targets.Where(x => x.Target.WeakenedParalysis && x.Damage.Any(d => d.Final > 0 && (d.Types & DamageTypes.Radiant) != 0)).ToList())
+            {
+                var held = Combatants.Where(h => h.HitPoints.State != LifeState.Dead)
+                    .SelectMany(h => h.Effects.Where(e => e.SourceId == t.Target.Id && e.Duration == DurationKind.SaveEnds
+                                                           && (e.Conditions.Contains(Condition.Stunned) || e.Conditions.Contains(Condition.Immobilized)))
+                        .Select(e => (who: h, effect: e)))
+                    .OrderByDescending(x => x.effect.Conditions.Contains(Condition.Stunned)).ThenBy(x => x.who.Id, StringComparer.Ordinal)
+                    .Cast<(Combatant who, Effect effect)?>().FirstOrDefault();
+                if (held == null) continue;
+                var log = new TurnLog();
+                Say($"{t.Target.Id} takes radiant damage: {held.Value.who.Id} can save against {held.Value.effect.Name} (weakened paralysis).");
+                TurnBoundaries.MakeSavingThrow(held.Value.who, held.Value.effect, Dice.RollD20(_random), log, endOfTurn: false);
                 foreach (var line in log.Lines) Say(line);
             }
         }
@@ -992,6 +1059,7 @@ namespace DnD4e.Core.Play
             foreach (var order in outcome.AllyMoves) AllyFreeMove(user, order);
             foreach (var f in outcome.FollowUps) Report(f.User, f.Outcome);
             ReactiveSaves();
+            WeakenedParalysis(outcome);
             // Shadow form: no standard action for the rest of the turn.
             if (user == Encounter.Active && user.NoStandardActions) Encounter.Budget?.ForbidStandard();
         }

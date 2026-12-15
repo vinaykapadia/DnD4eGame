@@ -503,6 +503,12 @@ namespace DnD4e.Core.Play
             if (shiftStep == null || TriggerInfo.UsesSubject(offer.Power.Trigger)) return true; // attacks (Combat Challenge) are always worth it
             var enemies = Enemies(s.Grid, me);
             var trigger = offer.TriggeringCreature;
+            if (offer.Power.Trigger == TriggerKind.EnemyMeleeAttacksYou)
+            {
+                // Not so close: step out of the attacker's reach, so that the ranged attack that follows is made from a safe square.
+                _plannedShift = PlanShift(s.Grid, me, offer.Power, p => !enemies.Any(e => AdjacentAt(s.Grid, me, p, e)), p => NearestEnemy(s.Grid, me, p, enemies));
+                return _plannedShift != null;
+            }
             if (offer.Power.Trigger == TriggerKind.EnemyEntersAdjacent)
             {
                 // Tactical withdrawal: step out of the enemy's reach, staying within the hobgoblin's own reach of it if it can.

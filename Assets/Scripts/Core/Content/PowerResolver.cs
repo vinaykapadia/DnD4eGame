@@ -831,6 +831,7 @@ namespace DnD4e.Core.Content
             bool immediate = p.Action == PowerAction.ImmediateInterrupt || p.Action == PowerAction.ImmediateReaction;
             if (immediate && !owner.ImmediateActionAvailable) return false;
             if (p.Action == PowerAction.Opportunity && owner.OpportunityActionUsedThisTurn) return false;
+            if (p.WhileEffectOf != null && !owner.Effects.Any(e => e.Name.StartsWith(p.WhileEffectOf + " ("))) return false;
             return !owner.Powers.IsRegistered(p.Id) || owner.Powers.IsAvailable(p.Id);
         }
 
@@ -849,6 +850,10 @@ namespace DnD4e.Core.Content
                 var ownerSpace = grid.SpaceOf(owner);
                 bool fires = (shifted && GridGeometry.Adjacent(startSpace, ownerSpace))
                              || positions.Any(p => GridGeometry.Adjacent(BattleGrid.SpaceAt(mover, p), ownerSpace));
+                // Infernal anger (MV Duergar Guard p. 95): "An enemy adjacent to the guard moves".
+                if (positions.Any() && GridGeometry.Adjacent(startSpace, ownerSpace))
+                    foreach (var p in owner.PowerDefinitions.Where(x => x.Trigger == TriggerKind.AdjacentEnemyMoves))
+                        if (CanOffer(owner, p)) yield return new TriggerOffer(owner, p, mover);
                 if (!fires) continue;
                 foreach (var p in owner.PowerDefinitions.Where(x => x.Trigger == TriggerKind.AdjacentEnemyShiftsOrEnemyMovesAdjacent))
                     if (CanOffer(owner, p)) yield return new TriggerOffer(owner, p, mover);
@@ -2784,7 +2789,9 @@ namespace DnD4e.Core.Content
             private void UserBasicAttack(EffectStep step, Combatant target)
             {
                 if (target == null || target.HitPoints.State == LifeState.Dead || !_grid.IsPlaced(target)) return;
-                var basic = new[] { _user.MeleeBasicAttack, _user.PowerDefinitions.FirstOrDefault(p => p.BasicAttack && p.Range?.AttackKind == AttackKind.Ranged) }
+                var named = step.UsePowerId == null ? null : _user.PowerDefinitions.FirstOrDefault(p => p.Id == step.UsePowerId);
+                var basic = (step.UsePowerId != null ? new[] { named }
+                        : new[] { _user.MeleeBasicAttack, _user.PowerDefinitions.FirstOrDefault(p => p.BasicAttack && p.Range?.AttackKind == AttackKind.Ranged) })
                     .FirstOrDefault(p => p != null && CheckUse(_grid, _user, p, new[] { target }) == null);
                 if (basic == null)
                 {

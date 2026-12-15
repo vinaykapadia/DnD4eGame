@@ -511,10 +511,10 @@
       },
       "traits": [
         {
-          "kind": "None",
+          "kind": "WeakenedParalysis",
           "name": "Weakened Paralysis",
           "text": "Whenever the ghoul takes radiant damage, one creature immobilized or stunned by the ghoul can make a saving throw against one of those effects.",
-          "note": "Not modelled yet."
+          "note": "When a ghoul takes radiant damage from a power, one creature it immobilized or stunned (stunned first) makes a saving throw against that effect (CombatSession.WeakenedParalysis). Radiant damage from zones is not covered yet."
         },
         {
           "kind": "None",

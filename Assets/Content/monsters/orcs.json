@@ -58,10 +58,10 @@
           "note": "A charge allows 8 squares; the battleaxe's charge damage is a conditional extra 5 (UserCharged). The AI charges when it can."
         },
         {
-          "kind": "None",
+          "kind": "SavageDemise",
           "name": "Savage Demise",
           "text": "Encounter. Trigger: the orc drops to 0 hit points. Effect (free action): the orc takes a standard action.",
-          "note": "Not modelled yet: the orc just falls."
+          "note": "Encounter (per the 08/2012 errata). When the orc drops to 0 hit points it makes one free standard action: its strongest single-target attack that reaches an enemy (CombatSession.SavageDemise). Not triggered by ongoing damage at the start of a turn."
         }
       ],
       "powers": [

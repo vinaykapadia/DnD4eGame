@@ -108,6 +108,15 @@ namespace DnD4e.Core.Combat
         public bool BloodiedRechargeDone { get; set; }
         /// <summary>Hobgoblin resilience: once per encounter, a saving throw against a save-ends effect as soon as it is applied.</summary>
         public bool ReactiveSave { get; set; }
+        /// <summary>Weakened paralysis: radiant damage lets one creature it immobilized or stunned save (MV Ghoul).</summary>
+        public bool WeakenedParalysis { get; set; }
+        /// <summary>Archer's mobility: squares of straight-line movement that earn +2 to ranged attacks until the next turn (0 = none).</summary>
+        public int ArchersMobility { get; set; }
+        /// <summary>Wild step: difficult terrain costs nothing extra when this creature shifts.</summary>
+        public bool WildStep { get; set; }
+        /// <summary>Savage demise: a free standard action on dropping to 0 hit points, once per encounter (MV Battletested Orc).</summary>
+        public bool SavageDemise { get; set; }
+        public bool SavageDemiseUsed { get; set; }
         public bool ReactiveSaveUsed { get; set; }
         public HashSet<int> ReactiveSaveSeen { get; } = new HashSet<int>();
         /// <summary>Phasing: ignore difficult terrain; can enter blocking terrain and enemy spaces.</summary>
@@ -283,7 +292,7 @@ namespace DnD4e.Core.Combat
         }
 
         private IEnumerable<Effect> AttackEffects(Combatant target, bool melee) =>
-            _effects.Where(e => e.AttackModifier != 0 && (e.AgainstId == null || e.AgainstId == target?.Id) && (!e.MeleeOnly || melee));
+            _effects.Where(e => e.AttackModifier != 0 && (e.AgainstId == null || e.AgainstId == target?.Id) && (!e.MeleeOnly || melee) && (!e.RangedOnly || !melee));
 
         /// <summary>Ends "next attack roll" effects that applied to an attack roll just made.</summary>
         public void AttackRollMade(Combatant target, bool melee)

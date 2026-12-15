@@ -64,6 +64,10 @@ namespace DnD4e.Core.Content
                 if (t.Kind == MonsterTraitKind.Ambusher) c.Ambusher = true;
                 if (t.Kind == MonsterTraitKind.Devour) c.DevourDamage = DnD4e.Core.Rules.DiceExpression.Parse(t.Dice);
                 if (t.Kind == MonsterTraitKind.RechargeWhenFirstBloodied) c.RechargeWhenFirstBloodied = t.PowerId;
+                if (t.Kind == MonsterTraitKind.ArchersMobility) c.ArchersMobility = t.Amount;
+                if (t.Kind == MonsterTraitKind.SavageDemise) c.SavageDemise = true;
+                if (t.Kind == MonsterTraitKind.WildStep) c.WildStep = true;
+                if (t.Kind == MonsterTraitKind.WeakenedParalysis) c.WeakenedParalysis = true;
                 if (t.Kind == MonsterTraitKind.ReactiveSave) c.ReactiveSave = true;
                 if (t.Kind == MonsterTraitKind.ChargeSpeed) c.ChargeSpeedBonus = t.Amount;
                 if (t.Kind == MonsterTraitKind.BloodiedAccuracy) c.BloodiedAttackBonus = t.Amount;

@@ -55,16 +55,17 @@
       },
       "traits": [
         {
-          "kind": "None",
+          "kind": "ArchersMobility",
           "name": "Archer's Mobility",
           "text": "If the elf moves at least 4 squares from the square where it started its move, it gains a +2 bonus to ranged attack rolls until the start of its next turn.",
-          "note": "Not modelled yet."
+          "note": "After a move whose end is at least 4 squares (straight line) from where it started, +2 to ranged attack rolls until the start of its next turn (CombatSession.ArchersMobility).",
+          "amount": 4
         },
         {
-          "kind": "None",
+          "kind": "WildStep",
           "name": "Wild Step",
           "text": "The elf ignores difficult terrain whenever it shifts.",
-          "note": "Not modelled yet (the elf's Elven Accuracy and Not So Close powers are left out too)."
+          "note": "Difficult terrain costs nothing extra when the elf shifts. Elven Accuracy and Not So Close are written as powers."
         }
       ],
       "powers": [
@@ -123,6 +124,67 @@
               "kind": "Damage",
               "dice": "1d10",
               "flat": 4
+            }
+          ]
+        },
+        {
+          "id": "elven-accuracy",
+          "name": "Elven Accuracy",
+          "usage": "Encounter",
+          "action": "Free",
+          "range": {
+            "kind": "Personal",
+            "attackKind": "Melee",
+            "isPersonal": true
+          },
+          "target": {
+            "kind": "Self",
+            "count": 1
+          },
+          "trigger": "OwnAttackRoll",
+          "isTriggered": true,
+          "effect": [
+            {
+              "kind": "RollReaction",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds"
+            }
+          ]
+        },
+        {
+          "id": "not-so-close",
+          "name": "Not So Close",
+          "usage": "Encounter",
+          "action": "ImmediateReaction",
+          "range": {
+            "kind": "Ranged",
+            "distance": 30
+          },
+          "target": {
+            "kind": "Enemy",
+            "count": 1
+          },
+          "trigger": "EnemyMeleeAttacksYou",
+          "isTriggered": true,
+          "effect": [
+            {
+              "kind": "Shift",
+              "applies": "User",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds",
+              "distance": 1,
+              "optional": true
+            },
+            {
+              "kind": "BasicAttack",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds",
+              "usePowerId": "longbow"
             }
           ]
         }
