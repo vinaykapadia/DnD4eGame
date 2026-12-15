@@ -137,6 +137,8 @@ namespace DnD4e.Core.Content
         /// (hunger of hadar's secondary attack when sustained); the targets only have to be inside the zone.
         /// </summary>
         public bool ZoneWide { get; set; }
+        /// <summary>The conjuration or zone a power that targets one is used on (dispel magic).</summary>
+        public PowerZone TargetZone { get; set; }
     }
 
     /// <summary>An attack another creature makes because of the power (commander's strike), reported after it.</summary>
@@ -158,12 +160,28 @@ namespace DnD4e.Core.Content
             IReadOnlyList<Combatant> targets, IRandomProvider random, IPowerChoices choices, string currentTurnId,
             ResolveOptions options = null)
         {
+            // Effects a power with a zone or conjuration puts on creatures belong to it: dispel magic ends them ("all its effects end").
+            bool marks = grid != null && user != null && power != null && (options?.Zone != null || power.Effect.Any(s => s.Kind == StepKind.Zone));
+            var before = marks ? new HashSet<int>(grid.Combatants.SelectMany(c => c.Effects).Select(e => e.Id)) : null;
+            var outcome = ResolveCore(grid, user, power, targets, random, choices, currentTurnId, options);
+            var zone = outcome.Zone ?? options?.Zone;
+            if (marks && zone != null)
+                foreach (var e in grid.Combatants.SelectMany(c => c.Effects).Where(e => !before.Contains(e.Id) && e.OriginZoneId == null && e.SourceId == user.Id))
+                    e.OriginZoneId = zone.Id;
+            return outcome;
+        }
+
+        private static PowerOutcome ResolveCore(BattleGrid grid, Combatant user, PowerDefinition power,
+            IReadOnlyList<Combatant> targets, IRandomProvider random, IPowerChoices choices, string currentTurnId,
+            ResolveOptions options)
+        {
             options = options ?? new ResolveOptions();
             if (grid == null) throw new ArgumentNullException(nameof(grid));
             if (user == null) throw new ArgumentNullException(nameof(user));
             if (power == null) throw new ArgumentNullException(nameof(power));
             if (random == null) throw new ArgumentNullException(nameof(random));
             targets = targets ?? Array.Empty<Combatant>();
+            if (power.Target.Kind == TargetKind.ConjurationOrZone) return ResolveDispel(grid, user, power, random, options);
 
             var reason = options.Zone != null && options.Zone.Def.OccupiesTarget
                 ? (targets.Count != 1 || !grid.IsPlaced(targets[0]) || !grid.SpaceOf(targets[0]).Overlaps(options.Zone.Area)
@@ -255,6 +273,28 @@ namespace DnD4e.Core.Content
                 var landed = Hands.AfterRangedAttack(user, RangedWeaponOf(user), targets[0], grid);
                 if (landed != null) outcome.Log.Add($"The {landed.Weapon.Name.ToLowerInvariant()} lands at {targets[0].Id}'s feet.");
             }
+            return outcome;
+        }
+
+        /// <summary>
+        /// A power that targets one conjuration or zone (dispel magic): "Attack: Intelligence vs. the Will defense of the creator of the
+        /// conjuration or the zone. Hit: The conjuration or the zone is destroyed. All its effects end." Ref: wizard_part1of2.md
+        /// "Dispel Magic — Wizard Utility 6"; 02 §5 "Conjuration (RC p. 117)" ("unless an attack specifically targets conjurations").
+        /// </summary>
+        private static PowerOutcome ResolveDispel(BattleGrid grid, Combatant user, PowerDefinition power, IRandomProvider random, ResolveOptions options)
+        {
+            var zone = options.TargetZone;
+            var reason = CheckUse(grid, user, power, Array.Empty<Combatant>(), null, null, zone);
+            if (reason != null) return PowerOutcome.Fail(reason);
+            var outcome = new PowerOutcome { Used = true, Zone = null };
+            outcome.Log.Add($"{user.Id} uses {power.Name} on {zone.Owner.Id}'s {zone.Name}.");
+            if (power.Attack != null && !power.Attack.NoOpportunity) outcome.ProvokedOpportunityAttacks.AddRange(Movement.ProvokedByRangedOrArea(grid, user));
+            int bonus = AttackBonus(user, power, options);
+            int defense = zone.Owner.Defense(power.Attack.Defense);
+            var roll = AttackRolls.Roll(random, bonus, defense);
+            outcome.Log.Add($"{user.Id} rolls {roll.Natural} {(bonus >= 0 ? "+" : "-")} {Math.Abs(bonus)} = {roll.Total} against {zone.Owner.Id}'s {power.Attack.Defense} {defense}: {(roll.IsHit ? "hit" : "miss")}.");
+            if (roll.IsHit)
+                foreach (var line in Zones.Dispel(grid, zone)) outcome.Log.Add(line);
             return outcome;
         }
 
@@ -461,8 +501,15 @@ namespace DnD4e.Core.Content
 
         /// <summary>Null if the power can be used on these targets, otherwise why not.</summary>
         public static string CheckUse(BattleGrid grid, Combatant user, PowerDefinition power, IReadOnlyList<Combatant> targets,
-            GridRect? area = null, bool? ranged = null)
+            GridRect? area = null, bool? ranged = null, PowerZone zone = null)
         {
+            if (power.Target.Kind == TargetKind.ConjurationOrZone)
+            {
+                var unmetZone = RequirementUnmet(user, power.Requirement, null);
+                if (unmetZone != null) return unmetZone;
+                if (targets != null && targets.Count > 0) return "the power targets a conjuration or a zone";
+                return zone == null ? "choose a conjuration or a zone" : Zones.DispelProblem(grid, user, power, zone);
+            }
             if (power.Range.Kind == RangeKind.RangedWeapon) ranged = true;
             else if (power.Range.Kind != RangeKind.MeleeOrRangedWeapon) ranged = null;
             var unmet = RequirementUnmet(user, power.Requirement, ranged);
@@ -1422,16 +1469,24 @@ namespace DnD4e.Core.Content
                     _outcome.Zone = Created;
                     return Created;
                 }
-                var squares = Zones.PlacementSquares(_grid, _user, _power, nextTo);
-                var at = squares.Count == 0 ? (GridPos?)null : squares.Count == 1 ? squares[0]
-                    : _choices?.ChooseSquare(_user, _power, squares, $"{_power.Name}: where does the {def.Name} appear?") ?? squares[0];
-                if (at == null || !squares.Contains(at.Value))
+                // "You conjure two soldiers, each occupying 1 square within range": one square for each, chosen in turn.
+                int count = Math.Max(1, def.Count);
+                var group = count > 1 ? new ZoneGroup() : null;
+                for (int i = 0; i < count; i++)
                 {
-                    Log.Add($"{_power.Name}: there is no square for the {def.Name}.");
-                    return null;
+                    var squares = Zones.PlacementSquares(_grid, _user, _power, nextTo);
+                    string ask = count > 1 ? $"{_power.Name}: where does {def.Name} {i + 1} of {count} appear?" : $"{_power.Name}: where does the {def.Name} appear?";
+                    var at = squares.Count == 0 ? (GridPos?)null : squares.Count == 1 ? squares[0]
+                        : _choices?.ChooseSquare(_user, _power, squares, ask) ?? squares[0];
+                    if (at == null || !squares.Contains(at.Value))
+                    {
+                        Log.Add($"{_power.Name}: there is no square for {(count > 1 ? "another " : "the ")}{def.Name}.");
+                        break;
+                    }
+                    var made = Zones.Create(_grid, _user, _power, def, GridRect.Square(at.Value), ownTurn, group);
+                    if (Created == null) Created = made;
+                    Log.Add($"{_user.Id} conjures a {def.Name} at ({at.Value.X},{at.Value.Y}).");
                 }
-                Created = Zones.Create(_grid, _user, _power, def, GridRect.Square(at.Value), ownTurn);
-                Log.Add($"{_user.Id} conjures a {def.Name} at ({at.Value.X},{at.Value.Y}).");
                 _outcome.Zone = Created;
                 return Created;
             }
@@ -2014,8 +2069,10 @@ namespace DnD4e.Core.Content
                         break;
                     case StepKind.Grab:
                         if (who == null || who.HitPoints.State == LifeState.Dead || who == _user) break;
-                        Grabs.Grab(_user, who, step.Amount, _turnId);
-                        Log.Add($"{_user.Id} grabs {who.Id}" + (step.Amount > 0 ? $" (escape DC {step.Amount})." : "."));
+                        var hand = step.ByConjuration ? (_options.Zone ?? Created) : null; // Bigby's icy grasp: "the hand grabs the target"
+                        if (step.ByConjuration && hand == null) break;
+                        Grabs.Grab(_user, who, step.Amount, _turnId, hand);
+                        Log.Add($"{(hand != null ? $"{_user.Id}'s {hand.Name}" : _user.Id)} grabs {who.Id}" + (step.Amount > 0 ? $" (escape DC {step.Amount})." : "."));
                         break;
                     case StepKind.DamageIfMoves:
                     {

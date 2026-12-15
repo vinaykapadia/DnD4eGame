@@ -63,6 +63,7 @@ namespace DnD4e.Core.Grid
                     return ForcedMoveResult.Fail($"step {i + 1} cuts the corner of an obstacle");
                 if (grid.OccupantsOf(newSpace, target).Any())
                     return ForcedMoveResult.Fail($"step {i + 1} enters an occupied square");
+                if (Combat.Zones.BlocksMover(grid, target, newSpace)) return ForcedMoveResult.Fail($"step {i + 1} enters a conjured knight's square");
 
                 int before = GridGeometry.PlainDistance(oldSpace, source);
                 int after = GridGeometry.PlainDistance(newSpace, source);
@@ -114,6 +115,7 @@ namespace DnD4e.Core.Grid
             if (!grid.InBounds(space)) reason = "the destination is off the grid";
             else if (grid.AnyBlocking(space)) reason = "the destination isn't big enough";
             else if (grid.OccupantsOf(space, target).Any()) reason = "the destination is occupied";
+            else if (Combat.Zones.BlocksMover(grid, target, space)) reason = "a conjured knight is there";
             else if (!user.Conditions.CanSee || !GridGeometry.LineOfSight(grid, grid.SpaceOf(user), space))
                 reason = "no line of sight to the destination";
             return reason == null;

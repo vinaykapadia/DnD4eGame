@@ -61,6 +61,8 @@ namespace DnD4e.Core.Play
         Dismiss,
         Move,
         Attack,
+        /// <summary>Free action: a conjuration lets go of the creature it holds (Bigby's icy grasp).</summary>
+        Release,
     }
 
     /// <summary>One thing the active creature does on its turn, chosen by the player or by the monster turn logic.</summary>
@@ -99,6 +101,7 @@ namespace DnD4e.Core.Play
             new CombatCommand { Kind = CommandKind.Zone, Zone = z, Order = ZoneOrder.Sustain, Destination = origin, MovesZone = true };
         /// <summary>For a sustain order: the zone moves to <see cref="Destination"/> too.</summary>
         public bool MovesZone { get; private set; }
+        public static CombatCommand Release(Combat.PowerZone z) => new CombatCommand { Kind = CommandKind.Zone, Zone = z, Order = ZoneOrder.Release };
         public static CombatCommand Dismiss(Combat.PowerZone z) => new CombatCommand { Kind = CommandKind.Zone, Zone = z, Order = ZoneOrder.Dismiss };
         public static CombatCommand MoveZone(Combat.PowerZone z, GridPos to) => new CombatCommand { Kind = CommandKind.Zone, Zone = z, Order = ZoneOrder.Move, Destination = to };
         public static CombatCommand ZoneAttack(Combat.PowerZone z, Combatant target) =>
@@ -121,6 +124,13 @@ namespace DnD4e.Core.Play
 
         public static CombatCommand Power(string powerId, params Combatant[] targets) =>
             new CombatCommand { Kind = CommandKind.UsePower, PowerId = powerId, Targets = targets ?? Array.Empty<Combatant>() };
+
+        /// <summary>A power that targets one conjuration or zone (dispel magic).</summary>
+        public static CombatCommand PowerOnZone(string powerId, Combat.PowerZone zone) =>
+            new CombatCommand { Kind = CommandKind.UsePower, PowerId = powerId, TargetZone = zone };
+
+        /// <summary>For <see cref="CommandKind.UsePower"/>: the conjuration or zone a power that targets one is used on.</summary>
+        public Combat.PowerZone TargetZone { get; private set; }
 
         /// <summary>A close or area power aimed at an area; for "each creature" powers the targets follow from the area.</summary>
         public static CombatCommand PowerInArea(string powerId, GridRect area, params Combatant[] targets) =>

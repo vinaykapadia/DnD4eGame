@@ -1520,6 +1520,45 @@
           "hook": "None",
           "types": "Cold",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Grab",
+          "applies": "Target",
+          "hook": "None",
+          "byConjuration": true,
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "conjuration": true,
+            "name": "hand of ice",
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "attacksWhenCreated": true,
+            "attackAction": "Standard",
+            "moveDistance": 6,
+            "moveAction": "Move",
+            "obscured": "None",
+            "idleWhileHolding": true,
+            "releaseAsFree": true,
+            "sustainGrabDamage": {
+              "kind": "Damage",
+              "applies": "Target",
+              "dice": "1d8",
+              "ability": "Intelligence",
+              "hook": "None",
+              "types": "Cold",
+              "duration": "SaveEnds"
+            }
+          },
+          "types": "None",
+          "duration": "SaveEnds"
         }
       ],
       "text": [
@@ -1530,7 +1569,6 @@
         "Hit: 2d8 + Intelligence modifier cold damage, and the hand grabs the target. The hand uses your Fortitude or Reflex if the target attempts to escape. You can end the grab as a free action.",
         "Sustain Minor: The hand persists until the end of your next turn, and a creature grabbed by the hand takes 1d8 + Intelligence modifier cold damage."
       ],
-      "unsupported": "effect: 'You conjure a 5-foot-tall hand of ice in an unoccupied square within range'; effect: 'The hand lasts until the end of your next turn'; effect: 'When the hand appears, it immediately makes the following attack'; effect: 'While the hand persists and doesn't have a creature grabbed, you can use a standard action to command it to make the attack again or a move action to move it up to 6 squares'; hit: 'the hand grabs the target'; hit: 'The hand uses your Fortitude or Reflex if the target attempts to escape'; hit: 'You can end the grab as a free action'; sustain",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Bigby's Icy Grasp — Wizard Attack 5 (PHB p. 161)"
@@ -1847,21 +1885,30 @@
         "attackKind": "Ranged"
       },
       "target": {
-        "kind": "Creature",
+        "kind": "ConjurationOrZone",
         "count": 1
       },
       "requirement": "None",
       "trigger": "None",
       "attack": {
-        "defense": "AC"
+        "ability": "Intelligence",
+        "defense": "Will"
       },
+      "hit": [
+        {
+          "kind": "DispelZone",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter ✦ Arcane, Implement · Standard Action · Ranged 10",
         "Target: One conjuration or zone",
         "Attack: Intelligence vs. the Will defense of the creator of the conjuration or the zone",
         "Hit: The conjuration or the zone is destroyed. All its effects end, including those that normally last until a target saves."
       ],
-      "unsupported": "target: 'One conjuration or zone'; attack: 'Intelligence vs. the Will defense of the creator of the conjuration or the zone'; hit: 'The conjuration or the zone is destroyed'; hit: 'All its effects end, including those that normally last until a target saves'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Dispel Magic — Wizard Utility 6 (PHB p. 162)"

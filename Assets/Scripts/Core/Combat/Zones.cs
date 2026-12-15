@@ -7,6 +7,27 @@ using DnD4e.Core.Rules;
 
 namespace DnD4e.Core.Combat
 {
+    /// <summary>
+    /// The conjurations one use of a power made (astral defenders' two soldiers, the four knights): they share a move action
+    /// ("a total of 3 squares as a move action"; "move any of the knights 2 squares"), which stays open for the rest of the turn.
+    /// </summary>
+    public sealed class ZoneGroup
+    {
+        public List<PowerZone> Members { get; } = new List<PowerZone>();
+        /// <summary>A move action has been spent this turn: more conjurations can move without another one, within the budget.</summary>
+        public bool Open { get; internal set; }
+        /// <summary>Squares left of a shared total (<see cref="ZoneDefinition.MoveGroupTotal"/>) while the move action is open.</summary>
+        public int Left { get; internal set; }
+        internal readonly HashSet<PowerZone> Moved = new HashSet<PowerZone>();
+
+        internal void NewTurn()
+        {
+            Open = false;
+            Left = 0;
+            Moved.Clear();
+        }
+    }
+
     /// <summary>A zone or conjuration in play: what made it, where it is, and how long it has left.</summary>
     public sealed class PowerZone
     {
@@ -16,6 +37,8 @@ namespace DnD4e.Core.Combat
         public ZoneDefinition Def { get; internal set; }
         public PowerDefinition Power { get; internal set; }
         public Combatant Owner { get; internal set; }
+        /// <summary>The other conjurations of the same use of the power, or null when it made one.</summary>
+        public ZoneGroup Group { get; internal set; }
         /// <summary>The zone's squares, or the conjuration's square.</summary>
         public GridRect Area { get; internal set; }
         public bool Conjuration => Def.Conjuration;
@@ -35,8 +58,11 @@ namespace DnD4e.Core.Combat
         public void Sustain() => SustainedThisTurn = true;
 
         public bool CanSustain => Def.Lasts == ZoneLasts.Sustained && Def.SustainAction != null && !CreatedThisTurn && !SustainedThisTurn;
-        public bool CanMove => Def.MoveDistance > 0 && !Def.MoveOnSustain && !(Def.MoveOncePerRound && MovedThisRound);
+        public bool CanMove => Def.MoveDistance > 0 && !Def.MoveOnSustain && !(Def.MoveOncePerRound && MovedThisRound)
+                               && (Group == null || !Group.Open || (Def.MoveGroupTotal ? Group.Left > 0 : !Group.Moved.Contains(this)));
         public bool CanAttack => Def.AttackAction != null && Power.Attack != null;
+        /// <summary>The move would take a move action: the first conjuration of a group to move this turn does, the others share it.</summary>
+        public bool MoveCostsAction => Group == null || !Group.Open;
         /// <summary>The conjuration's attack is repeated when it is sustained (<see cref="ZoneDefinition.SustainRepeatsAttack"/>).</summary>
         public bool CanAttackFromSustain => Conjuration && Power.Attack != null;
 
@@ -55,14 +81,17 @@ namespace DnD4e.Core.Combat
         private static bool Alive(Combatant c) => c != null && c.HitPoints.State != LifeState.Dead;
 
         /// <summary>Puts a zone (the power's area) or a conjuration (one square) into play.</summary>
-        public static PowerZone Create(BattleGrid grid, Combatant owner, PowerDefinition power, ZoneDefinition def, GridRect area, bool ownersTurn)
+        public static PowerZone Create(BattleGrid grid, Combatant owner, PowerDefinition power, ZoneDefinition def, GridRect area, bool ownersTurn,
+            ZoneGroup group = null)
         {
             var z = new PowerZone
             {
                 Def = def, Power = power, Owner = owner, Area = area,
                 OwnerTurnEndsLeft = ownersTurn ? 2 : 1,
                 CreatedThisTurn = ownersTurn,
+                Group = group,
             };
+            group?.Members.Add(z);
             // Creatures already there didn't enter it.
             foreach (var c in grid.Combatants.Where(c => Alive(c) && grid.SpaceOf(c).Overlaps(area))) z.Inside.Add(c);
             grid.Zones.Add(z);
@@ -113,22 +142,39 @@ namespace DnD4e.Core.Combat
         /// Where a conjuration can be moved: up to its move distance, square by square (diagonals allowed), never through
         /// blocking terrain; it can pass creatures but can't end in a creature's space or another conjuration's.
         /// </summary>
-        public static List<GridPos> MoveDestinations(BattleGrid grid, PowerZone z)
+        public static List<GridPos> MoveDestinations(BattleGrid grid, PowerZone z) => MoveDistances(grid, z).Keys.OrderBy(p => p.Y).ThenBy(p => p.X).ToList();
+
+        /// <summary>How many squares a conjuration may move now: its move distance, or what is left of a group's shared total.</summary>
+        public static int MoveAllowance(PowerZone z) =>
+            z.Def.MoveGroupTotal && z.Group != null && z.Group.Open ? z.Group.Left : z.Def.MoveDistance;
+
+        /// <summary>Whether the conjuration can move now: it isn't holding a creature (Bigby's icy grasp), and it or its group still can.</summary>
+        public static bool CanMoveNow(BattleGrid grid, PowerZone z) => z.CanMove && !Holding(grid, z);
+
+        /// <summary>Whether the conjuration can attack now (it isn't holding a creature).</summary>
+        public static bool CanAttackNow(BattleGrid grid, PowerZone z) => z.CanAttack && !Holding(grid, z);
+
+        /// <summary>A conjuration that grabs and has hold of a creature: "While the hand persists and doesn't have a creature grabbed, you can ...".</summary>
+        public static bool Holding(BattleGrid grid, PowerZone z) => z.Def.IdleWhileHolding && Grabs.HeldBy(grid, z).Count > 0;
+
+        /// <summary>The squares a conjuration can reach, and how many squares of movement each takes.</summary>
+        public static Dictionary<GridPos, int> MoveDistances(BattleGrid grid, PowerZone z)
         {
             var start = z.Area.Origin;
+            int allowance = MoveAllowance(z);
             // Spiritual weapon: only into another enemy's square, up to its move distance away.
             if (z.Def.MoveToEnemySquare)
                 return grid.Combatants.Where(c => Alive(c) && !c.IsAllyOf(z.Owner) && !grid.SpaceOf(c).Overlaps(z.Area))
                     .Select(c => grid.SpaceOf(c).Origin)
                     .Where(p => Math.Max(Math.Abs(p.X - start.X), Math.Abs(p.Y - start.Y)) <= z.Def.MoveDistance)
-                    .OrderBy(p => p.Y).ThenBy(p => p.X).ToList();
+                    .Distinct().ToDictionary(p => p, p => Math.Max(Math.Abs(p.X - start.X), Math.Abs(p.Y - start.Y)));
             var seen = new Dictionary<GridPos, int> { [start] = 0 };
             var queue = new Queue<GridPos>();
             queue.Enqueue(start);
             while (queue.Count > 0)
             {
                 var p = queue.Dequeue();
-                if (seen[p] == z.Def.MoveDistance) continue;
+                if (seen[p] == allowance) continue;
                 for (int dy = -1; dy <= 1; dy++)
                 for (int dx = -1; dx <= 1; dx++)
                 {
@@ -138,9 +184,9 @@ namespace DnD4e.Core.Combat
                     queue.Enqueue(q);
                 }
             }
-            return seen.Keys.Where(p => p != start && !grid.OccupantsOf(GridRect.Square(p)).Any()
-                                        && !grid.Zones.Any(o => o != z && o.Conjuration && o.Area.Contains(p)))
-                .OrderBy(p => p.Y).ThenBy(p => p.X).ToList();
+            return seen.Where(kv => kv.Key != start && !grid.OccupantsOf(GridRect.Square(kv.Key)).Any()
+                                    && !grid.Zones.Any(o => o != z && o.Conjuration && o.Area.Contains(kv.Key)))
+                .ToDictionary(kv => kv.Key, kv => kv.Value);
         }
 
         /// <summary>Creatures a conjuration that attacks (flaming sphere) can attack: adjacent to it, in its line of effect and the owner's sight.</summary>
@@ -187,7 +233,7 @@ namespace DnD4e.Core.Combat
             if (z.Def.EnterOrStartOngoing > 0 && Alive(victim))
             {
                 victim.AddEffect(new Effect($"ongoing {z.Def.EnterOrStartOngoing} damage from {z.Name}", z.Owner.Id, DurationKind.SaveEnds, victim.Id)
-                    .WithOngoing(z.Def.EnterOrStartOngoing, step.Types), victim.Id);
+                    .WithOngoing(z.Def.EnterOrStartOngoing, step.Types).FromZone(z), victim.Id);
                 line += $" {victim.Id} takes ongoing {z.Def.EnterOrStartOngoing} damage (save ends).";
             }
             return line;
@@ -213,6 +259,7 @@ namespace DnD4e.Core.Combat
                     z.SustainedThisTurn = false;
                     z.CreatedThisTurn = false;
                     z.MovedThisRound = false;
+                    z.Group?.NewTurn();
                 }
             }
             if (!Alive(active) || !grid.IsPlaced(active)) return log;
@@ -270,7 +317,7 @@ namespace DnD4e.Core.Combat
         {
             if (!Alive(active) || !grid.IsPlaced(active)) return new List<PowerZone>();
             var me = grid.SpaceOf(active);
-            return grid.Zones.Where(z => z.Def.EndAdjacentAttack != null && z.Def.EndAdjacentHit != null && !active.IsAllyOf(z.Owner)
+            return grid.Zones.Where(z => z.Def.EndAdjacentAttack != null && z.Def.EndAdjacentHit != null && !z.Def.AttackOnProvoke && !active.IsAllyOf(z.Owner)
                                          && Alive(z.Owner) && GridGeometry.Adjacent(me, z.Area)).ToList();
         }
 
@@ -353,13 +400,120 @@ namespace DnD4e.Core.Combat
             return z == null ? (0, null) : (z.Def.EnemyAttackPenalty, z.Name);
         }
 
+        // ---- Big conjurations (Brief 13): Bigby's icy grasp, astral defenders, knights of unyielding valor; dispel magic ----
+
+        /// <summary>
+        /// "Sustain Minor: ... a creature grabbed by the hand takes 1d8 + Intelligence modifier cold damage": what sustaining a
+        /// conjuration that holds creatures does to them.
+        /// </summary>
+        public static List<string> SustainDamage(BattleGrid grid, PowerZone z, IRandomProvider random)
+        {
+            var log = new List<string>();
+            if (z.Def.SustainGrabDamage == null) return log;
+            foreach (var c in Grabs.HeldBy(grid, z))
+                if (Alive(c)) log.Add(Damage(z, z.Def.SustainGrabDamage, c, random));
+            return log;
+        }
+
+        /// <summary>
+        /// The conjurations whose creator's enemy <paramref name="mover"/> provokes by leaving <paramref name="left"/> squares: "whenever
+        /// an opportunity attack would be provoked from a conjured soldier". Next to the conjuration, in its line of effect, and the
+        /// owner can see the mover (<see cref="AttackProblem"/>).
+        /// </summary>
+        public static List<PowerZone> ProvokedByLeaving(BattleGrid grid, Combatant mover, IEnumerable<GridPos> left)
+        {
+            var result = new List<PowerZone>();
+            if (grid.Zones.Count == 0) return result;
+            foreach (var z in grid.Zones)
+            {
+                if (!z.Def.AttackOnProvoke || z.Def.EndAdjacentAttack == null || !Alive(z.Owner) || mover.IsAllyOf(z.Owner)) continue;
+                if (left.Any(p => GridGeometry.Adjacent(z.Area, GridRect.Square(p)) && GridGeometry.LineOfEffect(grid, z.Area, GridRect.Square(p)))) result.Add(z);
+            }
+            return result;
+        }
+
+        /// <summary>The conjurations an enemy provokes by using a ranged or area power next to them.</summary>
+        public static List<PowerZone> ProvokedByRangedOrArea(BattleGrid grid, Combatant attacker) =>
+            grid.IsPlaced(attacker) ? ProvokedByLeaving(grid, attacker, grid.SpaceOf(attacker).Squares()) : new List<PowerZone>();
+
+        /// <summary>The attack a conjuration makes when it is provoked: <see cref="EndAdjacentPower"/>.</summary>
+        public static PowerDefinition OpportunityPower(PowerZone z) => EndAdjacentPower(z);
+
+        /// <summary>"Enemies can't enter a square occupied by a conjured knight": whether a conjuration keeps <paramref name="mover"/> out of the space.</summary>
+        public static bool BlocksMover(BattleGrid grid, Combatant mover, GridRect space)
+        {
+            if (grid.Zones.Count == 0) return false;
+            foreach (var z in grid.Zones)
+                if (z.Def.BlocksEnemies && Alive(z.Owner) && !mover.IsAllyOf(z.Owner) && space.Overlaps(z.Area)) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// "The conjured knights grant cover to allies but not enemies": the squares of conjurations that block a ranged attack on
+        /// <paramref name="target"/> by <paramref name="attacker"/> (a creature of the owner's side being attacked by its enemy).
+        /// </summary>
+        public static IEnumerable<GridPos> CoverBlockers(BattleGrid grid, Combatant attacker, Combatant target)
+        {
+            if (grid.Zones.Count == 0) yield break;
+            foreach (var z in grid.Zones)
+                if (z.Def.CoverForAllies && Alive(z.Owner) && !attacker.IsAllyOf(z.Owner) && (target == z.Owner || target.IsAllyOf(z.Owner)))
+                    foreach (var p in z.Area.Squares()) yield return p;
+        }
+
+        /// <summary>The conjurations and zones <paramref name="user"/> could dispel from where it stands: within range, in line of effect.</summary>
+        public static List<PowerZone> DispelTargets(BattleGrid grid, Combatant user, PowerDefinition power) =>
+            grid.IsPlaced(user) ? grid.Zones.Where(z => DispelProblem(grid, user, power, z) == null).ToList() : new List<PowerZone>();
+
+        /// <summary>Null if <paramref name="user"/> can target the zone or conjuration with the power, otherwise why not.</summary>
+        public static string DispelProblem(BattleGrid grid, Combatant user, PowerDefinition power, PowerZone z)
+        {
+            if (z == null || !grid.Zones.Contains(z)) return "no such conjuration or zone";
+            if (!grid.IsPlaced(user)) return "not on the grid";
+            var me = grid.SpaceOf(user);
+            // The nearest square of the zone is the one that counts for range and line of effect.
+            var squares = z.Area.Squares().OrderBy(p => Targeting.Range(grid, me, GridRect.Square(p))).ToList();
+            if (power.Range.Distance > 0 && Targeting.Range(grid, me, GridRect.Square(squares[0])) > power.Range.Distance) return $"the {z.Name} is out of range";
+            if (!squares.Any(p => GridGeometry.LineOfEffect(grid, me, GridRect.Square(p)))) return $"no line of effect to the {z.Name}";
+            return null;
+        }
+
+        /// <summary>
+        /// "The conjuration or the zone is destroyed. All its effects end, including those that normally last until a target
+        /// saves" (dispel magic): the zone goes, and so does every effect it or its power put on a creature, grabs included.
+        /// </summary>
+        public static List<string> Dispel(BattleGrid grid, PowerZone z)
+        {
+            var log = new List<string> { $"{z.Owner.Id}'s {z.Name} is destroyed." };
+            End(grid, z);
+            foreach (var c in grid.Combatants.ToList())
+                foreach (var e in c.Effects.Where(e => e.OriginZoneId == z.Id).ToList())
+                {
+                    c.RemoveEffect(e);
+                    log.Add($"{c.Id} is no longer affected by {e.Name}.");
+                }
+            return log;
+        }
+
         /// <summary>Moves a conjuration (the action is the caller's).</summary>
         public static string Move(BattleGrid grid, PowerZone z, GridPos to)
         {
+            if (Holding(grid, z)) return $"the {z.Name} has hold of a creature";
             if (!z.CanMove) return z.Def.MoveDistance > 0 ? $"the {z.Name} has already moved this round" : $"the {z.Name} can't move";
-            if (!MoveDestinations(grid, z).Contains(to)) return $"the {z.Name} can't move there";
+            var reach = MoveDistances(grid, z);
+            if (!reach.TryGetValue(to, out int squares)) return $"the {z.Name} can't move there";
             z.Area = GridRect.Square(to);
             z.MovedThisRound = true;
+            // Several conjurations share one move action: the first move opens it, the rest of the turn's moves are free.
+            if (z.Group != null)
+            {
+                if (!z.Group.Open)
+                {
+                    z.Group.Open = true;
+                    z.Group.Left = z.Def.MoveDistance;
+                }
+                if (z.Def.MoveGroupTotal) z.Group.Left -= squares;
+                else z.Group.Moved.Add(z);
+            }
             return null;
         }
         /// <summary>
@@ -387,7 +541,7 @@ namespace DnD4e.Core.Combat
             foreach (var z in grid.Zones.Where(x => x.Def.EndMoveImmobilizes && me.Overlaps(x.Area)).ToList())
             {
                 if (mover.Conditions.Has(Condition.Immobilized) && mover.Effects.Any(e => e.Name == $"immobilized by {z.Name}")) continue;
-                mover.AddEffect(new Effect($"immobilized by {z.Name}", z.Owner.Id, DurationKind.SaveEnds, mover.Id).With(Condition.Immobilized), mover.Id);
+                mover.AddEffect(new Effect($"immobilized by {z.Name}", z.Owner.Id, DurationKind.SaveEnds, mover.Id).With(Condition.Immobilized).FromZone(z), mover.Id);
                 log.Add($"{mover.Id} is immobilized in the {z.Name} (save ends).");
             }
             return log;

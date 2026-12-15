@@ -20,10 +20,24 @@ namespace DnD4e.Core.Combat
         public static bool HasGrabbed(BattleGrid grid, Combatant grabber) =>
             grid.Combatants.Any(c => GrabsOn(c).Any(e => e.SourceId == grabber.Id));
 
-        public static void Grab(Combatant grabber, Combatant target, int escapeDc, string turnId)
+        public static void Grab(Combatant grabber, Combatant target, int escapeDc, string turnId, PowerZone byZone = null)
         {
-            foreach (var old in GrabsOn(target).Where(e => e.SourceId == grabber.Id).ToList()) target.RemoveEffect(old);
-            target.AddEffect(new Effect("Grabbed", grabber.Id, DurationKind.UntilRemoved) { Grab = true, EscapeDc = escapeDc }.With(Condition.Grabbed), turnId);
+            foreach (var old in GrabsOn(target).Where(e => e.SourceId == grabber.Id && (e.GrabZoneId == null) == (byZone == null)).ToList()) target.RemoveEffect(old);
+            target.AddEffect(new Effect("Grabbed", grabber.Id, DurationKind.UntilRemoved)
+                { Grab = true, EscapeDc = escapeDc, GrabZoneId = byZone?.Id, OriginZoneId = byZone?.Id }.With(Condition.Grabbed), turnId);
+        }
+
+        /// <summary>Creatures a conjuration holds (Bigby's icy grasp).</summary>
+        public static List<Combatant> HeldBy(BattleGrid grid, PowerZone z) =>
+            grid.Combatants.Where(c => GrabsOn(c).Any(e => e.GrabZoneId == z.Id)).ToList();
+
+        /// <summary>"You can end the grab as a free action": the creatures the conjuration holds are let go.</summary>
+        public static List<Combatant> Release(BattleGrid grid, PowerZone z)
+        {
+            var held = HeldBy(grid, z);
+            foreach (var c in held)
+                foreach (var e in GrabsOn(c).Where(e => e.GrabZoneId == z.Id).ToList()) c.RemoveEffect(e);
+            return held;
         }
 
         /// <summary>Ends grabs whose grabber is gone, can't take actions, or is no longer next to the grabbed creature.</summary>
@@ -35,6 +49,19 @@ namespace DnD4e.Core.Combat
             foreach (var e in GrabsOn(c).ToList())
             {
                 var grabber = all.FirstOrDefault(x => x.Id == e.SourceId);
+                // A conjuration's grab ends with the conjuration, or when it is no longer next to the creature (02 §8 "Grabbed").
+                var zone = e.GrabZoneId == null ? null : grid.Zones.FirstOrDefault(z => z.Id == e.GrabZoneId);
+                if (e.GrabZoneId != null)
+                {
+                    string zwhy = zone == null ? "the conjuration is gone"
+                        : grabber == null || grabber.HitPoints.State != LifeState.Conscious || !grabber.Conditions.CanTakeActions ? "its creator can't act"
+                        : !grid.IsPlaced(c) || c.HitPoints.State == LifeState.Dead || !GridGeometry.Adjacent(grid.SpaceOf(c), zone.Area) ? "they are no longer adjacent"
+                        : null;
+                    if (zwhy == null) continue;
+                    c.RemoveEffect(e);
+                    log.Add($"{c.Id} is no longer grabbed ({zwhy}).");
+                    continue;
+                }
                 string why = grabber == null || grabber.HitPoints.State != LifeState.Conscious ? "the grabber is down"
                     : !grabber.Conditions.CanTakeActions ? $"{grabber.Id} can't take actions"
                     : !grid.IsPlaced(c) || !grid.IsPlaced(grabber) || c.HitPoints.State == LifeState.Dead

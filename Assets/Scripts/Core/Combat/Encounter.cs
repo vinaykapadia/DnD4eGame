@@ -450,12 +450,12 @@ namespace DnD4e.Core.Combat
             int stepsTaken = path.Count;
             foreach (var oa in result.Provoked)
             {
-                if (opportunityAttack == null || !CanUseOpportunityAction(oa.Attacker)) continue;
+                if (opportunityAttack == null || (oa.Zone == null && !CanUseOpportunityAction(oa.Attacker))) continue;
                 // The attack happens before the mover leaves the square it reached (10_runtime/01 step 2a).
                 Grid.Place(c, oa.StepIndex == 0 ? start : path[oa.StepIndex - 1]);
                 var answer = opportunityAttack(oa);
                 if (answer == null) continue;
-                UseOpportunityAction(oa.Attacker);
+                if (oa.Zone == null) UseOpportunityAction(oa.Attacker); // a conjured soldier's attack isn't its owner's opportunity action
                 if (answer == false) continue;
                 result.Stopped = true;
                 stepsTaken = oa.StepIndex;
@@ -529,7 +529,7 @@ namespace DnD4e.Core.Combat
             targets = targets ?? Array.Empty<Combatant>();
             if (!c.Powers.IsRegistered(power.Id)) c.Powers.Register(power.Id, power.Usage, power.RechargeOn.ToArray());
             if (!c.Powers.IsAvailable(power.Id)) return Refused("the power is expended");
-            var why = PowerResolver.CheckUse(Grid, c, power, targets, options?.Area);
+            var why = PowerResolver.CheckUse(Grid, c, power, targets, options?.Area, null, options?.TargetZone);
             if (why != null) return Refused(why);
 
             var action = ToActionType(power.Action);

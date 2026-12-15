@@ -2114,16 +2114,49 @@
         "attackKind": "Ranged"
       },
       "target": {
-        "kind": "Creature",
+        "kind": "None",
         "count": 1
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "conjuration": true,
+            "name": "soldier",
+            "lasts": "Encounter",
+            "passThrough": true,
+            "moveDistance": 3,
+            "moveAction": "Move",
+            "endAdjacentAttack": {
+              "ability": "Wisdom",
+              "defense": "Reflex"
+            },
+            "endAdjacentHit": {
+              "kind": "Damage",
+              "applies": "Target",
+              "dice": "1d10",
+              "ability": "Wisdom",
+              "hook": "None",
+              "types": "Radiant",
+              "duration": "SaveEnds"
+            },
+            "obscured": "None",
+            "count": 2,
+            "moveGroupTotal": true,
+            "attackOnProvoke": true
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Conjuration, Divine, Implement, Radiant · Standard Action · Ranged 10",
         "Effect: You conjure two soldiers, each occupying 1 square within range. The conjured soldiers don't attack normally, but whenever an opportunity attack would be provoked from a conjured soldier, the soldier makes a Wisdom vs. Reflex attack. On a hit, the attack deals 1d10 + Wisdom modifier radiant damage. You can move one soldier or both a total of 3 squares as a move action. Creatures can move through the spaces occupied by the soldiers. The soldiers last until the end of the encounter."
       ],
-      "unsupported": "effect: 'You conjure two soldiers, each occupying 1 square within range'; effect: 'The conjured soldiers don't attack normally, but whenever an opportunity attack would be provoked from a conjured soldier, the soldier makes a Wisdom vs. Reflex attack'; effect: 'On a hit, the attack deals 1d10 + Wisdom modifier radiant damage'; effect: 'You can move one soldier or both a total of 3 squares as a move action'; effect: 'Creatures can move through the spaces occupied by the soldiers'; effect: 'The soldiers last until the end of the encounter'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Astral Defenders — Cleric Attack 9 (PHB p. 66–67)"
@@ -2374,16 +2407,36 @@
         "attackKind": "Ranged"
       },
       "target": {
-        "kind": "Creature",
+        "kind": "None",
         "count": 1
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "conjuration": true,
+            "name": "ghostly knight",
+            "lasts": "Encounter",
+            "passThrough": true,
+            "moveDistance": 2,
+            "moveAction": "Move",
+            "obscured": "None",
+            "count": 4,
+            "blocksEnemies": true,
+            "coverForAllies": true
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Conjuration, Divine · Standard Action · Ranged 10",
         "Effect: You conjure four ghostly warriors, each occupying 1 square within range. As a move action, you can move any of the knights 2 squares. They can't attack or be attacked or damaged, and they last until the end of the encounter. Enemies can't enter a square occupied by a conjured knight, but allies can move through the knights' spaces as if the knights were allies. The conjured knights grant cover to allies but not enemies."
       ],
-      "unsupported": "effect: 'You conjure four ghostly warriors, each occupying 1 square within range'; effect: 'As a move action, you can move any of the knights 2 squares'; effect: 'They can't attack or be attacked or damaged'; effect: 'they last until the end of the encounter'; effect: 'Enemies can't enter a square occupied by a conjured knight, but allies can move through the knights' spaces as if the knights were allies'; effect: 'The conjured knights grant cover to allies but not enemies'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Knights of Unyielding Valor — Cleric Utility 10 (PHB p. 67)"

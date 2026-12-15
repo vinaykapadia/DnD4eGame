@@ -23,14 +23,17 @@ namespace DnD4e.Core.Grid
         public Combatant Attacker { get; }
         /// <summary>Steps already completed when the attack happens (0 = before the first step).</summary>
         public int StepIndex { get; }
+        /// <summary>The conjuration that makes the attack (a conjured soldier), whose owner is <see cref="Attacker"/>; null for a creature's.</summary>
+        public Combat.PowerZone Zone { get; }
 
-        public ProvokedAttack(Combatant attacker, int stepIndex)
+        public ProvokedAttack(Combatant attacker, int stepIndex, Combat.PowerZone zone = null)
         {
             Attacker = attacker;
             StepIndex = stepIndex;
+            Zone = zone;
         }
 
-        public override string ToString() => $"{Attacker.Id} before step {StepIndex + 1}";
+        public override string ToString() => Zone != null ? $"{Zone.Name} of {Attacker.Id} before step {StepIndex + 1}" : $"{Attacker.Id} before step {StepIndex + 1}";
     }
 
     public sealed class MoveResult
@@ -121,6 +124,7 @@ namespace DnD4e.Core.Grid
         {
             var provoked = new List<ProvokedAttack>();
             var alreadyProvoked = new HashSet<Combatant>();
+            var alreadyProvokedZones = new HashSet<Combat.PowerZone>();
             bool provokes = mode != MoveMode.Shift;
             int cost = 0;
             var current = start;
@@ -153,6 +157,9 @@ namespace DnD4e.Core.Grid
                     if (!CanEnterEnemySpace(mover, other))
                         return MoveResult.Fail($"step {i + 1} enters {other.Id}'s space");
                 }
+                // Knights of unyielding valor: "Enemies can't enter a square occupied by a conjured knight".
+                if (!mover.Phasing && Combat.Zones.BlocksMover(grid, mover, newSpace) && !Combat.Zones.BlocksMover(grid, mover, oldSpace))
+                    return MoveResult.Fail($"step {i + 1} enters a conjured knight's square");
 
                 if (mode == MoveMode.Charge &&
                     GridGeometry.PlainDistance(newSpace, targetSpace.Value) >= GridGeometry.PlainDistance(oldSpace, targetSpace.Value))
@@ -170,6 +177,9 @@ namespace DnD4e.Core.Grid
                         alreadyProvoked.Add(enemy);
                         provoked.Add(new ProvokedAttack(enemy, i));
                     }
+                    // Astral defenders: a conjured soldier makes the opportunity attack for its owner.
+                    foreach (var z in Combat.Zones.ProvokedByLeaving(grid, mover, left))
+                        if (alreadyProvokedZones.Add(z)) provoked.Add(new ProvokedAttack(z.Owner, i, z));
                 }
 
                 int stepCost = 1;

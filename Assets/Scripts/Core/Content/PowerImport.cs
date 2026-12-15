@@ -258,7 +258,7 @@ namespace DnD4e.Core.Content
                             def.Effect.Add(new EffectStep { Kind = StepKind.BasicAttack, Applies = StepTarget.Target });
                             break;
                         }
-                        if (ReadAttackSpecial(text, def)) break;
+                        if (ReadAttackSpecial(text, def) || ReadDispelAttack(text, def)) break;
                         def.Attack = ReadAttack(text, gaps);
                         break;
                     case "Hit":
@@ -452,7 +452,7 @@ namespace DnD4e.Core.Content
                 return new TargetDefinition { Kind = TargetKind.Creature, Count = 1, AdjacentToConjuration = true };
             // Infernal wrath: the enemy that hit you.
             if (Regex.IsMatch(t, @"^The triggering enemy in (?:the )?burst$", I)) return new TargetDefinition { Kind = TargetKind.Enemy, Count = 1 };
-            var extraTarget = ReadTargetSpecial(t);
+            var extraTarget = ReadTargetSpecial(t) ?? ReadConjurationTarget(t);
             if (extraTarget != null) return extraTarget;
             gaps.Add($"target: '{text}'");
             return new TargetDefinition();
@@ -471,6 +471,7 @@ namespace DnD4e.Core.Content
         {
             var sentences = Sentences(text).ToList();
             if (sentences.Count == 0) return false;
+            if (ReadBigConjuration(sentences, def, gaps)) return true;
             var zone = new ZoneDefinition();
             Match m;
             string ability = AbilityWord, type = TypeWord;
@@ -635,6 +636,7 @@ namespace DnD4e.Core.Content
             zone.SustainAction = (PowerAction)Enum.Parse(typeof(PowerAction), action.Groups["a"].Value, true);
             foreach (var s in Sentences(text))
             {
+                if (ReadConjurationSustain(s, zone)) continue;
                 if (Regex.IsMatch(s, @"^You can sustain this power until the end of the encounter$", I)) continue;
                 if (Regex.IsMatch(s, @"^The (?:zone|wall|barrier) persists$", I)) continue;
                 if (Regex.IsMatch(s, @"^When you sustain the power, you make a secondary attack$", I)) { zone.SustainSecondaryAttack = true; continue; }
@@ -846,7 +848,7 @@ namespace DnD4e.Core.Content
                     else gaps.Add($"{what}: '{s}'");
                     continue;
                 }
-                var special = ReadSentenceSpecial(s, def, steps);
+                var special = ReadConjurationSentence(s, def) ?? ReadSentenceSpecial(s, def, steps);
                 if (special != null)
                 {
                     steps.AddRange(special);
@@ -915,7 +917,7 @@ namespace DnD4e.Core.Content
                     // "Until the end of its next turn": timed by the target's turns (beacon of hope).
                     bool itsTurn = Regex.IsMatch(clause, @" until the end of its next turn$", I);
                     if (itsTurn) clause = Regex.Replace(clause, @" until the end of its next turn$", " until the end of your next turn", I);
-                    var read = ReadClause(clause);
+                    var read = ReadConjurationGrab(clause) ?? ReadClause(clause);
                     if (read != null && itsTurn) foreach (var r in read.Where(r => r.Duration == DurationKind.EndOfNextTurn)) r.TargetsTurn = true;
                     if (read != null) steps.AddRange(read);
                     else gaps.Add($"{what}: '{clause}'");

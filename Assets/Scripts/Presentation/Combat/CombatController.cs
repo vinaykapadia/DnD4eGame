@@ -65,6 +65,8 @@ namespace DnD4e.Presentation.Combat
         /// <summary>The zone being moved or attacked with (<see cref="Mode.ZoneMove"/>, <see cref="Mode.ZoneAttack"/>).</summary>
         private PowerZone _zone;
         private List<GridPos> _zoneSquares = new List<GridPos>();
+        /// <summary>The conjurations and zones a power that targets one (dispel magic) can be used on now.</summary>
+        private List<PowerZone> _zoneTargets = new List<PowerZone>();
         private Dictionary<GridPos, PathOption> _reach = new Dictionary<GridPos, PathOption>();
         private Dictionary<GridPos, List<GridPos>> _squareChoices = new Dictionary<GridPos, List<GridPos>>();
         private List<Combatant> _targets = new List<Combatant>();
@@ -358,7 +360,7 @@ namespace DnD4e.Presentation.Combat
         /// <summary>Ice blue for icy and freezing zones, violet for force, orange for fire, pale gold for a guardian.</summary>
         private static Color ZoneColor(PowerZone z)
         {
-            var types = z.Def.EnterOrStartDamage?.Types ?? z.Def.StartAdjacentDamage?.Types ?? z.Def.EndAdjacentHit?.Types ?? DamageTypes.None;
+            var types = z.Def.EnterOrStartDamage?.Types ?? z.Def.StartAdjacentDamage?.Types ?? z.Def.EndAdjacentHit?.Types ?? z.Def.SustainGrabDamage?.Types ?? DamageTypes.None;
             if (z.Def.DifficultTerrain || (types & DamageTypes.Cold) != 0) return new Color(0.55f, 0.85f, 1f);
             if ((types & DamageTypes.Fire) != 0) return new Color(1f, 0.55f, 0.15f);
             if ((types & DamageTypes.Force) != 0) return new Color(0.7f, 0.5f, 1f);
@@ -718,7 +720,9 @@ namespace DnD4e.Presentation.Combat
                     break;
                 case Mode.Power:
                     _areas = new List<GridRect>();
-                    if (_power != null && PowerResolver.UsesArea(_power))
+                    _zoneTargets = _power != null && _power.Target.Kind == TargetKind.ConjurationOrZone ? Zones.DispelTargets(Grid, me, _power) : new List<PowerZone>();
+                    if (_power != null && _power.Target.Kind == TargetKind.ConjurationOrZone) { }
+                    else if (_power != null && PowerResolver.UsesArea(_power))
                         _areas = PowerResolver.AreaChoices(Grid, me, _power);
                     else if (_power != null)
                         _targets = Grid.Combatants.Where(t => CanStartWith(me, _power, t)).ToList();
@@ -742,7 +746,9 @@ namespace DnD4e.Presentation.Combat
             PrepareMode(r);
             BuildActionBar(r);
             _hud.SetHint(mode == Mode.Power && power != null
-                ? (PowerResolver.UsesArea(power) ? $"{power.Name}: point at where to aim it, then click." : $"{power.Name}: click a highlighted target.")
+                ? (PowerResolver.UsesArea(power) ? $"{power.Name}: point at where to aim it, then click."
+                    : power.Target.Kind == TargetKind.ConjurationOrZone ? $"{power.Name}: click a highlighted conjuration or zone."
+                    : $"{power.Name}: click a highlighted target.")
                 : "");
         }
 
@@ -886,24 +892,37 @@ namespace DnD4e.Presentation.Combat
                         Label = $"End {z.Name}", Enabled = budget.CanTake(ActionType.Minor), Action = "Minor",
                         Tooltip = $"Minor action: end the {z.Name} now.", OnClick = () => Answer(r, CombatCommand.Dismiss(zz)),
                     });
+                if (z.Def.ReleaseAsFree && Grabs.HeldBy(Grid, z).Count > 0)
+                    buttons.Add(new HudButton
+                    {
+                        Label = $"Let go ({z.Name})", Action = "Free",
+                        Tooltip = $"Free action: the {z.Name} lets go of {string.Join(", ", Grabs.HeldBy(Grid, z).Select(h => h.Id))}.",
+                        OnClick = () => Answer(r, CombatCommand.Release(zz)),
+                    });
                 if (z.Def.MoveDistance > 0)
                 {
                     var action = Encounter.ToActionType(z.Def.MoveAction);
+                    bool holding = Zones.Holding(Grid, z), canMove = Zones.CanMoveNow(Grid, z);
+                    // Several conjurations of one power (soldiers, knights) are told apart by where they stand.
+                    string where = z.Group != null ? $" ({z.Area.X},{z.Area.Y})" : "";
+                    string shared = z.Group == null ? "" : z.Def.MoveGroupTotal ? $" The {z.Group.Members.Count} share {z.Def.MoveDistance} squares of movement." : " Each can move once per move action.";
                     buttons.Add(new HudButton
                     {
-                        Label = $"Move {z.Name}", Enabled = z.CanMove && budget.CanTake(action), Selected = _mode == Mode.ZoneMove && _zone == z, Action = action.ToString(),
-                        Tooltip = !z.CanMove ? "Already moved this round." : $"{action} action: move the {z.Name} up to {z.Def.MoveDistance} squares.",
+                        Label = $"Move {z.Name}{where}", Enabled = canMove && (!z.MoveCostsAction || budget.CanTake(action)), Selected = _mode == Mode.ZoneMove && _zone == z,
+                        Action = z.MoveCostsAction ? action.ToString() : "Free",
+                        Tooltip = holding ? $"The {z.Name} has hold of a creature." : !canMove ? "Already moved this round."
+                            : $"{(z.MoveCostsAction ? action + " action" : "Part of the move action already taken")}: move the {z.Name} up to {Zones.MoveAllowance(z)} squares.{shared}",
                         OnClick = () => { _zone = zz; SetMode(r, Mode.ZoneMove); },
                     });
                 }
                 if (z.CanAttack)
                 {
                     var action = Encounter.ToActionType(z.Def.AttackAction.Value);
-                    bool any = Zones.AttackTargets(Grid, z).Count > 0;
+                    bool any = Zones.AttackTargets(Grid, z).Count > 0, holding = Zones.Holding(Grid, z);
                     buttons.Add(new HudButton
                     {
-                        Label = $"{title} attack", Enabled = any && budget.CanTake(action), Selected = _mode == Mode.ZoneAttack && _zone == z, Action = action.ToString(),
-                        Tooltip = !any ? $"No creature next to the {z.Name}." : $"{action} action: the {z.Name} attacks a creature next to it ({z.Power.Name}).",
+                        Label = $"{title} attack", Enabled = any && !holding && budget.CanTake(action), Selected = _mode == Mode.ZoneAttack && _zone == z, Action = action.ToString(),
+                        Tooltip = holding ? $"The {z.Name} has hold of a creature." : !any ? $"No creature next to the {z.Name}." : $"{action} action: the {z.Name} attacks a creature next to it ({z.Power.Name}).",
                         OnClick = () => { _zone = zz; SetMode(r, Mode.ZoneAttack); },
                     });
                 }
@@ -1099,6 +1118,17 @@ namespace DnD4e.Presentation.Combat
                 var victim = hover == null ? null : _targets.FirstOrDefault(t => Grid.SpaceOf(t).Contains(hover.Value));
                 _hud.SetHint(victim == null ? $"Click a creature next to the {_zone.Name}." : $"The {_zone.Name} attacks {victim.Id}");
                 if (click && victim != null) Answer(r, CombatCommand.ZoneAttack(_zone, victim));
+                return;
+            }
+            if (_mode == Mode.Power && _power != null && _power.Target.Kind == TargetKind.ConjurationOrZone)
+            {
+                foreach (var z in _zoneTargets)
+                    foreach (var sq in z.Area.Squares()) _board.Highlight(sq, TargetColor * 0.85f, 0.1f);
+                var picked = hover == null ? null : _zoneTargets.FirstOrDefault(z => z.Area.Contains(hover.Value));
+                _hud.SetHint(_zoneTargets.Count == 0 ? $"{_power.Name}: no conjuration or zone in range."
+                    : picked == null ? $"{_power.Name}: click a highlighted conjuration or zone."
+                    : $"{_power.Name} on {picked.Owner.Id}'s {picked.Name} · +{PowerResolver.AttackBonus(me, _power)} vs Will {picked.Owner.Defense(_power.Attack.Defense)}");
+                if (click && picked != null) Answer(r, CombatCommand.PowerOnZone(_power.Id, picked));
                 return;
             }
             if (_mode == Mode.Power && _power != null && _power.Target.Count > 1)

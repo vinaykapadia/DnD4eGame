@@ -116,6 +116,7 @@ namespace DnD4e.Core.Play
                 if (oldSpace.Overlaps(grid.SpaceOf(other)) || other.IsAllyOf(mover)) continue;
                 if (!Movement.CanEnterEnemySpace(mover, other)) return -1;
             }
+            if (!mover.Phasing && Zones.BlocksMover(grid, mover, newSpace) && !Zones.BlocksMover(grid, mover, oldSpace)) return -1; // a conjured knight
             int extra = grid.ExtraMoveCost(entered); // a wall of fire
             if (!mover.Phasing && entered.Any(p => grid[p].Difficult))
             {
@@ -130,13 +131,15 @@ namespace DnD4e.Core.Play
         {
             var set = new HashSet<GridPos>();
             var enemies = grid.Combatants.Where(e => e != mover && !e.IsAllyOf(mover) && Movement.CanMakeOpportunityAttacks(e)).ToList();
-            if (enemies.Count == 0) return set;
+            var soldiers = grid.Zones.Where(z => z.Def.AttackOnProvoke && z.Def.EndAdjacentAttack != null && !mover.IsAllyOf(z.Owner)).ToList();
+            if (enemies.Count == 0 && soldiers.Count == 0) return set;
             for (int y = 0; y < grid.Height; y++)
             for (int x = 0; x < grid.Width; x++)
             {
                 var p = new GridPos(x, y);
                 if (grid[p].Blocking) continue;
-                if (enemies.Any(e => Movement.Threatens(grid, e, GridRect.Square(p)))) set.Add(p);
+                if (enemies.Any(e => Movement.Threatens(grid, e, GridRect.Square(p)))
+                    || soldiers.Any(z => GridGeometry.Adjacent(z.Area, GridRect.Square(p)) && GridGeometry.LineOfEffect(grid, z.Area, GridRect.Square(p)))) set.Add(p);
             }
             return set;
         }

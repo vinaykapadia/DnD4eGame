@@ -198,6 +198,9 @@ namespace DnD4e.Core.Grid
                 foreach (var c in grid.Combatants)
                     if (c != target && c != attacker && !c.IsAllyOf(attacker))
                         foreach (var p in grid.SpaceOf(c).Squares()) blockers.Add(p);
+            // Knights of unyielding valor: a conjured knight gives cover to its creator's allies against ranged attacks, not to enemies.
+            if (kind == AttackKind.Ranged)
+                foreach (var p in Zones.CoverBlockers(grid, attacker, target)) blockers.Add(p);
 
             bool Blocks(GridPos p) =>
                 !origin.Contains(p) && !targetSpace.Contains(p) && (grid[p].GivesCover || blockers.Contains(p));

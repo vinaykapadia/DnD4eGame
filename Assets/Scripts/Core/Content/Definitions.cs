@@ -213,6 +213,8 @@ namespace DnD4e.Core.Content
         EachUndead,
         /// <summary>No Target line: the power affects squares, not creatures (guardian of faith's conjuration).</summary>
         None,
+        /// <summary>"One conjuration or zone" (dispel magic): the target is a conjuration or a zone in play, not a creature.</summary>
+        ConjurationOrZone,
     }
 
     /// <summary>The second attack of a power with a Secondary Attack (passing attack, force orb, acid arrow).</summary>
@@ -347,6 +349,30 @@ namespace DnD4e.Core.Content
         public bool SustainRepeatsAttack { get; set; }
         /// <summary>Spiritual weapon: "appears in the target's square": the conjuration shares the target's space instead of standing in an empty square.</summary>
         public bool OccupiesTarget { get; set; }
+        // ---- Big conjurations (Brief 13): Bigby's icy grasp, astral defenders, knights of unyielding valor ----
+        /// <summary>"You conjure two soldiers" / "four ghostly warriors": how many conjurations the power puts in play (0 or 1: one).</summary>
+        public int Count { get; set; }
+        /// <summary>
+        /// "You can move one soldier or both a total of 3 squares as a move action": <see cref="MoveDistance"/> is shared by every
+        /// conjuration of the power in one move action, not each one's own.
+        /// </summary>
+        public bool MoveGroupTotal { get; set; }
+        /// <summary>"While the hand persists and doesn't have a creature grabbed, you can ... attack again or ... move it": a conjuration holding a creature can't attack or move.</summary>
+        public bool IdleWhileHolding { get; set; }
+        /// <summary>"You can end the grab as a free action" (Bigby's icy grasp).</summary>
+        public bool ReleaseAsFree { get; set; }
+        /// <summary>"A creature grabbed by the hand takes 1d8 + Intelligence modifier cold damage" when the power is sustained.</summary>
+        public EffectStep SustainGrabDamage { get; set; }
+        /// <summary>
+        /// "Whenever an opportunity attack would be provoked from a conjured soldier, the soldier makes a Wisdom vs. Reflex attack":
+        /// <see cref="EndAdjacentAttack"/> and <see cref="EndAdjacentHit"/> are made at an opportunity attack from the conjuration
+        /// (an enemy of the owner leaves a square next to it, or uses a ranged or area power next to it), not at the end of turns.
+        /// </summary>
+        public bool AttackOnProvoke { get; set; }
+        /// <summary>"Enemies can't enter a square occupied by a conjured knight, but allies can move through the knights' spaces."</summary>
+        public bool BlocksEnemies { get; set; }
+        /// <summary>"The conjured knights grant cover to allies but not enemies": ranged attacks against the owner and allies are blocked by it.</summary>
+        public bool CoverForAllies { get; set; }
         /// <summary>"Your allies gain combat advantage against the target": against a creature in the conjuration's square, the owner's allies have combat advantage.</summary>
         public bool AlliesCombatAdvantage { get; set; }
         /// <summary>"You can move the weapon ... to another enemy's square": the conjuration moves only into an enemy's square, up to <see cref="MoveDistance"/> squares away.</summary>
@@ -569,6 +595,8 @@ namespace DnD4e.Core.Content
         /// ends (02 §8 "Grabbed"); <see cref="EffectStep.Amount"/> is the escape DC, 0 for the default.
         /// </summary>
         Grab,
+        /// <summary>"The conjuration or the zone is destroyed. All its effects end" (dispel magic).</summary>
+        DispelZone,
         /// <summary>"Roll a d20. On a 15 or higher, the zombie is instead reduced to 1 hit point": <see cref="EffectStep.Amount"/> is the roll needed.</summary>
         SurviveOnRoll,
         /// <summary>
@@ -756,6 +784,8 @@ namespace DnD4e.Core.Content
         public List<EffectStep> Options { get; set; } = new List<EffectStep>();
         /// <summary>For a <see cref="StepKind.Zone"/> step: the zone or conjuration the power creates.</summary>
         public ZoneDefinition Zone { get; set; }
+        /// <summary>For a <see cref="StepKind.Grab"/> step: the power's conjuration does the grabbing, not its user (the hand of ice).</summary>
+        public bool ByConjuration { get; set; }
         /// <summary>For a <see cref="StepCondition.WieldingWeaponGroup"/> condition: the weapon groups it names.</summary>
         public List<string> Groups { get; set; } = new List<string>();
         /// <summary>

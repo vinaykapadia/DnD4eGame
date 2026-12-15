@@ -329,7 +329,7 @@ namespace DnD4e.Core.Play
                     }
                     return CombatCommand.Sustain(z);
                 }
-                if (z.CanAttack && budget.CanTake(Encounter.ToActionType(z.Def.AttackAction.Value)))
+                if (Zones.CanAttackNow(grid, z) && budget.CanTake(Encounter.ToActionType(z.Def.AttackAction.Value)))
                 {
                     var target = Zones.AttackTargets(grid, z).Where(t => !t.IsAllyOf(me) && t.HitPoints.State == LifeState.Conscious)
                         .OrderBy(t => t.HitPoints.Current).FirstOrDefault();
@@ -365,7 +365,7 @@ namespace DnD4e.Core.Play
         private static CombatCommand MoveZones(CombatSession s, Combatant me)
         {
             var grid = s.Grid;
-            foreach (var z in grid.Zones.Where(z => z.Owner == me && z.CanMove && z.Conjuration).ToList()) // a cloud that fills an area (stinking cloud) isn't moved by the computer yet
+            foreach (var z in grid.Zones.Where(z => z.Owner == me && Zones.CanMoveNow(grid, z) && z.Conjuration && z.Def.Count <= 1).ToList()) // a cloud that fills an area (stinking cloud) isn't moved by the computer yet
             {
                 if (!s.Encounter.Budget.CanTake(Encounter.ToActionType(z.Def.MoveAction))) continue;
                 int now = SquareScore(grid, me, z.Def, z.Area.Origin);

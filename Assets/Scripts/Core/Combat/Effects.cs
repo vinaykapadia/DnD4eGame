@@ -191,6 +191,10 @@ namespace DnD4e.Core.Combat
         /// "Escape (RC p. 243)"; §8 "Grabbed".
         /// </summary>
         public bool Grab { get; set; }
+        /// <summary>A grab made by a conjuration (Bigby's icy grasp): the zone's id. <see cref="SourceId"/> is its owner, whose Reflex or Fortitude the escape uses.</summary>
+        public string GrabZoneId { get; set; }
+        /// <summary>The zone or conjuration whose power put the effect there; dispel magic ends it with the zone ("all its effects end").</summary>
+        public string OriginZoneId { get; set; }
         public int EscapeDc { get; set; }
         /// <summary>
         /// Hiding (01 §3 "Stealth (RC pp. 152–154)"): the holder can't see <see cref="CannotSeeId"/>, who is hidden from it;
@@ -229,6 +233,13 @@ namespace DnD4e.Core.Combat
         public Effect With(params Condition[] conditions)
         {
             Conditions.AddRange(conditions);
+            return this;
+        }
+
+        /// <summary>Marks the effect as one of a zone's or conjuration's, so dispelling it ends the effect.</summary>
+        public Effect FromZone(PowerZone zone)
+        {
+            OriginZoneId = zone?.Id;
             return this;
         }
 

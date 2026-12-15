@@ -463,6 +463,7 @@ namespace DnD4e.Core.Play
         /// <summary>Asks an enemy about an opportunity attack; resolves it. Null if declined; true if it stops the move.</summary>
         private bool? OpportunityAttack(ProvokedAttack oa, Combatant mover)
         {
+            if (oa.Zone != null) return ZoneOpportunity(oa.Zone, mover, "");
             var attacker = oa.Attacker;
             // Hit and run: leaving the first square next to the target doesn't provoke from it (ranger.md PHB p. 105).
             if (EffectHooks.IgnoresOpportunityAttack(mover, attacker))
@@ -502,7 +503,7 @@ namespace DnD4e.Core.Play
             var targets = cmd.Targets;
             if (cmd.Area != null && PowerResolver.UsesArea(power) && targets.Count == 0)
                 targets = PowerResolver.AreaTargets(Grid, c, power, cmd.Area.Value);
-            var why = PowerResolver.CheckUse(Grid, c, power, targets, cmd.Area);
+            var why = PowerResolver.CheckUse(Grid, c, power, targets, cmd.Area, null, cmd.TargetZone);
             if (why != null) return why;
 
             // Movement the power allows before its attack (nimble strike, deft strike): the targets must still be valid after it.
@@ -530,7 +531,7 @@ namespace DnD4e.Core.Play
                 Encounter.TakeAction(action);
                 return null;
             }
-            var outcome = Encounter.UsePower(power, targets, DecisionsFor(c), new ResolveOptions { BeforeShift = BeforeShift, Area = cmd.Area, ChoicesFor = DecisionsFor });
+            var outcome = Encounter.UsePower(power, targets, DecisionsFor(c), new ResolveOptions { BeforeShift = BeforeShift, Area = cmd.Area, TargetZone = cmd.TargetZone, ChoicesFor = DecisionsFor });
             if (!outcome.Used) return outcome.Reason;
             Report(c, outcome);
             HandleTriggers(outcome.Triggers);
@@ -605,6 +606,12 @@ namespace DnD4e.Core.Play
                     var outcome = PowerResolver.Resolve(Grid, enemy, mba, new[] { attacker }, _random, DecisionsFor(enemy),
                         Encounter.Active?.Id, new ResolveOptions { OpportunityAttack = true, ChoicesFor = DecisionsFor });
                     Report(enemy, outcome);
+                    if (!CanStillAct(attacker)) return false;
+                }
+                // Astral defenders: a conjured soldier next to the attacker makes the opportunity attack for its owner.
+                foreach (var z in Zones.ProvokedByRangedOrArea(Grid, attacker).ToList())
+                {
+                    ZoneOpportunity(z, attacker, $" for using a {kind.ToString().ToLowerInvariant()} power");
                     if (!CanStillAct(attacker)) return false;
                 }
             }
@@ -797,6 +804,7 @@ namespace DnD4e.Core.Play
                 Report(z.Owner, outcome);
             }
             foreach (var line in Zones.OwnerTurnEnds(Grid, c)) Say(line);
+            foreach (var line in Grabs.Check(Grid, Combatants)) Say(line); // a conjured hand that ran out lets go
         }
 
         /// <summary>First aid (Brief 09 P6): standard action, Heal check; asks which task when more than one would help.</summary>
@@ -842,6 +850,7 @@ namespace DnD4e.Core.Play
                     if (!Encounter.TakeAction(action)) return $"no {action.ToString().ToLowerInvariant()} action left";
                     z.Sustain();
                     Say($"{c.Id} sustains the {z.Name}.");
+                    foreach (var line in Zones.SustainDamage(Grid, z, _random)) Say(line); // Bigby's icy grasp hurts what it holds
                     if (cmd.MovesZone && Zones.MoveArea(Grid, z, cmd.Destination) == null) Say($"{c.Id} moves the {z.Name}.");
                     // Mordenkainen's sword: "When you sustain the sword, it attacks again" (against a creature next to it).
                     if (z.Def.SustainRepeatsAttack && z.CanAttackFromSustain)
@@ -871,18 +880,29 @@ namespace DnD4e.Core.Play
                     Zones.End(Grid, z);
                     Say($"{c.Id} ends the {z.Name}.");
                     return null;
+                case ZoneOrder.Release:
+                {
+                    if (!z.Def.ReleaseAsFree) return $"the {z.Name} can't let go";
+                    var freed = Zones_Release(z);
+                    if (freed.Count == 0) return $"the {z.Name} isn't holding anyone";
+                    Say($"{c.Id}'s {z.Name} lets go of {string.Join(", ", freed.Select(f => f.Id))}.");
+                    return null;
+                }
                 case ZoneOrder.Move:
                 {
+                    if (Zones.Holding(Grid, z)) return $"the {z.Name} has hold of a creature";
                     if (!z.CanMove) return z.Def.MoveDistance > 0 ? $"the {z.Name} has already moved this round" : $"the {z.Name} can't move";
                     // A zone that fills an area (stinking cloud) moves by its corner; a conjuration by its square.
                     bool areaZone = !z.Conjuration;
                     if (areaZone ? !Zones.AreaMoveOrigins(Grid, z).Contains(cmd.Destination) : !Zones.MoveDestinations(Grid, z).Contains(cmd.Destination))
                         return $"the {z.Name} can't move there";
                     action = Encounter.ToActionType(z.Def.MoveAction);
-                    if (!Encounter.Budget.CanTake(action)) return $"no {action.ToString().ToLowerInvariant()} action left";
+                    // Conjurations of one power share a move action: the first move pays for it, the others that turn are free.
+                    bool pays = z.MoveCostsAction;
+                    if (pays && !Encounter.Budget.CanTake(action)) return $"no {action.ToString().ToLowerInvariant()} action left";
                     var why = areaZone ? Zones.MoveArea(Grid, z, cmd.Destination) : Zones.Move(Grid, z, cmd.Destination);
                     if (why != null) return why;
-                    Encounter.TakeAction(action);
+                    if (pays) Encounter.TakeAction(action);
                     Say($"{c.Id} moves the {z.Name} to ({cmd.Destination.X},{cmd.Destination.Y}).");
                     if (areaZone) foreach (var line in Zones.CheckEntered(Grid, _random)) Say(line); // creatures the cloud moves onto
                     return null;
@@ -890,6 +910,7 @@ namespace DnD4e.Core.Play
                 default:
                 {
                     if (!z.CanAttack) return $"the {z.Name} can't attack";
+                    if (Zones.Holding(Grid, z)) return $"the {z.Name} has hold of a creature";
                     var target = cmd.Targets.FirstOrDefault();
                     var why = target == null ? "no target" : Zones.AttackProblem(Grid, z, target);
                     if (why != null) return why;
@@ -901,6 +922,24 @@ namespace DnD4e.Core.Play
                     return null;
                 }
             }
+        }
+
+        /// <summary>"You can end the grab as a free action" (Bigby's icy grasp).</summary>
+        private List<Combatant> Zones_Release(PowerZone z) => Grabs.Release(Grid, z);
+
+        /// <summary>
+        /// A conjured soldier's opportunity attack (astral defenders): its owner's attack, made from the conjuration, against the
+        /// enemy that left a square next to it or used a ranged or area power there. Null if declined; true if it stops the mover.
+        /// </summary>
+        private bool? ZoneOpportunity(PowerZone z, Combatant mover, string why)
+        {
+            if (!Grid.Zones.Contains(z) || !IsUp(z.Owner) || Zones.AttackProblem(Grid, z, mover) != null) return null;
+            if (!DecisionsFor(z.Owner).TakeOpportunityAttack(this, z.Owner, mover)) return null;
+            Say($"{z.Owner.Id}'s {z.Name} makes an opportunity attack against {mover.Id}{why}.");
+            var outcome = PowerResolver.Resolve(Grid, z.Owner, Zones.OpportunityPower(z), new[] { mover }, _random, DecisionsFor(z.Owner),
+                Encounter.Active?.Id, new ResolveOptions { Zone = z, ChoicesFor = DecisionsFor });
+            Report(z.Owner, outcome);
+            return !IsUp(mover) || !CanKeepMoving(mover);
         }
 
         // ---- Curse of the dark dream: slide the target as a minor action (warlock.md PHB p. 133) ----
