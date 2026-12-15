@@ -842,6 +842,10 @@ namespace DnD4e.Core.Content
         UserUsingShield,
         /// <summary>"If the bugbear is hidden from its target" (MV Bugbear Backstabber's expert ambusher).</summary>
         UserHiddenFromTarget,
+        /// <summary>"With a charge attack" (MV Battletested Orc): the attack is the one that ends a charge.</summary>
+        UserCharged,
+        /// <summary>"If it has fewer than two creatures grabbed" (MV Bear Grab).</summary>
+        UserHasFewerThanTwoGrabbed,
     }
 
     /// <summary>
@@ -1337,6 +1341,19 @@ namespace DnD4e.Core.Content
         /// Bloodied accuracy (MV Dragonborn Soldier): a +<see cref="MonsterTrait.Amount"/> bonus to attack rolls while the monster is bloodied.
         /// </summary>
         BloodiedAccuracy,
+        /// <summary>
+        /// "Speed 6 (8 when charging)" (MV Battletested Orc): a charge allows <see cref="MonsterTrait.Amount"/> more squares than a
+        /// walk. The AI charges a distant enemy it can reach, since the charge attack hits harder (see <see cref="StepCondition.UserCharged"/>).
+        /// </summary>
+        ChargeSpeed,
+        /// <summary>
+        /// Devour (MV Bear): any creature grabbed by the monster at the start of the monster's turn takes <see cref="MonsterTrait.Dice"/> damage.
+        /// </summary>
+        Devour,
+        /// <summary>"Recharge when first bloodied" (MV Bear Grab): the power <see cref="MonsterTrait.PowerId"/> recharges the first time the monster is bloodied.</summary>
+        RechargeWhenFirstBloodied,
+        /// <summary>Hobgoblin resilience (MV Hobgoblin Commander): an encounter immediate reaction, a saving throw against a save-ends effect just applied.</summary>
+        ReactiveSave,
     }
 
     /// <summary>A monster trait as printed ("Sniper: If the goblin misses with a ranged attack while hidden, it remains hidden").</summary>
@@ -1346,6 +1363,10 @@ namespace DnD4e.Core.Content
         public int Within { get; set; }
         public int Count { get; set; }
         public int Amount { get; set; }
+        /// <summary>Dice for the traits that roll ("1d8 + 5").</summary>
+        public string Dice { get; set; }
+        /// <summary>The power a trait is about (recharge-when-bloodied).</summary>
+        public string PowerId { get; set; }
         public string Name { get; set; }
         public string Text { get; set; }
         /// <summary>

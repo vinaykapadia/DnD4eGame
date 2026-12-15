@@ -333,7 +333,7 @@
           "kind": "None",
           "name": "Zombie Rush",
           "text": "At-Will. The zombie charges and makes the following attack in place of a basic melee attack. Melee 2; +7 vs. Fortitude; 2d12 + 2 damage, and the zombie pushes the target 1 square and knocks it prone.",
-          "note": "Not modelled yet: the game has no monster charge attacks."
+          "note": "Written as a power (zombie-rush): the zombie charges, then makes the attack; the AI uses it when it can charge."
         }
       ],
       "powers": [
@@ -386,6 +386,51 @@
                   ]
                 }
               ]
+            }
+          ]
+        },
+        {
+          "id": "zombie-rush",
+          "name": "Zombie Rush",
+          "usage": "AtWill",
+          "action": "Standard",
+          "maneuver": {
+            "before": true,
+            "speed": true,
+            "charge": true
+          },
+          "range": {
+            "kind": "Melee",
+            "distance": 2
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 7,
+            "defense": "Fortitude"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "2d12",
+              "flat": 2
+            },
+            {
+              "kind": "Push",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "duration": "UntilRemoved",
+              "distance": 1
+            },
+            {
+              "kind": "Condition",
+              "conditions": [
+                "Prone"
+              ],
+              "duration": "UntilRemoved"
             }
           ]
         },

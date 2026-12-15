@@ -99,6 +99,17 @@ namespace DnD4e.Core.Combat
         public bool Ambusher { get; set; }
         /// <summary>A bonus to attack rolls while bloodied (0 = none).</summary>
         public int BloodiedAttackBonus { get; set; }
+        /// <summary>"Speed 6 (8 when charging)": extra squares a charge allows (MV Battletested Orc).</summary>
+        public int ChargeSpeedBonus { get; set; }
+        /// <summary>Devour: damage taken at the start of this creature's turn by each creature it has grabbed (null = none).</summary>
+        public Rules.DiceExpression? DevourDamage { get; set; }
+        /// <summary>"Recharge when first bloodied": the power that recharges (null = none); <see cref="BloodiedRechargeDone"/> once it has.</summary>
+        public string RechargeWhenFirstBloodied { get; set; }
+        public bool BloodiedRechargeDone { get; set; }
+        /// <summary>Hobgoblin resilience: once per encounter, a saving throw against a save-ends effect as soon as it is applied.</summary>
+        public bool ReactiveSave { get; set; }
+        public bool ReactiveSaveUsed { get; set; }
+        public HashSet<int> ReactiveSaveSeen { get; } = new HashSet<int>();
         /// <summary>Phasing: ignore difficult terrain; can enter blocking terrain and enemy spaces.</summary>
         public bool Phasing { get; set; }
 

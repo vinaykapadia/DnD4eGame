@@ -157,6 +157,22 @@ namespace DnD4e.Core.Combat
                 c.AttackedThisTurn = false;
                 foreach (var line in TurnBoundaries.StartOfTurn(c, _combatants).Lines) log.Add(line);
                 foreach (var p in c.Powers.RollRecharges(_random)) log.Add($"{c.Id} recharges {p}.");
+                // "Recharge when first bloodied" (MV Bear Grab): noticed at the start of the creature's next turn, the first time
+                // it can use the power again; nothing in between depends on the moment.
+                if (c.RechargeWhenFirstBloodied != null && !c.BloodiedRechargeDone && c.HitPoints.IsBloodied)
+                {
+                    c.BloodiedRechargeDone = true;
+                    c.Powers.Recharge(c.RechargeWhenFirstBloodied);
+                    log.Add($"{c.Id} is bloodied: {c.RechargeWhenFirstBloodied} recharges.");
+                }
+                // Devour (MV Bear): "any creature grabbed by the bear at the start of the bear's turn takes 1d8 + 5 damage."
+                if (c.DevourDamage != null && Grid != null)
+                    foreach (var held in _combatants.Where(x => x != c && !x.HitPoints.IsDead && Grabs.GrabsOn(x).Any(e => e.SourceId == c.Id)).ToList())
+                    {
+                        var roll = c.DevourDamage.Value.Roll(_random);
+                        var r = held.TakeDamage(new DamageInstance(roll.Total, DamageTypes.None, DamageSource.Other));
+                        log.Add($"{held.Id} takes {r.Final} damage from {c.Id}'s devour (rolled {roll.Total}).");
+                    }
             }
             Budget = new ActionBudget(c.Conditions, InSurpriseRound);
             if (c.NoStandardActions) Budget.ForbidStandard();

@@ -111,6 +111,7 @@ namespace DnD4e.Core.Grid
             {
                 case MoveMode.Shift: return 1;
                 case MoveMode.Run: return speed + 2;
+                case MoveMode.Charge: return speed > 0 ? speed + mover.ChargeSpeedBonus : 0;
                 case MoveMode.Crawl:
                 case MoveMode.Squeeze: return RulesMathHalf(speed);
                 default: return speed;

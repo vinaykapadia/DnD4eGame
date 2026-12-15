@@ -503,9 +503,15 @@
         },
         {
           "kind": "None",
-          "name": "Tactical Deployment / Hobgoblin Resilience",
-          "text": "Minor, recharge 5-6: allies in a close burst 5 shift up to 3 squares. Encounter reaction: a save against a save-ends effect.",
-          "note": "Not modelled yet."
+          "name": "Tactical Deployment",
+          "text": "Minor, recharge 5-6: allies in a close burst 5 shift up to 3 squares.",
+          "note": "Written as a power (tactical-deployment); the AI uses it when an ally out of melee could shift next to an enemy."
+        },
+        {
+          "kind": "ReactiveSave",
+          "name": "Hobgoblin Resilience",
+          "text": "Encounter. Trigger: the hobgoblin is subject to an effect that a save can end. Effect (immediate reaction): the hobgoblin can make a saving throw against the triggering effect.",
+          "note": "Made right after the power that applied the effect has been resolved (CombatSession.ReactiveSaves)."
         }
       ],
       "powers": [
@@ -554,6 +560,33 @@
               "againstTarget": true,
               "duration": "EndOfNextTurn"
             }
+          ]
+        },
+        {
+          "id": "tactical-deployment",
+          "name": "Tactical Deployment",
+          "usage": "RechargeDice",
+          "action": "Minor",
+          "range": {
+            "kind": "Personal"
+          },
+          "target": {
+            "kind": "Self"
+          },
+          "effect": [
+            {
+              "kind": "Shift",
+              "applies": "Allies",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds",
+              "distance": 3,
+              "within": 5
+            }
+          ],
+          "rechargeOn": [
+            5,
+            6
           ]
         }
       ]

@@ -51,10 +51,11 @@
       },
       "traits": [
         {
-          "kind": "None",
+          "kind": "ChargeSpeed",
+          "amount": 2,
           "name": "Speed 8 when charging",
           "text": "Speed 6 (8 when charging). The battleaxe deals 1d10 + 10 damage with a charge attack.",
-          "note": "The game has no charge-damage rules for monsters yet; the orc uses its plain 1d10 + 5."
+          "note": "A charge allows 8 squares; the battleaxe's charge damage is a conditional extra 5 (UserCharged). The AI charges when it can."
         },
         {
           "kind": "None",
@@ -90,6 +91,16 @@
               "kind": "Damage",
               "dice": "1d10",
               "flat": 5
+            },
+            {
+              "kind": "Conditional",
+              "when": "UserCharged",
+              "steps": [
+                {
+                  "kind": "Damage",
+                  "flat": 5
+                }
+              ]
             }
           ]
         },

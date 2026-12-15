@@ -62,6 +62,10 @@ namespace DnD4e.Core.Content
                 if (t.Kind == MonsterTraitKind.Bushwhack) c.BushwhackBonus = t.Amount;
                 if (t.Kind == MonsterTraitKind.PackHarrier) c.PackHarrier = true;
                 if (t.Kind == MonsterTraitKind.Ambusher) c.Ambusher = true;
+                if (t.Kind == MonsterTraitKind.Devour) c.DevourDamage = DnD4e.Core.Rules.DiceExpression.Parse(t.Dice);
+                if (t.Kind == MonsterTraitKind.RechargeWhenFirstBloodied) c.RechargeWhenFirstBloodied = t.PowerId;
+                if (t.Kind == MonsterTraitKind.ReactiveSave) c.ReactiveSave = true;
+                if (t.Kind == MonsterTraitKind.ChargeSpeed) c.ChargeSpeedBonus = t.Amount;
                 if (t.Kind == MonsterTraitKind.BloodiedAccuracy) c.BloodiedAttackBonus = t.Amount;
                 if (t.Kind == MonsterTraitKind.MobRule) c.MobRule = new MobRule { Within = t.Within, Others = t.Count, Bonus = t.Amount };
             }

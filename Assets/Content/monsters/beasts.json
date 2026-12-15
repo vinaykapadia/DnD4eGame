@@ -381,16 +381,18 @@
       },
       "traits": [
         {
-          "kind": "None",
+          "kind": "Devour",
           "name": "Devour",
           "text": "Any creature grabbed by the bear at the start of the bear's turn takes 1d8 + 5 damage.",
-          "note": "Not modelled yet."
+          "note": "Rolled at the start of the bear's turn for each creature it has grabbed (Encounter.BeginTurn).",
+          "dice": "1d8 + 5"
         },
         {
-          "kind": "None",
+          "kind": "RechargeWhenFirstBloodied",
           "name": "Bear Grab usage",
           "text": "Recharge when first bloodied.",
-          "note": "Used once per encounter here; the recharge-on-bloodied rule is not modelled yet. The two claw attacks are one attack and a secondary attack."
+          "note": "Bear Grab is a recharge-condition power; it recharges the first time the bear is bloodied (noticed at the start of its next turn). The two claw attacks are one attack and a secondary attack.",
+          "powerId": "bear-grab"
         }
       ],
       "powers": [
@@ -423,7 +425,7 @@
         {
           "id": "bear-grab",
           "name": "Bear Grab",
-          "usage": "Encounter",
+          "usage": "RechargeCondition",
           "action": "Standard",
           "range": {
             "kind": "Melee",
@@ -452,7 +454,7 @@
             },
             {
               "kind": "Conditional",
-              "when": "UserHasNoCreatureGrabbed",
+              "when": "UserHasFewerThanTwoGrabbed",
               "steps": [
                 {
                   "kind": "Grab",
@@ -492,7 +494,7 @@
               },
               {
                 "kind": "Conditional",
-                "when": "UserHasNoCreatureGrabbed",
+                "when": "UserHasFewerThanTwoGrabbed",
                 "steps": [
                   {
                     "kind": "Grab",

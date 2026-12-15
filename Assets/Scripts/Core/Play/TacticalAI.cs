@@ -22,6 +22,7 @@ namespace DnD4e.Core.Play
         public CombatCommand ChooseCommand(CombatSession s, Combatant me)
         {
             _lastGrid = s.Grid;
+            _deploying = false;
             if (_turn.who != me || _turn.round != s.Encounter.Round)
             {
                 _turn = (me, s.Encounter.Round);
@@ -127,6 +128,9 @@ namespace DnD4e.Core.Play
                 if (aid != null) return aid;
                 var zones = UseZones(s, me, enemies);
                 if (zones != null) return zones;
+                // A monster that is better off charging (orc: charge damage; zombie: rush) charges a distant enemy it can reach.
+                var charge = !adjacentToEnemy ? ChargeFor(s, me, enemies) : null;
+                if (charge != null && !_refused.Contains(charge.ToString())) return charge;
                 // A monster whose melee attack hits harder than its thrown or shot one closes in first (MV Goblin Cutthroat,
                 // Common Bandit, Decrepit Skeleton), rather than throwing from where it stands.
                 if (!artillery && !adjacentToEnemy && budget.CanTake(ActionType.Move) && PrefersMelee(me))
@@ -138,6 +142,12 @@ namespace DnD4e.Core.Play
                 if (adjacentToEnemy && budget.CanTake(ActionType.Move) && me.Powers.IsRegistered("phalanx-movement") && me.Powers.IsAvailable("phalanx-movement")
                     && AttackShift(me, 1) != null && PowerResolver.CheckUse(grid, me, me.PowerDefinition("phalanx-movement"), Array.Empty<Combatant>()) == null)
                     return CombatCommand.Power("phalanx-movement");
+                // A leader that shifts its allies into the fight (MV Hobgoblin Commander's tactical deployment).
+                if (budget.CanTake(ActionType.Minor))
+                {
+                    var deploy = DeploymentFor(s, me, enemies);
+                    if (deploy != null) { _deploying = true; return CombatCommand.Power(deploy.Id); }
+                }
                 // A minor-action self-buff that adds damage (MV Duergar Guard's infernal anger) is used when an enemy is adjacent.
                 if (adjacentToEnemy && budget.CanTake(ActionType.Minor))
                 {
@@ -261,6 +271,7 @@ namespace DnD4e.Core.Play
         {
             var powers = me.PowerDefinitions
                 .Where(p => p.Attack != null && !p.IsTriggered && me.Powers.IsAvailable(p.Id)
+                            && !(me.Side == Scenario.MonsterSide && p.Maneuver != null && p.Maneuver.Charge) // used by ChargeFor
                             && s.Encounter.Budget.CanTake(Encounter.ToActionType(p.Action)))
                 .OrderBy(p => artillery && p.Range.AttackKind != AttackKind.Ranged ? 1 : 0)
                 // A monster next to an enemy doesn't throw or shoot when it can strike: that would provoke (the cutthroat's dagger).
@@ -379,6 +390,63 @@ namespace DnD4e.Core.Play
             return null;
         }
 
+        /// <summary>
+        /// A charge (Ref: 02 §9 Charge): a standard action to move up to speed in a straight line and make a melee basic attack
+        /// (+1). Only monsters with a reason to (a longer charge, charge damage, or a charge power such as the zombie's rush)
+        /// do it, and only along a path that provokes nothing.
+        /// </summary>
+        private CombatCommand ChargeFor(CombatSession s, Combatant me, List<Combatant> enemies)
+        {
+            if (!s.Encounter.Budget.CanTake(ActionType.Standard) || me.Conditions.Has(Condition.Prone)) return null;
+            var rush = me.PowerDefinitions.FirstOrDefault(p => p.Maneuver != null && p.Maneuver.Charge && p.Attack != null && !p.IsTriggered
+                                                               && me.Powers.IsAvailable(p.Id));
+            if (rush == null && (me.ChargeSpeedBonus <= 0 || me.MeleeBasicAttack == null)) return null;
+            var grid = s.Grid;
+            var start = grid.PositionOf(me);
+            foreach (var e in enemies.OrderBy(e => GridGeometry.PlainDistance(grid.SpaceOf(me), grid.SpaceOf(e))).ThenBy(e => e.Id, StringComparer.Ordinal))
+            {
+                var option = Pathfinder.Reachable(grid, me, MoveMode.Charge, 0, e).Values
+                    .Where(o => o.Risk == 0 && o.Path.Count >= 2
+                                && GridGeometry.PlainDistance(BattleGrid.SpaceAt(me, start), BattleGrid.SpaceAt(me, o.Destination)) >= 2
+                                && CanTargetFrom(grid, me, o.Destination, rush ?? me.MeleeBasicAttack, e))
+                    .OrderBy(o => o.Cost).ThenBy(o => o.Destination.Y).ThenBy(o => o.Destination.X).FirstOrDefault();
+                if (option == null) continue;
+                if (rush != null) { _plannedCharge = option.Path; return CombatCommand.Power(rush.Id, e); }
+                return CombatCommand.Charge(option.Path, e);
+            }
+            return null;
+        }
+
+        private IReadOnlyList<GridPos> _plannedCharge;
+        private bool _deploying;
+
+        /// <summary>A ready power that shifts the user's allies within N squares (tactical deployment), when at least one of them
+        /// is out of the fight and a shift would put it next to an enemy.</summary>
+        private PowerDefinition DeploymentFor(CombatSession s, Combatant me, List<Combatant> enemies)
+        {
+            var power = me.PowerDefinitions.FirstOrDefault(p => !p.IsTriggered && p.Action == PowerAction.Minor && p.Attack == null
+                && me.Powers.IsAvailable(p.Id) && p.Effect.Any(st => st.Kind == StepKind.Shift && st.Applies == StepTarget.Allies));
+            if (power == null) return null;
+            var step = power.Effect.First(st => st.Kind == StepKind.Shift && st.Applies == StepTarget.Allies);
+            var grid = s.Grid;
+            bool useful = grid.Combatants.Any(a => a != me && a.IsAllyOf(me) && a.HitPoints.State == LifeState.Conscious && grid.IsPlaced(a)
+                && Targeting.Range(grid, grid.SpaceOf(me), grid.SpaceOf(a)) <= step.Within && DeploymentShift(grid, a, step.Distance) != null);
+            return useful ? power : null;
+        }
+
+        /// <summary>Where an ally out of melee shifts to when deployed: the square next to an enemy that flanks best.</summary>
+        private static IReadOnlyList<GridPos> DeploymentShift(BattleGrid grid, Combatant mover, int distance)
+        {
+            if (distance < 1 || !mover.CanShift || mover.Role.IndexOf("Artillery", StringComparison.OrdinalIgnoreCase) >= 0) return null;
+            var enemies = Enemies(grid, mover);
+            if (enemies.Count == 0 || enemies.Any(e => Adjacent(grid, mover, e))) return null;
+            return Pathfinder.Reachable(grid, mover, MoveMode.Shift, distance - 1).Values
+                .Where(o => o.Path.Count <= distance && enemies.Any(e => AdjacentAt(grid, mover, o.Destination, e)))
+                .OrderByDescending(o => enemies.Max(e => AdjacentAt(grid, mover, o.Destination, e) ? FlankScore(grid, mover, o.Destination, e) : 0))
+                .ThenBy(o => o.Path.Count).ThenBy(o => o.Destination.Y).ThenBy(o => o.Destination.X)
+                .FirstOrDefault()?.Path;
+        }
+
         private CombatCommand Approach(CombatSession s, Combatant me, List<Combatant> enemies, bool artillery)
         {
             var grid = s.Grid;
@@ -489,6 +557,7 @@ namespace DnD4e.Core.Play
         {
             var grid = _lastGrid;
             if (grid == null || distance < 1 || mover.Side != Scenario.MonsterSide || !grid.IsPlaced(mover)) return null;
+            if (_deploying && mover != _turn.who) return DeploymentShift(grid, mover, distance);
             var enemies = Enemies(grid, mover);
             var adjacent = enemies.Where(e => Adjacent(grid, mover, e)).ToList();
             if (adjacent.Count == 0) return null;
@@ -613,6 +682,12 @@ namespace DnD4e.Core.Play
         {
             var grid = _lastGrid;
             if (grid == null || power.Maneuver == null) return Array.Empty<GridPos>();
+            if (power.Maneuver.Charge && _plannedCharge != null)
+            {
+                var planned = _plannedCharge;
+                _plannedCharge = null;
+                return planned;
+            }
             var enemies = Enemies(grid, mover);
             if (!enemies.Any(e => Adjacent(grid, mover, e))) return Array.Empty<GridPos>();
             bool ranged = (PowerResolver.RangedMode(grid, mover, power, targets) ?? false) || power.Range.AttackKind == AttackKind.Ranged;

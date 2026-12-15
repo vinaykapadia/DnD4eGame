@@ -1825,8 +1825,12 @@ namespace DnD4e.Core.Content
                         return target != null && _combatAdvantage; // set for the attack roll against this target
                     case StepCondition.UserHiddenFromTarget:
                         return target != null && Stealth.IsHiddenFrom(_user, target);
+                    case StepCondition.UserCharged:
+                        return _options != null && _options.Charge;
                     case StepCondition.TargetGrabbed:
                         return target != null && target.Conditions.Has(Condition.Grabbed);
+                    case StepCondition.UserHasFewerThanTwoGrabbed:
+                        return _grid.Combatants.Count(c => Grabs.GrabsOn(c).Any(e => e.SourceId == _user.Id)) < 2;
                     case StepCondition.UserHasNoCreatureGrabbed:
                         return !Grabs.HasGrabbed(_grid, _user);
                     case StepCondition.TargetProne:

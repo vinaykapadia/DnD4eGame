@@ -905,6 +905,26 @@ namespace DnD4e.Core.Play
 
         // ---- Reporting ----
 
+        /// <summary>
+        /// "Hobgoblin Resilience (encounter): trigger: the hobgoblin is subject to an effect that a save can end. Immediate
+        /// reaction: it can make a saving throw against the triggering effect" (MV Hobgoblin Commander). Run right after the
+        /// power that applied the effect has been resolved.
+        /// </summary>
+        private void ReactiveSaves()
+        {
+            foreach (var c in Combatants.Where(x => x.ReactiveSave && IsUp(x)).ToList())
+            {
+                var fresh = c.Effects.Where(e => e.Duration == DurationKind.SaveEnds && !e.Beneficial && c.ReactiveSaveSeen.Add(e.Id)).ToList();
+                if (c.ReactiveSaveUsed || fresh.Count == 0 || !c.ImmediateActionAvailable || !c.Conditions.CanTakeImmediateOrOpportunityActions) continue;
+                if (!Encounter.UseImmediateAction(c)) continue;
+                c.ReactiveSaveUsed = true;
+                var log = new TurnLog();
+                Say($"{c.Id} uses hobgoblin resilience against {fresh[0].Name}.");
+                TurnBoundaries.MakeSavingThrow(c, fresh[0], Dice.RollD20(_random), log, endOfTurn: false);
+                foreach (var line in log.Lines) Say(line);
+            }
+        }
+
         private void Report(Combatant user, PowerOutcome outcome)
         {
             foreach (var line in outcome.Log.Lines) Say(line);
@@ -971,6 +991,7 @@ namespace DnD4e.Core.Play
             }
             foreach (var order in outcome.AllyMoves) AllyFreeMove(user, order);
             foreach (var f in outcome.FollowUps) Report(f.User, f.Outcome);
+            ReactiveSaves();
             // Shadow form: no standard action for the rest of the turn.
             if (user == Encounter.Active && user.NoStandardActions) Encounter.Budget?.ForbidStandard();
         }
