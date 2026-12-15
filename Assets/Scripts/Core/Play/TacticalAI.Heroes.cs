@@ -53,6 +53,7 @@ namespace DnD4e.Core.Play
             if ((c = Ok(HealWithPower(s, me))) != null) return c;
             if ((c = Ok(HeroDesignate(s, me, enemies))) != null) return c;
             if ((c = Ok(FeaturePower(s, me, enemies, adjacent))) != null) return c;
+            if ((c = Ok(HeroUtility(s, me, enemies, adjacent))) != null) return c;
             if ((c = Ok(HeroWeapons(s, me, enemies, adjacent, ranged))) != null) return c;
 
             if (budget.CanTake(ActionType.Standard))
@@ -64,6 +65,7 @@ namespace DnD4e.Core.Play
                 bool moveFirst = budget.CanTake(ActionType.Move) && !MovedThisTurn(s, me) && !budget.SingleActionLimit;
                 if (moveFirst)
                 {
+                    if ((c = Ok(MoveAreaZones(s, me))) != null) return c;
                     c = ranged ? StepOutOfMelee(s, me, enemies) ?? FiringPosition(s, me, enemies, onlyWithoutShot: true)
                                : MeleePosition(s, me, enemies);
                     if ((c = Ok(c)) != null) return Moving(s, me, c);
@@ -82,6 +84,7 @@ namespace DnD4e.Core.Play
             if (budget.CanTake(ActionType.Move) && Grabs.GrabsOn(me).Any() && (c = Ok(CombatCommand.Escape())) != null) return c;
             if ((c = Ok(SpendActionPoint(s, me, enemies, ranged))) != null) return c;
             if ((c = Ok(UseZones(s, me, enemies))) != null) return c;
+            if (budget.CanTake(ActionType.Move) && (c = Ok(MoveAreaZones(s, me))) != null) return c;
             if (budget.CanTake(ActionType.Move))
             {
                 if (ranged) c = adjacent ? StepOutOfMelee(s, me, enemies) ?? WalkOutOfMelee(s, me, enemies) : KeepAway(s, me, enemies);
