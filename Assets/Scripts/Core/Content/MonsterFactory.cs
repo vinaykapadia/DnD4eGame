@@ -59,6 +59,10 @@ namespace DnD4e.Core.Content
                 if (t.Kind == MonsterTraitKind.Sniper) c.Sniper = true;
                 if (t.Kind == MonsterTraitKind.BeastHitTemporaryHitPoints) c.ExhortationTemporaryHitPoints = t.Amount;
                 if (t.Kind == MonsterTraitKind.ThreateningReach) c.ThreateningReach = true;
+                if (t.Kind == MonsterTraitKind.Bushwhack) c.BushwhackBonus = t.Amount;
+                if (t.Kind == MonsterTraitKind.PackHarrier) c.PackHarrier = true;
+                if (t.Kind == MonsterTraitKind.Ambusher) c.Ambusher = true;
+                if (t.Kind == MonsterTraitKind.BloodiedAccuracy) c.BloodiedAttackBonus = t.Amount;
                 if (t.Kind == MonsterTraitKind.MobRule) c.MobRule = new MobRule { Within = t.Within, Others = t.Count, Bonus = t.Amount };
             }
             foreach (var p in m.Powers)

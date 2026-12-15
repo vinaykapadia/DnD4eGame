@@ -454,6 +454,10 @@ namespace DnD4e.Core.Content
             if (power.Effect.Any(s => s.Kind == StepKind.TransferSurge) && user.HitPoints.SurgesRemaining < 1) return "no healing surge left";
             if (power.Target.Keywords.Count > 0 && targets.Any(t => !power.Target.Keywords.Any(k => t.Keywords.Contains(k))))
                 return $"the target must be {string.Join(" or ", power.Target.Keywords)}";
+            if (power.Target.RequiresAnyCondition.Count > 0 && targets.Any(t => !power.Target.RequiresAnyCondition.Any(c => t.Conditions.Has(c))))
+                return $"the target must be {string.Join(", ", power.Target.RequiresAnyCondition.Select(c => c.ToString().ToLowerInvariant()))}";
+            if (power.Target.GrabbedByUser && targets.Any(t => !Grabs.GrabsOn(t).Any(e => e.SourceId == user.Id)))
+                return "the target must be grabbed by the user";
             if (power.Target.MaxSize != null && targets.Any(t => t.Size.Category() > power.Target.MaxSize.Value.Category()))
                 return $"the target must be {power.Target.MaxSize.Value.ToString().ToLowerInvariant()} or smaller";
             if (targets.Distinct().Count() != targets.Count) return "the same creature twice";
@@ -656,6 +660,14 @@ namespace DnD4e.Core.Content
             }
         }
 
+        /// <summary>Whether a creature has a living ally (not itself) next to it.</summary>
+        private static bool HasAdjacentAlly(BattleGrid grid, Combatant target)
+        {
+            var space = grid.SpaceOf(target);
+            return grid.Combatants.Any(c => c != target && c.IsAllyOf(target) && c.HitPoints.State != LifeState.Dead
+                                             && GridGeometry.Adjacent(space, grid.SpaceOf(c)));
+        }
+
         /// <summary>
         /// Mob rule (MV Human Goon p. 170): "While at least two other human goons are within 5 squares of the goon, it gains a
         /// +2 power bonus to all defenses." Other creatures of the same stat block that are still fighting count.
@@ -735,6 +747,18 @@ namespace DnD4e.Core.Content
                 else if (mods.Total != 0) parts.Add((mods.Total, "situational"));
                 _combatAdvantage = AttackContext.HasCombatAdvantage(_grid, _user, target, kind);
                 tr.AttackBonus += ClassFeatures.PrimeShot(_grid, _user, target, kind);
+                // Bushwhack (MV Bugbear Thug): a bonus against a creature with no allies adjacent to it.
+                if (_user.BushwhackBonus != 0 && !HasAdjacentAlly(_grid, target))
+                {
+                    tr.AttackBonus += _user.BushwhackBonus;
+                    parts.Add((_user.BushwhackBonus, "bushwhack"));
+                }
+                // Bloodied accuracy (MV Dragonborn Soldier).
+                if (_user.BloodiedAttackBonus != 0 && _user.HitPoints.IsBloodied)
+                {
+                    tr.AttackBonus += _user.BloodiedAttackBonus;
+                    parts.Add((_user.BloodiedAttackBonus, "bloodied"));
+                }
                 // Tactical Presence: the extra attack bought with an action point (warlord.md PHB p. 144).
                 tr.AttackBonus += _user.Feature.ActionPointAttackBonus;
                 _user.Feature.ActionPointAttackBonus = 0;
@@ -1276,6 +1300,8 @@ namespace DnD4e.Core.Content
                         return _attackIndex == 1 && _firstAttackHit; // checked within the second attack's Hit line
                     case StepCondition.UserHasCombatAdvantage:
                         return target != null && _combatAdvantage; // set for the attack roll against this target
+                    case StepCondition.UserHiddenFromTarget:
+                        return target != null && Stealth.IsHiddenFrom(_user, target);
                     case StepCondition.TargetGrabbed:
                         return target != null && target.Conditions.Has(Condition.Grabbed);
                     case StepCondition.UserHasNoCreatureGrabbed:
@@ -1455,16 +1481,18 @@ namespace DnD4e.Core.Content
                             Log.Add($"{who.Id} is knocked prone.");
                         }
                         var timed = step.Conditions.Where(c => c != Condition.Prone).ToArray();
-                        if (timed.Length == 0 && !step.CombatAdvantageToUser && step.Amount == 0 && !step.InvisibleToTarget
+                        if (timed.Length == 0 && !step.CombatAdvantageToUser && !step.GrantsCombatAdvantage && step.Amount == 0 && !step.InvisibleToTarget
                             && step.AttackVulnerability == 0 && step.HealingPowerBonus == 0) break;
                         var parts = timed.Select(c => c.ToString()).ToList();
                         if (step.CombatAdvantageToUser) parts.Add("combat advantage");
+                        if (step.GrantsCombatAdvantage) parts.Add("grants combat advantage");
                         if (step.InvisibleToTarget) parts.Add($"can't see {_user.Id}");
                         if (step.AttackVulnerability > 0) parts.Add($"vulnerable {step.AttackVulnerability} to {_user.Id}'s attacks");
                         if (step.HealingPowerBonus > 0) parts.Add($"healing powers restore +{step.HealingPowerBonus} hit points");
                         if (step.Amount > 0) parts.Add("ongoing");
                         var effect = new Effect(EffectName(string.Join(", ", parts)), _user.Id, step.Duration, Holder(step, who)).With(timed);
                         if (step.CombatAdvantageToUser) effect.GrantsCombatAdvantageTo = _user.Id;
+                        if (step.GrantsCombatAdvantage) effect.GrantsCombatAdvantage = true;
                         effect.NoSaveIfAttacked = step.NoSaveIfAttacked;
                         if (step.InvisibleToTarget) effect.CannotSeeId = _user.Id;
                         effect.AttackVulnerability = step.AttackVulnerability;

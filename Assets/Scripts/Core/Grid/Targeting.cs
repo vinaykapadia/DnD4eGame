@@ -265,8 +265,17 @@ namespace DnD4e.Core.Grid
             bool ca = target.GrantsCombatAdvantage(melee, attacker)
                       || (melee && Targeting.IsFlanking(grid, attacker, target))
                       || (attacker.Has(Content.ClassFeature.FirstStrike) && !target.HasActed)
+                      || (attacker.PackHarrier && PackHarried(grid, attacker, target))
                       || !target.CanSeeCreature(attacker); // invisible to the target (02 §6 "Invisible")
             return ca && attacker.CanSeeCreature(target) && GridGeometry.LineOfSight(grid, grid.SpaceOf(attacker), grid.SpaceOf(target));
+        }
+
+        /// <summary>Pack harrier (MV Dire Wolf): the target is adjacent to two or more of the attacker's allies.</summary>
+        private static bool PackHarried(BattleGrid grid, Combatant attacker, Combatant target)
+        {
+            var space = grid.SpaceOf(target);
+            return grid.Combatants.Count(c => c != attacker && c.IsAllyOf(attacker) && c.HitPoints.State != LifeState.Dead
+                                              && GridGeometry.Adjacent(space, grid.SpaceOf(c))) >= 2;
         }
 
         public static ModifierSet Build(BattleGrid grid, Combatant attacker, Combatant target, AttackKind kind,

@@ -68,6 +68,11 @@ namespace DnD4e.Core.Content
         public string Id { get; set; }
         public string Name { get; set; }
         public string Map { get; set; }
+        /// <summary>
+        /// The level of the heroes the encounter is designed for (1 when not set). Without a party of the player's own, the
+        /// encounter's named heroes fight at this level (<see cref="LevelRules.AutoLevel"/>); the XP design line says why it fits.
+        /// </summary>
+        public int PartyLevel { get; set; } = 1;
         public List<Placement> Heroes { get; set; } = new List<Placement>();
         public List<Placement> Monsters { get; set; } = new List<Placement>();
         public string Design { get; set; }
@@ -130,7 +135,7 @@ namespace DnD4e.Core.Content
             }
             var heroes = party != null && party.Count > 0
                 ? party.ToList()
-                : def.Heroes.Where(p => p.Id != null).Select(p => library.Hero(p.Id)).ToList();
+                : def.Heroes.Where(p => p.Id != null).Select(p => def.PartyLevel > 1 ? LevelRules.AutoLevel(library.Hero(p.Id), def.PartyLevel, library) : library.Hero(p.Id)).ToList();
             if (heroes.Count > def.Heroes.Count)
                 throw new ArgumentException($"encounter {def.Id} has room for {def.Heroes.Count} heroes, not {heroes.Count}");
             var names = new HashSet<string>(StringComparer.Ordinal);

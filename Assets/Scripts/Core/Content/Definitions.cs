@@ -245,6 +245,10 @@ namespace DnD4e.Core.Content
         public bool AdjacentToConjuration { get; set; }
         /// <summary>"One beast or magical beast ally": the target must have one of these keywords (origin, type or keyword).</summary>
         public List<string> Keywords { get; set; } = new List<string>();
+        /// <summary>"One immobilized, restrained, stunned, or unconscious creature" (MV Ghoul's ghoulish bite): the target must have one of these conditions.</summary>
+        public List<Condition> RequiresAnyCondition { get; set; } = new List<Condition>();
+        /// <summary>"One creature grabbed by the raider" (DSCC Human Wasteland Raider's gutting dagger): the target must be grabbed by the user.</summary>
+        public bool GrabbedByUser { get; set; }
     }
 
     /// <summary>How long a zone or conjuration lasts. Ref: 02 §5 "Conjuration (RC p. 117)", "Zone (RC p. 121)"; §8 "Durations".</summary>
@@ -548,6 +552,8 @@ namespace DnD4e.Core.Content
         TargetGrabbed,
         /// <summary>"If it does not have a creature grabbed" (MV Grasping Zombie).</summary>
         UserHasNoCreatureGrabbed,
+        /// <summary>"If the bugbear is hidden from its target" (MV Bugbear Backstabber's expert ambusher).</summary>
+        UserHiddenFromTarget,
     }
 
     /// <summary>
@@ -639,6 +645,11 @@ namespace DnD4e.Core.Content
         /// <see cref="Amount"/> is ongoing damage that ends with it ("slowed and takes ongoing 5 damage (save ends both)").
         /// </summary>
         public bool CombatAdvantageToUser { get; set; }
+        /// <summary>
+        /// For a condition step: the recipient grants combat advantage to every enemy for the duration ("The orc grants combat
+        /// advantage until the start of its next turn", MV Battletested Orc's hacking frenzy).
+        /// </summary>
+        public bool GrantsCombatAdvantage { get; set; }
         public DurationKind Duration { get; set; } = DurationKind.SaveEnds;
 
         // Forced movement and shift
@@ -924,6 +935,19 @@ namespace DnD4e.Core.Content
         BeastHitTemporaryHitPoints,
         /// <summary>Sniper (MV Goblin Sniper): a ranged attack that misses doesn't end the monster's hiding.</summary>
         Sniper,
+        /// <summary>
+        /// Bushwhack (MV Bugbear Thug, Backstabber): a +<see cref="MonsterTrait.Amount"/> bonus to attack rolls against a creature
+        /// that has no allies adjacent to it.
+        /// </summary>
+        Bushwhack,
+        /// <summary>Pack harrier (MV Dire Wolf): combat advantage against any enemy adjacent to two or more of the monster's allies.</summary>
+        PackHarrier,
+        /// <summary>Expert ambusher (MV Bugbear Backstabber): the monster tries to hide when it has nothing better to do, as a sniper does.</summary>
+        Ambusher,
+        /// <summary>
+        /// Bloodied accuracy (MV Dragonborn Soldier): a +<see cref="MonsterTrait.Amount"/> bonus to attack rolls while the monster is bloodied.
+        /// </summary>
+        BloodiedAccuracy,
     }
 
     /// <summary>A monster trait as printed ("Sniper: If the goblin misses with a ranged attack while hidden, it remains hidden").</summary>

@@ -1,0 +1,298 @@
+{
+  "monsters": [
+    {
+      "id": "bugbear-thug",
+      "name": "Bugbear Thug",
+      "level": 4,
+      "role": "Brute",
+      "size": "Medium",
+      "origin": "natural",
+      "type": "humanoid",
+      "keywords": [],
+      "xp": 175,
+      "hitPoints": 65,
+      "initiative": 7,
+      "defenses": {
+        "ac": 16,
+        "fortitude": 15,
+        "reflex": 15,
+        "will": 11
+      },
+      "perception": 8,
+      "speed": 6,
+      "senses": [
+        "low-light vision"
+      ],
+      "abilityScores": {
+        "Strength": 20,
+        "Dexterity": 20,
+        "Wisdom": 13,
+        "Constitution": 15,
+        "Intelligence": 8,
+        "Charisma": 10
+      },
+      "skills": {
+        "Stealth": 12
+      },
+      "alignment": "evil",
+      "languages": [
+        "Common",
+        "Goblin"
+      ],
+      "equipment": [
+        "leather armor",
+        "morningstar",
+        "2 handaxes"
+      ],
+      "mathEra": "MM3/MV",
+      "source": {
+        "file": "07_monsters_and_traps/10_heroic_part4of10.md",
+        "heading": "Bugbear Thug — Level 4 Brute (MV p. 159) [MM3/MV Updated Math]"
+      },
+      "traits": [
+        {
+          "kind": "Bushwhack",
+          "name": "Bushwhack",
+          "text": "The bugbear gains a +4 bonus to attack rolls against a creature that has no allies adjacent to it.",
+          "amount": 4
+        }
+      ],
+      "powers": [
+        {
+          "id": "morningstar",
+          "name": "Morningstar",
+          "usage": "AtWill",
+          "keywords": [
+            "weapon"
+          ],
+          "action": "Standard",
+          "basicAttack": true,
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 9,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Conditional",
+              "when": "UserHasCombatAdvantage",
+              "steps": [
+                {
+                  "kind": "Damage",
+                  "dice": "3d8",
+                  "flat": 6
+                }
+              ],
+              "otherwise": [
+                {
+                  "kind": "Damage",
+                  "dice": "2d8",
+                  "flat": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "handaxe",
+          "name": "Handaxe",
+          "usage": "AtWill",
+          "keywords": [
+            "weapon"
+          ],
+          "action": "Standard",
+          "range": {
+            "kind": "Ranged",
+            "distance": 10
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 9,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "1d6",
+              "flat": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bugbear-backstabber",
+      "name": "Bugbear Backstabber",
+      "level": 5,
+      "role": "Skirmisher",
+      "size": "Medium",
+      "origin": "natural",
+      "type": "humanoid",
+      "keywords": [],
+      "xp": 200,
+      "hitPoints": 63,
+      "initiative": 9,
+      "defenses": {
+        "ac": 19,
+        "fortitude": 18,
+        "reflex": 18,
+        "will": 15
+      },
+      "perception": 8,
+      "speed": 6,
+      "senses": [
+        "low-light vision"
+      ],
+      "abilityScores": {
+        "Strength": 20,
+        "Dexterity": 20,
+        "Wisdom": 13,
+        "Constitution": 15,
+        "Intelligence": 8,
+        "Charisma": 10
+      },
+      "skills": {
+        "Stealth": 12
+      },
+      "alignment": "evil",
+      "languages": [
+        "Common",
+        "Goblin"
+      ],
+      "equipment": [
+        "leather armor",
+        "greatsword",
+        "4 handaxes"
+      ],
+      "mathEra": "MM3/MV",
+      "source": {
+        "file": "07_monsters_and_traps/10_heroic_part4of10.md",
+        "heading": "Bugbear Backstabber — Level 5 Skirmisher (MV p. 159) [MM3/MV Updated Math]"
+      },
+      "traits": [
+        {
+          "kind": "Bushwhack",
+          "name": "Bushwhack",
+          "text": "The bugbear gains a +4 bonus to attack rolls against a creature that has no allies adjacent to it.",
+          "amount": 4
+        },
+        {
+          "kind": "Ambusher",
+          "name": "Expert Ambusher",
+          "text": "If the bugbear is hidden from its target when it makes an attack, the attack deals 5 extra damage.",
+          "note": "Written into each attack as a conditional damage step; the AI hides it when it has nothing better to do."
+        }
+      ],
+      "powers": [
+        {
+          "id": "greatsword",
+          "name": "Greatsword",
+          "usage": "AtWill",
+          "keywords": [
+            "weapon"
+          ],
+          "action": "Standard",
+          "basicAttack": true,
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 10,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "1d10",
+              "flat": 6
+            },
+            {
+              "kind": "Conditional",
+              "when": "UserHiddenFromTarget",
+              "steps": [
+                {
+                  "kind": "Damage",
+                  "flat": 5
+                }
+              ],
+              "otherwise": []
+            }
+          ]
+        },
+        {
+          "id": "handaxe",
+          "name": "Handaxe",
+          "usage": "AtWill",
+          "keywords": [
+            "weapon"
+          ],
+          "action": "Standard",
+          "range": {
+            "kind": "Ranged",
+            "distance": 10
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 10,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "2d6",
+              "flat": 5
+            },
+            {
+              "kind": "Conditional",
+              "when": "UserHiddenFromTarget",
+              "steps": [
+                {
+                  "kind": "Damage",
+                  "flat": 5
+                }
+              ],
+              "otherwise": []
+            }
+          ]
+        },
+        {
+          "id": "stealthy-positioning",
+          "name": "Stealthy Positioning",
+          "usage": "AtWill",
+          "action": "Move",
+          "range": {
+            "kind": "Personal"
+          },
+          "target": {
+            "kind": "Self"
+          },
+          "effect": [
+            {
+              "kind": "Shift",
+              "applies": "User",
+              "distance": 6
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

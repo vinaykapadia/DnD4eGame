@@ -91,6 +91,14 @@ namespace DnD4e.Core.Combat
         /// Null for creatures without it. The attack code checks the positions (<see cref="Content.PowerResolver"/>).
         /// </summary>
         public MobRule MobRule { get; set; }
+        /// <summary>Bushwhack: a bonus to attack rolls against a creature with no allies adjacent to it (0 = none).</summary>
+        public int BushwhackBonus { get; set; }
+        /// <summary>Pack harrier: combat advantage against an enemy adjacent to two or more of this creature's allies.</summary>
+        public bool PackHarrier { get; set; }
+        /// <summary>Ambusher: the AI hides this creature when it has nothing better to do.</summary>
+        public bool Ambusher { get; set; }
+        /// <summary>A bonus to attack rolls while bloodied (0 = none).</summary>
+        public int BloodiedAttackBonus { get; set; }
         /// <summary>Phasing: ignore difficult terrain; can enter blocking terrain and enemy spaces.</summary>
         public bool Phasing { get; set; }
 

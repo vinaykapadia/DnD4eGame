@@ -396,7 +396,7 @@ namespace DnD4e.Core.Content
                     break;
                 case StepKind.Condition:
                     if ((s.Conditions == null || s.Conditions.Count == 0) && !s.CombatAdvantageToUser && !s.InvisibleToTarget
-                        && s.AttackVulnerability == 0 && s.HealingPowerBonus == 0) _errors.Add($"{where}: {what} names no condition");
+                        && !s.GrantsCombatAdvantage && s.AttackVulnerability == 0 && s.HealingPowerBonus == 0) _errors.Add($"{where}: {what} names no condition");
                     if (s.OnFirstFailedSave.Count > 0 && s.Duration != DurationKind.SaveEnds)
                         _errors.Add($"{where}: {what} changes on a failed save but isn't save ends");
                     break;

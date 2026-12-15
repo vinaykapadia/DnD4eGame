@@ -70,7 +70,7 @@ namespace DnD4e.Core.Play
                 return CombatCommand.Escape();
             // Hiding: an archer with nothing left to do but move, out of reach, tucks itself out of sight (RC pp. 152-154).
             if (me.Side == Scenario.MonsterSide && budget.CanTake(ActionType.Move) && !budget.CanTake(ActionType.Standard) && !adjacentToEnemy
-                && me.Sniper && !Stealth.IsHidden(s.Combatants, me)
+                && (me.Sniper || me.Ambusher) && !Stealth.IsHidden(s.Combatants, me)
                 && Stealth.HideCandidates(grid, s.Combatants, me).Any())
                 return CombatCommand.Hide();
 
@@ -136,6 +136,14 @@ namespace DnD4e.Core.Play
                 if (adjacentToEnemy && budget.CanTake(ActionType.Move) && me.Powers.IsRegistered("phalanx-movement") && me.Powers.IsAvailable("phalanx-movement")
                     && AttackShift(me, 1) != null && PowerResolver.CheckUse(grid, me, me.PowerDefinition("phalanx-movement"), Array.Empty<Combatant>()) == null)
                     return CombatCommand.Power("phalanx-movement");
+                // A minor-action self-buff that adds damage (MV Duergar Guard's infernal anger) is used when an enemy is adjacent.
+                if (adjacentToEnemy && budget.CanTake(ActionType.Minor))
+                {
+                    var buff = me.PowerDefinitions.FirstOrDefault(p => p.Attack == null && !p.IsTriggered && p.Action == PowerAction.Minor
+                                                                       && p.Target.Kind == TargetKind.Self && me.Powers.IsAvailable(p.Id)
+                                                                       && p.Effect.Any(st => st.Kind == StepKind.DamageModifier && st.Applies == StepTarget.User));
+                    if (buff != null) return CombatCommand.Power(buff.Id);
+                }
                 var attack = BestAttack(s, me, enemies, artillery);
                 if (attack != null) return attack;
 

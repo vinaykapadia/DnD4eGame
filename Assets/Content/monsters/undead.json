@@ -278,6 +278,279 @@
           ]
         }
       ]
+    },
+    {
+      "id": "hulking-zombie",
+      "name": "Hulking Zombie",
+      "level": 4,
+      "role": "Brute",
+      "size": "Large",
+      "origin": "natural",
+      "type": "animate",
+      "keywords": [
+        "undead"
+      ],
+      "xp": 175,
+      "hitPoints": 70,
+      "initiative": 1,
+      "defenses": {
+        "ac": 16,
+        "fortitude": 18,
+        "reflex": 14,
+        "will": 14
+      },
+      "perception": 1,
+      "speed": 4,
+      "senses": [
+        "darkvision"
+      ],
+      "immune": [
+        "disease",
+        "poison"
+      ],
+      "abilityScores": {
+        "Strength": 20,
+        "Dexterity": 8,
+        "Wisdom": 8,
+        "Constitution": 20,
+        "Intelligence": 1,
+        "Charisma": 3
+      },
+      "alignment": "unaligned",
+      "languages": [],
+      "mathEra": "MM3/MV",
+      "source": {
+        "file": "07_monsters_and_traps/10_heroic_part10of10.md",
+        "heading": "Hulking Zombie — Level 4 Brute (MV p. 294) [MM3/MV Updated Math]"
+      },
+      "traits": [
+        {
+          "kind": "CriticalHitKills",
+          "name": "Zombie Weakness",
+          "text": "A critical hit automatically reduces the zombie to 0 hit points."
+        },
+        {
+          "kind": "None",
+          "name": "Zombie Rush",
+          "text": "At-Will. The zombie charges and makes the following attack in place of a basic melee attack. Melee 2; +7 vs. Fortitude; 2d12 + 2 damage, and the zombie pushes the target 1 square and knocks it prone.",
+          "note": "Not modelled yet: the game has no monster charge attacks."
+        }
+      ],
+      "powers": [
+        {
+          "id": "slam",
+          "name": "Slam",
+          "usage": "AtWill",
+          "action": "Standard",
+          "basicAttack": true,
+          "range": {
+            "kind": "Melee",
+            "distance": 2
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 9,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Conditional",
+              "when": "TargetProne",
+              "steps": [
+                {
+                  "kind": "Damage",
+                  "dice": "2d12",
+                  "flat": 7
+                }
+              ],
+              "otherwise": [
+                {
+                  "kind": "Conditional",
+                  "when": "TargetGrabbed",
+                  "steps": [
+                    {
+                      "kind": "Damage",
+                      "dice": "2d12",
+                      "flat": 7
+                    }
+                  ],
+                  "otherwise": [
+                    {
+                      "kind": "Damage",
+                      "dice": "2d12",
+                      "flat": 2
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "deathless-hunger",
+          "name": "Deathless Hunger",
+          "usage": "Encounter",
+          "action": "NoAction",
+          "range": {
+            "kind": "Personal"
+          },
+          "target": {
+            "kind": "Self",
+            "count": 1
+          },
+          "effect": [
+            {
+              "kind": "SurviveOnRoll",
+              "applies": "User",
+              "amount": 15
+            }
+          ],
+          "trigger": "ReducedToZeroNotByCrit"
+        }
+      ]
+    },
+    {
+      "id": "ghoul",
+      "name": "Ghoul",
+      "level": 5,
+      "role": "Soldier",
+      "size": "Medium",
+      "origin": "natural",
+      "type": "humanoid",
+      "keywords": [
+        "undead"
+      ],
+      "xp": 200,
+      "hitPoints": 63,
+      "initiative": 8,
+      "defenses": {
+        "ac": 21,
+        "fortitude": 17,
+        "reflex": 19,
+        "will": 16
+      },
+      "perception": 2,
+      "speed": 8,
+      "senses": [
+        "darkvision"
+      ],
+      "resist": {
+        "Necrotic": 10
+      },
+      "immune": [
+        "disease",
+        "poison"
+      ],
+      "abilityScores": {
+        "Strength": 14,
+        "Dexterity": 19,
+        "Wisdom": 11,
+        "Constitution": 15,
+        "Intelligence": 10,
+        "Charisma": 12
+      },
+      "skills": {
+        "Stealth": 11
+      },
+      "alignment": "chaotic evil",
+      "languages": [
+        "Common"
+      ],
+      "mathEra": "MM3/MV",
+      "source": {
+        "file": "07_monsters_and_traps/10_heroic_part4of10.md",
+        "heading": "Ghoul — Level 5 Soldier (MV p. 126) [MM3/MV Updated Math]"
+      },
+      "traits": [
+        {
+          "kind": "None",
+          "name": "Weakened Paralysis",
+          "text": "Whenever the ghoul takes radiant damage, one creature immobilized or stunned by the ghoul can make a saving throw against one of those effects.",
+          "note": "Not modelled yet."
+        },
+        {
+          "kind": "None",
+          "name": "Climb 4",
+          "text": "Speed 8, climb 4.",
+          "note": "The game has no climbing yet; the ghoul walks."
+        }
+      ],
+      "powers": [
+        {
+          "id": "claws",
+          "name": "Claws",
+          "usage": "AtWill",
+          "action": "Standard",
+          "basicAttack": true,
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 10,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "2d6",
+              "flat": 6
+            },
+            {
+              "kind": "Condition",
+              "conditions": [
+                "Immobilized"
+              ],
+              "duration": "SaveEnds"
+            }
+          ]
+        },
+        {
+          "id": "ghoulish-bite",
+          "name": "Ghoulish Bite",
+          "usage": "AtWill",
+          "action": "Standard",
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1,
+            "requiresAnyCondition": [
+              "Immobilized",
+              "Restrained",
+              "Stunned",
+              "Unconscious"
+            ]
+          },
+          "attack": {
+            "bonus": 10,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "4d6",
+              "flat": 6
+            },
+            {
+              "kind": "Condition",
+              "conditions": [
+                "Stunned"
+              ],
+              "duration": "SaveEnds"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
