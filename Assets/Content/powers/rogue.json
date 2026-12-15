@@ -1393,6 +1393,13 @@
       "trigger": "None",
       "effect": [
         {
+          "kind": "EndMarked",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
           "kind": "Shift",
           "applies": "User",
           "speedTimes": 1,
@@ -1407,7 +1414,6 @@
         "Prerequisite: You must be trained in Acrobatics.",
         "Effect: If you are marked, end that condition. You can shift a number of squares equal to your speed."
       ],
-      "unsupported": "effect: 'If you are marked, end that condition'",
       "requiresTrained": "acrobatics",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",

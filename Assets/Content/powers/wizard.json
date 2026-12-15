@@ -2212,6 +2212,16 @@
           "duration": "UntilRemoved"
         }
       ],
+      "miss": [
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 3
+        }
+      ],
       "text": [
         "Encounter ✦ Arcane, Force, Implement · Standard Action · Ranged 10",
         "Target: One creature",
@@ -2219,7 +2229,6 @@
         "Hit: 2d10 + Intelligence modifier force damage, and you push the target 3 squares and it is knocked prone.",
         "Miss: You push the target up to 3 squares."
       ],
-      "unsupported": "miss: 'You push the target up to 3 squares'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Spectral Ram — Wizard Attack 7 (PHB p. 163)"

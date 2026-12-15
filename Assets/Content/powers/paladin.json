@@ -1367,7 +1367,9 @@
       "requirement": "None",
       "trigger": "None",
       "attack": {
-        "defense": "AC"
+        "ability": "Strength",
+        "defense": "AC",
+        "spendsHealingSurge": true
       },
       "hit": [
         {
@@ -1396,7 +1398,6 @@
         "Hit: 4[W] + Strength modifier radiant damage.",
         "Miss: Half damage."
       ],
-      "unsupported": "attack: 'Strength vs. AC, and you must spend a healing surge without regaining any hit points'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Martyr's Retribution — Paladin Attack 5 (PHB p. 93)"
@@ -1439,6 +1440,14 @@
           "hook": "None",
           "types": "Radiant",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "TypeVulnerability",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Radiant",
+          "amount": 5,
+          "duration": "EndOfEncounter"
         }
       ],
       "miss": [
@@ -1457,7 +1466,6 @@
         "Hit: 3d8 + Charisma modifier radiant damage, and the target gains vulnerability 5 to radiant damage until the end of the encounter.",
         "Miss: Half damage, and the target gains no vulnerability."
       ],
-      "unsupported": "hit: 'the target gains vulnerability 5 to radiant damage until the end of the encounter'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Sign of Vulnerability — Paladin Attack 5 (PHB p. 94)"
@@ -1778,7 +1786,9 @@
       "requirement": "None",
       "trigger": "None",
       "attack": {
-        "defense": "AC"
+        "ability": "Strength",
+        "defense": "AC",
+        "criticalMinIfMarkedByUser": 19
       },
       "hit": [
         {
@@ -1807,7 +1817,6 @@
         "Attack: Strength vs. AC (If the target is marked by you, the attack can score a critical hit on a roll of 19–20.)",
         "Hit: 2[W] + Strength modifier thunder damage, and the target is knocked prone."
       ],
-      "unsupported": "attack: 'Strength vs. AC (If the target is marked by you, the attack can score a critical hit on a roll of 19–20.)'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Thunder Smite — Paladin Attack 7 (PHB p. 94)"

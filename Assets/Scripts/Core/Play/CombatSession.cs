@@ -123,6 +123,7 @@ namespace DnD4e.Core.Play
             var chosen = _switchTo;
             _switchTo = null;
             if (chosen != null && !Encounter.CandidatesForNextTurn().Contains(chosen)) chosen = null;
+            EffectHooks.MarkIgnoredOngoing(Grid, Combatants); // ease suffering
             foreach (var line in Encounter.BeginTurn(chosen).Lines) Say(line);
             var c = Encounter.Active;
             _delayed = false;
@@ -251,6 +252,8 @@ namespace DnD4e.Core.Play
                     return Designate(c, cmd);
                 case CommandKind.DreamSlide:
                     return DreamSlide(c, cmd);
+                case CommandKind.CurseFollowUp:
+                    return CurseFollowUp(c, cmd);
                 case CommandKind.Zone:
                     return OrderZone(c, cmd);
                 case CommandKind.DrawWeapon:
@@ -761,7 +764,7 @@ namespace DnD4e.Core.Play
             foreach (var t in outcome.Targets.Where(t => t.Hit && Grid.IsPlaced(t.Target) && t.Target.HitPoints.State != LifeState.Dead).Select(t => t.Target).Distinct().ToList())
             {
                 int slide = EffectHooks.SlideOnHit(user, t);
-                if (slide == 0 || !t.Conditions.CanBeForceMoved) continue;
+                if (slide == 0 || !t.CanBeForceMoved) continue;
                 var path = DecisionsFor(user).ForcedMovePath(user, t, ForcedMoveKind.Slide, slide) ?? Array.Empty<GridPos>();
                 var check = ForcedMovement.Validate(Grid, t, ForcedMoveKind.Slide, Grid.SpaceOf(user), slide, path);
                 if (path.Count == 0 || !check.Legal) continue;
@@ -924,6 +927,30 @@ namespace DnD4e.Core.Play
             }
         }
 
+        // ---- Warlock curses with a minor action follow-up (warlock.md PHB pp. 134-135) ----
+
+        private string CurseFollowUp(Combatant c, CombatCommand cmd)
+        {
+            var target = cmd.Targets.FirstOrDefault();
+            var curse = target == null ? null : EffectHooks.CurseActions(Grid, c).FirstOrDefault(x => x.Target == target).Curse;
+            if (curse == null)
+            {
+                var spent = target?.Effects.Any(x => x.Hook == EffectHook.MinorActionPower && x.HookCreatureId == c.Id && x.HookPower != null) == true;
+                return spent ? "already used this round" : "no curse of yours lets you do that";
+            }
+            if (!Encounter.Budget.CanTake(ActionType.Minor)) return "no minor action left";
+            var why = PowerResolver.CheckUse(Grid, c, curse.HookPower, new[] { target });
+            if (why != null) return why;
+            Encounter.TakeAction(ActionType.Minor);
+            curse.HookCount = 1;
+            Say($"{c.Id} turns {curse.Name} on {target.Id} (minor action).");
+            var outcome = PowerResolver.Resolve(Grid, c, curse.HookPower, new[] { target }, _random, DecisionsFor(c), Encounter.Active?.Id,
+                new ResolveOptions { BeforeShift = BeforeShift, ChoicesFor = DecisionsFor });
+            Report(c, outcome);
+            HandleTriggers(outcome.Triggers);
+            return null;
+        }
+
         /// <summary>"You can end the grab as a free action" (Bigby's icy grasp).</summary>
         private List<Combatant> Zones_Release(PowerZone z) => Grabs.Release(Grid, z);
 
@@ -950,7 +977,7 @@ namespace DnD4e.Core.Play
             var e = target == null ? null : EffectHooks.DreamSlide(c, target);
             if (e == null) return "nothing lets you slide that creature";
             if (e.HookCount > 0) return "already used this round";
-            if (!target.Conditions.CanBeForceMoved || !Grid.IsPlaced(target)) return "can't be moved";
+            if (!target.CanBeForceMoved || !Grid.IsPlaced(target)) return "can't be moved";
             if (!Encounter.Budget.CanTake(ActionType.Minor)) return "no minor action left";
             var path = DecisionsFor(c).ForcedMovePath(c, target, ForcedMoveKind.Slide, e.HookFlat) ?? Array.Empty<GridPos>();
             var check = ForcedMovement.Validate(Grid, target, ForcedMoveKind.Slide, Grid.SpaceOf(c), e.HookFlat, path);

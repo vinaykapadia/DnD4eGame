@@ -2273,6 +2273,27 @@
           "distance": 1
         }
       ],
+      "effect": [
+        {
+          "kind": "Regeneration",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 5,
+          "duration": "EndOfEncounter",
+          "when": "UserBloodied"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "UserAndAlliesInArea",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfEncounter",
+          "defense": "AC",
+          "powerBonus": true
+        }
+      ],
       "text": [
         "Daily ✦ Divine, Healing, Radiant, Weapon · Standard Action · Close burst 2",
         "Target: Each enemy in burst you can see",
@@ -2280,7 +2301,6 @@
         "Hit: 2[W] + Strength modifier radiant damage, and you push the target 1 square.",
         "Effect: Until the end of the encounter, you gain regeneration 5 while you are bloodied, and you and each ally within the burst gain a +2 power bonus to AC."
       ],
-      "unsupported": "effect: 'you gain regeneration 5 while you are bloodied'; effect: 'you and each ally within the burst gain a +2 power bonus to AC Until the end of the encounter'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Divine Power — Cleric Attack 9 (PHB p. 66–67)"

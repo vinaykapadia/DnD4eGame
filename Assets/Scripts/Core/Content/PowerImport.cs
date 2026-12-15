@@ -699,6 +699,13 @@ namespace DnD4e.Core.Content
                 a.AbilityOptions.AddRange(new[] { "a", "b", "c" }.Select(g => ParseAbility(m.Groups[g].Value)));
                 return a;
             }
+            // Thunder smite (paladin.md PHB p. 94), martyr's retribution (p. 93).
+            m = Regex.Match(t, $@"^(?<a>{AbilityWord}) vs\. (?<d>AC|Fortitude|Reflex|Will) \(If the target is marked by you, the attack can score a critical hit on a roll of (?<n>\d+)[–-]20\.?\)$", I);
+            if (m.Success)
+                return new AttackDefinition { Ability = ParseAbility(m.Groups["a"].Value), Defense = ParseDefense(m.Groups["d"].Value), CriticalMinIfMarkedByUser = Int(m.Groups["n"]) };
+            m = Regex.Match(t, $@"^(?<a>{AbilityWord}) vs\. (?<d>AC|Fortitude|Reflex|Will), and you must spend a healing surge without regaining any hit points$", I);
+            if (m.Success)
+                return new AttackDefinition { Ability = ParseAbility(m.Groups["a"].Value), Defense = ParseDefense(m.Groups["d"].Value), SpendsHealingSurge = true };
             gaps.Add($"attack: '{text}'");
             return new AttackDefinition();
         }
@@ -1386,6 +1393,22 @@ namespace DnD4e.Core.Content
                 return new EffectStep { Kind = StepKind.SecondWind, Applies = StepTarget.User };
             if ((m = Regex.Match(c, @"^you teleport up to (?<n>\d+) squares?$", I)).Success)
                 return new EffectStep { Kind = StepKind.Teleport, Applies = StepTarget.User, Distance = Int(m.Groups["n"]) };
+            if ((m = Regex.Match(c, $@"^the target gains vulnerability (?<n>\d+) to (?<t>{TypeWord}) damage {Duration}$", I)).Success)
+                return new EffectStep { Kind = StepKind.TypeVulnerability, Amount = Int(m.Groups["n"]), Types = Types(m.Groups["t"]), Duration = ParseDuration(m.Groups["dur"].Value) };
+            // Sunder armor (warlord.md PHB p. 148), sign of ill omen, mire the mind, thief of five fates (warlock.md PHB p. 135).
+            if ((m = Regex.Match(c, $@"^any attack roll against the target can score a critical hit on a roll of (?<n>\d+)[-–]20 {Duration}$", I)).Success)
+                return new EffectStep { Kind = StepKind.CriticalRangeAgainst, Amount = Int(m.Groups["n"]), Duration = ParseDuration(m.Groups["dur"].Value) };
+            if (Regex.IsMatch(c, @"^the target must roll twice for its next attack and use the lower of the two rolls$", I))
+                return new EffectStep { Kind = StepKind.RollTwiceLower, Duration = DurationKind.EndOfEncounter };
+            if ((m = Regex.Match(c, $@"^you and all of your allies in range are invisible to the target {Duration}$", I)).Success)
+                return new EffectStep { Kind = StepKind.InvisibleAlliesToTarget, Duration = ParseDuration(m.Groups["dur"].Value) };
+            if (Regex.IsMatch(c, @"^the target is subjected to the curse of five fates$", I))
+                return new EffectStep { Kind = StepKind.FateCurse, Duration = DurationKind.UntilRemoved };
+            // Summons of khirad (warlock.md PHB p. 135), crown of madness (p. 134).
+            if ((m = Regex.Match(c, @"^you teleport the target to an unoccupied square within (?<n>\d+) squares of you$", I)).Success)
+                return new EffectStep { Kind = StepKind.TeleportTarget, Distance = Int(m.Groups["n"]) };
+            if (Regex.IsMatch(c, @"^the target must use a free action to make a melee basic attack against one of its adjacent allies of your choice$", I))
+                return new EffectStep { Kind = StepKind.ForcedBasicAttack };
             if (Regex.IsMatch(c, @"^the target is subjected to the dark dream \(save ends\)$", I))
                 return new EffectStep { Kind = StepKind.Hook, Hook = EffectHook.MinorActionSlide, Applies = StepTarget.Target, Distance = 1, Duration = DurationKind.SaveEnds };
             // Eyebite (warlock.md PHB p. 132): invisible to the target.
@@ -1570,6 +1593,18 @@ namespace DnD4e.Core.Content
                 if (attack == null) return false;
                 attack.ConditionalBonus = new ConditionalAttackBonus { Feature = feature, Ability = ParseAbility(m.Groups["a"].Value) };
                 return true;
+            }
+            else if ((m = Regex.Match(t, $@"^When the target rolls twice, it takes a penalty to both rolls equal to your (?<a>{AbilityWord}) modifier$", I)).Success)
+            {
+                step = Last(StepKind.RollTwiceLower);
+                rider = Rider(m, negative: true);
+            }
+            else if (Regex.IsMatch(t, $@"^You gain a power bonus to Stealth checks equal to your {AbilityWord} modifier until the end of the encounter$", I))
+                return true; // Mire the mind's fey pact: skill checks are no part of combat here (Brief 08 G3).
+            else if ((m = Regex.Match(t, $@"^The ally gains a bonus to the attack roll equal to your (?<a>{AbilityWord}) modifier$", I)).Success)
+            {
+                step = Last(StepKind.AllyFreeBasicAttack);
+                rider = Rider(m);
             }
             else if ((m = Regex.Match(t, $@"^The penalty to AC and Reflex defense is equal to your (?<a>{AbilityWord}) modifier$", I)).Success)
             {

@@ -55,6 +55,7 @@ namespace DnD4e.Core.Content
 
         private static TargetDefinition ReadTargetSpecial(string t)
         {
+            if (Regex.IsMatch(t, @"^You and one willing ally$", I)) return new TargetDefinition { Kind = TargetKind.Ally, Count = 1 };
             if (Regex.IsMatch(t, @"^The attacking creature$", I)) return new TargetDefinition { Kind = TargetKind.Enemy, Count = 1 };
             if (Regex.IsMatch(t, @"^One creature that is your quarry$", I))
                 return new TargetDefinition { Kind = TargetKind.Creature, Count = 1, QuarryOnly = true };
@@ -87,6 +88,10 @@ namespace DnD4e.Core.Content
         {
             string t = s.Trim().TrimEnd('.');
             Match m;
+            var curse = ReadCurse(t, steps);
+            if (curse != null) return curse;
+            var ally = ReadWarlordSentence(t, def, steps);
+            if (ally != null) return ally;
             // "2[W] + Strength modifier damage (main weapon) and 1[W] + Strength modifier damage (off-hand weapon)", "(first shot) ... (second shot)".
             m = Regex.Match(t, @"^(?<a>.+? damage) \((?:main weapon|first shot)\) and (?<b>.+? damage) \((?:off-hand weapon|second shot)\)$", I);
             if (m.Success)
@@ -187,6 +192,183 @@ namespace DnD4e.Core.Content
             if (m.Success)
                 return new List<EffectStep> { new EffectStep { Kind = StepKind.Shift, Applies = StepTarget.User, Distance = Int(m.Groups["n"]), Optional = true },
                     new EffectStep { Kind = StepKind.SecondaryAttack } };
+            return null;
+        }
+
+        /// <summary>
+        /// Warlock curses with a minor action follow-up (warlock.md PHB pp. 134-135: curse of the bloody fangs, crown of madness,
+        /// curse of the black frost, summons of khirad). The first sentence makes the curse's hook step; the next sentences fill in
+        /// what the follow-up does. Returns an empty list when a sentence only changed the hook step read before it.
+        /// </summary>
+        private static List<EffectStep> ReadCurse(string t, List<EffectStep> steps)
+        {
+            Match m;
+            var prev = steps.LastOrDefault();
+            bool afterCurse = prev != null && prev.Kind == StepKind.Hook && prev.Hook == EffectHook.MinorActionPower;
+            EffectStep Curse() => new EffectStep { Kind = StepKind.Hook, Hook = EffectHook.MinorActionPower, Applies = StepTarget.Target, Duration = DurationKind.SaveEnds };
+            if (Regex.IsMatch(t, @"^the target is subjected to (?:bloody fangs|madness) \(save ends\)$", I))
+                return new List<EffectStep> { Curse() };
+            m = Regex.Match(t, $@"^the first time the target moves on each of its turns it takes (?<d>\d+d\d+) (?<t>{TypeWord}) damage \(save ends\)$", I);
+            if (m.Success)
+            {
+                var c = Curse();
+                c.Dice = m.Groups["d"].Value;
+                c.Types = Types(m.Groups["t"]);
+                return new List<EffectStep> { c };
+            }
+            m = Regex.Match(t, @"^until the effect ends, you can use a minor action once per round, starting on your next turn, to (?<what>.+)$", I);
+            if (m.Success && afterCurse)
+            {
+                string what = m.Groups["what"].Value;
+                var both = Regex.Match(what, @"^deal (?<d>\d+d\d+) damage to the target and each of your enemies adjacent to it$", I);
+                if (both.Success)
+                {
+                    prev.Steps.Add(new EffectStep { Kind = StepKind.Damage, Dice = both.Groups["d"].Value });
+                    prev.Steps.Add(new EffectStep { Kind = StepKind.Damage, Dice = both.Groups["d"].Value, Applies = StepTarget.EnemiesAdjacentToTarget });
+                    return new List<EffectStep>();
+                }
+                var one = Regex.Match(what, $@"^deal (?<n>\d+) (?<t>{TypeWord}) damage to the target$", I);
+                if (one.Success)
+                {
+                    prev.Steps.Add(new EffectStep { Kind = StepKind.Damage, Flat = Int(one.Groups["n"]), Types = Types(one.Groups["t"]) });
+                    return new List<EffectStep>();
+                }
+                if (Regex.IsMatch(what, @"^cause the target to make a melee basic attack as a free action against one of its adjacent allies of your choice$", I))
+                {
+                    prev.Steps.Add(new EffectStep { Kind = StepKind.ForcedBasicAttack });
+                    return new List<EffectStep>();
+                }
+                return null;
+            }
+            m = Regex.Match(t, $@"^until the end of the encounter, once per round as a minor action, starting on your next turn, you can make an? (?<a>{AbilityWord}) vs\. (?<d>AC|Fortitude|Reflex|Will) attack against the target if it is within range but not necessarily within line of sight$", I);
+            if (m.Success)
+            {
+                var c = Curse();
+                c.Duration = DurationKind.EndOfEncounter;
+                c.Ability = Ab(m, "a");
+                c.Defense = ParseDefense(m.Groups["d"].Value);
+                return new List<EffectStep> { c };
+            }
+            m = Regex.Match(t, @"^on a hit, you teleport the target to an unoccupied square within (?<n>\d+) squares of you$", I);
+            if (m.Success && afterCurse && prev.Defense != null)
+            {
+                prev.Steps.Add(new EffectStep { Kind = StepKind.TeleportTarget, Distance = Int(m.Groups["n"]) });
+                return new List<EffectStep>();
+            }
+            if (Regex.IsMatch(t, @"^on a miss, the effect ends$", I) && afterCurse && prev.Defense != null)
+            {
+                prev.Otherwise.Add(new EffectStep { Kind = StepKind.EndCurse });
+                return new List<EffectStep>();
+            }
+            return null;
+        }
+
+        private static int CountWord(string w) =>
+            new[] { "one", "two", "three", "four", "five", "six" }.ToList().IndexOf(w.ToLowerInvariant()) + 1;
+
+        /// <summary>
+        /// Warlord ally-action powers and the other class powers whose lines need a step or two of their own (warlord.md PHB pp.
+        /// 146-149; warlock.md PHB pp. 134-136). Returns an empty list when a sentence only changed a step read before it, null when
+        /// the sentence isn't one of these.
+        /// </summary>
+        private static List<EffectStep> ReadWarlordSentence(string t, PowerDefinition def, List<EffectStep> steps)
+        {
+            Match m;
+            var prev = steps.LastOrDefault();
+            // Get over here (fighter.md PHB p. 78).
+            m = Regex.Match(t, @"^you slide the target (?<n>\d+) squares to a square that is adjacent to you$", I);
+            if (m.Success)
+                return new List<EffectStep> { new EffectStep { Kind = StepKind.Slide, Distance = Int(m.Groups["n"]), EndsAdjacentToUser = true } };
+            // Spectral ram's Miss line (wizard_part1of2.md PHB p. 163).
+            m = Regex.Match(t, @"^you push the target up to (?<n>\d+) squares$", I);
+            if (m.Success)
+                return new List<EffectStep> { new EffectStep { Kind = StepKind.Push, Distance = Int(m.Groups["n"]) } };
+            // Ignoble escape (rogue.md PHB p. 120).
+            if (Regex.IsMatch(t, @"^if you are marked, end that condition$", I))
+                return new List<EffectStep> { new EffectStep { Kind = StepKind.EndMarked, Applies = StepTarget.User } };
+            // Divine power (cleric.md PHB p. 66).
+            m = Regex.Match(t, @"^until the end of the encounter, you gain regeneration (?<r>\d+) while you are bloodied, and you and each ally within the burst gain a \+(?<n>\d+) power bonus to AC$", I);
+            if (m.Success)
+                return new List<EffectStep>
+                {
+                    new EffectStep { Kind = StepKind.Regeneration, Applies = StepTarget.User, Amount = Int(m.Groups["r"]), When = StepCondition.UserBloodied, Duration = DurationKind.EndOfEncounter },
+                    new EffectStep { Kind = StepKind.DefenseModifier, Applies = StepTarget.UserAndAlliesInArea, Defense = DefenseKind.AC, Amount = Int(m.Groups["n"]),
+                        PowerBonus = true, Duration = DurationKind.EndOfEncounter },
+                };
+            // Hold the line.
+            m = Regex.Match(t, @"^until the end of your next turn, allies adjacent to you gain a \+(?<n>\d+) power bonus to AC and cannot be pulled, pushed, or slid$", I);
+            if (m.Success)
+                return new List<EffectStep>
+                {
+                    new EffectStep { Kind = StepKind.DefenseModifier, Applies = StepTarget.Allies, Within = 1, Defense = DefenseKind.AC, Amount = Int(m.Groups["n"]),
+                        PowerBonus = true, Duration = DurationKind.EndOfNextTurn },
+                    new EffectStep { Kind = StepKind.NoForcedMovement, Applies = StepTarget.Allies, Within = 1, Duration = DurationKind.EndOfNextTurn },
+                };
+            // Turning point: the Hit line and the Miss line.
+            m = Regex.Match(t, @"^you or one ally within (?<n>\d+) squares(?: of you)? makes a saving throw(?<against> against one effect that the target caused and that a save can end)?$", I);
+            if (m.Success)
+                return new List<EffectStep> { new EffectStep { Kind = StepKind.SavingThrow, Applies = StepTarget.UserOrOneAlly, Within = Int(m.Groups["n"]),
+                    AgainstTarget = m.Groups["against"].Success } };
+            // Surprise attack.
+            m = Regex.Match(t, @"^an ally within (?<n>\d+) squares of you makes a basic attack with combat advantage as a free action against a target of his or her choice$", I);
+            if (m.Success)
+                return new List<EffectStep> { new EffectStep { Kind = StepKind.AllyFreeBasicAttack, Applies = StepTarget.OneAlly, Within = Int(m.Groups["n"]) } };
+            // Surround foe.
+            m = Regex.Match(t, @"^you slide one ally adjacent to the target up to (?<n>\d+) squares to another square adjacent to the target$", I);
+            if (m.Success)
+                return new List<EffectStep> { new EffectStep { Kind = StepKind.SlideAllyAroundTarget, Applies = StepTarget.AllyAdjacentToTarget, Distance = Int(m.Groups["n"]) } };
+            if (Regex.IsMatch(t, @"^you can slide the ally through the target['’]s space$", I) && prev != null && prev.Kind == StepKind.SlideAllyAroundTarget)
+                return new List<EffectStep>();
+            // White raven strike.
+            m = Regex.Match(t, @"^one or two allies within (?<n>\d+) squares gain (?<t>\d+) temporary hit points$", I);
+            if (m.Success)
+                return new List<EffectStep> { new EffectStep { Kind = StepKind.TemporaryHitPoints, Applies = StepTarget.OneAlly, Within = Int(m.Groups["n"]),
+                    Count = 2, Amount = Int(m.Groups["t"]) } };
+            m = Regex.Match(t, $@"^if you dropped the target to 0 hit points or fewer with this attack, add your (?<a>{AbilityWord}) modifier to the temporary hit points your allies gain$", I);
+            if (m.Success && prev != null && prev.Kind == StepKind.TemporaryHitPoints)
+            {
+                prev.Ability = Ab(m, "a");
+                prev.ExtraIfTargetDropped = true;
+                return new List<EffectStep>();
+            }
+            // Ease suffering.
+            if (Regex.IsMatch(t, @"^allies ignore ongoing damage on any turn they start adjacent to you, neither taking ongoing damage nor making saving throws to end it$", I))
+                return new List<EffectStep> { new EffectStep { Kind = StepKind.IgnoreOngoingNearUser, Applies = StepTarget.User } };
+            if (Regex.IsMatch(t, @"^this effect persists until the end of the encounter or for 5 minutes$", I) && prev != null && prev.Kind == StepKind.IgnoreOngoingNearUser)
+                return new List<EffectStep>();
+            // Fey switch.
+            if (Regex.IsMatch(t, @"^you and your ally trade spaces$", I))
+                return new List<EffectStep> { new EffectStep { Kind = StepKind.TeleportSwap } };
+            // Warlock's leap: the first sentence is a plain teleport.
+            if (Regex.IsMatch(t, @"^you do not need line of sight to the destination, but if you attempt to teleport to a space you can['’]t occupy, you don['’]t move$", I))
+            {
+                var tp = steps.LastOrDefault(s => s.Kind == StepKind.Teleport);
+                if (tp == null) return null;
+                tp.NoSight = true;
+                return new List<EffectStep>();
+            }
+            // Thief of five fates.
+            m = Regex.Match(t, @"^until the effect ends, the target takes a [–-](?<n>\d+) penalty to attack rolls and saving throws, and gains vulnerable (?<v>\d+) to all damage$", I);
+            if (m.Success && prev != null && prev.Kind == StepKind.FateCurse)
+            {
+                prev.Amount = Int(m.Groups["n"]);
+                prev.Flat = Int(m.Groups["v"]);
+                return new List<EffectStep>();
+            }
+            m = Regex.Match(t, @"^the effect ends after (?<c>\w+) instances of the target making an attack roll, making a saving throw, or taking damage$", I);
+            if (m.Success && prev != null && prev.Kind == StepKind.FateCurse)
+            {
+                prev.Count = CountWord(m.Groups["c"].Value);
+                return new List<EffectStep>();
+            }
+            m = Regex.Match(t, @"^in addition, the target is subjected to the curse of five fates, but it ends after (?<c>\w+) instances$", I);
+            var fates = def.Hit.FirstOrDefault(s => s.Kind == StepKind.FateCurse);
+            if (m.Success && fates != null)
+            {
+                var weaker = fates.Copy();
+                weaker.Count = CountWord(m.Groups["c"].Value);
+                return new List<EffectStep> { weaker };
+            }
             return null;
         }
     }

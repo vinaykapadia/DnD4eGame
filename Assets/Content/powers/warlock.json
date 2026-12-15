@@ -976,11 +976,19 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter ✦ Arcane, Illusion · Minor Action · Personal",
         "Effect: You gain a +5 power bonus to Stealth checks until the end of your next turn."
       ],
-      "unsupported": "effect: 'You gain a +5 power bonus to Stealth checks until the end of your next turn'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Shadow Veil — Warlock (Star) Utility 2 (PHB p. 133)"
@@ -1356,6 +1364,13 @@
           "hook": "None",
           "types": "Psychic",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "ForcedBasicAttack",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
         }
       ],
       "miss": [
@@ -1367,6 +1382,24 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Hook",
+          "applies": "Target",
+          "hook": "MinorActionPower",
+          "types": "None",
+          "duration": "SaveEnds",
+          "steps": [
+            {
+              "kind": "ForcedBasicAttack",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds"
+            }
+          ]
+        }
+      ],
       "text": [
         "Daily ✦ Arcane, Charm, Implement, Psychic · Standard Action · Ranged 10",
         "Target: One creature",
@@ -1375,7 +1408,6 @@
         "Miss: Half damage.",
         "Effect: The target is subjected to madness (save ends). Until the effect ends, you can use a minor action once per round, starting on your next turn, to cause the target to make a melee basic attack as a free action against one of its adjacent allies of your choice."
       ],
-      "unsupported": "hit: 'the target must use a free action to make a melee basic attack against one of its adjacent allies of your choice'; effect: 'The target is subjected to madness (save ends)'; effect: 'Until the effect ends, you can use a minor action once per round, starting on your next turn, to cause the target to make a melee basic attack as a free action against one of its adjacent allies of your choice'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Crown of Madness — Warlock (Fey) Attack 5 (PHB p. 134)"
@@ -1428,6 +1460,33 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Hook",
+          "applies": "Target",
+          "hook": "MinorActionPower",
+          "types": "None",
+          "duration": "SaveEnds",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "dice": "1d10",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds"
+            },
+            {
+              "kind": "Damage",
+              "applies": "EnemiesAdjacentToTarget",
+              "dice": "1d10",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds"
+            }
+          ]
+        }
+      ],
       "text": [
         "Daily ✦ Arcane, Implement · Standard Action · Ranged 10",
         "Target: One creature",
@@ -1436,7 +1495,6 @@
         "Miss: Half damage.",
         "Effect: The target is subjected to bloody fangs (save ends). Until the effect ends, you can use a minor action once per round, starting on your next turn, to deal 1d10 damage to the target and each of your enemies adjacent to it."
       ],
-      "unsupported": "effect: 'The target is subjected to bloody fangs (save ends)'; effect: 'Until the effect ends, you can use a minor action once per round, starting on your next turn, to deal 1d10 damage to the target and each of your enemies adjacent to it'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Curse of the Bloody Fangs — Warlock (Fey) Attack 5 (PHB p. 134)"
@@ -1590,17 +1648,25 @@
         "attackKind": "Ranged"
       },
       "target": {
-        "kind": "Creature",
+        "kind": "Ally",
         "count": 1
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "TeleportSwap",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter ✦ Arcane, Teleportation · Move Action · Ranged 10",
         "Targets: You and one willing ally",
         "Effect: You and your ally trade spaces."
       ],
-      "unsupported": "target: 'You and one willing ally'; effect: 'You and your ally trade spaces'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Fey Switch — Warlock (Fey) Utility 6 (PHB p. 134)"
@@ -1875,6 +1941,13 @@
           "hook": "None",
           "types": "Psychic",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "InvisibleAlliesToTarget",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn"
         }
       ],
       "text": [
@@ -1884,7 +1957,6 @@
         "Hit: 1d10 + Charisma modifier psychic damage, and you and all of your allies in range are invisible to the target until the end of your next turn.",
         "Fey Pact: You gain a power bonus to Stealth checks equal to your Intelligence modifier until the end of the encounter."
       ],
-      "unsupported": "hit: 'you and all of your allies in range are invisible to the target until the end of your next turn'; fey pact rider",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Mire the Mind — Warlock (Fey) Attack 7 (PHB p. 135)"
@@ -1926,6 +1998,18 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "RollTwiceLower",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfEncounter",
+          "rider": {
+            "feature": "StarPact",
+            "ability": "Intelligence",
+            "penalty": true
+          }
         }
       ],
       "text": [
@@ -1935,7 +2019,6 @@
         "Hit: 2d6 + Charisma modifier damage, and the target must roll twice for its next attack and use the lower of the two rolls.",
         "Star Pact: When the target rolls twice, it takes a penalty to both rolls equal to your Intelligence modifier."
       ],
-      "unsupported": "hit: 'the target must roll twice for its next attack and use the lower of the two rolls'; star pact rider",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Sign of Ill Omen — Warlock (Star) Attack 7 (PHB p. 135)"
@@ -1980,6 +2063,26 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Hook",
+          "applies": "Target",
+          "dice": "1d8",
+          "hook": "MinorActionPower",
+          "types": "Cold",
+          "duration": "SaveEnds",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "flat": 10,
+              "hook": "None",
+              "types": "Cold",
+              "duration": "SaveEnds"
+            }
+          ]
+        }
+      ],
       "text": [
         "Daily ✦ Arcane, Cold, Implement · Standard Action · Ranged 10",
         "Target: One creature",
@@ -1987,7 +2090,6 @@
         "Hit: 3d8 + Charisma modifier cold damage.",
         "Effect: The first time the target moves on each of its turns it takes 1d8 cold damage (save ends). Until the effect ends, you can use a minor action once per round, starting on your next turn, to deal 10 cold damage to the target."
       ],
-      "unsupported": "effect: 'The first time the target moves on each of its turns it takes 1d8 cold damage (save ends)'; effect: 'Until the effect ends, you can use a minor action once per round, starting on your next turn, to deal 10 cold damage to the target'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Curse of the Black Frost — Warlock (Fey) Attack 9 (PHB p. 135)"
@@ -2110,6 +2212,44 @@
           "hook": "None",
           "types": "Psychic",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "TeleportTarget",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 3
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Hook",
+          "applies": "Target",
+          "ability": "Constitution",
+          "hook": "MinorActionPower",
+          "types": "None",
+          "duration": "EndOfEncounter",
+          "defense": "Will",
+          "steps": [
+            {
+              "kind": "TeleportTarget",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds",
+              "distance": 3
+            }
+          ],
+          "otherwise": [
+            {
+              "kind": "EndCurse",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds"
+            }
+          ]
         }
       ],
       "text": [
@@ -2119,7 +2259,6 @@
         "Hit: 3d8 + Constitution modifier psychic damage, and you teleport the target to an unoccupied square within 3 squares of you.",
         "Effect: Until the end of the encounter, once per round as a minor action, starting on your next turn, you can make a Constitution vs. Will attack against the target if it is within range but not necessarily within line of sight. On a hit, you teleport the target to an unoccupied square within 3 squares of you. On a miss, the effect ends."
       ],
-      "unsupported": "hit: 'you teleport the target to an unoccupied square within 3 squares of you'; effect: 'once per round as a minor action, starting on your next turn, you can make a Constitution vs. Will attack against the target if it is within range but not necessarily within line of sight Until the end of the encounter'; effect: 'On a hit, you teleport the target to an unoccupied square within 3 squares of you'; effect: 'On a miss, the effect ends'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Summons of Khirad — Warlock (Star) Attack 9 (PHB p. 135)"
@@ -2161,6 +2300,16 @@
           "hook": "None",
           "types": "Psychic",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "FateCurse",
+          "applies": "Target",
+          "flat": 5,
+          "hook": "None",
+          "types": "None",
+          "amount": 4,
+          "duration": "UntilRemoved",
+          "count": 5
         }
       ],
       "miss": [
@@ -2170,6 +2319,16 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "FateCurse",
+          "applies": "Target",
+          "flat": 5,
+          "hook": "None",
+          "types": "None",
+          "amount": 4,
+          "duration": "UntilRemoved",
+          "count": 2
         }
       ],
       "text": [
@@ -2179,7 +2338,6 @@
         "Hit: 2d6 + Charisma modifier psychic damage, and the target is subjected to the curse of five fates. Until the effect ends, the target takes a –4 penalty to attack rolls and saving throws, and gains vulnerable 5 to all damage. The effect ends after five instances of the target making an attack roll, making a saving throw, or taking damage.",
         "Miss: Half damage. In addition, the target is subjected to the curse of five fates, but it ends after two instances."
       ],
-      "unsupported": "hit: 'the target is subjected to the curse of five fates'; hit: 'Until the effect ends, the target takes a –4 penalty to attack rolls and saving throws'; hit: 'gains vulnerable 5 to all damage'; hit: 'The effect ends after five instances of the target making an attack roll, making a saving throw, or taking damage'; miss: 'the target is subjected to the curse of five fates, but it ends after two instances'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Thief of Five Fates — Warlock (Star) Attack 9 (PHB p. 135)"
@@ -2332,14 +2490,14 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
-          "distance": 6
+          "distance": 6,
+          "noSight": true
         }
       ],
       "text": [
         "Daily ✦ Arcane, Teleportation · Move Action · Personal",
         "Effect: You teleport 6 squares. You do not need line of sight to the destination, but if you attempt to teleport to a space you can't occupy, you don't move."
       ],
-      "unsupported": "effect: 'You do not need line of sight to the destination, but if you attempt to teleport to a space you can't occupy, you don't move'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Warlock's Leap — Warlock (Fey) Utility 10 (PHB p. 136)"

@@ -39,7 +39,7 @@ namespace DnD4e.Core.Combat
                 log.Add($"{e.Name} ends on {c.Id} (start of {active.Id}'s turn).");
             }
 
-            if (!active.HitPoints.IsDead)
+            if (!active.HitPoints.IsDead && !active.IgnoredOngoingThisTurn)
             {
                 foreach (var o in active.ActiveOngoingDamage())
                 {
@@ -71,6 +71,12 @@ namespace DnD4e.Core.Combat
             foreach (var e in active.EffectList.Where(x => x.Duration == DurationKind.SaveEnds).ToList())
             {
                 if (active.HitPoints.IsDead) break;
+                // Ease suffering: an ally that started its turn next to the warlord makes no saving throws against ongoing damage.
+                if (e.Ongoing.Count > 0 && active.IgnoredOngoingThisTurn)
+                {
+                    log.Add($"{active.Id} started the turn next to an ally with ease suffering: no saving throw against {e.Name}.");
+                    continue;
+                }
                 // Avenging flame: "If the target attacks on its turn, it can't attempt a saving throw" (cleric.md PHB p. 64).
                 if (e.NoSaveIfAttacked && active.AttackedThisTurn)
                 {
@@ -140,8 +146,10 @@ namespace DnD4e.Core.Combat
             Func<Combatant, string, bool> ask = null)
         {
             if (natural < 1 || natural > 20) throw new ArgumentOutOfRangeException(nameof(natural));
-            int total = natural + target.SaveBonus + effect.NextSaveModifier + target.UseNextRollBonus();
+            int total = natural + target.SaveBonus + effect.NextSaveModifier + target.UseNextRollBonus() + target.SaveModifierFromEffects;
             effect.NextSaveModifier = 0;
+            var fateEnded = target.CountFateInstance();
+            if (fateEnded != null) log?.Add(fateEnded);
             bool saved = total >= 10;
             log?.Add($"{target.Id} saves against {effect.Name}: d20 {natural} = {total}: {(saved ? "success" : "failure")}.");
             // Heroic effort: +4 to a failed saving throw (01a_races.md, HOFL p. 272).

@@ -1022,6 +1022,27 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "DefenseModifier",
+          "applies": "Allies",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfNextTurn",
+          "defense": "AC",
+          "powerBonus": true,
+          "within": 1
+        },
+        {
+          "kind": "NoForcedMovement",
+          "applies": "Allies",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "within": 1
+        }
+      ],
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -1029,7 +1050,6 @@
         "Hit: 1[W] + Strength modifier damage.",
         "Effect: Until the end of your next turn, allies adjacent to you gain a +2 power bonus to AC and cannot be pulled, pushed, or slid."
       ],
-      "unsupported": "effect: 'allies adjacent to you gain a +2 power bonus to AC and cannot be pulled, pushed, or slid Until the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Hold the Line — Warlord Attack 3 (PHB p. 146)"
@@ -1326,6 +1346,17 @@
           "within": 5
         }
       ],
+      "miss": [
+        {
+          "kind": "SavingThrow",
+          "applies": "UserOrOneAlly",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "againstTarget": true,
+          "within": 5
+        }
+      ],
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -1333,7 +1364,6 @@
         "Hit: 2[W] + Strength modifier damage. You or one ally within 5 squares makes a saving throw.",
         "Miss: You or one ally within 5 squares of you makes a saving throw against one effect that the target caused and that a save can end."
       ],
-      "unsupported": "miss: 'You or one ally within 5 squares of you makes a saving throw against one effect that the target caused and that a save can end'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Turning Point — Warlord Attack 5 (PHB p. 147)"
@@ -1653,6 +1683,14 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "CriticalRangeAgainst",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 18,
+          "duration": "EndOfNextTurn"
         }
       ],
       "text": [
@@ -1661,7 +1699,6 @@
         "Attack: Strength vs. AC",
         "Hit: 2[W] + Strength modifier damage. Until the end of your next turn, any attack roll against the target can score a critical hit on a roll of 18-20."
       ],
-      "unsupported": "hit: 'any attack roll against the target can score a critical hit on a roll of 18-20 Until the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Sunder Armor — Warlord Attack 7 (PHB p. 148)"
@@ -1702,6 +1739,18 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "AllyFreeBasicAttack",
+          "applies": "OneAlly",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "within": 5,
+          "rider": {
+            "feature": "TacticalPresence",
+            "ability": "Intelligence"
+          }
         }
       ],
       "text": [
@@ -1711,7 +1760,6 @@
         "Hit: 1[W] + Strength modifier damage. An ally within 5 squares of you makes a basic attack with combat advantage as a free action against a target of his or her choice.",
         "Tactical Presence: The ally gains a bonus to the attack roll equal to your Intelligence modifier."
       ],
-      "unsupported": "hit: 'An ally within 5 squares of you makes a basic attack with combat advantage as a free action against a target of his or her choice'; tactical presence rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Surprise Attack — Warlord Attack 7 (PHB p. 148)"
@@ -1754,6 +1802,16 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "SlideAllyAroundTarget",
+          "applies": "AllyAdjacentToTarget",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 5
+        }
+      ],
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -1761,7 +1819,6 @@
         "Hit: 2[W] + Strength modifier damage.",
         "Effect: You slide one ally adjacent to the target up to 5 squares to another square adjacent to the target. You can slide the ally through the target's space."
       ],
-      "unsupported": "effect: 'You slide one ally adjacent to the target up to 5 squares to another square adjacent to the target'; effect: 'You can slide the ally through the target's space'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Surround Foe — Warlord Attack 7 (PHB p. 148)"
@@ -1934,6 +1991,20 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "TemporaryHitPoints",
+          "applies": "OneAlly",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "amount": 15,
+          "duration": "SaveEnds",
+          "count": 2,
+          "within": 10,
+          "extraIfTargetDropped": true
+        }
+      ],
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -1941,7 +2012,6 @@
         "Hit: 3[W] + Strength modifier damage.",
         "Effect: One or two allies within 10 squares gain 15 temporary hit points. If you dropped the target to 0 hit points or fewer with this attack, add your Charisma modifier to the temporary hit points your allies gain."
       ],
-      "unsupported": "effect: 'One or two allies within 10 squares gain 15 temporary hit points'; effect: 'If you dropped the target to 0 hit points or fewer with this attack, add your Charisma modifier to the temporary hit points your allies gain'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "White Raven Strike — Warlord Attack 9 (PHB p. 149)"
@@ -2027,11 +2097,19 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "IgnoreOngoingNearUser",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Martial · Minor Action · Personal",
         "Effect: Allies ignore ongoing damage on any turn they start adjacent to you, neither taking ongoing damage nor making saving throws to end it. This effect persists until the end of the encounter or for 5 minutes."
       ],
-      "unsupported": "effect: 'Allies ignore ongoing damage on any turn they start adjacent to you, neither taking ongoing damage nor making saving throws to end it'; effect: 'This effect persists until the end of the encounter or for 5 minutes'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Ease Suffering — Warlord Utility 10 (PHB p. 149)"

@@ -418,6 +418,10 @@ namespace DnD4e.Core.Content
         public int Attacks { get; set; }
         /// <summary>The attack is made with the off-hand weapon ("Strength vs. AC (off-hand weapon)").</summary>
         public bool OffHand { get; set; }
+        /// <summary>"If the target is marked by you, the attack can score a critical hit on a roll of 19-20" (thunder smite): the lowest roll, 0 for none.</summary>
+        public int CriticalMinIfMarkedByUser { get; set; }
+        /// <summary>"You must spend a healing surge without regaining any hit points" (martyr's retribution).</summary>
+        public bool SpendsHealingSurge { get; set; }
         /// <summary>"+ 1 per enemy adjacent to you" (valiant strike).</summary>
         public int BonusPerAdjacentEnemy { get; set; }
         /// <summary>"Make two attack rolls, take the higher result, and apply it to both targets" (split the tree).</summary>
@@ -624,6 +628,47 @@ namespace DnD4e.Core.Content
         /// code reads these steps; the rest of the power's steps are applied as for any power.
         /// </summary>
         AttackInterrupt,
+        /// <summary>"On a miss, the effect ends" (summons of khirad): ends the user's minor-action curse on the target.</summary>
+        EndCurse,
+        /// <summary>"You teleport the target to an unoccupied square within N squares of you" (summons of khirad): <see cref="EffectStep.Distance"/>.</summary>
+        TeleportTarget,
+        /// <summary>
+        /// "The target must use a free action to make a melee basic attack against one of its adjacent allies of your choice"
+        /// (crown of madness).
+        /// </summary>
+        ForcedBasicAttack,
+        /// <summary>"Any attack roll against the target can score a critical hit on a roll of 18-20" (sunder armor): <see cref="EffectStep.Amount"/> is the lowest roll.</summary>
+        CriticalRangeAgainst,
+        /// <summary>"Cannot be pulled, pushed, or slid" (hold the line).</summary>
+        NoForcedMovement,
+        /// <summary>"The target must roll twice for its next attack and use the lower of the two rolls" (sign of ill omen); the rider gives a penalty to both.</summary>
+        RollTwiceLower,
+        /// <summary>
+        /// The curse of five fates (thief of five fates): <see cref="EffectStep.Amount"/> penalty to attack rolls and saving throws,
+        /// <see cref="EffectStep.Flat"/> vulnerability to all damage, ending after <see cref="EffectStep.Count"/> instances of the
+        /// target making an attack roll, making a saving throw or taking damage.
+        /// </summary>
+        FateCurse,
+        /// <summary>"You and all of your allies in range are invisible to the target until the end of your next turn" (mire the mind).</summary>
+        InvisibleAlliesToTarget,
+        /// <summary>"You and your ally trade spaces" (fey switch): a teleport, not a shift.</summary>
+        TeleportSwap,
+        /// <summary>
+        /// "Allies ignore ongoing damage on any turn they start adjacent to you, neither taking ongoing damage nor making saving
+        /// throws to end it" (ease suffering).
+        /// </summary>
+        IgnoreOngoingNearUser,
+        /// <summary>
+        /// "An ally within 5 squares of you makes a basic attack with combat advantage as a free action against a target of his
+        /// or her choice" (surprise attack): the recipient ally; the bonus to its attack roll is the step's amount plus ability.
+        /// </summary>
+        AllyFreeBasicAttack,
+        /// <summary>"You slide one ally adjacent to the target up to 5 squares to another square adjacent to the target" (surround foe), through the target's space.</summary>
+        SlideAllyAroundTarget,
+        /// <summary>"If you are marked, end that condition" (ignoble escape).</summary>
+        EndMarked,
+        /// <summary>"The target gains vulnerability 5 to radiant damage" (sign of vulnerability): <see cref="EffectStep.Amount"/> and <see cref="EffectStep.Types"/>.</summary>
+        TypeVulnerability,
     }
 
     /// <summary>What an <see cref="StepKind.AttackInterrupt"/> step does to the triggering attack.</summary>
@@ -680,6 +725,8 @@ namespace DnD4e.Core.Content
         CreaturesAdjacentToTarget,
         /// <summary>The creature a triggered power is about: the ally that was hit, the creature that took damage, the ally that scored a critical hit.</summary>
         TriggerSubject,
+        /// <summary>"Each of your enemies adjacent to the target" (curse of the bloody fangs): the target itself aside.</summary>
+        EnemiesAdjacentToTarget,
     }
 
     /// <summary>Conditions an effect step can test.</summary>
@@ -698,6 +745,8 @@ namespace DnD4e.Core.Content
         UserHasCombatAdvantage,
         /// <summary>"Against a prone target" (MV Gray Wolf).</summary>
         TargetProne,
+        /// <summary>"If you dropped the target to 0 hit points or fewer with this attack" (white raven strike).</summary>
+        TargetDropped,
         /// <summary>"While the drake is within 2 squares of an ally" (MV Guard Drake): an ally within the step's <see cref="EffectStep.Within"/> squares.</summary>
         UserWithinOfAlly,
         /// <summary>"Against a grabbed target" (MV Grasping Zombie).</summary>
@@ -873,6 +922,10 @@ namespace DnD4e.Core.Content
         public bool NextAttackOnly { get; set; }
         /// <summary>For ally recipients: within this many squares of the user (0 = any ally the user can see).</summary>
         public int Within { get; set; }
+        /// <summary>A teleport that needs no line of sight to its destination (warlock's leap).</summary>
+        public bool NoSight { get; set; }
+        /// <summary>Temporary hit points: the step's ability modifier counts only if the attack dropped the target (white raven strike).</summary>
+        public bool ExtraIfTargetDropped { get; set; }
 
         // Saving throws
         /// <summary>Conditions that replace this step's conditions when the target fails its first saving throw (sleep).</summary>

@@ -335,8 +335,10 @@ namespace DnD4e.Core.Play
                 if ((current == null || !nearest.Contains(current)) && nearest.Count > 0)
                     return CombatCommand.Quarry(nearest.OrderByDescending(e => TargetValue(grid, me, e)).ThenBy(e => e.Id, StringComparer.Ordinal).First());
             }
-            var dreamer = EffectHooks.DreamSlideTargets(grid, me).FirstOrDefault(e => Adjacent(grid, me, e) && e.Conditions.CanBeForceMoved);
+            var dreamer = EffectHooks.DreamSlideTargets(grid, me).FirstOrDefault(e => Adjacent(grid, me, e) && e.CanBeForceMoved);
             if (dreamer != null) return CombatCommand.Dream(dreamer);
+            var curseUse = CurseFollowUp(s, me);
+            if (curseUse != null) return curseUse;
             if (me.Has(ClassFeature.WarlocksCurse) && !me.Feature.CurseDesignatedThisTurn)
             {
                 var nearest = ClassFeatures.NearestVisibleEnemies(grid, me, e => !ClassFeatures.IsCursed(e));

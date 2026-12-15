@@ -43,7 +43,7 @@ namespace DnD4e.Core.Grid
             if (grid == null) throw new ArgumentNullException(nameof(grid));
             if (target == null) throw new ArgumentNullException(nameof(target));
             if (path == null) throw new ArgumentNullException(nameof(path));
-            if (!target.Conditions.CanBeForceMoved) return ForcedMoveResult.Fail("restrained creatures can't be moved");
+            if (!target.CanBeForceMoved) return ForcedMoveResult.Fail("restrained creatures can't be moved");
             if (path.Count > maxDistance) return ForcedMoveResult.Fail($"moves {path.Count} squares, at most {maxDistance}");
 
             var current = grid.PositionOf(target);
@@ -108,7 +108,7 @@ namespace DnD4e.Core.Grid
     public static class Teleport
     {
         /// <param name="user">The creature whose line of sight matters (the teleporter, or the power's user).</param>
-        public static bool CanTeleport(BattleGrid grid, Combatant user, Combatant target, GridPos destination, out string reason)
+        public static bool CanTeleport(BattleGrid grid, Combatant user, Combatant target, GridPos destination, out string reason, bool needSight = true)
         {
             var space = BattleGrid.SpaceAt(target, destination);
             reason = null;
@@ -116,7 +116,7 @@ namespace DnD4e.Core.Grid
             else if (grid.AnyBlocking(space)) reason = "the destination isn't big enough";
             else if (grid.OccupantsOf(space, target).Any()) reason = "the destination is occupied";
             else if (Combat.Zones.BlocksMover(grid, target, space)) reason = "a conjured knight is there";
-            else if (!user.Conditions.CanSee || !GridGeometry.LineOfSight(grid, grid.SpaceOf(user), space))
+            else if (needSight && (!user.Conditions.CanSee || !GridGeometry.LineOfSight(grid, grid.SpaceOf(user), space)))
                 reason = "no line of sight to the destination";
             return reason == null;
         }

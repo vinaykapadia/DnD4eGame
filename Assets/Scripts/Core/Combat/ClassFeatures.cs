@@ -246,7 +246,7 @@ namespace DnD4e.Core.Combat
                 .DefaultIfEmpty(0).Max();
             if (distance == 0) return log;
             var allies = grid.Combatants.Where(c => c != attacker && c.IsAllyOf(attacker) && c.HitPoints.State != LifeState.Dead
-                && c.Conditions.CanBeForceMoved && GridGeometry.Adjacent(at, grid.SpaceOf(c))).ToList();
+                && c.CanBeForceMoved && GridGeometry.Adjacent(at, grid.SpaceOf(c))).ToList();
             if (allies.Count == 0) return log;
             var ally = allies.Count == 1 ? allies[0] : choices.ChooseCreature(attacker, allies);
             if (ally == null) return log;
@@ -272,7 +272,7 @@ namespace DnD4e.Core.Combat
         /// choose (02 §7 "Saving Throws": "A granted single save: you choose the effect"); this picks the most hampering one
         /// (Brief 08 G13).
         /// </summary>
-        public static Effect WorstSaveEndsEffect(Combatant c)
+        public static Effect WorstSaveEndsEffect(Combatant c, string causedBy = null)
         {
             int Weight(Condition k)
             {
@@ -283,7 +283,7 @@ namespace DnD4e.Core.Combat
                     default: return 2;
                 }
             }
-            return c.Effects.Where(e => e.Duration == DurationKind.SaveEnds && !e.Beneficial)
+            return c.Effects.Where(e => e.Duration == DurationKind.SaveEnds && !e.Beneficial && (causedBy == null || e.SourceId == causedBy))
                 .OrderByDescending(e => e.Conditions.Sum(Weight) + e.Ongoing.Sum(o => o.Amount))
                 .FirstOrDefault();
         }

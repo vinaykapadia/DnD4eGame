@@ -826,12 +826,22 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "Slide",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 2,
+          "endsAdjacentToUser": true
+        }
+      ],
       "text": [
         "Encounter ✦ Martial · Move Action · Melee 1",
         "Target: One willing adjacent ally",
         "Effect: You slide the target 2 squares to a square that is adjacent to you."
       ],
-      "unsupported": "effect: 'You slide the target 2 squares to a square that is adjacent to you'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Get Over Here — Fighter Utility 2 (PHB p. 78)"

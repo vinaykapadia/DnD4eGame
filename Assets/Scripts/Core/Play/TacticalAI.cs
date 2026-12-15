@@ -85,8 +85,10 @@ namespace DnD4e.Core.Play
                         return CombatCommand.Quarry(nearest.OrderBy(e => e.HitPoints.Current).First());
                 }
                 // Curse of the dark dream: slide a dreaming enemy out of reach.
-                var dreamer = EffectHooks.DreamSlideTargets(grid, me).FirstOrDefault(e => Adjacent(grid, me, e) && e.Conditions.CanBeForceMoved);
+                var dreamer = EffectHooks.DreamSlideTargets(grid, me).FirstOrDefault(e => Adjacent(grid, me, e) && e.CanBeForceMoved);
                 if (dreamer != null) return CombatCommand.Dream(dreamer);
+                var curseUse = CurseFollowUp(s, me);
+                if (curseUse != null) return curseUse;
                 if (me.Has(ClassFeature.WarlocksCurse) && !me.Feature.CurseDesignatedThisTurn)
                 {
                     var nearest = ClassFeatures.NearestVisibleEnemies(grid, me, e => !ClassFeatures.IsCursed(e));
@@ -694,6 +696,25 @@ namespace DnD4e.Core.Play
                 .ThenByDescending(e => e.HitPoints.IsBloodied)
                 .ThenBy(e => GridGeometry.PathDistance(grid, grid.SpaceOf(me), grid.SpaceOf(e)))
                 .FirstOrDefault();
+
+        /// <summary>
+        /// A warlock's minor action curse follow-up (bloody fangs, crown of madness, black frost): damage curses whenever one is
+        /// ready, madness only when the target has an adjacent ally to hit. The computer doesn't use summons of khirad's
+        /// teleport (nothing in its tactics wants an enemy moved that way yet).
+        /// </summary>
+        private static CombatCommand CurseFollowUp(CombatSession s, Combatant me)
+        {
+            foreach (var (target, curse) in EffectHooks.CurseActions(s.Grid, me))
+            {
+                if (curse.HookPower.Attack != null) continue;
+                bool madness = curse.HookPower.Effect.Any(x => x.Kind == StepKind.ForcedBasicAttack);
+                if (madness && !s.Grid.Combatants.Any(x => x != target && x.IsAllyOf(target) && x.HitPoints.State != LifeState.Dead
+                                                          && Adjacent(s.Grid, target, x))) continue;
+                if (PowerResolver.CheckUse(s.Grid, me, curse.HookPower, new[] { target }) != null) continue;
+                return CombatCommand.FollowUp(target);
+            }
+            return null;
+        }
 
         private static bool Adjacent(BattleGrid grid, Combatant a, Combatant b) =>
             grid.IsPlaced(a) && grid.IsPlaced(b) && GridGeometry.Adjacent(grid.SpaceOf(a), grid.SpaceOf(b));

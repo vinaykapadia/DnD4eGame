@@ -229,6 +229,8 @@ namespace DnD4e.Core.Combat
 
         /// <summary>How many times the creature has taken damage (hellish rebuke: "the first time you take damage").</summary>
         public int TimesDamaged { get; private set; }
+        /// <summary>Ease suffering: this creature started its turn next to an ally that ignores ongoing damage for its allies.</summary>
+        public bool IgnoredOngoingThisTurn { get; set; }
 
         /// <summary>The creature made an attack roll on its own turn (on pain of death, avenging flame).</summary>
         public bool AttackedThisTurn { get; set; }
@@ -378,6 +380,30 @@ namespace DnD4e.Core.Combat
         public int AttackVulnerabilityTo(string attackerId) =>
             _effects.Where(e => e.AttackVulnerability > 0 && e.SourceId == attackerId).Select(e => e.AttackVulnerability).DefaultIfEmpty(0).Max();
 
+        /// <summary>Whether the creature can be pulled, pushed or slid: not restrained, and not held by hold the line.</summary>
+        public bool CanBeForceMoved => Conditions.CanBeForceMoved && !_effects.Any(e => e.CannotBeForceMoved);
+
+        /// <summary>The lowest natural roll that is a critical hit against this creature (sunder armor), or 0 if no effect changes it.</summary>
+        public int CriticalMinAgainstMe => _effects.Where(e => e.CritMinAgainst > 0).Select(e => e.CritMinAgainst).DefaultIfEmpty(0).Min();
+
+        /// <summary>The modifier to this creature's saving throws from effects (the curse of five fates).</summary>
+        public int SaveModifierFromEffects => _effects.Sum(e => e.SaveModifier);
+
+        /// <summary>
+        /// The curse of five fates counts an instance: an attack roll, a saving throw or damage. The effect ends when none is left.
+        /// Returns the log line when it ends.
+        /// </summary>
+        public string CountFateInstance()
+        {
+            foreach (var e in _effects.Where(x => x.InstancesLeft > 0).ToList())
+            {
+                if (--e.InstancesLeft > 0) continue;
+                _effects.Remove(e);
+                return $"{e.Name} ends on {Id}.";
+            }
+            return null;
+        }
+
         /// <summary>Extra hit points this creature's healing powers restore (beacon of hope).</summary>
         public int HealingPowerBonus => _effects.Select(e => e.HealingPowerBonus).DefaultIfEmpty(0).Max();
 
@@ -397,6 +423,19 @@ namespace DnD4e.Core.Combat
             return n;
         }
 
+        /// <summary>"If you are marked, end that condition" (ignoble escape): ends every mark on this creature. Returns whether there was one.</summary>
+        public bool EndMarkedCondition()
+        {
+            bool had = false;
+            foreach (var e in _effects.Where(x => x.Conditions.Contains(Condition.Marked)).ToList())
+            {
+                had = true;
+                e.Conditions.RemoveAll(c => c == Condition.Marked);
+                if (e.Conditions.Count == 0 && e.Ongoing.Count == 0) _effects.Remove(e);
+            }
+            return had;
+        }
+
         /// <summary>Ends marks made by the given creature (when it dies or falls unconscious).</summary>
         public void EndMarksBy(string markerId)
         {
@@ -414,10 +453,19 @@ namespace DnD4e.Core.Combat
         public DamageResult TakeDamage(DamageInstance damage)
         {
             var conditions = Conditions;
+            // The curse of five fates: vulnerable to all damage.
+            int fateVulnerability = _effects.Sum(e => e.AllDamageVulnerability);
+            if (fateVulnerability > 0) damage.ExtraVulnerability += fateVulnerability;
+            // Sign of vulnerability: vulnerable to one type of damage until the end of the encounter.
+            int typed = _effects.Where(e => e.TypeVulnerability > 0 && (damage.Types & e.TypeVulnerabilityTypes) != DamageTypes.None)
+                .Select(e => e.TypeVulnerability).DefaultIfEmpty(0).Max();
+            if (typed > 0) damage.ExtraVulnerability += typed;
             var result = DamageCalculator.Calculate(damage, Traits, IsMinion, IsInsubstantial, conditions.ResistAll);
             if (result.Final > 0)
             {
                 TimesDamaged++;
+                var fateEnded = CountFateInstance();
+                if (fateEnded != null) DamageNotes.Add(fateEnded);
                 var before = HitPoints.State;
                 var (absorbed, lost) = HitPoints.TakeDamage(result.Final, damage.KnockOutIfDropped);
                 result.AbsorbedByTemporaryHitPoints = absorbed;

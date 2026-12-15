@@ -961,6 +961,18 @@ namespace DnD4e.Presentation.Combat
                 Add("Dark dream slide", "Minor action, once per round: slide a creature under your curse of the dark dream 1 square.",
                     dreaming.Where(t => EffectHooks.DreamSlide(me, t).HookCount == 0).ToList(),
                     dreaming.All(t => EffectHooks.DreamSlide(me, t).HookCount > 0), CombatCommand.Dream);
+            // Bloody fangs, crown of madness, black frost, summons of khirad: the curse's minor action follow-up.
+            foreach (var curse in Grid.Combatants.SelectMany(t => t.Effects.Where(x => x.Hook == EffectHook.MinorActionPower && x.HookCreatureId == me.Id && x.HookPower != null)
+                         .Select(x => (Target: t, Curse: x))).ToList())
+            {
+                var (cursed, effect) = curse;
+                var use = effect.HookPower;
+                string what = use.Effect.Any(x => x.Kind == StepKind.ForcedBasicAttack) ? "makes the target attack one of its adjacent allies"
+                    : use.Attack != null ? "attacks the target and, on a hit, teleports it within 3 squares of you"
+                    : "hurts the target";
+                Add(effect.Name + " (" + cursed.Id + ")", "Minor action, once per round: " + what + ".",
+                    effect.HookCount == 0 ? new List<Combatant> { cursed } : new List<Combatant>(), effect.HookCount > 0, CombatCommand.FollowUp);
+            }
         }
 
         /// <summary>Weapons in hand (Brief 08 G11): draw, put away, drop, pick up and load.</summary>

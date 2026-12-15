@@ -39,6 +39,12 @@ namespace DnD4e.Core.Combat
         /// turns. <see cref="Effect.HookCount"/> 1: already taken this turn.
         /// </summary>
         DamageIfMoves,
+        /// <summary>
+        /// A warlock's curse with a follow-up (bloody fangs, crown of madness, black frost, summons of khirad): the hook creature
+        /// can use <see cref="Effect.HookPower"/> against the holder as a minor action once per round, starting on its next turn
+        /// (warlock.md PHB pp. 134-135). <see cref="Effect.HookCount"/> 1: used this round.
+        /// </summary>
+        MinorActionPower,
     }
 
     /// <summary>
@@ -173,8 +179,34 @@ namespace DnD4e.Core.Combat
         public DamageTypes HookTypes { get; set; }
         /// <summary>Hellish rebuke: how many times the holder had taken damage when the effect began.</summary>
         public int HookCount { get; set; }
-        /// <summary>Riposte strike: the riposte attack.</summary>
+        /// <summary>Riposte strike: the riposte attack. Warlock curses: the minor action follow-up.</summary>
         public Content.PowerDefinition HookPower { get; set; }
+        /// <summary>
+        /// Curse of the black frost: the damage the holder takes the first time it moves on each of its turns (dice, flat, types);
+        /// <see cref="MoveDamageUsed"/> once taken this turn.
+        /// </summary>
+        public string MoveDamageDice { get; set; }
+        public DamageTypes MoveDamageTypes { get; set; }
+        public bool MoveDamageUsed { get; set; }
+        /// <summary>Sunder armor: attack rolls against the holder score a critical hit on this natural roll or higher (0: no change).</summary>
+        public int CritMinAgainst { get; set; }
+        /// <summary>Hold the line: the holder can't be pulled, pushed or slid.</summary>
+        public bool CannotBeForceMoved { get; set; }
+        /// <summary>Sign of ill omen: the holder rolls twice for its next attack roll and uses the lower; both rolls take the penalty.</summary>
+        public bool RollTwiceLower { get; set; }
+        public int RollTwicePenalty { get; set; }
+        /// <summary>
+        /// The curse of five fates: while above 0, counts down each time the holder makes an attack roll or a saving throw or takes
+        /// damage, and the effect ends at 0. <see cref="SaveModifier"/> and <see cref="AllDamageVulnerability"/> go with it.
+        /// </summary>
+        public int InstancesLeft { get; set; }
+        /// <summary>Sign of vulnerability: the holder takes this much extra damage of <see cref="TypeVulnerabilityTypes"/>.</summary>
+        public int TypeVulnerability { get; set; }
+        public DamageTypes TypeVulnerabilityTypes { get; set; }
+        public int SaveModifier { get; set; }
+        public int AllDamageVulnerability { get; set; }
+        /// <summary>Ease suffering: allies of the holder that start their turn adjacent to it ignore ongoing damage and its saving throws.</summary>
+        public bool IgnoresOngoingForAdjacentAllies { get; set; }
         /// <summary>Avenging flame: no saving throw against this effect at the end of a turn in which the creature attacked.</summary>
         public bool NoSaveIfAttacked { get; set; }
         /// <summary>The holder can't see this creature: it is invisible to the holder (eyebite, warlock.md PHB p. 132).</summary>

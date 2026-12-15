@@ -55,6 +55,14 @@ namespace DnD4e.Core.Combat
                     e.HookCount = 1;
                     log.Add(Damage(mover, e, random, e.Name));
                 }
+            // Curse of the black frost: "The first time the target moves on each of its turns it takes 1d8 cold damage".
+            if (grid.SpaceOf(mover).X != startSpace.X || grid.SpaceOf(mover).Y != startSpace.Y)
+                foreach (var e in mover.Effects.Where(x => x.MoveDamageDice != null && !x.MoveDamageUsed).ToList())
+                {
+                    e.MoveDamageUsed = true;
+                    var r = mover.TakeDamage(new DamageInstance(Math.Max(0, DiceExpression.Parse(e.MoveDamageDice).Roll(random).Total), e.MoveDamageTypes, DamageSource.Other));
+                    log.Add($"{mover.Id} takes {r.Final} damage ({e.Name}, it moved).");
+                }
             foreach (var e in mover.Effects.Where(x => x.Hook == EffectHook.MovesCloserDamage).ToList())
             {
                 var source = Find(grid.Combatants, e.HookCreatureId);
@@ -81,6 +89,7 @@ namespace DnD4e.Core.Combat
         public static List<string> StartOfTurn(BattleGrid grid, Combatant active, IRandomProvider random)
         {
             foreach (var e in active.Effects.Where(x => x.Hook == EffectHook.DamageIfMoves)) e.HookCount = 0;
+            foreach (var e in active.Effects.Where(x => x.MoveDamageDice != null)) e.MoveDamageUsed = false;
             var log = new List<string>();
             if (!Alive(active) || !grid.IsPlaced(active)) return log;
             foreach (var holder in grid.Combatants.Where(h => h != active && !h.IsAllyOf(active) && Alive(h)
@@ -133,8 +142,29 @@ namespace DnD4e.Core.Combat
         public static void TurnStarts(IEnumerable<Combatant> everyone, Combatant active)
         {
             foreach (var c in everyone)
-                foreach (var e in c.Effects.Where(x => x.Hook == EffectHook.MinorActionSlide && x.HookCreatureId == active.Id))
+                foreach (var e in c.Effects.Where(x => (x.Hook == EffectHook.MinorActionSlide || x.Hook == EffectHook.MinorActionPower) && x.HookCreatureId == active.Id))
                     e.HookCount = 0;
+        }
+
+        /// <summary>
+        /// The warlock curses (bloody fangs, crown of madness, black frost, summons of khirad) that <paramref name="warlock"/> can
+        /// use as a minor action this round: the cursed creature and the effect (<see cref="Effect.HookPower"/> is the follow-up).
+        /// </summary>
+        public static List<(Combatant Target, Effect Curse)> CurseActions(BattleGrid grid, Combatant warlock) =>
+            grid.Combatants.Where(t => Alive(t) && grid.IsPlaced(t))
+                .SelectMany(t => t.Effects.Where(x => x.Hook == EffectHook.MinorActionPower && x.HookCreatureId == warlock.Id && x.HookCount == 0 && x.HookPower != null)
+                    .Select(x => (t, x))).ToList();
+
+        /// <summary>
+        /// Before each turn: ease suffering ("Allies ignore ongoing damage on any turn they start adjacent to you") marks the
+        /// creatures that start adjacent to a holder (warlord.md PHB p. 149).
+        /// </summary>
+        public static void MarkIgnoredOngoing(BattleGrid grid, IEnumerable<Combatant> everyone)
+        {
+            var holders = everyone.Where(h => Alive(h) && grid.IsPlaced(h) && h.Effects.Any(e => e.IgnoresOngoingForAdjacentAllies)).ToList();
+            foreach (var c in everyone)
+                c.IgnoredOngoingThisTurn = holders.Count > 0 && grid.IsPlaced(c)
+                    && holders.Any(h => h != c && h.IsAllyOf(c) && GridGeometry.Adjacent(grid.SpaceOf(h), grid.SpaceOf(c)));
         }
 
         /// <summary>The slide distance of the attacker's trick strike against <paramref name="target"/>, or 0.</summary>
