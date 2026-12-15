@@ -51,17 +51,24 @@ namespace DnD4e.Presentation.Combat
         }
 
         /// <summary>Starts (or restarts) a level with the party.</summary>
-        public void StartWorld(IReadOnlyList<CharacterBuild> party, string levelId)
+        public void StartWorld(IReadOnlyList<CharacterBuild> party, string levelId, GameSave load = null)
         {
-            var heroes = party.ToList();
+            var heroes = load != null ? load.Heroes.Select(h => h.Build).ToList() : party.ToList();
             Teardown();
             _worldParty = heroes;
             _worldLevel = levelId;
             var random = new FudgeDice(new SeededRandomProvider(Environment.TickCount)) { Enabled = _hud.FudgeToggle.value };
             _fudge = random;
-            var progress = HeroStore.LoadProgress(_library.Advancement, heroes.Max(h => h.Level));
+            if (load != null)
+                _world = ExplorationSession.FromSave(_library, load, random);
+            else
+            {
+                var saved = HeroStore.LoadProgress(_library.Advancement, heroes.Max(h => h.Level));
+                _world = new ExplorationSession(_library, levelId, heroes, random, null, saved);
+            }
+            var progress = _world.Progress;
             progress.Changed += () => HeroStore.SaveProgress(progress); // the XP bank survives between runs
-            _world = new ExplorationSession(_library, levelId, heroes, random, null, progress);
+            if (load != null) HeroStore.SaveProgress(progress);
             _world.Logged += line => _hud.AppendLog(line);
             foreach (var line in _world.Log) _hud.AppendLog(line);
 
@@ -126,6 +133,7 @@ namespace DnD4e.Presentation.Combat
         /// <summary>Forgets the level (called by Teardown; the board and creatures are destroyed there).</summary>
         private void ClearWorld()
         {
+            _slots.Hide();
             _world = null;
             _worldLevel = null;
             _fight = null;
@@ -357,6 +365,8 @@ namespace DnD4e.Presentation.Combat
                 new HudButton { Label = "Extended rest", Detail = "6 h", Enabled = _world.WhyCannotRestLong() == null,
                     Tooltip = _world.WhyCannotRestLong() is string w2 ? "Can't rest: " + w2 : "Everything returns; once a day.",
                     OnClick = () => OfferLevelUp(ExtendedRestNow) },
+                new HudButton { Label = "Save / Load", Detail = "slots", Tooltip = "Save the game in a slot, or load one. Saving works between fights.",
+                    OnClick = OpenSaveSlots },
                 new HudButton { Label = "XP (test)", Detail = "next level", Enabled = !_world.Progress.AtOpenLimit && !_world.Progress.LevelUpReady,
                     Tooltip = "A test control: gives the XP for the next level (Brief 12).",
                     OnClick = () => { _world.Progress.GrantToNextLevel(); _hud.AppendLog($"Test: {_world.Progress.Describe()}."); _worldBarDirty = true; } },
@@ -425,7 +435,7 @@ namespace DnD4e.Presentation.Combat
                 }
                 var buttons = Ui.Wrap();
                 buttons.Add(Ui.Choice("Heal up", false, true, () => { foreach (var kv in _world.HealUpPlan()) plan[kv.Key] = kv.Value; Build(); }));
-                buttons.Add(Ui.Choice("Rest", false, true, () => { Report(_world.ShortRest(plan)); CloseRestPanel(); }));
+                buttons.Add(Ui.Choice("Rest", false, true, () => { var rested = _world.ShortRest(plan); Report(rested); if (rested == null) Autosave(); CloseRestPanel(); }));
                 buttons.Add(Ui.Choice("Cancel", false, true, CloseRestPanel));
                 _restPanel.Add(buttons);
             }
@@ -468,6 +478,7 @@ namespace DnD4e.Presentation.Combat
         {
             var why = _world.ExtendedRest();
             Report(why);
+            if (why == null) Autosave();
             _worldBarDirty = true;
             if (why == null) PrepareSpells(0);
         }
@@ -628,7 +639,71 @@ namespace DnD4e.Presentation.Combat
                 _hud.ShowBanner("The party has fallen.");
                 _hud.ShowPrompt("The party has fallen.", ("Restart the level", () => StartWorld(_worldParty, _worldLevel)), ("Choose another party", ShowHeroSelect));
             }
+            else Autosave();
             _worldBarDirty = true;
+        }
+
+        // ---- Saving and loading ----
+
+        private readonly SaveSlotsPanel _slots = new SaveSlotsPanel();
+
+        private void OpenSaveSlots()
+        {
+            if (_world == null) return;
+            _world.Paused = true; // the clock waits while choosing a slot; Space or Resume carries on
+            _slots.Show(_uiRoot, SaveToSlot, LoadFromSlot, () => _worldBarDirty = true, _world.WhyCannotSave());
+        }
+
+        private void SaveToSlot(int slot)
+        {
+            try
+            {
+                GameSaveStore.Save(slot, _world.Capture());
+                _hud.SetHint(slot == GameSaveStore.AutosaveSlot ? "Autosaved." : $"Saved to slot {slot}.");
+            }
+            catch (Exception e)
+            {
+                _hud.SetHint("Couldn't save: " + e.Message);
+            }
+        }
+
+        /// <summary>Written after each fight and rest, to the autosave slot. A failure only shows a hint: it must never stop the game.</summary>
+        private void Autosave()
+        {
+            if (_world == null || _world.WhyCannotSave() != null) return;
+            try { GameSaveStore.Save(GameSaveStore.AutosaveSlot, _world.Capture()); }
+            catch (Exception e) { Debug.LogWarning("Autosave failed: " + e.Message); }
+        }
+
+        private void LoadFromSlot(int slot)
+        {
+            try
+            {
+                var save = GameSaveStore.Load(slot);
+                StartWorld(null, save.LevelId, save);
+                _hud.SetHint(slot == GameSaveStore.AutosaveSlot ? "Loaded the autosave." : $"Loaded slot {slot}.");
+            }
+            catch (Exception e)
+            {
+                _hud.SetHint("Couldn't load: " + e.Message);
+            }
+        }
+
+        /// <summary>Hero screen: load a slot straight into exploration.</summary>
+        private void LoadFromHeroScreen(int slot)
+        {
+            try
+            {
+                var save = GameSaveStore.Load(slot);
+                _select.Hide();
+                _party = save.Heroes.Select(h => h.Build).ToList();
+                StartWorld(null, save.LevelId, save);
+            }
+            catch (Exception e)
+            {
+                _hud.SetHint("Couldn't load: " + e.Message);
+                ShowHeroSelect();
+            }
         }
     }
 }

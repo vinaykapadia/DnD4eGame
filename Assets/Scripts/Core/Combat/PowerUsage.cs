@@ -162,6 +162,26 @@ namespace DnD4e.Core.Combat
             }
         }
 
+        /// <summary>What a saved game keeps of each registered power: whether it is spent and how often it was used this encounter.</summary>
+        internal List<(string Id, bool Expended, int UsedThisEncounter)> SaveStates() =>
+            _powers.Select(kv => (kv.Key, kv.Value.Expended, kv.Value.UsedThisEncounter)).ToList();
+
+        internal List<string> SaveGroupsUsed() => _groupsUsed.ToList();
+
+        /// <summary>Puts back a saved power state. A power that is no longer registered (the content changed) is skipped.</summary>
+        internal void RestoreState(string powerId, bool expended, int usedThisEncounter)
+        {
+            if (!_powers.TryGetValue(powerId, out var s)) return;
+            s.Expended = expended;
+            s.UsedThisEncounter = Math.Max(0, usedThisEncounter);
+        }
+
+        internal void RestoreGroupsUsed(IEnumerable<string> groups)
+        {
+            _groupsUsed.Clear();
+            foreach (var g in groups) _groupsUsed.Add(g);
+        }
+
         private State Get(string powerId)
         {
             if (!_powers.TryGetValue(powerId, out var s))

@@ -50,6 +50,17 @@ namespace DnD4e.Core.Combat
             SurgesPerDay = healingSurges;
         }
 
+        /// <summary>Puts back a saved game's state (maximum hit points come from the rebuilt hero). Values are kept in range.</summary>
+        internal void Restore(int current, int temporary, int surgesRemaining, int deathSaveFailures, bool stabilized, LifeState state)
+        {
+            Current = Math.Min(Maximum, current);
+            Temporary = Math.Max(0, temporary);
+            SurgesRemaining = Math.Max(0, Math.Min(SurgesPerDay, surgesRemaining));
+            DeathSaveFailures = Math.Max(0, deathSaveFailures);
+            IsStabilized = stabilized;
+            State = state;
+        }
+
         /// <summary>Healing surges a day: what an extended rest restores.</summary>
         public int SurgesPerDay { get; private set; }
 

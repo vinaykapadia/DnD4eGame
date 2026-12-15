@@ -14,7 +14,7 @@ New-Item -ItemType Directory -Force $out | Out-Null
 $nunit = Get-ChildItem "$root\Library\PackageCache" -Recurse -Filter nunit.framework.dll | Where-Object FullName -match 'net472' | Select-Object -First 1
 $json = Get-ChildItem "$root\Library\PackageCache" -Recurse -Filter Newtonsoft.Json.dll | Where-Object FullName -notmatch 'AOT' | Select-Object -First 1
 Copy-Item $nunit.FullName, $json.FullName $out -Force
-$src = @(Get-ChildItem "$root\Assets\Scripts\Core" -Recurse -Filter *.cs) + @(Get-Item "$root\Assets\Scripts\Data\ContentWriter.cs", "$root\Assets\Scripts\Data\ContentLoader.cs", "$PSScriptRoot\UnityStub.cs")
+$src = @(Get-ChildItem "$root\Assets\Scripts\Core" -Recurse -Filter *.cs) + @(Get-Item "$root\Assets\Scripts\Data\ContentWriter.cs", "$root\Assets\Scripts\Data\ContentLoader.cs", "$root\Assets\Scripts\Data\GameSaveFile.cs", "$PSScriptRoot\UnityStub.cs")
 if ($What -eq 'tests') { $src += @(Get-ChildItem "$root\Assets\Tests\EditMode" -Filter *.cs) + @(Get-Item "$PSScriptRoot\TestRunner.cs") }
 else { $src += @(Get-Item "$PSScriptRoot\PowerImport.cs") }
 $exe = Join-Path $out "$What.exe"

@@ -106,7 +106,7 @@ namespace DnD4e.Core.Exploration
     /// Refs: 10_runtime/01_gm_procedure.md §4 Exploration, Passing Time and Rest; §5 Starting the Encounter, Ending the
     /// Encounter; 02_combat_and_conditions.md §1; 01_core_mechanics_and_skills.md §3 Perception, Stealth, §5, §6.
     /// </summary>
-    public sealed class ExplorationSession
+    public sealed partial class ExplorationSession
     {
         private readonly ContentLibrary _library;
         private readonly IRandomProvider _random;

@@ -927,6 +927,8 @@ namespace DnD4e.Presentation.UI
         public Action<IReadOnlyList<CharacterBuild>, string> Fight;
         /// <summary>Explore a level with the party (Brief 11).</summary>
         public Action<IReadOnlyList<CharacterBuild>, string> Explore;
+        /// <summary>Load a saved game (slot number) straight into exploration.</summary>
+        public Action<int> LoadGame;
         public Action<CharacterBuild> Edit;
         public Action Create;
         public Action Quit;
@@ -1152,6 +1154,19 @@ namespace DnD4e.Presentation.UI
                     }, fits ? null : $"Room for {l.Start.Count} heroes"));
                 }
                 _detail.Add(levels);
+            }
+
+            if (LoadGame != null && GameSaveStore.List().Any(x => x.HasSave))
+            {
+                _detail.Add(Ui.Heading("Saved games", 14));
+                var saves = Ui.Wrap();
+                foreach (var slot in GameSaveStore.List().Where(x => x.HasSave))
+                {
+                    var info = slot;
+                    string name = info.Slot == GameSaveStore.AutosaveSlot ? "Autosave" : $"Slot {info.Slot}";
+                    saves.Add(Ui.Choice($"Load {name}", false, !info.Damaged, () => LoadGame(info.Slot), info.Text));
+                }
+                _detail.Add(saves);
             }
 
             var row2 = Ui.Wrap();

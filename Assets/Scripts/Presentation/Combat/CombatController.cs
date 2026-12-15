@@ -133,6 +133,7 @@ namespace DnD4e.Presentation.Combat
             }
             _select.Fight = (party, encounter) => { _select.Hide(); _party = party.ToList(); Setup(encounter); };
             _select.Explore = (party, level) => { _select.Hide(); _party = party.ToList(); StartWorld(_party, level); };
+            _select.LoadGame = LoadFromHeroScreen;
             _select.Create = () =>
             {
                 // A new hero starts blank: scores at 10s with Constitution 8, nothing chosen (Brief 10 F1, F2).
