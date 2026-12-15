@@ -165,6 +165,11 @@ namespace DnD4e.Core.Combat
         public string AgainstId { get; set; }
         /// <summary>The attack modifier applies only to melee attack rolls.</summary>
         public bool MeleeOnly { get; set; }
+        /// <summary>
+        /// With <see cref="DamageModifier"/>: the extra damage is of these types and is dealt as a separate part of the hit, so
+        /// resistance and vulnerability apply to it on their own (MV Duergar Guard's infernal anger: 4 extra fire damage).
+        /// </summary>
+        public Combat.DamageTypes ExtraDamageTypes { get; set; }
         /// <summary>The attack modifier applies only to ranged attack rolls (archer's mobility).</summary>
         public bool RangedOnly { get; set; }
         /// <summary>The effect ends after the creature's next attack roll it applies to ("his or her next attack roll").</summary>

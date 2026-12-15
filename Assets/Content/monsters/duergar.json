@@ -61,7 +61,7 @@
           "kind": "None",
           "name": "Infernal Anger",
           "text": "Until the start of the guard's next turn, its melee attacks deal 4 extra fire damage, and if an enemy adjacent to the guard moves, the guard can shift 1 square as an immediate reaction.",
-          "note": "The 4 extra damage applies to every attack and is untyped (fire typing needs a ruling on damage of mixed types; resistance to fire isn't applied to it yet). The shift reaction is the power infernal-anger-shift, usable while the anger lasts."
+          "note": "The 4 extra damage is fire, dealt as a separate part of the hit (fire resistance applies to it alone, the weapon damage is untouched). The shift reaction is the power infernal-anger-shift, usable while the anger lasts."
         }
       ],
       "powers": [
@@ -117,7 +117,8 @@
               "kind": "DamageModifier",
               "applies": "User",
               "amount": 4,
-              "duration": "StartOfNextTurn"
+              "duration": "StartOfNextTurn",
+              "types": "Fire"
             }
           ],
           "rechargeOn": [

@@ -322,5 +322,18 @@ namespace DnD4e.Tests.EditMode
                 Assert.AreEqual(angry, GridGeometry.Adjacent(g.SpaceOf(guard), g.SpaceOf(hero)), $"angry: {angry}\n" + string.Join("\n", party.Refusals) + string.Join("\n", s.Log));
             }
         }
+
+        [Test]
+        public void DuergarGuard_InfernalAngerDamageIsFire_SoResistanceReducesOnlyTheExtraPart()
+        {
+            var g = new BattleGrid(8, 8);
+            var hero = Hero(g, "H", 3, 3);
+            var guard = Monster(g, "duergar-guard", "D", 2, 3);
+            PowerResolver.Resolve(g, guard, guard.PowerDefinitions.Single(p => p.Id == "infernal-anger"), Array.Empty<Combatant>(), new Fixed(19, 3), new TestChoices(), guard.Id);
+            hero.AddEffect(new Effect("Resist fire", hero.Id, DurationKind.EndOfEncounter) { ResistAmount = 3, ResistTypes = DamageTypes.Fire }, hero.Id);
+            int before = hero.HitPoints.Current;
+            PowerResolver.Resolve(g, guard, guard.PowerDefinitions.Single(p => p.Id == "warhammer"), new[] { hero }, new Fixed(19, 3), new TestChoices(), guard.Id);
+            Assert.AreEqual(3 + 6 + (4 - 3), before - hero.HitPoints.Current, "full weapon damage; resist 3 takes 3 off the 4 fire");
+        }
     }
 }

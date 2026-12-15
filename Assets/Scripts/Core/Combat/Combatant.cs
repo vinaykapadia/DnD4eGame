@@ -305,10 +305,15 @@ namespace DnD4e.Core.Combat
         {
             var set = new DnD4e.Core.Rules.ModifierSet();
             foreach (var e in _effects)
-                if (e.DamageModifier != 0 && (e.AgainstId == null || e.AgainstId == target?.Id))
+                if (e.DamageModifier != 0 && e.ExtraDamageTypes == DamageTypes.None && (e.AgainstId == null || e.AgainstId == target?.Id))
                     set.Add(e.DamageModifier, e.ModifierType, e.Name);
             return set.Total;
         }
+
+        /// <summary>Extra damage of its own type on this creature's attack damage against <paramref name="target"/>, one part per type.</summary>
+        public IEnumerable<(int Amount, DamageTypes Types)> TypedExtraDamage(Combatant target) =>
+            _effects.Where(e => e.DamageModifier > 0 && e.ExtraDamageTypes != DamageTypes.None && (e.AgainstId == null || e.AgainstId == target?.Id))
+                .Select(e => (e.DamageModifier, e.ExtraDamageTypes)).ToList();
 
         /// <summary>False while an effect says the creature "cannot shift".</summary>
         public bool CanShift => !_effects.Any(e => e.CannotShift);

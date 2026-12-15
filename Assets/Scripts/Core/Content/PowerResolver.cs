@@ -1729,6 +1729,14 @@ namespace DnD4e.Core.Content
                     kv.Key.DamageNotes.Clear();
                     if (kv.Key == target) result?.Damage.Add(dr);
                     Log.Add($"{kv.Key.Id} takes {dr.Final} damage (rolled {dr.Rolled}).");
+                    // Extra damage of its own type (infernal anger's fire): a separate part of the hit, so resistance applies to it alone.
+                    if (kv.Key == target && result?.Roll != null && !fromMiss && kv.Key.HitPoints.State != LifeState.Dead)
+                        foreach (var (extraAmount, extraTypes) in _user.TypedExtraDamage(target))
+                        {
+                            var part = kv.Key.TakeDamage(new DamageInstance(extraAmount, extraTypes) { HalfDamage = inst.HalfDamage, AttackerWeakened = inst.AttackerWeakened, Critical = inst.Critical });
+                            result.Damage.Add(part);
+                            Log.Add($"{kv.Key.Id} takes {part.Final} extra {extraTypes.ToString().ToLowerInvariant()} damage (rolled {part.Rolled}).");
+                        }
                 }
                 foreach (var (step, who) in later) ApplyOther(step, who, target);
             }
@@ -2116,6 +2124,7 @@ namespace DnD4e.Core.Content
                         who.AddEffect(new Effect(EffectName("damage bonus"), _user.Id, step.Duration, Holder(step, who))
                         {
                             DamageModifier = v,
+                            ExtraDamageTypes = step.Types,
                             ModifierType = step.PowerBonus && v > 0 ? BonusType.Power : BonusType.Untyped,
                             AgainstId = step.AgainstTarget ? target?.Id : null,
                             Beneficial = v > 0,
