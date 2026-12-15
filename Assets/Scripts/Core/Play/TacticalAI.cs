@@ -13,7 +13,7 @@ namespace DnD4e.Core.Play
     /// they strike, soldiers and minions close in and fight, preferring a flanking square. It only issues commands a
     /// player could, so the rules treat both alike. Also usable for the party, for automatic play in tests.
     /// </summary>
-    public sealed class TacticalAI : ICombatDecisions
+    public sealed partial class TacticalAI : ICombatDecisions
     {
         private readonly HashSet<string> _refused = new HashSet<string>();
         private (Combatant who, int round) _turn;
@@ -58,6 +58,8 @@ namespace DnD4e.Core.Play
             var enemies = Enemies(grid, me);
             if (enemies.Count == 0 || budget == null) return CombatCommand.EndTurn();
             if (me.Conditions.Has(Condition.Prone)) return budget.CanTake(ActionType.Move) ? CombatCommand.StandUp() : null;
+            // Heroes play by their own tactics (TacticalAI.Heroes.cs); monsters keep the role-based ones below.
+            if (me.Side == Scenario.PartySide) return DecideHero(s, me, enemies);
 
             bool artillery = me.Role.IndexOf("Artillery", StringComparison.OrdinalIgnoreCase) >= 0;
             bool adjacentToEnemy = enemies.Any(e => Adjacent(grid, me, e));

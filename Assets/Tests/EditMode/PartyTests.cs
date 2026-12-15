@@ -344,11 +344,27 @@ namespace DnD4e.Tests.EditMode
         public void TheComputerGivesFirstAidToADyingAlly()
         {
             var (g, cleric, fighter, k) = Dying();
+            // The cleric's healing word would do it better; with both uses spent, it falls back on first aid.
+            Assert.IsTrue(cleric.Powers.TryUse("cleric-healing-word"));
+            cleric.Powers.NewRound(); // once per round
+            Assert.IsTrue(cleric.Powers.TryUse("cleric-healing-word"));
+            cleric.Powers.NewRound();
             var s = Session(g, new Rolls(10, 20, 1, 1, 20), new TacticalAI(), new ScriptedDecisions(), cleric, fighter, k);
             s.Start();
             s.RunTurn();
             Assert.AreEqual(LifeState.Conscious, fighter.HitPoints.State, "second wind first (DC 10)");
             StringAssert.Contains("C gives F first aid", string.Join("\n", s.Log));
+        }
+
+        [Test]
+        public void TheComputerCleric_HealsADyingAllyWithHealingWord()
+        {
+            var (g, cleric, fighter, k) = Dying();
+            var s = Session(g, new Rolls(10, 20, 1, 1, 20), new TacticalAI(), new ScriptedDecisions(), cleric, fighter, k);
+            s.Start();
+            s.RunTurn();
+            Assert.AreEqual(LifeState.Conscious, fighter.HitPoints.State, string.Join("\n", s.Log));
+            StringAssert.Contains("C uses Healing Word", string.Join("\n", s.Log));
         }
     }
 }
