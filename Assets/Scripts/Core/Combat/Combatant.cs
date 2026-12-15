@@ -54,6 +54,16 @@ namespace DnD4e.Core.Combat
         public int SaveBonus { get; set; }
         /// <summary>Regeneration from the creature's own traits.</summary>
         public int RegenerationTrait { get; set; }
+        /// <summary>Damage of these types stops <see cref="RegenerationTrait"/> from working at the creature's next turn start (MV Troll: fire, acid).</summary>
+        public DamageTypes RegenerationStoppedBy { get; set; }
+        public bool RegenerationStopped { get; set; }
+        /// <summary>
+        /// Troll healing (MV Troll): the hit points it returns with after an attack drops it to 0 (0 = none), the damage types that
+        /// prevent it, and whether the creature lies unconscious now waiting for its next turn.
+        /// </summary>
+        public int ReviveHitPoints { get; set; }
+        public DamageTypes ReviveBlockedBy { get; set; }
+        public bool RevivePending { get; set; }
 
         public IReadOnlyList<Effect> Effects => _effects;
 
@@ -508,9 +518,28 @@ namespace DnD4e.Core.Combat
                 var fateEnded = CountFateInstance();
                 if (fateEnded != null) DamageNotes.Add(fateEnded);
                 var before = HitPoints.State;
+                if (RegenerationTrait > 0 && (damage.Types & RegenerationStoppedBy) != DamageTypes.None) RegenerationStopped = true;
+                if (RevivePending)
+                {
+                    // Troll healing: lying unconscious, only damage of the blocking types does anything: the creature does not return.
+                    if ((damage.Types & ReviveBlockedBy) != DamageTypes.None)
+                    {
+                        RevivePending = false;
+                        HitPoints.Kill();
+                        DamageNotes.Add($"{Id} does not return to life.");
+                    }
+                    return result;
+                }
                 var (absorbed, lost) = HitPoints.TakeDamage(result.Final, damage.KnockOutIfDropped);
                 result.AbsorbedByTemporaryHitPoints = absorbed;
                 result.HitPointsLost = lost;
+                if (ReviveHitPoints > 0 && HitPoints.State == LifeState.Dead && (damage.Types & ReviveBlockedBy) == DamageTypes.None
+                    && HitPoints.KnockOutFromDead())
+                {
+                    RevivePending = true;
+                    _prone = true;
+                    DamageNotes.Add($"{Id} falls unconscious; it returns to life at the start of its next turn unless fire or acid finishes it.");
+                }
                 // Knockout: "If the unconscious target takes any damage, it is no longer unconscious."
                 _effects.RemoveAll(e => e.EndsOnDamage);
                 if (before == LifeState.Conscious

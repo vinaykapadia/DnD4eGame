@@ -347,6 +347,8 @@ namespace DnD4e.Core.Content
             {
                 case RequirementKind.UsingShield:
                     return user.Shield == null ? "requires a shield" : null;
+                case RequirementKind.UserBloodied:
+                    return user.HitPoints.IsBloodied ? null : "requires being bloodied";
                 case RequirementKind.LightBlade:
                     return Any(w => Group(w, "Light blade")) ? null : "requires a light blade";
                 case RequirementKind.CrossbowLightBladeOrSling:
@@ -526,6 +528,7 @@ namespace DnD4e.Core.Content
                 .Where(c => c.HitPoints.State != LifeState.Dead && grid.SpaceOf(c).Overlaps(area))
                 .Where(c => p.Range.Kind == RangeKind.AreaBurst || p.Range.Kind == RangeKind.AreaWall || c != user || p.Target.Kind == TargetKind.SelfAndAllies)
                 .Where(c => includeAllies || TargetKindAllows(p.Target.Kind, user, c))
+                .Where(c => !p.Target.MarkedByUser || c.MarkedBy == user.Id)
                 .Where(c => GridGeometry.LineOfEffect(grid, origin, grid.SpaceOf(c)))
                 .ToList();
         }
@@ -618,6 +621,8 @@ namespace DnD4e.Core.Content
                 return $"the target must be {string.Join(", ", power.Target.RequiresAnyCondition.Select(c => c.ToString().ToLowerInvariant()))}";
             if (power.Target.GrabbedByUser && targets.Any(t => !Grabs.GrabsOn(t).Any(e => e.SourceId == user.Id)))
                 return "the target must be grabbed by the user";
+            if (power.Target.MarkedByUser && targets.Any(t => t.MarkedBy != user.Id))
+                return "the target must be marked by the user";
             if (power.Target.QuarryOnly && targets.Any(t => user.Feature.QuarryId != t.Id))
                 return "the target must be your quarry";
             if (power.Target.MaxSize != null && targets.Any(t => t.Size.Category() > power.Target.MaxSize.Value.Category()))
@@ -850,6 +855,10 @@ namespace DnD4e.Core.Content
                 var ownerSpace = grid.SpaceOf(owner);
                 bool fires = (shifted && GridGeometry.Adjacent(startSpace, ownerSpace))
                              || positions.Any(p => GridGeometry.Adjacent(BattleGrid.SpaceAt(mover, p), ownerSpace));
+                // Sudden strike, goring toss (MV Skeletal Tomb Guardian, Minotaur Soldier): "An enemy adjacent to ... shifts".
+                if (shifted && GridGeometry.Adjacent(startSpace, ownerSpace))
+                    foreach (var p in owner.PowerDefinitions.Where(x => x.Trigger == TriggerKind.AdjacentEnemyShifts))
+                        if (CanOffer(owner, p)) yield return new TriggerOffer(owner, p, mover);
                 // Infernal anger (MV Duergar Guard p. 95): "An enemy adjacent to the guard moves".
                 if (positions.Any() && GridGeometry.Adjacent(startSpace, ownerSpace))
                     foreach (var p in owner.PowerDefinitions.Where(x => x.Trigger == TriggerKind.AdjacentEnemyMoves))
@@ -1470,7 +1479,7 @@ namespace DnD4e.Core.Content
                 {
                     var tr = new TargetResult { Target = t };
                     _outcome.Targets.Add(tr);
-                    AttackTarget(t, tr, sec.Attack, sec.Hit, sec.Miss, kind, origin);
+                    AttackTarget(t, tr, sec.Attack, sec.Hit, sec.Miss, kind, origin, attackIndex: sec.SameTarget ? 1 : 0); // "both attacks hit" is read in the second attack's hit line
                     Apply(sec.Effect, t, crit: false, fromMiss: false, result: tr);
                 }
             }
@@ -1672,6 +1681,7 @@ namespace DnD4e.Core.Content
             public void Apply(List<EffectStep> steps, Combatant target, bool crit, bool fromMiss, TargetResult result = null)
             {
                 if (steps == null || steps.Count == 0) return;
+                _bloodiedTarget = false;
                 // Damage steps aimed at the same creature are one damage roll (02 §7).
                 var damage = new Dictionary<Combatant, (int amount, DamageTypes types, bool half)>();
                 var later = new List<(EffectStep step, Combatant who)>();
@@ -1724,7 +1734,9 @@ namespace DnD4e.Core.Content
                         ExtraVulnerability = _power.Attack != null ? kv.Key.AttackVulnerabilityTo(_user.Id) : 0,
                         Critical = crit && !fromMiss && result?.Roll != null,
                     };
+                    bool wasBloodied = kv.Key.HitPoints.IsBloodied;
                     var dr = kv.Key.TakeDamage(inst);
+                    if (kv.Key == target && !wasBloodied && kv.Key.HitPoints.IsBloodied && kv.Key.HitPoints.State == LifeState.Conscious) _bloodiedTarget = true;
                     foreach (var note in kv.Key.DamageNotes) Log.Add(note);
                     kv.Key.DamageNotes.Clear();
                     if (kv.Key == target) result?.Damage.Add(dr);
@@ -1738,8 +1750,15 @@ namespace DnD4e.Core.Content
                             Log.Add($"{kv.Key.Id} takes {part.Final} extra {extraTypes.ToString().ToLowerInvariant()} damage (rolled {part.Rolled}).");
                         }
                 }
-                foreach (var (step, who) in later) ApplyOther(step, who, target);
+                foreach (var (step, who) in later)
+                {
+                    if (step.IfBloodiesTarget && !_bloodiedTarget) continue;
+                    ApplyOther(step, who, target);
+                }
             }
+
+            /// <summary>This attack's damage took its target from not bloodied to bloodied (MV Troll's claw).</summary>
+            private bool _bloodiedTarget;
 
             private void Collect(List<EffectStep> steps, Combatant target, bool crit, bool fromMiss,
                 Dictionary<Combatant, (int, DamageTypes, bool)> damage, List<(EffectStep, Combatant)> later)
@@ -1842,6 +1861,13 @@ namespace DnD4e.Core.Content
                         return _options != null && _options.Charge;
                     case StepCondition.TargetGrabbed:
                         return target != null && target.Conditions.Has(Condition.Grabbed);
+                    case StepCondition.TargetAdjacentToTwoUserAllies:
+                    {
+                        if (target == null || !_grid.IsPlaced(target)) return false;
+                        var space = _grid.SpaceOf(target);
+                        return _grid.Combatants.Count(c => c != _user && c.IsAllyOf(_user) && c.HitPoints.State != LifeState.Dead
+                                                           && _grid.IsPlaced(c) && GridGeometry.Adjacent(space, _grid.SpaceOf(c))) >= 2;
+                    }
                     case StepCondition.UserHasFewerThanTwoGrabbed:
                         return _grid.Combatants.Count(c => Grabs.GrabsOn(c).Any(e => e.SourceId == _user.Id)) < 2;
                     case StepCondition.UserHasNoCreatureGrabbed:

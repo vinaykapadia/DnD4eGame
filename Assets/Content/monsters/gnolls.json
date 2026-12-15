@@ -1,0 +1,540 @@
+{
+  "monsters": [
+    {
+      "id": "gnoll-blood-caller",
+      "name": "Gnoll Blood Caller",
+      "level": 6,
+      "role": "Soldier",
+      "size": "Medium",
+      "origin": "natural",
+      "type": "humanoid",
+      "keywords": [
+        "gnoll"
+      ],
+      "xp": 250,
+      "hitPoints": 70,
+      "initiative": 8,
+      "defenses": {
+        "ac": 22,
+        "fortitude": 19,
+        "reflex": 18,
+        "will": 17
+      },
+      "perception": 5,
+      "speed": 8,
+      "senses": [
+        "low-light vision"
+      ],
+      "abilityScores": {
+        "Strength": 19,
+        "Dexterity": 16,
+        "Wisdom": 15,
+        "Constitution": 14,
+        "Intelligence": 9,
+        "Charisma": 7
+      },
+      "alignment": "chaotic evil",
+      "languages": [
+        "Abyssal",
+        "Common"
+      ],
+      "equipment": [
+        "leather armor"
+      ],
+      "mathEra": "MM3/MV",
+      "source": {
+        "file": "07_monsters_and_traps/10_heroic_part4of10.md",
+        "heading": "Gnoll Blood Caller — Level 6 Soldier (MV p. 144) [MM3/MV Updated Math]"
+      },
+      "traits": [
+        {
+          "kind": "None",
+          "name": "Pack Attack",
+          "text": "The gnoll's attacks deal 5 extra damage to any enemy that has two or more of the gnoll's allies adjacent to it.",
+          "note": "A conditional 5 extra damage on each attack (TargetAdjacentToTwoUserAllies)."
+        }
+      ],
+      "powers": [
+        {
+          "id": "claws",
+          "name": "Claws",
+          "usage": "AtWill",
+          "action": "Standard",
+          "basicAttack": true,
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 11,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "2d6",
+              "flat": 7
+            },
+            {
+              "kind": "Conditional",
+              "when": "UserBloodied",
+              "steps": [
+                {
+                  "kind": "Damage",
+                  "flat": 2
+                }
+              ],
+              "otherwise": []
+            },
+            {
+              "kind": "Conditional",
+              "when": "TargetAdjacentToTwoUserAllies",
+              "steps": [
+                {
+                  "kind": "Damage",
+                  "flat": 5
+                }
+              ],
+              "otherwise": []
+            },
+            {
+              "kind": "Mark",
+              "duration": "EndOfNextTurn"
+            }
+          ]
+        },
+        {
+          "id": "blood-call",
+          "name": "Blood Call",
+          "usage": "AtWill",
+          "keywords": [
+            "charm",
+            "psychic"
+          ],
+          "action": "Standard",
+          "range": {
+            "kind": "CloseBurst",
+            "size": 5
+          },
+          "target": {
+            "kind": "EachEnemy",
+            "count": 1,
+            "markedByUser": true
+          },
+          "attack": {
+            "bonus": 9,
+            "defense": "Will"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "1d10",
+              "flat": 9,
+              "types": "Psychic"
+            },
+            {
+              "kind": "Pull",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "duration": "UntilRemoved",
+              "distance": 3
+            }
+          ],
+          "maneuver": {
+            "shift": true,
+            "distance": 3,
+            "before": true
+          }
+        },
+        {
+          "id": "blood-frenzy",
+          "name": "Blood Frenzy",
+          "usage": "AtWill",
+          "action": "Minor",
+          "range": {
+            "kind": "CloseBurst",
+            "size": 1
+          },
+          "target": {
+            "kind": "EachEnemy",
+            "count": 1
+          },
+          "effect": [
+            {
+              "kind": "Damage",
+              "flat": 5
+            },
+            {
+              "kind": "Mark",
+              "duration": "EndOfNextTurn"
+            }
+          ],
+          "requirement": "UserBloodied",
+          "oncePerRound": true
+        }
+      ]
+    },
+    {
+      "id": "gnoll-gorger",
+      "name": "Gnoll Gorger",
+      "level": 7,
+      "role": "Brute",
+      "size": "Medium",
+      "origin": "natural",
+      "type": "humanoid",
+      "keywords": [
+        "gnoll"
+      ],
+      "xp": 300,
+      "hitPoints": 96,
+      "initiative": 6,
+      "defenses": {
+        "ac": 19,
+        "fortitude": 20,
+        "reflex": 18,
+        "will": 18
+      },
+      "perception": 3,
+      "speed": 7,
+      "senses": [
+        "low-light vision"
+      ],
+      "skills": {
+        "Intimidate": 11,
+        "Stealth": 11
+      },
+      "abilityScores": {
+        "Strength": 20,
+        "Dexterity": 17,
+        "Wisdom": 11,
+        "Constitution": 16,
+        "Intelligence": 9,
+        "Charisma": 17
+      },
+      "alignment": "chaotic evil",
+      "languages": [
+        "Abyssal",
+        "Common"
+      ],
+      "equipment": [
+        "leather armor"
+      ],
+      "mathEra": "MM3/MV",
+      "source": {
+        "file": "07_monsters_and_traps/10_heroic_part4of10.md",
+        "heading": "Gnoll Gorger — Level 7 Brute (MV p. 145) [MM3/MV Updated Math]"
+      },
+      "traits": [
+        {
+          "kind": "None",
+          "name": "Pack Attack",
+          "text": "The gnoll's attacks deal 5 extra damage to any enemy that has two or more of the gnoll's allies adjacent to it.",
+          "note": "A conditional 5 extra damage on each attack (TargetAdjacentToTwoUserAllies)."
+        }
+      ],
+      "powers": [
+        {
+          "id": "bite",
+          "name": "Bite",
+          "usage": "AtWill",
+          "action": "Standard",
+          "basicAttack": true,
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 12,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "3d6",
+              "flat": 8
+            },
+            {
+              "kind": "Conditional",
+              "when": "UserBloodied",
+              "steps": [
+                {
+                  "kind": "Damage",
+                  "flat": 2
+                }
+              ],
+              "otherwise": []
+            },
+            {
+              "kind": "Conditional",
+              "when": "TargetAdjacentToTwoUserAllies",
+              "steps": [
+                {
+                  "kind": "Damage",
+                  "flat": 5
+                }
+              ],
+              "otherwise": []
+            }
+          ]
+        },
+        {
+          "id": "gorge",
+          "name": "Gorge",
+          "usage": "AtWill",
+          "keywords": [
+            "healing"
+          ],
+          "action": "Minor",
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Ally",
+            "count": 1
+          },
+          "effect": [
+            {
+              "kind": "Damage",
+              "flat": 5
+            },
+            {
+              "kind": "RegainHitPoints",
+              "applies": "User",
+              "amount": 5
+            }
+          ],
+          "oncePerRound": true
+        }
+      ]
+    },
+    {
+      "id": "gnoll-far-fang",
+      "name": "Gnoll Far Fang",
+      "level": 8,
+      "role": "Artillery",
+      "size": "Medium",
+      "origin": "natural",
+      "type": "humanoid",
+      "keywords": [
+        "gnoll"
+      ],
+      "xp": 350,
+      "hitPoints": 68,
+      "initiative": 9,
+      "defenses": {
+        "ac": 22,
+        "fortitude": 20,
+        "reflex": 22,
+        "will": 19
+      },
+      "perception": 11,
+      "speed": 8,
+      "senses": [
+        "low-light vision"
+      ],
+      "skills": {
+        "Stealth": 14
+      },
+      "abilityScores": {
+        "Strength": 17,
+        "Dexterity": 21,
+        "Wisdom": 15,
+        "Constitution": 14,
+        "Intelligence": 9,
+        "Charisma": 7
+      },
+      "alignment": "chaotic evil",
+      "languages": [
+        "Abyssal",
+        "Common"
+      ],
+      "equipment": [
+        "leather armor",
+        "handaxe",
+        "fang bow (longbow)"
+      ],
+      "mathEra": "MM3/MV",
+      "source": {
+        "file": "07_monsters_and_traps/10_heroic_part4of10.md",
+        "heading": "Gnoll Far Fang — Level 8 Artillery (MV p. 146) [MM3/MV Updated Math]"
+      },
+      "traits": [
+        {
+          "kind": "None",
+          "name": "Pack Attack",
+          "text": "The gnoll's attacks deal 5 extra damage to any enemy that has two or more of the gnoll's allies adjacent to it.",
+          "note": "A conditional 5 extra damage on each attack (TargetAdjacentToTwoUserAllies)."
+        }
+      ],
+      "powers": [
+        {
+          "id": "handaxe",
+          "name": "Handaxe",
+          "usage": "AtWill",
+          "keywords": [
+            "weapon"
+          ],
+          "action": "Standard",
+          "basicAttack": true,
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 13,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "2d6",
+              "flat": 7
+            },
+            {
+              "kind": "Conditional",
+              "when": "UserBloodied",
+              "steps": [
+                {
+                  "kind": "Damage",
+                  "flat": 2
+                }
+              ],
+              "otherwise": []
+            },
+            {
+              "kind": "Conditional",
+              "when": "TargetAdjacentToTwoUserAllies",
+              "steps": [
+                {
+                  "kind": "Damage",
+                  "flat": 5
+                }
+              ],
+              "otherwise": []
+            }
+          ]
+        },
+        {
+          "id": "fang-bow",
+          "name": "Fang Bow",
+          "usage": "AtWill",
+          "keywords": [
+            "weapon"
+          ],
+          "action": "Standard",
+          "range": {
+            "kind": "Ranged",
+            "distance": 30
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 2
+          },
+          "attack": {
+            "bonus": 15,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "2d10",
+              "flat": 5
+            },
+            {
+              "kind": "Conditional",
+              "when": "UserBloodied",
+              "steps": [
+                {
+                  "kind": "Damage",
+                  "flat": 2
+                }
+              ],
+              "otherwise": []
+            },
+            {
+              "kind": "Conditional",
+              "when": "TargetAdjacentToTwoUserAllies",
+              "steps": [
+                {
+                  "kind": "Damage",
+                  "flat": 5
+                }
+              ],
+              "otherwise": []
+            }
+          ]
+        },
+        {
+          "id": "hungry-arrows",
+          "name": "Hungry Arrows",
+          "usage": "Encounter",
+          "keywords": [
+            "weapon"
+          ],
+          "action": "Standard",
+          "range": {
+            "kind": "AreaBurst",
+            "distance": 10,
+            "size": 2
+          },
+          "target": {
+            "kind": "EachEnemy",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 15,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "2d10",
+              "flat": 5
+            },
+            {
+              "kind": "Conditional",
+              "when": "UserBloodied",
+              "steps": [
+                {
+                  "kind": "Damage",
+                  "flat": 2
+                }
+              ],
+              "otherwise": []
+            },
+            {
+              "kind": "Conditional",
+              "when": "TargetAdjacentToTwoUserAllies",
+              "steps": [
+                {
+                  "kind": "Damage",
+                  "flat": 5
+                }
+              ],
+              "otherwise": []
+            },
+            {
+              "kind": "OngoingDamage",
+              "amount": 5,
+              "duration": "SaveEnds"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -219,6 +219,14 @@ namespace DnD4e.Core.Play
         /// </summary>
         private static double? PowerWorth(BattleGrid grid, Combatant me, PowerDefinition p, Combatant t, List<Combatant> enemies)
         {
+            // A troll comes back from the dead unless fire or acid finishes it (MV Troll): a power that burns or corrodes is worth far more against it.
+            if (t.ReviveHitPoints > 0 && (p.HasKeyword("fire") || p.HasKeyword("acid")))
+                return (BaseWorth(me, p, t, enemies) ?? 1) + 4;
+            return BaseWorth(me, p, t, enemies);
+        }
+
+        private static double? BaseWorth(Combatant me, PowerDefinition p, Combatant t, List<Combatant> enemies)
+        {
             if (p.Usage == PowerUsage.AtWill) return p.BasicAttack ? 0.5 : 1;
             bool worth = !t.IsMinion && t.HitPoints.Current > t.HitPoints.Maximum / 4;
             if (!worth) return null;

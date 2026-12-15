@@ -1,0 +1,501 @@
+{
+  "encounters": [
+    {
+      "id": "party-l6-ogres",
+      "name": "Level 6: two Ogres and two Orc Pummelers (standard for four)",
+      "map": "party-hall",
+      "partyLevel": 6,
+      "heroes": [
+        {
+          "id": "example-fighter",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "example-cleric",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "example-rogue",
+          "x": 4,
+          "y": 8
+        },
+        {
+          "id": "example-wizard",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 9
+        }
+      ],
+      "monsters": [
+        {
+          "id": "ogre",
+          "x": 12,
+          "y": 3
+        },
+        {
+          "id": "ogre",
+          "x": 12,
+          "y": 7
+        },
+        {
+          "id": "orc-pummeler",
+          "x": 10,
+          "y": 5
+        },
+        {
+          "id": "orc-pummeler",
+          "x": 10,
+          "y": 9
+        }
+      ],
+      "design": "1000 XP (2 × 250 + 2 × 250): a level 6 encounter for four level 6 heroes, standard (RC pp. 285–288). The ogres slam heroes down and the pummelers shake the ground and knock the front line prone."
+    },
+    {
+      "id": "party-l7-gnoll-pack",
+      "name": "Level 7: two Gnoll Blood Callers, a Gnoll Gorger and a Gnoll Far Fang (standard for four)",
+      "map": "party-hall",
+      "partyLevel": 7,
+      "heroes": [
+        {
+          "id": "example-fighter",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "example-cleric",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "example-rogue",
+          "x": 4,
+          "y": 8
+        },
+        {
+          "id": "example-wizard",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 9
+        }
+      ],
+      "monsters": [
+        {
+          "id": "gnoll-blood-caller",
+          "x": 11,
+          "y": 5
+        },
+        {
+          "id": "gnoll-blood-caller",
+          "x": 11,
+          "y": 8
+        },
+        {
+          "id": "gnoll-gorger",
+          "x": 13,
+          "y": 6
+        },
+        {
+          "id": "gnoll-far-fang",
+          "x": 15,
+          "y": 5
+        }
+      ],
+      "design": "1150 XP (2 × 250 + 300 + 350): about a level 7 encounter for four level 6 heroes; run at party level 7 it is a little under standard (1200 XP). The blood callers mark and pull, the gorger feeds on its allies, and every gnoll adds 5 damage once two of them surround a hero."
+    },
+    {
+      "id": "party-l8-mercenaries",
+      "name": "Level 8: three Ogre Mercenaries and two Minotaur Soldiers (hard for four)",
+      "map": "party-hall",
+      "partyLevel": 8,
+      "heroes": [
+        {
+          "id": "example-fighter",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "example-cleric",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "example-rogue",
+          "x": 4,
+          "y": 8
+        },
+        {
+          "id": "example-wizard",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 9
+        }
+      ],
+      "monsters": [
+        {
+          "id": "ogre-mercenary",
+          "x": 11,
+          "y": 2
+        },
+        {
+          "id": "ogre-mercenary",
+          "x": 13,
+          "y": 4
+        },
+        {
+          "id": "ogre-mercenary",
+          "x": 12,
+          "y": 8
+        },
+        {
+          "id": "minotaur-soldier",
+          "x": 10,
+          "y": 4
+        },
+        {
+          "id": "minotaur-soldier",
+          "x": 10,
+          "y": 7
+        }
+      ],
+      "design": "1750 XP (3 × 350 + 2 × 350): a level 9 encounter for four level 8 heroes, a little hard. The ogres mark and sweep, the minotaurs bash heroes down and gore anyone who shifts away."
+    },
+    {
+      "id": "party-l8-beasts",
+      "name": "Level 8: two Young Owlbears and three Sabertooth Tigers (standard for four)",
+      "map": "party-hall",
+      "partyLevel": 8,
+      "heroes": [
+        {
+          "id": "example-fighter",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "example-cleric",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "example-rogue",
+          "x": 4,
+          "y": 8
+        },
+        {
+          "id": "example-wizard",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 9
+        }
+      ],
+      "monsters": [
+        {
+          "id": "young-owlbear",
+          "x": 12,
+          "y": 3
+        },
+        {
+          "id": "young-owlbear",
+          "x": 12,
+          "y": 8
+        },
+        {
+          "id": "sabertooth-tiger",
+          "x": 9,
+          "y": 5
+        },
+        {
+          "id": "sabertooth-tiger",
+          "x": 9,
+          "y": 8
+        },
+        {
+          "id": "sabertooth-tiger",
+          "x": 9,
+          "y": 11
+        }
+      ],
+      "design": "1450 XP (2 × 350 + 3 × 250): a level 8 encounter for four level 8 heroes, standard (the tigers are level 6). Everything grabs: the tigers pounce and puncture, the owlbears hold and snap."
+    },
+    {
+      "id": "party-l9-guardians",
+      "name": "Level 9: three Skeletal Tomb Guardians, two Minotaur Soldiers and an Ogre Mercenary (hard for four)",
+      "map": "party-hall",
+      "partyLevel": 9,
+      "heroes": [
+        {
+          "id": "example-fighter",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "example-cleric",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "example-rogue",
+          "x": 4,
+          "y": 8
+        },
+        {
+          "id": "example-wizard",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 9
+        }
+      ],
+      "monsters": [
+        {
+          "id": "skeletal-tomb-guardian",
+          "x": 10,
+          "y": 3
+        },
+        {
+          "id": "skeletal-tomb-guardian",
+          "x": 10,
+          "y": 9
+        },
+        {
+          "id": "skeletal-tomb-guardian",
+          "x": 9,
+          "y": 6
+        },
+        {
+          "id": "minotaur-soldier",
+          "x": 12,
+          "y": 5
+        },
+        {
+          "id": "minotaur-soldier",
+          "x": 12,
+          "y": 8
+        },
+        {
+          "id": "ogre-mercenary",
+          "x": 14,
+          "y": 6
+        }
+      ],
+      "design": "2550 XP (3 × 500 + 2 × 350 + 350): a level 11 encounter for four level 9 heroes, hard. The guardians cut down anyone who shifts; the minotaurs gore and the ogre marks and sweeps."
+    },
+    {
+      "id": "party-l9-troll",
+      "name": "Level 9: two Trolls, two Skeletal Tomb Guardians and a Minotaur Soldier (hard for four)",
+      "map": "party-hall",
+      "partyLevel": 9,
+      "heroes": [
+        {
+          "id": "example-fighter",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "example-cleric",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "example-warlock",
+          "x": 4,
+          "y": 8
+        },
+        {
+          "id": "example-wizard",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "id": "example-rogue",
+          "x": 2,
+          "y": 9
+        }
+      ],
+      "monsters": [
+        {
+          "id": "troll",
+          "x": 12,
+          "y": 2
+        },
+        {
+          "id": "troll",
+          "x": 12,
+          "y": 9
+        },
+        {
+          "id": "skeletal-tomb-guardian",
+          "x": 10,
+          "y": 4
+        },
+        {
+          "id": "skeletal-tomb-guardian",
+          "x": 10,
+          "y": 8
+        },
+        {
+          "id": "minotaur-soldier",
+          "x": 13,
+          "y": 6
+        }
+      ],
+      "design": "2150 XP (2 × 400 + 2 × 500 + 350): a level 10 encounter for four level 9 heroes, hard. The party is the one that carries fire and acid (the warlock's flames, the wizard's acid arrow, the cleric's avenging flame): each troll gets up again from every hit that isn't fire or acid."
+    },
+    {
+      "id": "party-l10-tombs",
+      "name": "Level 10: three Skeletal Tomb Guardians, three Ogre Mercenaries and a Minotaur Soldier (very hard for four)",
+      "map": "party-hall",
+      "partyLevel": 10,
+      "heroes": [
+        {
+          "id": "example-fighter",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "example-cleric",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "example-rogue",
+          "x": 4,
+          "y": 8
+        },
+        {
+          "id": "example-wizard",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 9
+        }
+      ],
+      "monsters": [
+        {
+          "id": "skeletal-tomb-guardian",
+          "x": 9,
+          "y": 3
+        },
+        {
+          "id": "skeletal-tomb-guardian",
+          "x": 9,
+          "y": 6
+        },
+        {
+          "id": "skeletal-tomb-guardian",
+          "x": 9,
+          "y": 9
+        },
+        {
+          "id": "ogre-mercenary",
+          "x": 13,
+          "y": 2
+        },
+        {
+          "id": "ogre-mercenary",
+          "x": 13,
+          "y": 5
+        },
+        {
+          "id": "ogre-mercenary",
+          "x": 13,
+          "y": 9
+        },
+        {
+          "id": "minotaur-soldier",
+          "x": 11,
+          "y": 7
+        }
+      ],
+      "design": "2900 XP (3 × 500 + 3 × 350 + 350): a level 12 encounter for four level 10 heroes, very hard."
+    },
+    {
+      "id": "party-l10-troll-hunt",
+      "name": "Level 10: three Trolls, two Ogre Mercenaries and two Skeletal Tomb Guardians (very hard for four)",
+      "map": "party-hall",
+      "partyLevel": 10,
+      "heroes": [
+        {
+          "id": "example-fighter",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "example-cleric",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "example-warlock",
+          "x": 4,
+          "y": 8
+        },
+        {
+          "id": "example-wizard",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "id": "example-rogue",
+          "x": 2,
+          "y": 9
+        }
+      ],
+      "monsters": [
+        {
+          "id": "troll",
+          "x": 12,
+          "y": 2
+        },
+        {
+          "id": "troll",
+          "x": 12,
+          "y": 4
+        },
+        {
+          "id": "troll",
+          "x": 12,
+          "y": 9
+        },
+        {
+          "id": "ogre-mercenary",
+          "x": 14,
+          "y": 6
+        },
+        {
+          "id": "ogre-mercenary",
+          "x": 14,
+          "y": 9
+        },
+        {
+          "id": "skeletal-tomb-guardian",
+          "x": 9,
+          "y": 6
+        },
+        {
+          "id": "skeletal-tomb-guardian",
+          "x": 9,
+          "y": 9
+        }
+      ],
+      "design": "2900 XP (3 × 400 + 2 × 350 + 2 × 500): a level 12 encounter for four level 10 heroes, very hard, against a party that carries fire and acid. Each troll gets up again from every hit that isn't fire or acid."
+    }
+  ]
+}

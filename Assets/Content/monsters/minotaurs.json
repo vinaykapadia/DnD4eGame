@@ -1,0 +1,160 @@
+{
+  "monsters": [
+    {
+      "id": "minotaur-soldier",
+      "name": "Minotaur Soldier",
+      "level": 8,
+      "role": "Soldier",
+      "size": "Medium",
+      "origin": "natural",
+      "type": "humanoid",
+      "keywords": [],
+      "xp": 350,
+      "hitPoints": 89,
+      "initiative": 8,
+      "defenses": {
+        "ac": 24,
+        "fortitude": 22,
+        "reflex": 19,
+        "will": 19
+      },
+      "perception": 11,
+      "speed": 6,
+      "senses": [],
+      "abilityScores": {
+        "Strength": 20,
+        "Dexterity": 14,
+        "Wisdom": 14,
+        "Constitution": 17,
+        "Intelligence": 10,
+        "Charisma": 13
+      },
+      "alignment": "unaligned",
+      "languages": [
+        "Common"
+      ],
+      "equipment": [
+        "heavy shield",
+        "battleaxe"
+      ],
+      "mathEra": "MM3/MV",
+      "source": {
+        "file": "07_monsters_and_traps/10_heroic_part6of10.md",
+        "heading": "Minotaur Soldier — Level 8 Soldier (MV p. 208) [MM3/MV Updated Math]"
+      },
+      "traits": [
+        {
+          "kind": "None",
+          "name": "Goring Toss slide",
+          "text": "The minotaur slides the target up to 2 squares to a square adjacent to the minotaur.",
+          "note": "Not modelled: the slide is left out; the target stays where it shifted to."
+        }
+      ],
+      "powers": [
+        {
+          "id": "battleaxe",
+          "name": "Battleaxe",
+          "usage": "AtWill",
+          "keywords": [
+            "weapon"
+          ],
+          "action": "Standard",
+          "basicAttack": true,
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 13,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "1d10",
+              "flat": 8
+            },
+            {
+              "kind": "BasicAttack",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds",
+              "usePowerId": "shield-bash"
+            }
+          ]
+        },
+        {
+          "id": "shield-bash",
+          "name": "Shield Bash",
+          "usage": "AtWill",
+          "action": "Minor",
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 11,
+            "defense": "Fortitude"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "1d6"
+            },
+            {
+              "kind": "Condition",
+              "conditions": [
+                "Prone"
+              ],
+              "duration": "UntilRemoved"
+            }
+          ],
+          "oncePerRound": true
+        },
+        {
+          "id": "goring-toss",
+          "name": "Goring Toss",
+          "usage": "AtWill",
+          "action": "ImmediateInterrupt",
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Enemy",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 11,
+            "defense": "Reflex"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "1d6",
+              "flat": 5
+            },
+            {
+              "kind": "Condition",
+              "conditions": [
+                "Immobilized"
+              ],
+              "duration": "EndOfTurn"
+            }
+          ],
+          "trigger": "AdjacentEnemyShifts",
+          "isTriggered": true
+        }
+      ]
+    }
+  ]
+}

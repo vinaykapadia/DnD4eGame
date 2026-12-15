@@ -213,6 +213,35 @@ namespace DnD4e.Core.Combat
             return true;
         }
 
+        /// <summary>
+        /// Troll healing (MV Troll): a monster just killed by damage lies unconscious at 0 hit points instead. False for adventurers
+        /// or a creature that isn't dead.
+        /// </summary>
+        public bool KnockOutFromDead()
+        {
+            if (IsAdventurer || State != LifeState.Dead) return false;
+            Current = 0;
+            State = LifeState.KnockedOut;
+            return true;
+        }
+
+        /// <summary>A monster that was waiting unconscious for its revival dies for good.</summary>
+        public void Kill()
+        {
+            if (IsAdventurer) return;
+            State = LifeState.Dead;
+        }
+
+        /// <summary>A monster waiting unconscious comes back with <paramref name="hp"/> hit points (troll healing).</summary>
+        public bool Revive(int hp)
+        {
+            if (IsAdventurer || State != LifeState.KnockedOut || hp < 1) return false;
+            Current = Math.Min(Maximum, hp);
+            State = LifeState.Conscious;
+            IsStabilized = false;
+            return true;
+        }
+
         /// <summary>Regeneration: only if the creature has at least 1 hit point.</summary>
         public int Regenerate(int amount)
         {

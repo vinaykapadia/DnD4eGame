@@ -253,6 +253,8 @@ namespace DnD4e.Core.Content
         public List<Condition> RequiresAnyCondition { get; set; } = new List<Condition>();
         /// <summary>"One creature grabbed by the raider" (DSCC Human Wasteland Raider's gutting dagger): the target must be grabbed by the user.</summary>
         public bool GrabbedByUser { get; set; }
+        /// <summary>"Each creature marked by the gnoll in the burst" (MV Gnoll Blood Caller's blood call): every target must be marked by the user.</summary>
+        public bool MarkedByUser { get; set; }
         /// <summary>"One creature that is your quarry" (shadow wasp strike): every target must be the user's quarry.</summary>
         public bool QuarryOnly { get; set; }
         /// <summary>"One ally within a number of squares equal to your Wisdom modifier" (benign transposition): the range of an ally target.</summary>
@@ -846,6 +848,8 @@ namespace DnD4e.Core.Content
         UserCharged,
         /// <summary>"If it has fewer than two creatures grabbed" (MV Bear Grab).</summary>
         UserHasFewerThanTwoGrabbed,
+        /// <summary>"Any enemy that has two or more of the gnoll's allies adjacent to it" (MV gnolls' pack attack): the target has two or more of the user's allies next to it.</summary>
+        TargetAdjacentToTwoUserAllies,
     }
 
     /// <summary>
@@ -971,6 +975,8 @@ namespace DnD4e.Core.Content
         public AttackInterruptKind? Interrupt { get; set; }
         /// <summary>For a defense modifier: it counts for the triggering attack only, and isn't an effect on its holder (slippery mind).</summary>
         public bool ThisAttackOnly { get; set; }
+        /// <summary>"If the attack bloodies the target, the troll uses claw against it again" (MV Troll): the step happens only when this power's damage bloodied its target.</summary>
+        public bool IfBloodiesTarget { get; set; }
         /// <summary>For a <see cref="StepKind.RollReaction"/> step: the reroll keeps the higher of the two rolls (dark one's own luck).</summary>
         public bool TakeHigher { get; set; }
         /// <summary>For a slide, pull or push: it can end only in a square adjacent to the user ("into a square adjacent to you").</summary>
@@ -1111,6 +1117,8 @@ namespace DnD4e.Core.Content
         HiddenLosesCover,
         /// <summary>"An enemy adjacent to the guard moves" (MV Duergar Guard's infernal anger): the enemy was next to the owner when it began to move.</summary>
         AdjacentEnemyMoves,
+        /// <summary>"An enemy adjacent to the guardian shifts" (MV Skeletal Tomb Guardian's sudden strike, Minotaur Soldier's goring toss): the enemy was next to the owner when it began to shift.</summary>
+        AdjacentEnemyShifts,
     }
 
     public static class TriggerInfo
@@ -1141,6 +1149,8 @@ namespace DnD4e.Core.Content
         RangedWeapon,
         /// <summary>"You must be hidden" (rogue shadow stride): hidden from at least one enemy.</summary>
         Hidden,
+        /// <summary>"The gnoll must be bloodied" (MV Gnoll Blood Caller's blood frenzy).</summary>
+        UserBloodied,
     }
 
     /// <summary>What kind of power a power is, for choosing powers at creation.</summary>
@@ -1380,6 +1390,17 @@ namespace DnD4e.Core.Content
         /// as a free action (the computer picks its best single-target attack).
         /// </summary>
         SavageDemise,
+        /// <summary>
+        /// Regeneration (MV Troll): the monster regains <see cref="MonsterTrait.Amount"/> hit points whenever it starts its turn with at
+        /// least 1; damage of one of <see cref="MonsterTrait.Types"/> stops it from working on the monster's next turn.
+        /// </summary>
+        Regeneration,
+        /// <summary>
+        /// Troll healing (MV Troll): an attack that reduces the monster to 0 hit points without dealing damage of one of
+        /// <see cref="MonsterTrait.Types"/> leaves it unconscious until the start of its next turn, when it returns with
+        /// <see cref="MonsterTrait.Amount"/> hit points; damage of those types while it is unconscious means it does not return.
+        /// </summary>
+        ReviveAfterDeath,
     }
 
     /// <summary>A monster trait as printed ("Sniper: If the goblin misses with a ranged attack while hidden, it remains hidden").</summary>
@@ -1393,6 +1414,8 @@ namespace DnD4e.Core.Content
         public string Dice { get; set; }
         /// <summary>The power a trait is about (recharge-when-bloodied).</summary>
         public string PowerId { get; set; }
+        /// <summary>Damage types a trait is about ("Fire, Acid"): the ones that stop a troll's regeneration and healing.</summary>
+        public string Types { get; set; }
         public string Name { get; set; }
         public string Text { get; set; }
         /// <summary>

@@ -31,6 +31,13 @@ namespace DnD4e.Core.Combat
             var all = everyone?.ToList() ?? throw new ArgumentNullException(nameof(everyone));
             var log = new TurnLog();
 
+            // Troll healing (MV Troll): back from unconscious at the start of its next turn.
+            if (active.RevivePending && active.HitPoints.Revive(active.ReviveHitPoints))
+            {
+                active.RevivePending = false;
+                log.Add($"{active.Id} returns to life with {active.HitPoints.Current} hit points.");
+            }
+
             foreach (var c in all)
             foreach (var e in c.EffectList.Where(x => x.Duration == DurationKind.StartOfNextTurn
                                                      && x.DurationCreatureId == active.Id).ToList())
@@ -50,7 +57,13 @@ namespace DnD4e.Core.Combat
             }
 
             int regen = active.Regeneration;
-            if (regen > 0)
+            if (active.RegenerationStopped)
+            {
+                // "When the troll takes fire or acid damage, its regeneration does not function on its next turn" (MV Troll).
+                active.RegenerationStopped = false;
+                if (regen > 0) log.Add($"{active.Id}'s regeneration does not function this turn.");
+            }
+            else if (regen > 0)
             {
                 int healed = active.HitPoints.Regenerate(regen);
                 if (healed > 0) log.Add($"{active.Id} regenerates {healed}.");

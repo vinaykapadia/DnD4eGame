@@ -156,6 +156,8 @@ namespace DnD4e.Core.Play
                                                                        && p.Effect.Any(st => st.Kind == StepKind.DamageModifier && st.Applies == StepTarget.User));
                     if (buff != null) return CombatCommand.Power(buff.Id);
                 }
+                var minor = MinorMonsterPower(s, me, enemies, adjacentToEnemy);
+                if (minor != null) return minor;
                 var attack = BestAttack(s, me, enemies, artillery);
                 if (attack != null) return attack;
 
@@ -400,7 +402,9 @@ namespace DnD4e.Core.Play
             if (!s.Encounter.Budget.CanTake(ActionType.Standard) || me.Conditions.Has(Condition.Prone)) return null;
             var rush = me.PowerDefinitions.FirstOrDefault(p => p.Maneuver != null && p.Maneuver.Charge && p.Attack != null && !p.IsTriggered
                                                                && me.Powers.IsAvailable(p.Id));
-            if (rush == null && (me.ChargeSpeedBonus <= 0 || me.MeleeBasicAttack == null)) return null;
+            // A monster whose melee basic attack hits harder on a charge (MV Sabertooth Tiger) charges too.
+            bool chargeHits = me.MeleeBasicAttack != null && me.MeleeBasicAttack.Hit.Any(st => st.Kind == StepKind.Conditional && st.When == StepCondition.UserCharged);
+            if (rush == null && ((me.ChargeSpeedBonus <= 0 && !chargeHits) || me.MeleeBasicAttack == null)) return null;
             var grid = s.Grid;
             var start = grid.PositionOf(me);
             foreach (var e in enemies.OrderBy(e => GridGeometry.PlainDistance(grid.SpaceOf(me), grid.SpaceOf(e))).ThenBy(e => e.Id, StringComparer.Ordinal))
@@ -445,6 +449,36 @@ namespace DnD4e.Core.Play
                 .OrderByDescending(o => enemies.Max(e => AdjacentAt(grid, mover, o.Destination, e) ? FlankScore(grid, mover, o.Destination, e) : 0))
                 .ThenBy(o => o.Path.Count).ThenBy(o => o.Destination.Y).ThenBy(o => o.Destination.X)
                 .FirstOrDefault()?.Path;
+        }
+
+        /// <summary>
+        /// Minor-action powers of a monster that need no attack roll: a burst that hurts and marks every adjacent enemy (MV Gnoll Blood
+        /// Caller's blood frenzy) when one is next to it, and a bite taken out of an adjacent ally to heal (MV Gnoll Gorger's gorge)
+        /// when the gnoll has lost at least as much as the bite heals and the ally can spare it.
+        /// </summary>
+        private CombatCommand MinorMonsterPower(CombatSession s, Combatant me, List<Combatant> enemies, bool adjacentToEnemy)
+        {
+            if (me.Side != Scenario.MonsterSide || !s.Encounter.Budget.CanTake(ActionType.Minor)) return null;
+            var grid = s.Grid;
+            foreach (var p in me.PowerDefinitions.Where(x => !x.IsTriggered && x.Attack == null && x.Action == PowerAction.Minor && me.Powers.IsAvailable(x.Id)))
+            {
+                if (p.Range.Kind == RangeKind.CloseBurst && p.Target.Kind == TargetKind.EachEnemy && p.Effect.Any(st => st.Kind == StepKind.Damage) && adjacentToEnemy)
+                {
+                    var area = PowerResolver.AreaChoices(grid, me, p).FirstOrDefault();
+                    if (area.Width > 0 && PowerResolver.CheckUse(grid, me, p, PowerResolver.AreaTargets(grid, me, p, area), area) == null)
+                        return CombatCommand.PowerInArea(p.Id, area);
+                }
+                else if (p.Target.Kind == TargetKind.Ally && p.Effect.Any(st => st.Kind == StepKind.RegainHitPoints && st.Applies == StepTarget.User))
+                {
+                    int heal = p.Effect.First(st => st.Kind == StepKind.RegainHitPoints).Amount;
+                    if (me.HitPoints.Maximum - me.HitPoints.Current < heal) continue;
+                    var ally = grid.Combatants.Where(a => a != me && a.IsAllyOf(me) && CombatSession.IsUp(a) && !a.IsMinion && a.HitPoints.Current > a.HitPoints.Maximum / 2
+                                                          && PowerResolver.CheckUse(grid, me, p, new[] { a }) == null)
+                        .OrderByDescending(a => a.HitPoints.Current).FirstOrDefault();
+                    if (ally != null) return CombatCommand.Power(p.Id, ally);
+                }
+            }
+            return null;
         }
 
         private CombatCommand Approach(CombatSession s, Combatant me, List<Combatant> enemies, bool artillery)

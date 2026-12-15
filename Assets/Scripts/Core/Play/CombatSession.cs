@@ -53,6 +53,9 @@ namespace DnD4e.Core.Play
 
         public static bool IsUp(Combatant c) => c.HitPoints.State == LifeState.Conscious;
 
+        /// <summary>Up, or an unconscious troll that returns at the start of its next turn (MV Troll).</summary>
+        private static bool StillInTheFight(Combatant c) => IsUp(c) || c.RevivePending;
+
         /// <summary>Creatures surprised when the fight starts (02 §1 Surprise; Brief 11 §3.4).</summary>
         public IReadOnlyList<Combatant> Surprised { get; set; }
         /// <summary>Called between turns when a new round has begun (Brief 11 E7: groups that heard the fight join).</summary>
@@ -1422,7 +1425,7 @@ namespace DnD4e.Core.Play
         {
             if (Result != CombatResult.Ongoing) return true;
             bool partyUp = Combatants.Any(c => c.Side == Scenario.PartySide && IsUp(c));
-            bool monstersUp = Combatants.Any(c => c.Side != Scenario.PartySide && IsUp(c));
+            bool monstersUp = Combatants.Any(c => c.Side != Scenario.PartySide && StillInTheFight(c));
             if (partyUp && monstersUp) return false;
             if (!monstersUp && ContinueAfterVictory != null && ContinueAfterVictory())
             {

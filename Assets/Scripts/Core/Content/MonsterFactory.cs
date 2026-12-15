@@ -71,6 +71,16 @@ namespace DnD4e.Core.Content
                 if (t.Kind == MonsterTraitKind.ReactiveSave) c.ReactiveSave = true;
                 if (t.Kind == MonsterTraitKind.ChargeSpeed) c.ChargeSpeedBonus = t.Amount;
                 if (t.Kind == MonsterTraitKind.BloodiedAccuracy) c.BloodiedAttackBonus = t.Amount;
+                if (t.Kind == MonsterTraitKind.Regeneration)
+                {
+                    c.RegenerationTrait = t.Amount;
+                    c.RegenerationStoppedBy = TypesOf(t.Types);
+                }
+                if (t.Kind == MonsterTraitKind.ReviveAfterDeath)
+                {
+                    c.ReviveHitPoints = t.Amount;
+                    c.ReviveBlockedBy = TypesOf(t.Types);
+                }
                 if (t.Kind == MonsterTraitKind.MobRule) c.MobRule = new MobRule { Within = t.Within, Others = t.Count, Bonus = t.Amount };
             }
             foreach (var p in m.Powers)
@@ -80,6 +90,15 @@ namespace DnD4e.Core.Content
                 if (p.UsesPerEncounter > 0) c.Powers.SetUsesPerEncounter(p.Id, p.UsesPerEncounter);
             }
             return c;
+        }
+
+        /// <summary>The damage types in a list such as "Fire, Acid".</summary>
+        private static DamageTypes TypesOf(string list)
+        {
+            var all = DamageTypes.None;
+            foreach (var part in (list ?? "").Split(','))
+                if (TryDamageType(part, out var t)) all |= t;
+            return all;
         }
 
         /// <summary>A single damage type by name ("necrotic", "Radiant").</summary>
