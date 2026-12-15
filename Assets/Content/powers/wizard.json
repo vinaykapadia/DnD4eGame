@@ -1937,13 +1937,22 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "sustainAction": "Standard",
+      "effect": [
+        {
+          "kind": "Invisible",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "Sustain"
+        }
+      ],
       "text": [
         "Daily ✦ Arcane, Illusion · Standard Action · Ranged 5",
         "Target: You or one creature",
         "Effect: The target is invisible until the end of your next turn. If the target attacks, the target becomes visible.",
         "Sustain Standard: If the target is within range, you can sustain the effect."
       ],
-      "unsupported": "effect: 'The target is invisible until the end of your next turn'; effect: 'If the target attacks, the target becomes visible'; sustain; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Invisibility — Wizard Utility 6 (PHB p. 162)"
@@ -1971,12 +1980,20 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Arcane · Move Action · Personal",
         "Effect: You move up to 4 squares vertically and hover there until the end of your next turn. While aloft, you are unsteady, taking a –2 penalty to AC and Reflex. If some effect, such as a pit opening below you, causes you to be more than 4 squares above the ground, you drop down to 4 squares above the ground. You do not take damage from such a fall. When the levitation ends, you descend to the ground without taking falling damage.",
         "Sustain Move: You move up to 3 squares up or down or 1 square horizontally, and you hover there until the end of your next turn. You cannot go higher than 4 squares above the ground."
       ],
-      "unsupported": "effect: 'You move up to 4 squares vertically and hover there until the end of your next turn'; effect: 'While aloft, you are unsteady, taking a –2 penalty to AC and Reflex'; effect: 'If some effect, such as a pit opening below you, causes you to be more than 4 squares above the ground, you drop down to 4 squares above the ground'; effect: 'You do not take damage from such a fall'; effect: 'When the levitation ends, you descend to the ground without taking falling damage'; sustain; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Levitate — Wizard Utility 6 (PHB p. 162)"
@@ -2696,11 +2713,29 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfEncounter",
+          "powerBonus": true
+        },
+        {
+          "kind": "UnseenBeyond",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfEncounter",
+          "distance": 5
+        }
+      ],
       "text": [
         "Daily ✦ Arcane, Illusion · Minor Action · Personal",
         "Effect: Until the end of the encounter, you gain a +2 power bonus to all defenses, and enemies 5 or more squares away from you cannot see you."
       ],
-      "unsupported": "effect: 'you gain a +2 power bonus to all defenses'; effect: 'enemies 5 or more squares away from you cannot see you Until the end of the encounter'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Blur — Wizard Utility 10 (PHB p. 163)"
@@ -2729,11 +2764,21 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "MirrorImage",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 6,
+          "duration": "EndOfEncounter",
+          "count": 3
+        }
+      ],
       "text": [
         "Daily ✦ Arcane, Illusion · Minor Action · Personal",
         "Effect: Three duplicate images of yourself appear in your space, and you gain a +6 power bonus to AC. Each time an attack misses you, one of your duplicate images disappears and the bonus granted by this power decreases by 2. When the bonus reaches 0, all your images are gone and the power ends. Otherwise, the effect lasts for 1 hour."
       ],
-      "unsupported": "effect: 'Three duplicate images of yourself appear in your space'; effect: 'you gain a +6 power bonus to AC'; effect: 'Each time an attack misses you, one of your duplicate images disappears and the bonus granted by this power decreases by 2'; effect: 'When the bonus reaches 0, all your images are gone and the power ends'; effect: 'Otherwise, the effect lasts for 1 hour'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Mirror Image — Wizard Utility 10 (PHB p. 164)"
@@ -2761,12 +2806,93 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "GainResistance",
+          "applies": "Target",
+          "ability": "Intelligence",
+          "hook": "None",
+          "options": [
+            {
+              "kind": "GainResistance",
+              "applies": "Target",
+              "hook": "None",
+              "types": "Acid",
+              "duration": "SaveEnds"
+            },
+            {
+              "kind": "GainResistance",
+              "applies": "Target",
+              "hook": "None",
+              "types": "Cold",
+              "duration": "SaveEnds"
+            },
+            {
+              "kind": "GainResistance",
+              "applies": "Target",
+              "hook": "None",
+              "types": "Fire",
+              "duration": "SaveEnds"
+            },
+            {
+              "kind": "GainResistance",
+              "applies": "Target",
+              "hook": "None",
+              "types": "Force",
+              "duration": "SaveEnds"
+            },
+            {
+              "kind": "GainResistance",
+              "applies": "Target",
+              "hook": "None",
+              "types": "Lightning",
+              "duration": "SaveEnds"
+            },
+            {
+              "kind": "GainResistance",
+              "applies": "Target",
+              "hook": "None",
+              "types": "Necrotic",
+              "duration": "SaveEnds"
+            },
+            {
+              "kind": "GainResistance",
+              "applies": "Target",
+              "hook": "None",
+              "types": "Poison",
+              "duration": "SaveEnds"
+            },
+            {
+              "kind": "GainResistance",
+              "applies": "Target",
+              "hook": "None",
+              "types": "Psychic",
+              "duration": "SaveEnds"
+            },
+            {
+              "kind": "GainResistance",
+              "applies": "Target",
+              "hook": "None",
+              "types": "Radiant",
+              "duration": "SaveEnds"
+            },
+            {
+              "kind": "GainResistance",
+              "applies": "Target",
+              "hook": "None",
+              "types": "Thunder",
+              "duration": "SaveEnds"
+            }
+          ],
+          "types": "None",
+          "duration": "EndOfEncounter"
+        }
+      ],
       "text": [
         "Daily ✦ Arcane · Minor Action · Ranged 10",
         "Target: You or one creature",
         "Effect: Against a particular damage type chosen by you, the target gains resistance equal to your level + your Intelligence modifier until the end of the encounter or for 5 minutes. Choose the damage type from the following list: acid, cold, fire, force, lightning, necrotic, poison, psychic, radiant, or thunder."
       ],
-      "unsupported": "effect: 'Against a particular damage type chosen by you, the target gains resistance equal to your level + your Intelligence modifier until the end of the encounter or for 5 minutes'; effect: 'Choose the damage type from the following list: acid, cold, fire, force, lightning, necrotic, poison, psychic, radiant, or thunder'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Resistance — Wizard Utility 10 (PHB p. 164)"

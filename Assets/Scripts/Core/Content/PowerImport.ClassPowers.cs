@@ -20,6 +20,7 @@ namespace DnD4e.Core.Content
         {
             string t = text.Trim().TrimEnd('.');
             Match m;
+            if (ReadSlideThenAttack(t, def)) return true;
             // Hawk's talon (ranger.md): a power bonus equal to Wisdom, and cover and partial concealment don't count.
             m = Regex.Match(t, $@"^(?<a>{AbilityWord}) vs\. (?<d>AC|Fortitude|Reflex|Will) \(melee\) or (?<b>{AbilityWord}) vs\. (?:AC|Fortitude|Reflex|Will) \(ranged\)\. Gain a power bonus to this attack equal to your (?<p>{AbilityWord}) modifier\. Ignore any penalties from cover or concealment \(but not superior cover or total concealment\)$", I);
             if (m.Success)
@@ -88,6 +89,8 @@ namespace DnD4e.Core.Content
         {
             string t = s.Trim().TrimEnd('.');
             Match m;
+            var utility = ReadUtilitySentence(t, def, steps);
+            if (utility != null) return utility;
             var curse = ReadCurse(t, steps);
             if (curse != null) return curse;
             var ally = ReadWarlordSentence(t, def, steps);

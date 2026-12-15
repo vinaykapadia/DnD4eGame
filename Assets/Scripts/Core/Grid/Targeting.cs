@@ -230,6 +230,8 @@ namespace DnD4e.Core.Grid
             var from = grid.SpaceOf(attacker);
             var to = grid.SpaceOf(target);
             if (!attacker.CanSeeCreature(target) || !GridGeometry.LineOfSight(grid, from, to)) return ConcealmentLevel.Total;
+            // Blur: enemies far enough away can't see the target.
+            if (!attacker.IsAllyOf(target) && target.Effects.Any(e => e.UnseenBeyond > 0 && Range(grid, from, to) >= e.UnseenBeyond)) return ConcealmentLevel.Total;
             bool adjacent = GridGeometry.Adjacent(from, to);
             var best = ConcealmentLevel.Total;
             foreach (var p in to.Squares())

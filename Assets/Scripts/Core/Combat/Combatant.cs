@@ -460,7 +460,10 @@ namespace DnD4e.Core.Combat
             int typed = _effects.Where(e => e.TypeVulnerability > 0 && (damage.Types & e.TypeVulnerabilityTypes) != DamageTypes.None)
                 .Select(e => e.TypeVulnerability).DefaultIfEmpty(0).Max();
             if (typed > 0) damage.ExtraVulnerability += typed;
-            var result = DamageCalculator.Calculate(damage, Traits, IsMinion, IsInsubstantial, conditions.ResistAll);
+            // Resistance (wizard): one damage type, from an effect; the higher of it and the creature's own resistance applies.
+            int resisted = damage.Types == DamageTypes.None ? 0
+                : _effects.Where(e => e.ResistAmount > 0 && (damage.Types & ~e.ResistTypes) == DamageTypes.None).Select(e => e.ResistAmount).DefaultIfEmpty(0).Max();
+            var result = DamageCalculator.Calculate(damage, Traits, IsMinion, IsInsubstantial, Math.Max(conditions.ResistAll, resisted));
             if (result.Final > 0)
             {
                 TimesDamaged++;
@@ -470,6 +473,8 @@ namespace DnD4e.Core.Combat
                 var (absorbed, lost) = HitPoints.TakeDamage(result.Final, damage.KnockOutIfDropped);
                 result.AbsorbedByTemporaryHitPoints = absorbed;
                 result.HitPointsLost = lost;
+                // Knockout: "If the unconscious target takes any damage, it is no longer unconscious."
+                _effects.RemoveAll(e => e.EndsOnDamage);
                 if (before == LifeState.Conscious
                     && (HitPoints.State == LifeState.Dying || HitPoints.State == LifeState.KnockedOut))
                     _prone = true; // unconscious: falls prone if possible (02 §8)

@@ -517,6 +517,7 @@ namespace DnD4e.Core.Content
             else if (power.Range.Kind != RangeKind.MeleeOrRangedWeapon) ranged = null;
             var unmet = RequirementUnmet(user, power.Requirement, ranged);
             if (unmet != null) return unmet;
+            if (power.Requirement == RequirementKind.Hidden && !Stealth.IsHidden(grid.Combatants, user)) return "you must be hidden";
             if (power.Effect.Any(s => s.Kind == StepKind.SecondWind) && !Encounter.SecondWindAllowed(user)) return "second wind already used";
             if (power.Attack != null && power.Attack.SpendsHealingSurge && user.HitPoints.SurgesRemaining < 1) return "no healing surge to spend";
             if (TriggerInfo.UsesSubject(power.Trigger) && targets.Count == 0) return null;
@@ -1180,6 +1181,19 @@ namespace DnD4e.Core.Content
                     }
                 }
                 tr.Roll = roll;
+                // Mirror image: each attack that misses costs the target one image and 2 points of the bonus.
+                if (!roll.IsHit && target != _user)
+                    foreach (var mirror in target.Effects.Where(e => e.ImagesLeft > 0).ToList())
+                    {
+                        mirror.ImagesLeft--;
+                        mirror.DefenseModifier -= 2;
+                        if (mirror.ImagesLeft == 0 || mirror.DefenseModifier <= 0)
+                        {
+                            target.RemoveEffect(mirror);
+                            Log.Add($"The last of {target.Id}'s images is gone.");
+                        }
+                        else Log.Add($"{target.Id} loses an image ({mirror.ImagesLeft} left, +{mirror.DefenseModifier} AC).");
+                    }
                 if (attackIndex == 0)
                 {
                     _firstAttackHit = roll.IsHit;
@@ -1920,6 +1934,9 @@ namespace DnD4e.Core.Content
                             who.SetProne(true);
                             Log.Add($"{who.Id} is knocked prone.");
                         }
+                        // An unconscious creature falls prone if it can (02 §8 "Unconscious").
+                        else if (step.Conditions.Contains(Condition.Unconscious) && who.HitPoints.State == LifeState.Conscious)
+                            who.SetProne(true);
                         var timed = step.Conditions.Where(c => c != Condition.Prone).ToArray();
                         if (timed.Length == 0 && !step.CombatAdvantageToUser && !step.GrantsCombatAdvantage && step.Amount == 0 && !step.InvisibleToTarget
                             && step.AttackVulnerability == 0 && step.HealingPowerBonus == 0 && step.DefensePenalty == 0) break;
@@ -1936,6 +1953,7 @@ namespace DnD4e.Core.Content
                         if (step.CombatAdvantageToSide) effect.GrantsCombatAdvantageToSide = _user.Side;
                         if (step.GrantsCombatAdvantage) effect.GrantsCombatAdvantage = true;
                         effect.NoSaveIfAttacked = step.NoSaveIfAttacked;
+                        effect.EndsOnDamage = step.EndsOnDamage;
                         if (step.InvisibleToTarget) effect.CannotSeeId = _user.Id;
                         effect.AttackVulnerability = step.AttackVulnerability;
                         effect.HealingPowerBonus = step.HealingPowerBonus;
@@ -2123,6 +2141,62 @@ namespace DnD4e.Core.Content
                     case StepKind.EndMarked:
                         if (_user.EndMarkedCondition()) Log.Add($"{_user.Id} is no longer marked.");
                         break;
+                    case StepKind.Invisible:
+                    {
+                        // Invisibility (wizard.md PHB p. 162): every enemy of the target loses sight of it until the effect ends or it attacks.
+                        if (who == null || !_grid.IsPlaced(who)) break;
+                        foreach (var enemy in _grid.Combatants.Where(c => c != who && !c.IsAllyOf(who) && c.HitPoints.State != LifeState.Dead).ToList())
+                            enemy.AddEffect(new Effect(EffectName($"can't see {who.Id}"), _user.Id, step.Duration, _user.Id)
+                                { CannotSeeId = who.Id, EndsWhenSeenAttacking = true, HiddenAttackRolls = who.AttackRollCount }, _turnId);
+                        Log.Add($"{who.Id} is invisible ({step.Duration}); it becomes visible if it attacks.");
+                        break;
+                    }
+                    case StepKind.MirrorImage:
+                    {
+                        if (who == null) break;
+                        int images = Math.Max(1, step.Count);
+                        who.AddEffect(new Effect(EffectName("mirror image"), _user.Id, step.Duration, Holder(step, who))
+                            { DefenseModifier = step.Amount, DefenseOnly = DefenseKind.AC, ModifierType = BonusType.Power, ImagesLeft = images, Beneficial = true }, _turnId);
+                        Log.Add($"{who.Id} is joined by {images} duplicate images: +{step.Amount} power bonus to AC, less 2 with each image an attack misses.");
+                        break;
+                    }
+                    case StepKind.UnseenBeyond:
+                        if (who == null) break;
+                        who.AddEffect(new Effect(EffectName("blurred"), _user.Id, step.Duration, Holder(step, who)) { UnseenBeyond = Math.Max(1, step.Distance), Beneficial = true }, _turnId);
+                        Log.Add($"Enemies {Math.Max(1, step.Distance)} or more squares from {who.Id} can't see it ({step.Duration}).");
+                        break;
+                    case StepKind.GainResistance:
+                    {
+                        if (who == null || step.Options.Count == 0) break;
+                        var labels = step.Options.Select(o => o.Types.ToString().ToLowerInvariant()).ToList();
+                        int pick = _choices?.ChooseOption(_user, $"{_power.Name}: which damage type does {who.Id} resist?", labels) ?? 0;
+                        var type = step.Options[Math.Max(0, Math.Min(step.Options.Count - 1, pick))].Types;
+                        int amount = Math.Max(0, step.Amount + (step.HalfLevel ? _user.Level / 2 : _user.Level) + (step.Ability != null ? _user.AbilityModifier(step.Ability.Value) : 0));
+                        if (amount == 0) break;
+                        who.AddEffect(new Effect(EffectName($"resist {type.ToString().ToLowerInvariant()} {amount}"), _user.Id, step.Duration, Holder(step, who))
+                            { ResistTypes = type, ResistAmount = amount, Beneficial = true }, _turnId);
+                        Log.Add($"{who.Id} gains resistance {amount} to {type.ToString().ToLowerInvariant()} damage ({step.Duration}).");
+                        break;
+                    }
+                    case StepKind.StealthCheck:
+                    {
+                        // Fleeting ghost, shadow stride: a Stealth check without the penalty for the move (01 §3 "Stealth").
+                        var everyone = _grid.Combatants.ToList();
+                        foreach (var line in step.Stride ? Stealth.Stride(_grid, everyone, _user, _random) : Stealth.Hide(_grid, everyone, _user, 0, _random)) Log.Add(line);
+                        break;
+                    }
+                    case StepKind.ProneIfMovesFar:
+                        if (who == null) break;
+                        who.AddEffect(new Effect(EffectName("falls prone if it moves far"), _user.Id, step.Duration, Holder(step, who)) { FallsProneIfMovesFar = true }, _turnId);
+                        Log.Add($"{who.Id} falls prone if it moves more than half its speed in one action ({step.Duration}).");
+                        break;
+                    case StepKind.EscapeGrab:
+                    {
+                        var held = Grabs.GrabsOn(_user).ToList();
+                        foreach (var g in held) _user.RemoveEffect(g);
+                        Log.Add(held.Count > 0 ? $"{_user.Id} slips free of the grab." : $"{_user.Id} isn't grabbed.");
+                        break;
+                    }
                     case StepKind.TypeVulnerability:
                         if (who == null) break;
                         who.AddEffect(new Effect(EffectName($"vulnerable {step.Amount} to {step.Types.ToString().ToLowerInvariant()}"), _user.Id, step.Duration, Holder(step, who))
@@ -2413,6 +2487,8 @@ namespace DnD4e.Core.Content
                     case EffectHook.SlideOnHit: what = $"each time {who.Id} hits {other.Id}, it slides it {Math.Max(1, step.Distance)} square"; break;
                     case EffectHook.MinorActionSlide: what = $"{other.Id} can slide {who.Id} {Math.Max(1, step.Distance)} square as a minor action once per round, from its next turn"; break;
                     case EffectHook.MinorActionPower: what = $"{other.Id} can use a minor action once per round, from its next turn, for the curse's follow-up on {who.Id}"; break;
+                    case EffectHook.DamagedWhenAttacksHookCreature: what = $"each time {who.Id} attacks {other.Id}, it takes damage and {other.Id} can shift 1 square"; break;
+                    case EffectHook.SlidesTargetBeforeMeleeAttack: what = $"while adjacent to {other.Id}, {who.Id} slides it {Math.Max(1, step.Distance)} square before each melee attack against it"; break;
                     default: what = step.Hook.ToString(); break;
                 }
                 var effect = new Effect(_power.Name, _user.Id, step.Duration, Holder(step, who))
@@ -2420,7 +2496,7 @@ namespace DnD4e.Core.Content
                     Hook = step.Hook,
                     HookCreatureId = other?.Id,
                     HookDice = step.Dice,
-                    HookFlat = step.Hook == EffectHook.SlideOnHit || step.Hook == EffectHook.MinorActionSlide ? Math.Max(1, step.Distance) : step.Flat + StepAbilityModifier(step),
+                    HookFlat = step.Hook == EffectHook.SlideOnHit || step.Hook == EffectHook.MinorActionSlide || step.Hook == EffectHook.SlidesTargetBeforeMeleeAttack ? Math.Max(1, step.Distance) : step.Flat + StepAbilityModifier(step),
                     HookTypes = TypesOf(step),
                     HookCount = step.Hook == EffectHook.MinorActionSlide || step.Hook == EffectHook.MinorActionPower ? 1 : who.TimesDamaged,
                     MoveDamageDice = step.Hook == EffectHook.MinorActionPower ? step.Dice : null,
@@ -2453,6 +2529,16 @@ namespace DnD4e.Core.Content
                         Source = _power.Source,
                     };
                 }
+                if (step.Hook == EffectHook.DamagedWhenAttacksHookCreature)
+                    effect.HookPower = new PowerDefinition
+                    {
+                        // "You can shift 1 square as an immediate reaction after such an attack": the session offers it.
+                        Id = _power.Id + "-shift", Name = _power.Name + " (shift)", Owner = _power.Owner, Kind = PowerKind.Utility,
+                        Usage = PowerUsage.AtWill, Action = PowerAction.ImmediateReaction, Keywords = _power.Keywords.ToList(),
+                        Range = new RangeDefinition { Kind = RangeKind.Personal }, Target = new TargetDefinition { Kind = TargetKind.Self },
+                        Effect = { new EffectStep { Kind = StepKind.Shift, Applies = StepTarget.User, Distance = 1, Optional = true } },
+                        Source = _power.Source,
+                    };
                 who.AddEffect(effect, _turnId);
                 Log.Add($"{_power.Name}: {what} ({step.Duration}).");
             }

@@ -163,6 +163,7 @@ namespace DnD4e.Core.Play
             if (!_delayed)
             {
                 foreach (var line in EffectHooks.EndOfTurn(c, _random)) Say(line); // on pain of death
+                foreach (var line in Stealth.ChameleonEndOfTurn(Grid, Combatants, c)) Say(line);
                 ZonesAtEndOfTurn(c);
                 foreach (var line in Encounter.EndTurn().Lines) Say(line);
                 Announce();
@@ -231,6 +232,8 @@ namespace DnD4e.Core.Play
                     return Hide(c, cmd);
                 case CommandKind.FindHidden:
                     return FindHidden(c);
+                case CommandKind.SustainEffect:
+                    return SustainEffect(c, cmd);
                 case CommandKind.SwitchTo:
                 {
                     var ally = cmd.Targets.Count > 0 ? cmd.Targets[0] : null;
@@ -271,12 +274,25 @@ namespace DnD4e.Core.Play
         private void AfterCommand()
         {
             foreach (var line in Grabs.Check(Grid, Combatants)) Say(line);
-            foreach (var line in Stealth.Check(Grid, Combatants)) Say(line);
+            foreach (var line in Stealth.Check(Grid, Combatants, OfferChameleon, _random, Encounter.Active)) Say(line);
             foreach (var x in Combatants)
             {
                 foreach (var note in x.DamageNotes) Say(note);
                 x.DamageNotes.Clear();
             }
+        }
+
+        /// <summary>
+        /// Chameleon (rogue.md PHB p. 120): "You are hidden and lose cover or concealment against an opponent" (immediate interrupt, at-will).
+        /// Asks the rogue's player; true if the rogue uses it.
+        /// </summary>
+        private bool OfferChameleon(Combatant hider)
+        {
+            if (hider == Encounter.Active || !IsUp(hider) || !hider.ImmediateActionAvailable || !hider.Conditions.CanTakeImmediateOrOpportunityActions) return false;
+            var p = hider.PowerDefinitions.FirstOrDefault(x => x.Trigger == TriggerKind.HiddenLosesCover && PowerResolver.CanOffer(hider, x));
+            if (p == null || !DecisionsFor(hider).UseTrigger(this, new TriggerOffer(hider, p, null)) || !Encounter.UseImmediateAction(hider)) return false;
+            Say($"{hider.Id} uses {p.Name}.");
+            return true;
         }
 
         // ---- Escaping a grab (02 §9 "Escape (RC p. 243)") ----
@@ -315,6 +331,37 @@ namespace DnD4e.Core.Play
             }
             else if (!Encounter.TakeAction(ActionType.Move)) return "no move action left";
             foreach (var line in Stealth.Hide(Grid, Combatants, c, cmd.Path.Count, _random)) Say(line);
+            return null;
+        }
+
+        /// <summary>
+        /// Sustains the effects one of the creature's powers put on others (wizard invisibility, "Sustain Standard: if the target is
+        /// within range, you can sustain the effect"). Effects of a target that has gone out of range are left to lapse.
+        /// </summary>
+        private string SustainEffect(Combatant c, CombatCommand cmd)
+        {
+            var power = c.PowerDefinitions.FirstOrDefault(p => p.Id == cmd.PowerId);
+            if (power?.SustainAction == null) return "that power isn't sustained";
+            var held = Combatants.SelectMany(o => o.Effects.Select(e => (Holder: o, Effect: e)))
+                .Where(x => x.Effect.Duration == DurationKind.Sustain && x.Effect.SourceId == c.Id && x.Effect.Name.StartsWith(power.Name + " (", StringComparison.Ordinal)).ToList();
+            if (held.Count == 0) return $"you aren't sustaining {power.Name}";
+            var ready = held.Where(x => !x.Effect.CreatedThisTurnOfCreator && !x.Effect.SustainedThisTurn).ToList();
+            if (ready.Count == 0) return $"{power.Name} can't be sustained yet, or already was this turn";
+            var action = Encounter.ToActionType(power.SustainAction.Value);
+            if (!Encounter.TakeAction(action)) return $"no {action.ToString().ToLowerInvariant()} action left";
+            foreach (var group in ready.GroupBy(x => x.Effect.CannotSeeId))
+            {
+                var subject = Combatants.FirstOrDefault(x => x.Id == group.Key);
+                bool inRange = subject != null && IsUp(subject) && Grid.IsPlaced(subject) && Grid.IsPlaced(c)
+                    && Targeting.Range(Grid, Grid.SpaceOf(c), Grid.SpaceOf(subject)) <= Math.Max(1, power.Range.Distance);
+                if (!inRange)
+                {
+                    Say($"{group.Key} is out of range: {power.Name} on it will lapse.");
+                    continue;
+                }
+                foreach (var x in group) TurnBoundaries.Sustain(x.Effect, c.Id);
+                Say($"{c.Id} sustains {power.Name} on {group.Key}.");
+            }
             return null;
         }
 
@@ -455,6 +502,12 @@ namespace DnD4e.Core.Play
             // Dire radiance: moving nearer the warlock on its own turn.
             var size = Grid.SpaceOf(c);
             foreach (var line in EffectHooks.Moved(Grid, c, new GridRect(start.X, start.Y, size.Width, size.Height), c == Encounter.Active, _random)) Say(line);
+            // Walking wounded: a move of more than half the creature's speed in one action ends with it prone.
+            if (IsUp(c) && taken.Count > 0 && c.Effects.Any(e => e.FallsProneIfMovesFar) && result.Cost * 2 > Movement.Allowance(c, MoveMode.Walk))
+            {
+                c.SetProne(true);
+                Say($"{c.Id} moved more than half its speed and falls prone.");
+            }
             // Moving more than 2 squares while hidden needs a new Stealth check (01 §3 "Stealth (RC pp. 152–154)").
             if (!_hiding && c == Encounter.Active)
                 foreach (var line in Stealth.Moved(Grid, Combatants, c, taken.Count, _moveRan, _random)) Say(line);
@@ -513,7 +566,10 @@ namespace DnD4e.Core.Play
             bool moved = false;
             if (power.Maneuver != null && power.Maneuver.Before)
             {
-                var m = Maneuver(c, power, targets, before: true);
+                _hiding = power.Effect.Any(s => s.Kind == StepKind.StealthCheck);
+                bool? m;
+                try { m = Maneuver(c, power, targets, before: true); }
+                finally { _hiding = false; }
                 if (m == null)
                 {
                     Encounter.TakeAction(action); // the movement provoked an attack that took the user out
@@ -539,7 +595,11 @@ namespace DnD4e.Core.Play
             Report(c, outcome);
             HandleTriggers(outcome.Triggers);
             if (power.Maneuver != null && power.Maneuver.After && !moved && IsUp(c) && Encounter.Active == c)
-                Maneuver(c, power, targets, before: false);
+            {
+                _hiding = power.Effect.Any(s => s.Kind == StepKind.StealthCheck);
+                try { Maneuver(c, power, targets, before: false); }
+                finally { _hiding = false; }
+            }
             return null;
         }
 
@@ -564,6 +624,19 @@ namespace DnD4e.Core.Play
                 {
                     Say($"{c.Id} can't move that way ({(check.Legal ? $"at most {distance} squares" : check.Reason)}).");
                     continue;
+                }
+                if (m.EndsInShelter)
+                {
+                    // Shadow stride: "to a square where you have cover or concealment" against everyone it is hidden from.
+                    var from0 = Grid.PositionOf(c);
+                    Grid.Place(c, check.End);
+                    bool shelter = Stealth.HiddenFromWhom(Combatants, c).All(o => Stealth.CanRemainHidden(Grid, o, c));
+                    Grid.Place(c, from0);
+                    if (!shelter)
+                    {
+                        Say($"{c.Id} needs a square with cover or concealment.");
+                        continue;
+                    }
                 }
                 if (before)
                 {
@@ -639,6 +712,24 @@ namespace DnD4e.Core.Play
                 Report(guard, outcome);
                 if (!CanStillAct(attacker)) return false;
             }
+            // Deadly positioning (rogue.md PHB p. 121): while adjacent to the target, the rogue slides it 1 square before each melee attack
+            // against it. The slide must leave the target next to the rogue, so the attack can still be made.
+            if (kind == AttackKind.Melee)
+                foreach (var e in attacker.Effects.Where(x => x.Hook == EffectHook.SlidesTargetBeforeMeleeAttack).ToList())
+                {
+                    var victim = targets.FirstOrDefault(t => t.Id == e.HookCreatureId);
+                    if (victim == null || !Grid.IsPlaced(victim) || !Grid.IsPlaced(attacker) || !victim.CanBeForceMoved
+                        || !GridGeometry.Adjacent(Grid.SpaceOf(attacker), Grid.SpaceOf(victim))) continue;
+                    var path = DecisionsFor(attacker).ForcedMovePath(attacker, victim, ForcedMoveKind.Slide, e.HookFlat) ?? Array.Empty<GridPos>();
+                    var check = ForcedMovement.Validate(Grid, victim, ForcedMoveKind.Slide, Grid.SpaceOf(attacker), e.HookFlat, path);
+                    if (path.Count == 0 || !check.Legal) continue;
+                    if (!GridGeometry.Adjacent(Grid.SpaceOf(attacker), BattleGrid.SpaceAt(victim, path[path.Count - 1])))
+                    {
+                        Say($"{attacker.Id} can't slide {victim.Id} there and still reach it.");
+                        continue;
+                    }
+                    Say($"{attacker.Id} slides {victim.Id} to {ForcedMovement.Apply(Grid, victim, check, path, _random)} ({e.Name}).");
+                }
             // Riposte strike: "If the target attacks you ..., you make your riposte against the target as an immediate
             // interrupt" (rogue.md PHB p. 118).
             foreach (var e in attacker.Effects.Where(x => x.Hook == EffectHook.Riposte && x.HookPower != null).ToList())
@@ -769,6 +860,21 @@ namespace DnD4e.Core.Play
                 var check = ForcedMovement.Validate(Grid, t, ForcedMoveKind.Slide, Grid.SpaceOf(user), slide, path);
                 if (path.Count == 0 || !check.Legal) continue;
                 Say($"{user.Id} slides {t.Id} to {ForcedMovement.Apply(Grid, t, check, path, _random)} (trick strike).");
+            }
+            // Clever riposte (rogue.md PHB p. 120): each time the target attacks the rogue, it takes damage equal to the rogue's Dexterity
+            // modifier, and the rogue can shift 1 square as an immediate reaction after the attack.
+            foreach (var e in user.Effects.Where(x => x.Hook == EffectHook.DamagedWhenAttacksHookCreature).ToList())
+            {
+                int attacks = outcome.Targets.Count(t => t.Roll != null && t.Target.Id == e.HookCreatureId);
+                var rogue = Combatants.FirstOrDefault(x => x.Id == e.HookCreatureId);
+                if (attacks == 0 || rogue == null || !IsUp(user)) continue;
+                for (int i = 0; i < attacks && IsUp(user); i++) Say(EffectHooks.Damage(user, e, _random, e.Name));
+                if (e.HookPower == null || rogue == Encounter.Active || !IsUp(rogue) || !Grid.IsPlaced(rogue) || !rogue.ImmediateActionAvailable
+                    || !rogue.Conditions.CanTakeImmediateOrOpportunityActions || !rogue.CanShift) continue;
+                if (!DecisionsFor(rogue).UseTrigger(this, new TriggerOffer(rogue, e.HookPower, user)) || !Encounter.UseImmediateAction(rogue)) continue;
+                var shift = PowerResolver.Resolve(Grid, rogue, e.HookPower, Array.Empty<Combatant>(), _random, DecisionsFor(rogue),
+                    Encounter.Active?.Id, new ResolveOptions { ChoicesFor = DecisionsFor, BeforeShift = BeforeShift });
+                foreach (var line in shift.Log.Lines) Say(line);
             }
             // Cause fear: the target flees (Brief 08 G7), provoking opportunity attacks.
             foreach (var (mover, extra) in outcome.Flees)

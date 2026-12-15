@@ -120,6 +120,84 @@ namespace DnD4e.Core.Combat
         }
 
         /// <summary>
+        /// Shadow stride: a Stealth check with no penalty for the coming move, against every enemy the creature is hidden from. An enemy
+        /// whose passive Perception it beats stays unable to see it, with or without cover; the others find it.
+        /// </summary>
+        public static List<string> Stride(BattleGrid grid, IReadOnlyList<Combatant> everyone, Combatant hider, IRandomProvider random)
+        {
+            var log = new List<string>();
+            var observers = HiddenFromWhom(everyone, hider).ToList();
+            int modifier = hider.Skill("Stealth");
+            int natural = random.NextInclusive(1, 20);
+            int result = natural + modifier;
+            var found = new List<string>();
+            foreach (var o in observers)
+            {
+                if (SkillChecksStaysHidden(result, modifier, o.PassivePerception, o.Skill("Perception")))
+                    foreach (var e in HideEffects(o).Where(e => e.CannotSeeId == hider.Id)) e.HiddenStealth = result;
+                else
+                {
+                    Unhide(hider, o);
+                    found.Add(o.Id);
+                }
+            }
+            log.Add($"{hider.Id} slips from shadow to shadow: Stealth d20 {natural} {modifier:+0;-0} = {result}."
+                    + (found.Count > 0 ? $" Found by {string.Join(", ", found)}." : " Stays hidden."));
+            return log;
+        }
+
+        /// <summary>
+        /// Chameleon: the hider makes a Stealth check when it would lose its cover or concealment. It stays hidden from each observer
+        /// whose passive Perception the check beats, until the end of its next turn (<see cref="Effect.ChameleonTurns"/>).
+        /// </summary>
+        private static void UseChameleon(Combatant hider, List<(Combatant Observer, Effect Hide)> lost, bool onOwnTurn, IRandomProvider random, List<string> log)
+        {
+            int modifier = hider.Skill("Stealth");
+            int natural = random.NextInclusive(1, 20);
+            int result = natural + modifier;
+            var kept = new List<string>();
+            var found = new List<string>();
+            foreach (var (o, e) in lost)
+            {
+                if (SkillChecksStaysHidden(result, modifier, o.PassivePerception, o.Skill("Perception")))
+                {
+                    e.HiddenStealth = result;
+                    e.ChameleonTurns = onOwnTurn ? 2 : 1;
+                    kept.Add(o.Id);
+                }
+                else
+                {
+                    o.RemoveEffect(e);
+                    found.Add(o.Id);
+                }
+            }
+            log.Add($"{hider.Id} blends in (chameleon): Stealth d20 {natural} {modifier:+0;-0} = {result}."
+                    + (kept.Count > 0 ? $" Stays hidden from {string.Join(", ", kept)}." : "")
+                    + (found.Count > 0 ? $" {string.Join(", ", found)} notices it." : ""));
+        }
+
+        /// <summary>
+        /// The end of the hider's turn: a creature that used chameleon and has no cover or concealment against an observer is
+        /// noticed by it; the chameleon lapses at the end of its next turn.
+        /// </summary>
+        public static List<string> ChameleonEndOfTurn(BattleGrid grid, IEnumerable<Combatant> everyone, Combatant hider)
+        {
+            var log = new List<string>();
+            foreach (var o in everyone)
+            foreach (var e in HideEffects(o).Where(x => x.CannotSeeId == hider.Id && x.ChameleonTurns > 0).ToList())
+            {
+                if (e.ChameleonTurns == 2) { e.ChameleonTurns = 1; continue; }
+                e.ChameleonTurns = 0;
+                if (grid.IsPlaced(o) && grid.IsPlaced(hider) && !CanRemainHidden(grid, o, hider))
+                {
+                    o.RemoveEffect(e);
+                    log.Add($"{hider.Id} has no cover or concealment from {o.Id} at the end of its turn and is noticed.");
+                }
+            }
+            return log;
+        }
+
+        /// <summary>
         /// A hidden creature moved more than 2 squares: a new Stealth check (-5, or -10 running); any passive Perception that
         /// beats it finds the creature. Its other hiding stays at the new result.
         /// </summary>
@@ -181,10 +259,36 @@ namespace DnD4e.Core.Combat
         /// After each action: hiding ends for a hider that attacked since it hid (a sniper's ranged miss excepted), that
         /// fell unconscious or died, or that lost all cover and concealment from the observer.
         /// </summary>
-        public static List<string> Check(BattleGrid grid, IEnumerable<Combatant> everyone)
+        public static List<string> Check(BattleGrid grid, IEnumerable<Combatant> everyone, Func<Combatant, bool> useChameleon = null,
+            IRandomProvider random = null, Combatant active = null)
         {
             var all = everyone.ToList();
             var log = new List<string>();
+            // Invisibility: the creature shows itself by attacking.
+            foreach (var o in all)
+            foreach (var e in o.Effects.Where(x => x.EndsWhenSeenAttacking).ToList())
+            {
+                var unseen = all.FirstOrDefault(x => x.Id == e.CannotSeeId);
+                if (unseen != null && unseen.AttackRollCount <= e.HiddenAttackRolls) continue;
+                o.RemoveEffect(e);
+                if (unseen != null) log.Add($"{unseen.Id} attacked and is no longer invisible to {o.Id}.");
+            }
+            // Chameleon: a hider that loses its cover or concealment can make a Stealth check as an interrupt.
+            if (useChameleon != null && random != null)
+            {
+                var lost = new Dictionary<Combatant, List<(Combatant, Effect)>>();
+                foreach (var o in all)
+                foreach (var e in HideEffects(o).Where(x => x.ChameleonTurns == 0))
+                {
+                    var hider = all.FirstOrDefault(x => x.Id == e.CannotSeeId);
+                    if (hider == null || hider.HitPoints.State != LifeState.Conscious || !grid.IsPlaced(hider) || o.HitPoints.State == LifeState.Dead || !grid.IsPlaced(o)
+                        || AttackedSinceHiding(hider, e) || CanRemainHidden(grid, o, hider)) continue;
+                    if (!lost.TryGetValue(hider, out var list)) lost[hider] = list = new List<(Combatant, Effect)>();
+                    list.Add((o, e));
+                }
+                foreach (var kv in lost)
+                    if (useChameleon(kv.Key)) UseChameleon(kv.Key, kv.Value, kv.Key == active, random, log);
+            }
             foreach (var o in all)
             foreach (var e in HideEffects(o).ToList())
             {
@@ -192,7 +296,7 @@ namespace DnD4e.Core.Combat
                 string why = hider == null || hider.HitPoints.State != LifeState.Conscious || !grid.IsPlaced(hider) ? "down"
                     : o.HitPoints.State == LifeState.Dead || !grid.IsPlaced(o) ? "gone"
                     : AttackedSinceHiding(hider, e) ? "attacked"
-                    : !CanRemainHidden(grid, o, hider) ? "lost cover"
+                    : e.ChameleonTurns == 0 && !CanRemainHidden(grid, o, hider) ? "lost cover"
                     : null;
                 if (why == null) continue;
                 o.RemoveEffect(e);

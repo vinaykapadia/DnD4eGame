@@ -45,6 +45,10 @@ namespace DnD4e.Core.Combat
         /// (warlock.md PHB pp. 134-135). <see cref="Effect.HookCount"/> 1: used this round.
         /// </summary>
         MinorActionPower,
+        /// <summary>Clever riposte: each time the holder attacks the hook creature, it takes the hook damage and the hook creature can shift 1 square.</summary>
+        DamagedWhenAttacksHookCreature,
+        /// <summary>Deadly positioning: the holder (the rogue) slides the hook creature 1 square before each melee attack against it while adjacent to it.</summary>
+        SlidesTargetBeforeMeleeAttack,
     }
 
     /// <summary>
@@ -238,6 +242,27 @@ namespace DnD4e.Core.Combat
         public int HiddenRevealingAttacks { get; set; }
         /// <summary>The effect helps its target (Brief 03 §4 D4). Used when a creature delays.</summary>
         public bool Beneficial { get; set; }
+        /// <summary>Knockout: the effect ends when the holder takes damage.</summary>
+        public bool EndsOnDamage { get; set; }
+        /// <summary>Walking wounded: the holder falls prone at the end of a move of more than half its speed.</summary>
+        public bool FallsProneIfMovesFar { get; set; }
+        /// <summary>Resistance (wizard): the holder resists damage of these types by <see cref="ResistAmount"/>.</summary>
+        public DamageTypes ResistTypes { get; set; }
+        public int ResistAmount { get; set; }
+        /// <summary>Mirror image: how many duplicate images are left (0: none). The effect's defense bonus drops by 2 with each one lost.</summary>
+        public int ImagesLeft { get; set; }
+        /// <summary>Blur: enemies at least this many squares away can't see the holder (0: no such effect).</summary>
+        public int UnseenBeyond { get; set; }
+        /// <summary>
+        /// Invisibility (the effect is on the observer, <see cref="CannotSeeId"/> is the invisible creature): it ends when that creature
+        /// has made an attack roll since <see cref="HiddenAttackRolls"/>.
+        /// </summary>
+        public bool EndsWhenSeenAttacking { get; set; }
+        /// <summary>
+        /// Chameleon (on the hide effect): the hider stays hidden without cover or concealment until the end of its next turn; at the end of
+        /// that turn an observer it has no cover from notices it. 0: no chameleon, 1: the turn it was used on (not yet counted), 2: lasts to the next turn's end.
+        /// </summary>
+        public int ChameleonTurns { get; set; }
 
         public List<FailedSaveStage> FailedSaveStages { get; } = new List<FailedSaveStage>();
         /// <summary>Starts when the target saves against this effect.</summary>

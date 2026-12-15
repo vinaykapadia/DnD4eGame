@@ -712,12 +712,24 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "maneuver": {
+        "before": true,
+        "speed": true
+      },
+      "effect": [
+        {
+          "kind": "StealthCheck",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "At-Will ✦ Martial · Move Action · Personal",
         "Prerequisite: You must be trained in Stealth.",
         "Effect: You can move your speed and make a Stealth check. You do not take the normal penalty from movement on this check."
       ],
-      "unsupported": "effect: 'You can move your speed and make a Stealth check'; effect: 'You do not take the normal penalty from movement on this check'; no attack or effect read",
       "requiresTrained": "stealth",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
@@ -1181,6 +1193,16 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Hook",
+          "applies": "Target",
+          "ability": "Dexterity",
+          "hook": "DamagedWhenAttacksHookCreature",
+          "types": "None",
+          "duration": "EndOfEncounter"
+        }
+      ],
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Requirement: You must be wielding a light blade.",
@@ -1189,7 +1211,6 @@
         "Hit: 2[W] + Dexterity modifier damage.",
         "Effect: Until the end of the encounter, the target takes damage equal to your Dexterity modifier each time it attacks you, and you can shift 1 square as an immediate reaction after such an attack."
       ],
-      "unsupported": "effect: 'the target takes damage equal to your Dexterity modifier each time it attacks you'; effect: 'you can shift 1 square as an immediate reaction after such an attack Until the end of the encounter'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Clever Riposte — Rogue Attack 5 (PHB p. 120)"
@@ -1308,6 +1329,13 @@
             "Prone"
           ],
           "duration": "UntilRemoved"
+        },
+        {
+          "kind": "ProneIfMovesFar",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfEncounter"
         }
       ],
       "miss": [
@@ -1327,7 +1355,6 @@
         "Hit: 2[W] + Dexterity modifier damage, and the target is knocked prone. Until the end of the encounter, if the target moves more than half its speed in a single action, it falls prone at the end of its movement.",
         "Miss: Half damage, and the target is not knocked prone."
       ],
-      "unsupported": "hit: 'if the target moves more than half its speed in a single action, it falls prone at the end of its movement Until the end of the encounter'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Walking Wounded — Rogue Attack 5 (PHB p. 120)"
@@ -1354,14 +1381,22 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "HiddenLosesCover",
+      "effect": [
+        {
+          "kind": "StealthCheck",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "At-Will ✦ Martial · Immediate Interrupt · Personal",
         "Trigger: You are hidden and lose cover or concealment against an opponent",
         "Prerequisite: You must be trained in Stealth.",
         "Effect: Make a Stealth check. Until the end of your next turn, you remain hidden if a creature that has a clear line of sight to you does not beat your check result with its Perception check. If at the end of your turn you do not have cover or concealment against a creature, that creature automatically notices you."
       ],
-      "unsupported": "trigger: 'You are hidden and lose cover or concealment against an opponent'; effect: 'Make a Stealth check'; effect: 'you remain hidden if a creature that has a clear line of sight to you does not beat your check result with its Perception check Until the end of your next turn'; effect: 'If at the end of your turn you do not have cover or concealment against a creature, that creature automatically notices you'; no attack or effect read",
       "requiresTrained": "stealth",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
@@ -1921,8 +1956,20 @@
       "requirement": "LightBlade",
       "trigger": "None",
       "attack": {
+        "ability": "Dexterity",
         "defense": "AC"
       },
+      "beforeAttack": [
+        {
+          "kind": "Slide",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 3,
+          "endsAdjacentToUser": true
+        }
+      ],
       "hit": [
         {
           "kind": "Damage",
@@ -1934,6 +1981,16 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Hook",
+          "applies": "User",
+          "hook": "SlidesTargetBeforeMeleeAttack",
+          "types": "None",
+          "duration": "EndOfEncounter",
+          "distance": 1
+        }
+      ],
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Melee 1",
         "Requirement: You must be wielding a light blade.",
@@ -1942,7 +1999,6 @@
         "Hit: 3[W] + Dexterity modifier damage.",
         "Effect: Until the end of the encounter, as long as you are adjacent to the target, you slide the target 1 square before making a melee attack against it."
       ],
-      "unsupported": "attack: 'You slide the target 3 squares to a square adjacent to you, and then make a Dexterity vs. AC attack.'; effect: 'as long as you are adjacent to the target, you slide the target 1 square before making a melee attack against it Until the end of the encounter'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Deadly Positioning — Rogue Attack 9 (PHB p. 121)"
@@ -1983,6 +2039,17 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Unconscious"
+          ],
+          "duration": "SaveEnds",
+          "endsOnDamage": true
         }
       ],
       "miss": [
@@ -2012,7 +2079,6 @@
         "Hit: 2[W] + Dexterity modifier damage, and the target is knocked unconscious (save ends). If the unconscious target takes any damage, it is no longer unconscious.",
         "Miss: Half damage, and the target is dazed until the end of your next turn."
       ],
-      "unsupported": "hit: 'the target is knocked unconscious (save ends)'; hit: 'If the unconscious target takes any damage, it is no longer unconscious'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Knockout — Rogue Attack 9 (PHB p. 121)"
@@ -2040,12 +2106,20 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "EscapeGrab",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Martial · Move Action · Personal",
         "Prerequisite: You must be trained in Acrobatics.",
         "Effect: You automatically succeed on an Acrobatics check to escape from a grab or to escape from restraints."
       ],
-      "unsupported": "effect: 'You automatically succeed on an Acrobatics check to escape from a grab or to escape from restraints'; no attack or effect read",
       "requiresTrained": "acrobatics",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
@@ -2149,15 +2223,29 @@
         "kind": "Self",
         "count": 1
       },
-      "requirement": "None",
+      "requirement": "Hidden",
       "trigger": "None",
+      "maneuver": {
+        "after": true,
+        "speed": true,
+        "endsInShelter": true
+      },
+      "effect": [
+        {
+          "kind": "StealthCheck",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "stride": true
+        }
+      ],
       "text": [
         "At-Will ✦ Martial · Move Action · Personal",
         "Prerequisite: You must be trained in Stealth.",
         "Requirement: You must be hidden.",
         "Effect: Make a Stealth check and then move up to your speed to a square where you have cover or concealment. You take no penalty to the check if you move more than 2 squares. Unless the check fails to beat an enemy's passive Perception, you remain hidden during the move, even if you have no cover or concealment during it."
       ],
-      "unsupported": "requirement: 'You must be hidden.'; effect: 'Make a Stealth check and then move up to your speed to a square where you have cover or concealment'; effect: 'You take no penalty to the check if you move more than 2 squares'; effect: 'Unless the check fails to beat an enemy's passive Perception, you remain hidden during the move, even if you have no cover or concealment during it'; no attack or effect read",
       "requiresTrained": "stealth",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",

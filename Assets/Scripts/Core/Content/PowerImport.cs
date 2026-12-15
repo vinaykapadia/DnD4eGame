@@ -183,6 +183,7 @@ namespace DnD4e.Core.Content
             ["You must be wielding two melee weapons"] = RequirementKind.TwoMeleeWeapons,
             ["You must be wielding two melee weapons or a ranged weapon"] = RequirementKind.TwoMeleeWeaponsOrRanged,
             ["You must be wielding a ranged weapon"] = RequirementKind.RangedWeapon,
+            ["You must be hidden"] = RequirementKind.Hidden,
         };
 
         private static RangeDefinition ReadRange(string text, List<string> gaps)
@@ -405,6 +406,7 @@ namespace DnD4e.Core.Content
             ["An enemy within 10 squares of you hits you"] = TriggerKind.EnemyHitsYouWithin,
             ["You make an attack roll and dislike the result"] = TriggerKind.OwnAttackRoll,
             ["You are hit by an attack"] = TriggerKind.HitByAttack,
+            ["You are hidden and lose cover or concealment against an opponent"] = TriggerKind.HiddenLosesCover,
             ["You miss with an attack or fail a saving throw"] = TriggerKind.MissOrFailedSave,
             ["An enemy makes a melee attack against you"] = TriggerKind.EnemyMeleeAttacksYou,
             ["An enemy misses you with a melee attack"] = TriggerKind.MissedByMeleeAttack,
@@ -631,6 +633,15 @@ namespace DnD4e.Core.Content
         {
             var zone = def.Effect.FirstOrDefault(s => s.Kind == StepKind.Zone)?.Zone;
             var action = Regex.Match(label, @"^Sustain (?<a>Minor|Move|Standard)$", I);
+            // Invisibility: the effects on the creatures it hides the target from last while the wizard sustains them.
+            var invisible = def.Effect.FirstOrDefault(s => s.Kind == StepKind.Invisible);
+            if (zone == null && invisible != null && action.Success
+                && Regex.IsMatch(text.Trim().TrimEnd('.'), @"^If the target is within range, you can sustain the effect$", I))
+            {
+                def.SustainAction = (PowerAction)Enum.Parse(typeof(PowerAction), action.Groups["a"].Value, true);
+                invisible.Duration = DurationKind.Sustain;
+                return true;
+            }
             if (zone == null || !action.Success) return false;
             zone.Lasts = ZoneLasts.Sustained;
             zone.SustainAction = (PowerAction)Enum.Parse(typeof(PowerAction), action.Groups["a"].Value, true);
@@ -1046,6 +1057,8 @@ namespace DnD4e.Core.Content
         private static List<EffectStep> ReadClause(string c)
         {
             Match m;
+            var utility = ReadUtilityClause(c);
+            if (utility != null) return utility;
             // What a Miss line says doesn't happen: nothing to do ("the target is not blinded", "no ongoing fire damage").
             if (Regex.IsMatch(c, @"^(?:the target is not (?:blinded|dazed|slowed|immobilized|weakened|pushed|pushed or immobilized|knocked prone)|no ongoing(?: \w+)? damage|the target gains no vulnerability)$", I))
                 return new List<EffectStep>();

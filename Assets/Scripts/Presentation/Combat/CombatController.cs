@@ -803,6 +803,7 @@ namespace DnD4e.Presentation.Combat
                 });
             }
             AddFeatureButtons(r, me, budget, buttons);
+            AddSustainButtons(r, me, budget, buttons);
             AddZoneButtons(r, me, budget, buttons);
             AddWeaponButtons(r, me, budget, buttons);
             if (prone) buttons.Add(new HudButton { Label = "Stand up", Enabled = move, Action = "Move", OnClick = () => Answer(r, CombatCommand.StandUp()) });
@@ -972,6 +973,25 @@ namespace DnD4e.Presentation.Combat
                     : "hurts the target";
                 Add(effect.Name + " (" + cursed.Id + ")", "Minor action, once per round: " + what + ".",
                     effect.HookCount == 0 ? new List<Combatant> { cursed } : new List<Combatant>(), effect.HookCount > 0, CombatCommand.FollowUp);
+            }
+        }
+
+        /// <summary>Sustaining a power such as invisibility: one button per power the hero is holding.</summary>
+        private void AddSustainButtons(Request r, Combatant me, ActionBudget budget, List<HudButton> buttons)
+        {
+            foreach (var p in me.PowerDefinitions.Where(x => x.SustainAction != null).ToList())
+            {
+                var power = p;
+                bool holding = Grid.Combatants.Any(t => t.Effects.Any(x => x.Duration == DurationKind.Sustain && x.SourceId == me.Id
+                    && x.Name.StartsWith(power.Name + " (", StringComparison.Ordinal)));
+                if (!holding) continue;
+                var type = power.SustainAction.Value.ToString();
+                buttons.Add(new HudButton
+                {
+                    Label = "Sustain " + power.Name, Detail = type, Action = type, Enabled = budget.CanTake(Encounter.ToActionType(power.SustainAction.Value)),
+                    Tooltip = type + " action: keep " + power.Name + " going while the target is within " + Math.Max(1, power.Range.Distance) + " squares of you.",
+                    OnClick = () => Answer(r, CombatCommand.SustainEffect(power.Id)),
+                });
             }
         }
 

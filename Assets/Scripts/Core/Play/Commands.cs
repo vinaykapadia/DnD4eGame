@@ -57,6 +57,8 @@ namespace DnD4e.Core.Play
         Hide,
         /// <summary>Look for hidden enemies (minor action; 01 §3 "Perception"): Perception against each one's Stealth result.</summary>
         FindHidden,
+        /// <summary>Sustain the effects of one of your powers on creatures (invisibility): <see cref="CombatCommand.PowerId"/>.</summary>
+        SustainEffect,
     }
 
     /// <summary>What a <see cref="CommandKind.Zone"/> command does with the zone or conjuration.</summary>
@@ -146,6 +148,7 @@ namespace DnD4e.Core.Play
         public static CombatCommand Escape() => new CombatCommand { Kind = CommandKind.Escape };
         public static CombatCommand Hide(IReadOnlyList<GridPos> path = null) => new CombatCommand { Kind = CommandKind.Hide, Path = path ?? Array.Empty<GridPos>(), Mode = MoveMode.Walk };
         public static CombatCommand FindHidden() => new CombatCommand { Kind = CommandKind.FindHidden };
+        public static CombatCommand SustainEffect(string powerId) => new CombatCommand { Kind = CommandKind.SustainEffect, PowerId = powerId };
         public static CombatCommand SecondWind() => new CombatCommand { Kind = CommandKind.SecondWind };
         public static CombatCommand TotalDefense() => new CombatCommand { Kind = CommandKind.TotalDefense };
         public static CombatCommand ActionPoint(ActionType extra) => new CombatCommand { Kind = CommandKind.SpendActionPoint, ExtraAction = extra };

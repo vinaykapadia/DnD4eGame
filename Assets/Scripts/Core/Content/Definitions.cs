@@ -396,6 +396,8 @@ namespace DnD4e.Core.Content
         public bool Speed { get; set; }
         /// <summary>"Without provoking opportunity attacks" (frenzied skirmish).</summary>
         public bool NoOpportunity { get; set; }
+        /// <summary>"To a square where you have cover or concealment" (shadow stride): the move must end where the user can stay hidden.</summary>
+        public bool EndsInShelter { get; set; }
     }
 
     public sealed class AttackDefinition
@@ -669,6 +671,23 @@ namespace DnD4e.Core.Content
         EndMarked,
         /// <summary>"The target gains vulnerability 5 to radiant damage" (sign of vulnerability): <see cref="EffectStep.Amount"/> and <see cref="EffectStep.Types"/>.</summary>
         TypeVulnerability,
+        /// <summary>"The target is invisible until the end of your next turn" (wizard invisibility): every enemy of the target can't see it; it shows itself by attacking.</summary>
+        Invisible,
+        /// <summary>"Three duplicate images of yourself appear ... you gain a +6 power bonus to AC" (mirror image): <see cref="EffectStep.Count"/> images, <see cref="EffectStep.Amount"/> bonus; each miss costs one image and 2 points.</summary>
+        MirrorImage,
+        /// <summary>"Enemies 5 or more squares away from you cannot see you" (blur): <see cref="EffectStep.Distance"/> squares.</summary>
+        UnseenBeyond,
+        /// <summary>
+        /// Resistance to a damage type the user picks (wizard resistance): the step's <see cref="EffectStep.Amount"/> plus the user's level
+        /// (with <see cref="EffectStep.HalfLevel"/> only half of it) plus the ability modifier; <see cref="EffectStep.Options"/> name the types.
+        /// </summary>
+        GainResistance,
+        /// <summary>"Make a Stealth check" without the penalty for movement (fleeting ghost, shadow stride); <see cref="EffectStep.Stride"/>: keeps the hiding of those it beats.</summary>
+        StealthCheck,
+        /// <summary>"If the target moves more than half its speed in a single action, it falls prone at the end of its movement" (walking wounded).</summary>
+        ProneIfMovesFar,
+        /// <summary>"You automatically succeed on an Acrobatics check to escape from a grab" (rogue certain freedom): every grab on the user ends.</summary>
+        EscapeGrab,
     }
 
     /// <summary>What an <see cref="StepKind.AttackInterrupt"/> step does to the triggering attack.</summary>
@@ -926,6 +945,10 @@ namespace DnD4e.Core.Content
         public bool NoSight { get; set; }
         /// <summary>Temporary hit points: the step's ability modifier counts only if the attack dropped the target (white raven strike).</summary>
         public bool ExtraIfTargetDropped { get; set; }
+        /// <summary>For a <see cref="StepKind.Condition"/> step: the condition ends when the recipient takes damage (knockout).</summary>
+        public bool EndsOnDamage { get; set; }
+        /// <summary>For a <see cref="StepKind.StealthCheck"/> step: the check keeps the hiding of whoever it beats, with or without cover (shadow stride).</summary>
+        public bool Stride { get; set; }
 
         // Saving throws
         /// <summary>Conditions that replace this step's conditions when the target fails its first saving throw (sleep).</summary>
@@ -1012,6 +1035,8 @@ namespace DnD4e.Core.Content
         AllyCharges,
         /// <summary>"You make a roll you dislike" (warlock dark one's own luck).</summary>
         OwnRollDisliked,
+        /// <summary>"You are hidden and lose cover or concealment against an opponent" (rogue chameleon): offered where hiding would end.</summary>
+        HiddenLosesCover,
     }
 
     public static class TriggerInfo
@@ -1040,6 +1065,8 @@ namespace DnD4e.Core.Content
         TwoMeleeWeaponsOrRanged,
         /// <summary>"You must be wielding a ranged weapon" (spray of arrows).</summary>
         RangedWeapon,
+        /// <summary>"You must be hidden" (rogue shadow stride): hidden from at least one enemy.</summary>
+        Hidden,
     }
 
     /// <summary>What kind of power a power is, for choosing powers at creation.</summary>
@@ -1100,6 +1127,11 @@ namespace DnD4e.Core.Content
         public Ability? UsesAbility { get; set; }
         /// <summary>A Channel Divinity power: only one per encounter (cleric.md PHB p. 61; paladin.md PHB p. 91).</summary>
         public bool ChannelDivinity { get; set; }
+        /// <summary>
+        /// "Sustain Standard": the action that keeps the effects this power put on creatures (invisibility) going, in range of its
+        /// target. Null: the power isn't sustained. Zones and conjurations have their own sustain (<see cref="ZoneDefinition"/>).
+        /// </summary>
+        public PowerAction? SustainAction { get; set; }
         /// <summary>Movement the user may make before or after the attack.</summary>
         public ManeuverDefinition Maneuver { get; set; }
         /// <summary>Steps before the attack ("Before you attack, you let one ally ... shift 1 square": wolf pack tactics).</summary>
