@@ -888,13 +888,22 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "AllyScoresCriticalHit",
+      "effect": [
+        {
+          "kind": "TemporaryHitPoints",
+          "applies": "TriggerSubject",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter ✦ Martial · Immediate Reaction · Ranged 5",
         "Trigger: An ally within range scores a critical hit",
         "Effect: The ally gains temporary hit points equal to your Charisma modifier."
       ],
-      "unsupported": "trigger: 'An ally within range scores a critical hit'; effect: 'The ally gains temporary hit points equal to your Charisma modifier'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Crescendo of Violence — Warlord Utility 2 (PHB p. 146)"
@@ -1401,13 +1410,13 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "AllyCharges",
       "text": [
         "Encounter ✦ Martial · Immediate Interrupt · Ranged 10",
         "Trigger: An ally charges",
         "Effect: If the ally hits, he or she adds your Intelligence modifier to the damage roll and pushes the attack's target 2 squares. The ally can shift 2 squares to remain adjacent to the target."
       ],
-      "unsupported": "trigger: 'An ally charges'; effect: 'If the ally hits, he or she adds your Intelligence modifier to the damage roll and pushes the attack's target 2 squares'; effect: 'The ally can shift 2 squares to remain adjacent to the target'; no attack or effect read",
+      "unsupported": "effect: 'If the ally hits, he or she adds your Intelligence modifier to the damage roll and pushes the attack's target 2 squares'; effect: 'The ally can shift 2 squares to remain adjacent to the target'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Guide the Charge — Warlord Utility 6 (PHB p. 147)"
@@ -1435,13 +1444,22 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "YouOrAdjacentAllyTakesDamage",
+      "effect": [
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "TriggerSubject",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter ✦ Healing, Martial · Immediate Reaction · Melee touch",
         "Trigger: You or an adjacent ally takes damage",
         "Effect: You or the ally can spend a healing surge and regain additional hit points equal to your Charisma modifier."
       ],
-      "unsupported": "trigger: 'You or an adjacent ally takes damage'; effect: 'You or the ally can spend a healing surge and regain additional hit points equal to your Charisma modifier'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Inspiring Reaction — Warlord Utility 6 (PHB p. 147)"
@@ -2040,13 +2058,24 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "AllyHitByAttack",
+      "effect": [
+        {
+          "kind": "Shift",
+          "applies": "TriggerSubject",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "distanceAbility": "Intelligence",
+          "optional": true
+        }
+      ],
       "text": [
         "Daily ✦ Martial · Immediate Interrupt · Ranged 10",
         "Trigger: A creature hits your ally with a melee or a ranged attack",
         "Effect: The ally can shift a number of squares equal to 1 + your Intelligence modifier."
       ],
-      "unsupported": "trigger: 'A creature hits your ally with a melee or a ranged attack'; effect: 'The ally can shift a number of squares equal to 1 + your Intelligence modifier'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Tactical Shift — Warlord Utility 10 (PHB p. 149)"

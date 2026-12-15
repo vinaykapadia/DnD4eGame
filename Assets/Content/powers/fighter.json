@@ -858,13 +858,22 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "AttackedWithCombatAdvantage",
+      "effect": [
+        {
+          "kind": "AttackInterrupt",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "interrupt": "CancelCombatAdvantage"
+        }
+      ],
       "text": [
         "Encounter ✦ Martial · Immediate Interrupt · Personal",
         "Trigger: An enemy attacks you and has combat advantage against you",
         "Effect: Cancel the combat advantage you were about to grant to the attack."
       ],
-      "unsupported": "trigger: 'An enemy attacks you and has combat advantage against you'; effect: 'Cancel the combat advantage you were about to grant to the attack'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "No Opening — Fighter Utility 2 (PHB p. 78)"
@@ -1567,12 +1576,23 @@
       },
       "requirement": "None",
       "trigger": "HitByAttack",
+      "effect": [
+        {
+          "kind": "AttackInterrupt",
+          "applies": "User",
+          "ability": "Constitution",
+          "hook": "None",
+          "types": "None",
+          "amount": 5,
+          "duration": "SaveEnds",
+          "interrupt": "ReduceDamage"
+        }
+      ],
       "text": [
         "Encounter ✦ Martial · Immediate Reaction · Personal",
         "Trigger: You are hit by an attack",
         "Effect: Reduce the damage from the attack by 5 + your Constitution modifier."
       ],
-      "unsupported": "effect: 'Reduce the damage from the attack by 5 + your Constitution modifier'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Unbreakable — Fighter Utility 6 (PHB p. 80)"
@@ -2096,12 +2116,39 @@
       },
       "requirement": "None",
       "trigger": "HitByAttack",
+      "effect": [
+        {
+          "kind": "AttackInterrupt",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "interrupt": "NoDamage"
+        },
+        {
+          "kind": "Condition",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Stunned"
+          ],
+          "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": -2,
+          "duration": "EndOfNextTurn"
+        }
+      ],
       "text": [
         "Daily ✦ Martial · Immediate Interrupt · Personal",
         "Trigger: You are hit by an attack",
         "Effect: You take no damage from the attack that just hit you. However, you are stunned and take a –2 penalty to all defenses until the end of your next turn."
       ],
-      "unsupported": "effect: 'You take no damage from the attack that just hit you'; effect: 'However, you are stunned and take a –2 penalty to all defenses until the end of your next turn'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Last Ditch Evasion — Fighter Utility 10 (PHB p. 81)"

@@ -33,7 +33,7 @@ namespace DnD4e.Core.Content
     /// lands in <see cref="PowerDefinition.Unsupported"/>, so a power is never half-modelled without saying so.
     /// The rules for reading the format: 00_SYSTEM_INDEX.md (power block layout used throughout the corpus).
     /// </summary>
-    public static class PowerImport
+    public static partial class PowerImport
     {
         private const RegexOptions I = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
 
@@ -182,6 +182,7 @@ namespace DnD4e.Core.Content
             ["You must be wielding a crossbow, a light thrown weapon, or a sling"] = RequirementKind.CrossbowLightThrownOrSling,
             ["You must be wielding two melee weapons"] = RequirementKind.TwoMeleeWeapons,
             ["You must be wielding two melee weapons or a ranged weapon"] = RequirementKind.TwoMeleeWeaponsOrRanged,
+            ["You must be wielding a ranged weapon"] = RequirementKind.RangedWeapon,
         };
 
         private static RangeDefinition ReadRange(string text, List<string> gaps)
@@ -257,6 +258,7 @@ namespace DnD4e.Core.Content
                             def.Effect.Add(new EffectStep { Kind = StepKind.BasicAttack, Applies = StepTarget.Target });
                             break;
                         }
+                        if (ReadAttackSpecial(text, def)) break;
                         def.Attack = ReadAttack(text, gaps);
                         break;
                     case "Hit":
@@ -291,6 +293,13 @@ namespace DnD4e.Core.Content
                         if (TriggerTexts.TryGetValue(text.Trim().TrimEnd('.'), out var trig)) def.Trigger = trig;
                         else gaps.Add($"trigger: '{text}'");
                         break;
+                    case "Prerequisite":
+                    {
+                        var pm = Regex.Match(text.Trim(), @"^You must be trained in (\w+)\.?$");
+                        if (pm.Success) def.RequiresTrained = pm.Groups[1].Value.ToLowerInvariant();
+                        else gaps.Add($"prerequisite: '{text}'");
+                        break;
+                    }
                     default:
                         if (label.StartsWith("Sustain", StringComparison.Ordinal))
                         {
@@ -398,6 +407,20 @@ namespace DnD4e.Core.Content
             ["You are hit by an attack"] = TriggerKind.HitByAttack,
             ["You miss with an attack or fail a saving throw"] = TriggerKind.MissOrFailedSave,
             ["An enemy makes a melee attack against you"] = TriggerKind.EnemyMeleeAttacksYou,
+            ["An enemy misses you with a melee attack"] = TriggerKind.MissedByMeleeAttack,
+            ["An enemy damages you with a melee attack"] = TriggerKind.DamagedByMeleeAttack,
+            ["An enemy moves adjacent to you"] = TriggerKind.EnemyEntersAdjacent,
+            ["A creature hits your ally with a melee or a ranged attack"] = TriggerKind.AllyHitByAttack,
+            ["You or an adjacent ally takes damage"] = TriggerKind.YouOrAdjacentAllyTakesDamage,
+            ["An ally within range scores a critical hit"] = TriggerKind.AllyScoresCriticalHit,
+            ["An enemy attacks you and has combat advantage against you"] = TriggerKind.AttackedWithCombatAdvantage,
+            ["You are hit by an attack against your Will defense"] = TriggerKind.HitByWillAttack,
+            ["An adjacent ally is hit by a melee or a ranged attack"] = TriggerKind.AdjacentAllyHitByMeleeOrRanged,
+            ["An ally in range is hit by an attack"] = TriggerKind.AllyInRangeHit,
+            ["You are targeted by a close attack or an area attack"] = TriggerKind.TargetedByCloseOrAreaAttack,
+            ["You or an ally is attacked by a creature"] = TriggerKind.YouOrAllyAttacked,
+            ["An ally charges"] = TriggerKind.AllyCharges,
+            ["You make a roll you dislike"] = TriggerKind.OwnAttackRoll,
         };
 
         private static TargetDefinition ReadTarget(string text, List<string> gaps)
@@ -429,6 +452,8 @@ namespace DnD4e.Core.Content
                 return new TargetDefinition { Kind = TargetKind.Creature, Count = 1, AdjacentToConjuration = true };
             // Infernal wrath: the enemy that hit you.
             if (Regex.IsMatch(t, @"^The triggering enemy in (?:the )?burst$", I)) return new TargetDefinition { Kind = TargetKind.Enemy, Count = 1 };
+            var extraTarget = ReadTargetSpecial(t);
+            if (extraTarget != null) return extraTarget;
             gaps.Add($"target: '{text}'");
             return new TargetDefinition();
         }
@@ -753,7 +778,7 @@ namespace DnD4e.Core.Content
                     continue;
                 }
                 // Movement before or after the attack (nimble strike, evasive strike, deft strike).
-                var mv = Regex.Match(plain, $@"^(?:you can )?(?<k>shift|move) (?:(?<n>\d+) squares?|a number of squares equal to (?<base>\d+) \+ your (?<ab>{AbilityWord}) modifier) (?<when>before or after you attack|either before or after the attack|before the attack)$", I);
+                var mv = Regex.Match(plain, $@"^(?:you can )?(?<k>shift|move) (?:(?<n>\d+) squares?|a number of squares equal to (?<base>\d+) \+ your (?<ab>{AbilityWord}) modifier) (?<when>before or after you attack|either before or after the attack|before the attack|before making this attack)$", I);
                 if (mv.Success)
                 {
                     string when = mv.Groups["when"].Value.ToLowerInvariant();
@@ -784,6 +809,7 @@ namespace DnD4e.Core.Content
                 }
                 // More uses at 16th level: heroes are 1st level for now (Brief 07 D1).
                 if (Regex.IsMatch(plain, @"^At 16th level, (?:usable|you can use [a-z ]+) three times per encounter$", I)) continue;
+                if (ReadSpecialSpecial(plain, def)) continue;
                 gaps.Add($"special: '{sentence}'");
             }
         }
@@ -818,6 +844,12 @@ namespace DnD4e.Core.Content
                     var option = ReadOption(s);
                     if (option != null) choosing.Options.Add(option);
                     else gaps.Add($"{what}: '{s}'");
+                    continue;
+                }
+                var special = ReadSentenceSpecial(s, def, steps);
+                if (special != null)
+                {
+                    steps.AddRange(special);
                     continue;
                 }
                 var whole = ReadWholeSentence(s, steps);
@@ -1432,6 +1464,8 @@ namespace DnD4e.Core.Content
                 return new EffectStep { Kind = StepKind.Shift, Applies = StepTarget.User, SpeedTimes = 2 };
             m = Regex.Match(c, @"^you can teleport (?<n>\d+) squares?$", I);
             if (m.Success) return new EffectStep { Kind = StepKind.Teleport, Applies = StepTarget.User, Distance = Int(m.Groups["n"]) };
+            if (Regex.IsMatch(c, @"^you can shift (?:up to your speed|a number of squares equal to your speed)$", I))
+                return new EffectStep { Kind = StepKind.Shift, Applies = StepTarget.User, SpeedTimes = 1, Optional = true };
             m = Regex.Match(c, @"^you can shift (?<n>\d+) squares?$", I);
             if (m.Success) return new EffectStep { Kind = StepKind.Shift, Applies = StepTarget.User, Distance = Int(m.Groups["n"]), Optional = true };
 

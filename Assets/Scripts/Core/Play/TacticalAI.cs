@@ -430,7 +430,7 @@ namespace DnD4e.Core.Play
             _lastGrid = s.Grid;
             var me = offer.Owner;
             var shiftStep = offer.Power.Effect?.FirstOrDefault(st => st.Kind == StepKind.Shift);
-            if (shiftStep == null) return true; // attacks (Combat Challenge) are always worth it
+            if (shiftStep == null || TriggerInfo.UsesSubject(offer.Power.Trigger)) return true; // attacks (Combat Challenge) are always worth it
             var enemies = Enemies(s.Grid, me);
             var trigger = offer.TriggeringCreature;
             if (offer.Power.Trigger == TriggerKind.EnemyEntersAdjacent)

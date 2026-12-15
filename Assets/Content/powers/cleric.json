@@ -2454,13 +2454,24 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "AllyInRangeHit",
+      "effect": [
+        {
+          "kind": "DefenseModifier",
+          "applies": "TriggerSubject",
+          "hook": "None",
+          "types": "None",
+          "amount": 4,
+          "duration": "EndOfNextTurn",
+          "defense": "AC",
+          "powerBonus": true
+        }
+      ],
       "text": [
         "Encounter ✦ Divine · Immediate Interrupt · Ranged 5",
         "Trigger: An ally in range is hit by an attack",
         "Effect: The ally gains a +4 power bonus to AC until the end of your next turn."
       ],
-      "unsupported": "trigger: 'An ally in range is hit by an attack'; effect: 'The ally gains a +4 power bonus to AC until the end of your next turn'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Shielding Word — Cleric Utility 10 (PHB p. 67)"

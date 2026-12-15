@@ -280,7 +280,7 @@ namespace DnD4e.Core.Grid
         }
 
         public static ModifierSet Build(BattleGrid grid, Combatant attacker, Combatant target, AttackKind kind,
-            GridRect? origin = null, bool longRange = false, bool attackIncludesMarker = false)
+            GridRect? origin = null, bool longRange = false, bool attackIncludesMarker = false, bool ignoreCover = false)
         {
             var set = new ModifierSet();
             var from = origin ?? grid.SpaceOf(attacker);
@@ -291,12 +291,12 @@ namespace DnD4e.Core.Grid
 
             switch (Targeting.Cover(grid, attacker, from, target, kind))
             {
-                case CoverLevel.Partial: set.Add(AttackRolls.Situational.PartialCover, BonusType.Untyped, "cover"); break;
+                case CoverLevel.Partial: if (!ignoreCover) set.Add(AttackRolls.Situational.PartialCover, BonusType.Untyped, "cover"); break;
                 case CoverLevel.Superior: set.Add(AttackRolls.Situational.SuperiorCover, BonusType.Untyped, "cover"); break;
             }
             switch (Targeting.Concealment(grid, attacker, target, kind))
             {
-                case ConcealmentLevel.Partial: set.Add(AttackRolls.Situational.PartialConcealment, BonusType.Untyped, "concealment"); break;
+                case ConcealmentLevel.Partial: if (!ignoreCover) set.Add(AttackRolls.Situational.PartialConcealment, BonusType.Untyped, "concealment"); break;
                 case ConcealmentLevel.Total: set.Add(AttackRolls.Situational.TotalConcealment, BonusType.Untyped, "concealment"); break;
             }
             if (longRange) set.Add(AttackRolls.Situational.LongRange, BonusType.Untyped, "long range");

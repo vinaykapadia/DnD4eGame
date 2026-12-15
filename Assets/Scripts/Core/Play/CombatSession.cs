@@ -547,7 +547,8 @@ namespace DnD4e.Core.Play
         private bool? Maneuver(Combatant c, PowerDefinition power, IReadOnlyList<Combatant> targets, bool before)
         {
             var m = power.Maneuver;
-            int distance = m.Distance + (m.DistanceAbility != null ? c.AbilityModifier(m.DistanceAbility.Value) : 0);
+            int distance = m.Distance + (m.DistanceAbility != null ? c.AbilityModifier(m.DistanceAbility.Value) : 0)
+                           + (m.Speed ? Movement.Allowance(c, MoveMode.Walk) : 0);
             var mode = m.Shift ? MoveMode.Shift : MoveMode.Walk;
             if (distance <= 0 || (m.Shift && !c.CanShift)) return false;
             for (int attempt = 0; attempt < 3; attempt++)
@@ -574,7 +575,7 @@ namespace DnD4e.Core.Play
                 }
                 if (m.Shift && !BeforeShift(c)) return CanStillAct(c) ? false : (bool?)null;
                 var from = Grid.PositionOf(c);
-                var result = Encounter.PowerMove(path, mode, distance, oa => OpportunityAttack(oa, c));
+                var result = Encounter.PowerMove(path, mode, distance, oa => m.NoOpportunity ? null : OpportunityAttack(oa, c));
                 if (!result.Legal) return false;
                 EmitMove(c, from, path, result);
                 HandleTriggers(result.Triggers);
@@ -591,7 +592,7 @@ namespace DnD4e.Core.Play
         private bool BeforeAttack(Combatant attacker, PowerDefinition power, IReadOnlyList<Combatant> targets)
         {
             var kind = PowerResolver.AttackKindOf(power, PowerResolver.RangedMode(Grid, attacker, power, targets) ?? false);
-            if (kind == AttackKind.Ranged || kind == AttackKind.Area)
+            if ((kind == AttackKind.Ranged || kind == AttackKind.Area) && power.Attack?.NoOpportunity != true)
             {
                 foreach (var enemy in Movement.ProvokedByRangedOrArea(Grid, attacker).ToList())
                 {
@@ -710,10 +711,10 @@ namespace DnD4e.Core.Play
                     if (!PowerResolver.CanOffer(offer.Owner, offer.Power) || !IsUp(offer.Owner)) continue;
                     if (offer.Owner == Encounter.Active) continue; // immediate actions are never on your own turn (02 §2)
                     if (!DecisionsFor(offer.Owner).UseTrigger(this, offer)) continue;
-                    bool self = offer.Power.Range.IsPersonal || offer.Power.Target.Kind == TargetKind.Self;
+                    bool self = offer.Power.Range.IsPersonal || offer.Power.Target.Kind == TargetKind.Self || TriggerInfo.UsesSubject(offer.Power.Trigger);
                     var targets = self ? Array.Empty<Combatant>() : new[] { offer.TriggeringCreature };
                     var outcome = Encounter.UseTriggeredPower(offer, targets, DecisionsFor(offer.Owner),
-                        new ResolveOptions { BeforeShift = BeforeShift, ChoicesFor = DecisionsFor });
+                        new ResolveOptions { BeforeShift = BeforeShift, ChoicesFor = DecisionsFor, TriggerSubject = offer.Subject });
                     if (!outcome.Used) continue;
                     Report(offer.Owner, outcome);
                     HandleTriggers(outcome.Triggers);

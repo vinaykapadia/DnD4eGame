@@ -1296,6 +1296,16 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Fire",
+          "amount": 5,
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Arcane, Fire, Implement · Standard Action · Area burst 1 within 10 squares",
         "Target: Each creature in burst",
@@ -1303,7 +1313,6 @@
         "Hit: 2d10 + Constitution modifier fire damage.",
         "Effect: The targets take ongoing 5 fire damage (save ends)."
       ],
-      "unsupported": "effect: 'The targets take ongoing 5 fire damage (save ends)'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Avernian Eruption — Warlock (Infernal) Attack 5 (PHB p. 134)"
@@ -1541,17 +1550,27 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "OwnAttackRoll",
+      "effect": [
+        {
+          "kind": "RollReaction",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "takeHigher": true
+        }
+      ],
       "text": [
         "Daily ✦ Arcane · Free Action · Personal",
         "Trigger: You make a roll you dislike",
         "Effect: Reroll the attack roll, skill check, ability check, or saving throw, using the higher of the two results."
       ],
-      "unsupported": "trigger: 'You make a roll you dislike'; effect: 'Reroll the attack roll, skill check, ability check, or saving throw, using the higher of the two results'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Dark One's Own Luck — Warlock (Star) Utility 6 (PHB p. 134)"
-      }
+      },
+      "isTriggered": true
     },
     {
       "id": "warlock-fey-switch",
@@ -2262,12 +2281,21 @@
       },
       "requirement": "None",
       "trigger": "HitByAttack",
+      "effect": [
+        {
+          "kind": "AttackInterrupt",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "interrupt": "NoDamage"
+        }
+      ],
       "text": [
         "Daily ✦ Arcane · Immediate Reaction · Personal",
         "Trigger: You are hit by an attack",
         "Effect: Reduce the attack's damage to 0. If the attack targets other creatures, they take damage as normal."
       ],
-      "unsupported": "effect: 'Reduce the attack's damage to 0'; effect: 'If the attack targets other creatures, they take damage as normal'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Shielding Shades — Warlock (Star) Utility 10 (PHB p. 136)"

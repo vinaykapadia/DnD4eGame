@@ -958,13 +958,22 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "AdjacentAllyHitByMeleeOrRanged",
+      "effect": [
+        {
+          "kind": "AttackInterrupt",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "interrupt": "TakeHitInstead"
+        }
+      ],
       "text": [
         "Daily ✦ Divine · Immediate Interrupt · Close burst 1",
         "Trigger: An adjacent ally is hit by a melee or a ranged attack",
         "Effect: You are hit by the attack instead."
       ],
-      "unsupported": "trigger: 'An adjacent ally is hit by a melee or a ranged attack'; effect: 'You are hit by the attack instead'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Martyr's Blessing — Paladin Utility 2 (PHB p. 93)"
@@ -2074,13 +2083,22 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "TargetedByCloseOrAreaAttack",
+      "effect": [
+        {
+          "kind": "AttackInterrupt",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "interrupt": "AutoHitAndHalveAllies"
+        }
+      ],
       "text": [
         "Daily ✦ Divine · Immediate Interrupt · Personal",
         "Trigger: You are targeted by a close attack or an area attack",
         "Effect: A close attack or an area attack targeting you automatically hits you, and any of your allies who are also hit take only half damage. This power does not change other effects the attack might cause."
       ],
-      "unsupported": "trigger: 'You are targeted by a close attack or an area attack'; effect: 'A close attack or an area attack targeting you automatically hits you'; effect: 'any of your allies who are also hit take only half damage'; effect: 'This power does not change other effects the attack might cause'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Noble Shield — Paladin Utility 10 (PHB p. 95)"

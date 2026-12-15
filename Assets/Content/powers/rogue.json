@@ -717,7 +717,8 @@
         "Prerequisite: You must be trained in Stealth.",
         "Effect: You can move your speed and make a Stealth check. You do not take the normal penalty from movement on this check."
       ],
-      "unsupported": "prerequisite rider; effect: 'You can move your speed and make a Stealth check'; effect: 'You do not take the normal penalty from movement on this check'; no attack or effect read",
+      "unsupported": "effect: 'You can move your speed and make a Stealth check'; effect: 'You do not take the normal penalty from movement on this check'; no attack or effect read",
+      "requiresTrained": "stealth",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Fleeting Ghost — Rogue Utility 2 (PHB p. 119)"
@@ -759,6 +760,7 @@
         "Prerequisite: You must be trained in Athletics.",
         "Effect: Make a high jump or a long jump. Determine the DC of the Athletics check as though you had a running start. The distance you jump can exceed your speed."
       ],
+      "requiresTrained": "athletics",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Great Leap — Rogue Utility 2 (PHB p. 119)"
@@ -801,6 +803,7 @@
         "Prerequisite: You must be trained in Bluff.",
         "Effect: Reroll the Bluff check. You decide whether to make the reroll before the DM announces the result."
       ],
+      "requiresTrained": "bluff",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Master of Deceit — Rogue Utility 2 (PHB p. 119)"
@@ -842,6 +845,7 @@
         "Prerequisite: You must be trained in Thievery.",
         "Effect: Make a Thievery check as part of this action, even if the check is normally a standard action."
       ],
+      "requiresTrained": "thievery",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Quick Fingers — Rogue Utility 2 (PHB p. 119)"
@@ -869,12 +873,23 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "speedTimes": 1,
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "optional": true
+        }
+      ],
       "text": [
         "Encounter ✦ Martial · Move Action · Personal",
         "Prerequisite: You must be trained in Acrobatics.",
         "Effect: You can shift up to your speed."
       ],
-      "unsupported": "prerequisite rider; effect: 'You can shift up to your speed'; no attack or effect read",
+      "requiresTrained": "acrobatics",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Tumble — Rogue Utility 2 (PHB p. 119)"
@@ -1346,7 +1361,8 @@
         "Prerequisite: You must be trained in Stealth.",
         "Effect: Make a Stealth check. Until the end of your next turn, you remain hidden if a creature that has a clear line of sight to you does not beat your check result with its Perception check. If at the end of your turn you do not have cover or concealment against a creature, that creature automatically notices you."
       ],
-      "unsupported": "trigger: 'You are hidden and lose cover or concealment against an opponent'; prerequisite rider; effect: 'Make a Stealth check'; effect: 'you remain hidden if a creature that has a clear line of sight to you does not beat your check result with its Perception check Until the end of your next turn'; effect: 'If at the end of your turn you do not have cover or concealment against a creature, that creature automatically notices you'; no attack or effect read",
+      "unsupported": "trigger: 'You are hidden and lose cover or concealment against an opponent'; effect: 'Make a Stealth check'; effect: 'you remain hidden if a creature that has a clear line of sight to you does not beat your check result with its Perception check Until the end of your next turn'; effect: 'If at the end of your turn you do not have cover or concealment against a creature, that creature automatically notices you'; no attack or effect read",
+      "requiresTrained": "stealth",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Chameleon — Rogue Utility 6 (PHB p. 120)"
@@ -1375,12 +1391,24 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "speedTimes": 1,
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "optional": true
+        }
+      ],
       "text": [
         "Encounter ✦ Martial · Move Action · Personal",
         "Prerequisite: You must be trained in Acrobatics.",
         "Effect: If you are marked, end that condition. You can shift a number of squares equal to your speed."
       ],
-      "unsupported": "prerequisite rider; effect: 'If you are marked, end that condition'; effect: 'You can shift a number of squares equal to your speed'; no attack or effect read",
+      "unsupported": "effect: 'If you are marked, end that condition'",
+      "requiresTrained": "acrobatics",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Ignoble Escape — Rogue Utility 6 (PHB p. 120)"
@@ -1423,6 +1451,7 @@
         "Targets: You and each ally in burst",
         "Effect: The targets gain a +2 power bonus to Charisma-based skill and ability checks until the end of your next turn."
       ],
+      "requiresTrained": "intimidate",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Mob Mentality — Rogue Utility 6 (PHB p. 120)"
@@ -1464,6 +1493,7 @@
         "Prerequisite: You must be trained in Athletics.",
         "Effect: You make an Athletics check to climb. If the check succeeds, you gain a +4 power bonus to your speed while climbing during this move."
       ],
+      "requiresTrained": "athletics",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Nimble Climb — Rogue Utility 6 (PHB p. 120)"
@@ -1490,14 +1520,27 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "HitByWillAttack",
+      "effect": [
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfTurn",
+          "defense": "Will",
+          "thisAttackOnly": true,
+          "powerBonus": true
+        }
+      ],
       "text": [
         "Encounter ✦ Martial · Immediate Interrupt · Personal",
         "Trigger: You are hit by an attack against your Will defense",
         "Prerequisite: You must be trained in Bluff.",
         "Effect: Gain a +2 power bonus to your Will defense against the triggering attack."
       ],
-      "unsupported": "trigger: 'You are hit by an attack against your Will defense'; prerequisite rider; effect: 'Gain a +2 power bonus to your Will defense against the triggering attack'; no attack or effect read",
+      "requiresTrained": "bluff",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Slippery Mind — Rogue Utility 6 (PHB p. 121)"
@@ -1996,7 +2039,8 @@
         "Prerequisite: You must be trained in Acrobatics.",
         "Effect: You automatically succeed on an Acrobatics check to escape from a grab or to escape from restraints."
       ],
-      "unsupported": "prerequisite rider; effect: 'You automatically succeed on an Acrobatics check to escape from a grab or to escape from restraints'; no attack or effect read",
+      "unsupported": "effect: 'You automatically succeed on an Acrobatics check to escape from a grab or to escape from restraints'; no attack or effect read",
+      "requiresTrained": "acrobatics",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Certain Freedom — Rogue Utility 10 (PHB p. 121)"
@@ -2030,7 +2074,8 @@
         "Effect: Move into the space of an adjacent creature larger than you and at least Large in size. (It gets its usual opportunity attack against you as you leave an adjacent square.) You gain combat advantage against the creature, and it takes a –4 penalty to attack rolls against you. When the creature moves, you move along with it, staying in the same portion of the creature's space. The creature can make a Strength or Dexterity vs. Reflex attack (as a standard action with no penalty) to slide you 1 square into an adjacent square and end this effect.",
         "Special: Allies of the target creature can attack you without penalty."
       ],
-      "unsupported": "prerequisite rider; effect: 'Move into the space of an adjacent creature larger than you and at least Large in size. (It gets its usual opportunity attack against you as you leave an adjacent square.) You gain combat advantage against the creature'; effect: 'it takes a –4 penalty to attack rolls against you'; effect: 'When the creature moves, you move along with it, staying in the same portion of the creature's space'; effect: 'The creature can make a Strength or Dexterity vs. Reflex attack (as a standard action with no penalty) to slide you 1 square into an adjacent square and end this effect'; special: 'Allies of the target creature can attack you without penalty'; no attack or effect read",
+      "unsupported": "effect: 'Move into the space of an adjacent creature larger than you and at least Large in size. (It gets its usual opportunity attack against you as you leave an adjacent square.) You gain combat advantage against the creature'; effect: 'it takes a –4 penalty to attack rolls against you'; effect: 'When the creature moves, you move along with it, staying in the same portion of the creature's space'; effect: 'The creature can make a Strength or Dexterity vs. Reflex attack (as a standard action with no penalty) to slide you 1 square into an adjacent square and end this effect'; special: 'Allies of the target creature can attack you without penalty'; no attack or effect read",
+      "requiresTrained": "acrobatics",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Close Quarters — Rogue Utility 10 (PHB p. 122)"
@@ -2072,6 +2117,7 @@
         "Prerequisite: You must be trained in Thievery.",
         "Effect: On your next action, ignore the –10 penalty when you make a Thievery check to pick a pocket during combat."
       ],
+      "requiresTrained": "thievery",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Dangerous Theft — Rogue Utility 10 (PHB p. 122)"
@@ -2105,7 +2151,8 @@
         "Requirement: You must be hidden.",
         "Effect: Make a Stealth check and then move up to your speed to a square where you have cover or concealment. You take no penalty to the check if you move more than 2 squares. Unless the check fails to beat an enemy's passive Perception, you remain hidden during the move, even if you have no cover or concealment during it."
       ],
-      "unsupported": "prerequisite rider; requirement: 'You must be hidden.'; effect: 'Make a Stealth check and then move up to your speed to a square where you have cover or concealment'; effect: 'You take no penalty to the check if you move more than 2 squares'; effect: 'Unless the check fails to beat an enemy's passive Perception, you remain hidden during the move, even if you have no cover or concealment during it'; no attack or effect read",
+      "unsupported": "requirement: 'You must be hidden.'; effect: 'Make a Stealth check and then move up to your speed to a square where you have cover or concealment'; effect: 'You take no penalty to the check if you move more than 2 squares'; effect: 'Unless the check fails to beat an enemy's passive Perception, you remain hidden during the move, even if you have no cover or concealment during it'; no attack or effect read",
+      "requiresTrained": "stealth",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Shadow Stride — Rogue Utility 10 (PHB p. 122)"

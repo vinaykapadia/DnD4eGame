@@ -251,6 +251,8 @@ namespace DnD4e.Core.Content
         public List<Condition> RequiresAnyCondition { get; set; } = new List<Condition>();
         /// <summary>"One creature grabbed by the raider" (DSCC Human Wasteland Raider's gutting dagger): the target must be grabbed by the user.</summary>
         public bool GrabbedByUser { get; set; }
+        /// <summary>"One creature that is your quarry" (shadow wasp strike): every target must be the user's quarry.</summary>
+        public bool QuarryOnly { get; set; }
     }
 
     /// <summary>How long a zone or conjuration lasts. Ref: 02 §5 "Conjuration (RC p. 117)", "Zone (RC p. 121)"; §8 "Durations".</summary>
@@ -364,6 +366,10 @@ namespace DnD4e.Core.Content
         public Ability? DistanceAbility { get; set; }
         public bool Before { get; set; }
         public bool After { get; set; }
+        /// <summary>"You can move your speed": the distance is the user's speed (plus <see cref="Distance"/>).</summary>
+        public bool Speed { get; set; }
+        /// <summary>"Without provoking opportunity attacks" (frenzied skirmish).</summary>
+        public bool NoOpportunity { get; set; }
     }
 
     public sealed class AttackDefinition
@@ -392,6 +398,12 @@ namespace DnD4e.Core.Content
         public bool RollTwiceTakeHigher { get; set; }
         /// <summary>"Weapon: If you're wielding a light blade or a spear, you gain a bonus to the attack roll equal to your Dexterity modifier."</summary>
         public ConditionalAttackBonus ConditionalBonus { get; set; }
+        /// <summary>"Gain a power bonus to this attack equal to your Wisdom modifier" (hawk's talon).</summary>
+        public Ability? PowerBonusAbility { get; set; }
+        /// <summary>"Ignore any penalties from cover or concealment (but not superior cover or total concealment)" (hawk's talon).</summary>
+        public bool IgnoreCover { get; set; }
+        /// <summary>"This attack does not provoke opportunity attacks" (close quarters shot).</summary>
+        public bool NoOpportunity { get; set; }
     }
 
     /// <summary>
@@ -579,6 +591,28 @@ namespace DnD4e.Core.Content
         /// (RC p. 184; MV Dire Rat): the target is exposed to the disease <see cref="EffectStep.Disease"/>.
         /// </summary>
         Disease,
+        /// <summary>
+        /// What an interrupt or reaction does to the attack that triggered it (see <see cref="EffectStep.Interrupt"/>): the attack
+        /// code reads these steps; the rest of the power's steps are applied as for any power.
+        /// </summary>
+        AttackInterrupt,
+    }
+
+    /// <summary>What an <see cref="StepKind.AttackInterrupt"/> step does to the triggering attack.</summary>
+    public enum AttackInterruptKind
+    {
+        /// <summary>"Cancel the combat advantage you were about to grant to the attack" (fighter no opening).</summary>
+        CancelCombatAdvantage,
+        /// <summary>"Reduce the damage from the attack by 5 + your Constitution modifier" (fighter unbreakable).</summary>
+        ReduceDamage,
+        /// <summary>"You take no damage from the attack" (fighter last-ditch evasion, warlock shielding shades).</summary>
+        NoDamage,
+        /// <summary>"You are hit by the attack instead" (paladin martyr's blessing).</summary>
+        TakeHitInstead,
+        /// <summary>"A close attack or an area attack targeting you automatically hits you, and any of your allies who are also hit take only half damage" (paladin noble shield).</summary>
+        AutoHitAndHalveAllies,
+        /// <summary>"The target takes a penalty to its attack roll for the triggering attack" (ranger disruptive strike).</summary>
+        PenalizeAttack,
     }
 
     /// <summary>Who an effect step applies to.</summary>
@@ -616,6 +650,8 @@ namespace DnD4e.Core.Content
         BloodiedAlliesWithin,
         /// <summary>"Creatures adjacent to the target" (fiery bolt): everyone next to the target, friend or foe, the target itself aside.</summary>
         CreaturesAdjacentToTarget,
+        /// <summary>The creature a triggered power is about: the ally that was hit, the creature that took damage, the ally that scored a critical hit.</summary>
+        TriggerSubject,
     }
 
     /// <summary>Conditions an effect step can test.</summary>
@@ -628,6 +664,8 @@ namespace DnD4e.Core.Content
         TargetMarkedByUser,
         /// <summary>"If both attacks hit" (two-fanged strike): checked on the second attack.</summary>
         BothAttacksHit,
+        /// <summary>"If both attacks hit the same target" (thundertusk boar strike): checked on the second attack.</summary>
+        BothAttacksHitSameTarget,
         /// <summary>"If the goblin has combat advantage against the target" (MV Goblin Cutthroat, Gray Wolf, Common Bandit).</summary>
         UserHasCombatAdvantage,
         /// <summary>"Against a prone target" (MV Gray Wolf).</summary>
@@ -764,6 +802,17 @@ namespace DnD4e.Core.Content
         public bool IntoVacatedSquare { get; set; }
         /// <summary>The step is optional for the user ("you can shift").</summary>
         public bool Optional { get; set; }
+        /// <summary>For an <see cref="StepKind.AttackInterrupt"/> step: what it does to the triggering attack. <see cref="Amount"/> and
+        /// <see cref="Ability"/> give its number (5 + Constitution modifier).</summary>
+        public AttackInterruptKind? Interrupt { get; set; }
+        /// <summary>For a defense modifier: it counts for the triggering attack only, and isn't an effect on its holder (slippery mind).</summary>
+        public bool ThisAttackOnly { get; set; }
+        /// <summary>For a <see cref="StepKind.RollReaction"/> step: the reroll keeps the higher of the two rolls (dark one's own luck).</summary>
+        public bool TakeHigher { get; set; }
+        /// <summary>For a slide, pull or push: it can end only in a square adjacent to the user ("into a square adjacent to you").</summary>
+        public bool EndsAdjacentToUser { get; set; }
+        /// <summary>The step happens at most once in one use of the power, however many times its list comes round.</summary>
+        public bool OnceInPower { get; set; }
 
         // Bonuses and penalties (attack, defense and damage modifiers)
         /// <summary>A power bonus (bonuses of the same type don't stack); otherwise untyped.</summary>
@@ -856,6 +905,39 @@ namespace DnD4e.Core.Content
         HitByRangedAttack,
         /// <summary>A skill check by the owner or an ally (crucial advice): skill checks aren't made in fights, so it is never offered.</summary>
         SkillCheck,
+        /// <summary>"An enemy damages you with a melee attack" (ranger yield ground).</summary>
+        DamagedByMeleeAttack,
+        /// <summary>"A creature hits your ally with a melee or a ranged attack" (warlord tactical shift): the subject is the ally.</summary>
+        AllyHitByAttack,
+        /// <summary>"You or an adjacent ally takes damage" (warlord inspiring reaction): the subject is the creature that took it.</summary>
+        YouOrAdjacentAllyTakesDamage,
+        /// <summary>"An ally within range scores a critical hit" (warlord crescendo of violence): the subject is the ally.</summary>
+        AllyScoresCriticalHit,
+        /// <summary>"An enemy attacks you and has combat advantage against you" (fighter no opening).</summary>
+        AttackedWithCombatAdvantage,
+        /// <summary>"You are hit by an attack against your Will defense" (rogue slippery mind).</summary>
+        HitByWillAttack,
+        /// <summary>"An adjacent ally is hit by a melee or a ranged attack" (paladin martyr's blessing).</summary>
+        AdjacentAllyHitByMeleeOrRanged,
+        /// <summary>"An ally in range is hit by an attack" (cleric shielding word).</summary>
+        AllyInRangeHit,
+        /// <summary>"You are targeted by a close attack or an area attack" (paladin noble shield).</summary>
+        TargetedByCloseOrAreaAttack,
+        /// <summary>"You or an ally is attacked by a creature" (ranger disruptive strike).</summary>
+        YouOrAllyAttacked,
+        /// <summary>"An ally charges" (warlord guide the charge).</summary>
+        AllyCharges,
+        /// <summary>"You make a roll you dislike" (warlock dark one's own luck).</summary>
+        OwnRollDisliked,
+    }
+
+    public static class TriggerInfo
+    {
+        /// <summary>Triggers whose power acts on the creature the trigger is about (an ally that was hit, a creature that took damage)
+        /// through <see cref="StepTarget.TriggerSubject"/> steps, with no target of its own.</summary>
+        public static bool UsesSubject(TriggerKind k) =>
+            k == TriggerKind.AllyHitByAttack || k == TriggerKind.YouOrAdjacentAllyTakesDamage || k == TriggerKind.AllyScoresCriticalHit
+            || k == TriggerKind.AllyInRangeHit || k == TriggerKind.AdjacentAllyHitByMeleeOrRanged;
     }
 
     /// <summary>Named requirements a power checks before use.</summary>
@@ -873,6 +955,8 @@ namespace DnD4e.Core.Content
         TwoMeleeWeapons,
         /// <summary>"You must be wielding two melee weapons or a ranged weapon."</summary>
         TwoMeleeWeaponsOrRanged,
+        /// <summary>"You must be wielding a ranged weapon" (spray of arrows).</summary>
+        RangedWeapon,
     }
 
     /// <summary>What kind of power a power is, for choosing powers at creation.</summary>
@@ -937,6 +1021,9 @@ namespace DnD4e.Core.Content
         public ManeuverDefinition Maneuver { get; set; }
         /// <summary>Steps before the attack ("Before you attack, you let one ally ... shift 1 square": wolf pack tactics).</summary>
         public List<EffectStep> BeforeAttack { get; set; } = new List<EffectStep>();
+        /// <summary>Steps after each of the power's attacks ("After the first or the second attack, you can shift..."); a step with
+        /// <see cref="EffectStep.OnceInPower"/> happens at most once per use.</summary>
+        public List<EffectStep> AfterEachAttack { get; set; } = new List<EffectStep>();
         public List<EffectStep> Hit { get; set; } = new List<EffectStep>();
         public List<EffectStep> Miss { get; set; } = new List<EffectStep>();
         public List<EffectStep> Effect { get; set; } = new List<EffectStep>();
@@ -958,6 +1045,8 @@ namespace DnD4e.Core.Content
         /// power can be chosen at creation but not used in a fight until the engine supports it.
         /// </summary>
         public string Unsupported { get; set; }
+        /// <summary>Skill id the hero must be trained in to take this power ("Prerequisite: You must be trained in Stealth."), or null.</summary>
+        public string RequiresTrained { get; set; }
         public SourceRef Source { get; set; }
 
         public bool HasKeyword(string keyword) =>

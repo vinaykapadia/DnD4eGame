@@ -22,8 +22,10 @@ namespace DnD4e.Core.Content
         /// <summary>The powers that could fill <paramref name="slot"/>: those the hero doesn't already have.</summary>
         public static List<PowerOption> PowerOptions(CharacterBuild before, PowerSlot slot, ContentLibrary lib)
         {
-            var known = new HashSet<string>(CharacterSheet.Compute(before, lib).Powers);
-            var fits = lib.Powers.Where(p => slot.Fits(p, before.Class) && !known.Contains(p.Id))
+            var sheet = CharacterSheet.Compute(before, lib);
+            var known = new HashSet<string>(sheet.Powers);
+            var fits = lib.Powers.Where(p => slot.Fits(p, before.Class) && !known.Contains(p.Id)
+                    && (p.RequiresTrained == null || sheet.TrainedSkills.Contains(p.RequiresTrained)))
                 .OrderByDescending(p => p.Level).ThenBy(p => p.Name, StringComparer.Ordinal).ToList();
             bool anyRunnable = fits.Any(p => p.Unsupported == null);
             return fits.Select(p => new PowerOption { Power = p, Selectable = p.Unsupported == null || !anyRunnable }).ToList();
