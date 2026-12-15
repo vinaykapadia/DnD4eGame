@@ -1,0 +1,306 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using DnD4e.Core.Combat;
+
+namespace DnD4e.Core.Content
+{
+    /// <summary>One power offered for a slot.</summary>
+    public sealed class PowerOption
+    {
+        public PowerDefinition Power { get; set; }
+        /// <summary>A power the engine can't run yet can be picked only if the slot has no runnable one (Brief 12 §6 L6).</summary>
+        public bool Selectable { get; set; }
+    }
+
+    /// <summary>
+    /// The rules for one level's choices: what is offered, what is legal, and a legal default (Brief 12 §4.1).
+    /// Ref: 01_core_mechanics_and_skills.md §2 "Gaining Levels (RC pp. 85–87)", "Retraining (RC p. 87)".
+    /// </summary>
+    public static class LevelRules
+    {
+        /// <summary>The powers that could fill <paramref name="slot"/>: those the hero doesn't already have.</summary>
+        public static List<PowerOption> PowerOptions(CharacterBuild before, PowerSlot slot, ContentLibrary lib)
+        {
+            var known = new HashSet<string>(CharacterSheet.Compute(before, lib).Powers);
+            var fits = lib.Powers.Where(p => slot.Fits(p, before.Class) && !known.Contains(p.Id))
+                .OrderByDescending(p => p.Level).ThenBy(p => p.Name, StringComparer.Ordinal).ToList();
+            bool anyRunnable = fits.Any(p => p.Unsupported == null);
+            return fits.Select(p => new PowerOption { Power = p, Selectable = p.Unsupported == null || !anyRunnable }).ToList();
+        }
+
+        /// <summary>Feats that could be taken now, on a hero already at the new level. A feat that asks for a choice is listed
+        /// if some choice qualifies.</summary>
+        public static List<FeatDefinition> FeatOptions(CharacterBuild at, ContentLibrary lib)
+        {
+            var sheet = CharacterSheet.Compute(at, lib);
+            return lib.Feats.Where(f => FeatRules.Supported(f) && PicksFor(f, sheet, lib).Any())
+                .OrderBy(f => f.Name, StringComparer.Ordinal).ToList();
+        }
+
+        /// <summary>Every legal way to take a feat on this sheet, leaving out what the hero already has.</summary>
+        public static IEnumerable<FeatPick> PicksFor(FeatDefinition feat, CharacterSheet sheet, ContentLibrary lib)
+        {
+            if (!feat.Repeatable && sheet.HasFeat(feat.Id)) yield break;
+            foreach (var choice in Choices(feat.Choice, sheet, lib))
+            {
+                if (sheet.Feats.Any(f => f.Id == feat.Id && f.Choice == choice)) continue;
+                var pick = new FeatPick { Id = feat.Id, Choice = choice };
+                if (FeatRules.Unmet(feat, pick, sheet, lib) == null) yield return pick;
+            }
+        }
+
+        public static IEnumerable<string> Choices(FeatChoiceKind kind, CharacterSheet sheet, ContentLibrary lib)
+        {
+            switch (kind)
+            {
+                case FeatChoiceKind.None: return new string[] { null };
+                case FeatChoiceKind.Skill: return lib.Skills.Select(s => s.Id).OrderBy(s => s, StringComparer.Ordinal);
+                case FeatChoiceKind.TrainedSkill: return sheet.TrainedSkills.OrderBy(s => s, StringComparer.Ordinal);
+                case FeatChoiceKind.Weapon: return lib.Weapons.Where(w => w.PriceGp != null).Select(w => w.Id);
+                default: return lib.Weapons.SelectMany(w => w.Groups).Distinct().OrderBy(g => g, StringComparer.Ordinal);
+            }
+        }
+
+        // ---------------------------------------------------------------- Validation
+
+        /// <summary>Checks one level's choices for a hero built up to the level before. Every problem is added.</summary>
+        public static void Check(CharacterBuild before, LevelChoices choices, ContentLibrary lib, List<string> problems)
+        {
+            int level = choices.Level;
+            string L = $"Level {level}: ";
+            var plan = LevelUpPlan.For(before, level, lib, choices);
+            var old = CharacterSheet.Compute(before, lib);
+            var at = before.With(choices);
+            var sheet = CharacterSheet.Compute(at, lib);
+
+            if (choices.Abilities.Count != plan.AbilityIncreases)
+                problems.Add(L + (plan.AbilityIncreases == 0 ? "no ability scores rise here." : "choose two ability scores to raise by 1."));
+            if (choices.Abilities.Distinct().Count() != choices.Abilities.Count) problems.Add(L + "the two ability scores must be different.");
+
+            CheckFeats(choices, plan, sheet, lib, problems, L);
+            CheckPowers(choices, plan, old, lib, problems, L);
+            CheckReplacement(choices, plan, before, old, lib, problems, L);
+            if (choices.Retrain != null) CheckRetraining(before, choices, sheet, lib, problems, L);
+
+            foreach (var id in sheet.Powers.Except(old.Powers))
+                CheckPowerChoice(at, id, lib, problems);
+        }
+
+        private static void CheckFeats(LevelChoices choices, LevelUpPlan plan, CharacterSheet sheet, ContentLibrary lib, List<string> problems, string L)
+        {
+            if (choices.Feats.Count != plan.Feats)
+                problems.Add(L + (plan.Feats == 0 ? "no feat is gained here." : $"choose {plan.Feats} feat{(plan.Feats > 1 ? "s" : "")}."));
+            foreach (var pick in choices.Feats)
+            {
+                var feat = lib.TryFeat(pick.Id);
+                if (feat == null) problems.Add(L + $"unknown feat '{pick.Id}'.");
+                else CheckFeat(feat, pick, sheet, lib, problems, L);
+            }
+        }
+
+        private static void CheckFeat(FeatDefinition feat, FeatPick pick, CharacterSheet sheet, ContentLibrary lib, List<string> problems, string L)
+        {
+            if (!FeatRules.Supported(feat))
+            {
+                problems.Add(L + $"{feat.Name} isn't available yet ({feat.Unsupported}).");
+                return;
+            }
+            if (sheet.Feats.Count(f => f.Id == pick.Id && f.Choice == pick.Choice) > 1 || (!feat.Repeatable && sheet.Feats.Count(f => f.Id == pick.Id) > 1))
+                problems.Add(L + $"{feat.Name} can't be taken twice{(feat.Repeatable ? " for the same choice" : "")}.");
+            var why = FeatRules.Unmet(feat, pick, sheet, lib);
+            if (why != null) problems.Add(L + $"{feat.Name}: {why}.");
+        }
+
+        private static void CheckPowers(LevelChoices choices, LevelUpPlan plan, CharacterSheet old, ContentLibrary lib, List<string> problems, string L)
+        {
+            if (choices.Powers.Distinct().Count() != choices.Powers.Count) problems.Add(L + "a power is listed twice.");
+            var unplaced = new List<PowerDefinition>();
+            foreach (var id in choices.Powers.Distinct())
+            {
+                var p = lib.TryPower(id);
+                if (p == null) problems.Add(L + $"unknown power '{id}'.");
+                else if (old.Powers.Contains(id)) problems.Add(L + $"the hero already has {p.Name}.");
+                else unplaced.Add(p);
+            }
+            // Exact-level slots first, so a lower-level slot doesn't take a spell meant for them.
+            foreach (var slot in plan.Powers.OrderByDescending(s => s.ExactLevel).ThenBy(s => s.Level))
+            {
+                var taken = unplaced.Where(p => slot.Fits(p, old.Build.Class)).Take(slot.Count).ToList();
+                foreach (var p in taken) unplaced.Remove(p);
+                if (taken.Count < slot.Count) problems.Add(L + $"choose {slot.Describe()} ({taken.Count} chosen).");
+            }
+            foreach (var p in unplaced) problems.Add(L + $"{p.Name} can't be taken here.");
+        }
+
+        private static void CheckReplacement(LevelChoices choices, LevelUpPlan plan, CharacterBuild before, CharacterSheet old, ContentLibrary lib,
+            List<string> problems, string L)
+        {
+            int want = plan.Replace != null ? 1 : 0;
+            if (choices.Replaced.Count != want)
+            {
+                problems.Add(L + (want == 0 ? "no power is replaced here." : $"replace one {(plan.Replace == PowerUsage.Daily ? "daily" : "encounter")} attack power."));
+                return;
+            }
+            var chosen = CharacterHistory.Of(before).Powers;
+            foreach (var swap in choices.Replaced)
+            {
+                var was = lib.TryPower(swap.Old);
+                var now = lib.TryPower(swap.New);
+                if (was == null || now == null || !chosen.Contains(swap.Old) || was.Usage != plan.Replace || was.Level >= plan.Level
+                    || now.Owner != before.Class || now.Kind != PowerKind.Attack || now.Usage != plan.Replace || now.Level != plan.Level
+                    || old.Powers.Contains(swap.New))
+                    problems.Add(L + "replace a lower-level attack power with a new one of this level.");
+            }
+        }
+
+        /// <summary>One swap, within the limits of RC p. 87. <paramref name="sheet"/> is the hero with this level applied.</summary>
+        private static void CheckRetraining(CharacterBuild before, LevelChoices choices, CharacterSheet sheet, ContentLibrary lib,
+            List<string> problems, string L)
+        {
+            var r = choices.Retrain;
+            var history = CharacterHistory.Of(before);
+            switch (r.Kind)
+            {
+                case RetrainKind.Feat:
+                {
+                    // Only the player's own picks: feats from a class or race feature can't be replaced.
+                    var was = lib.TryFeat(r.Old);
+                    var now = lib.TryFeat(r.New);
+                    if (was == null || history.Feats.All(f => f.Id != r.Old)) problems.Add(L + "retrain one of the hero's own feats.");
+                    else if (now == null) problems.Add(L + "choose the new feat.");
+                    else
+                    {
+                        if (r.Old == LevelUpPlan.ExpandedSpellbook) problems.Add(L + "Expanded Spellbook can't be retrained: its spells are in the book.");
+                        if (sheet.Feats.Any(f => lib.TryFeat(f.Id)?.Prerequisites.Feats.Contains(r.Old) == true))
+                            problems.Add(L + $"{was.Name} is a prerequisite of another feat.");
+                        CheckFeat(now, new FeatPick { Id = r.New, Choice = r.NewChoice }, sheet, lib, problems, L);
+                    }
+                    break;
+                }
+                case RetrainKind.Power:
+                {
+                    var was = lib.TryPower(r.Old);
+                    var now = lib.TryPower(r.New);
+                    if (was == null || !history.Powers.Contains(r.Old) || was.Owner != before.Class || r.Old == before.DilettantePower || was.Level < 1)
+                        problems.Add(L + "retrain one of the hero's class powers.");
+                    else if (now == null || now.Owner != was.Owner || now.Kind != was.Kind || (was.Kind == PowerKind.Attack && now.Usage != was.Usage)
+                             || (was.Kind == PowerKind.Utility && now.Usage != was.Usage) || now.Level < 1 || now.Level > was.Level
+                             || CharacterSheet.Compute(before, lib).Powers.Contains(r.New) || choices.Powers.Contains(r.New))
+                        problems.Add(L + $"{was.Name} can be swapped for a power of the same class and usage, of level {was.Level} or lower.");
+                    break;
+                }
+                default:
+                {
+                    var cls = sheet.Class;
+                    if (!history.Skills.Contains(r.Old) || cls.FixedSkills.Contains(r.Old)) problems.Add(L + "retrain one of the hero's chosen skills.");
+                    else if (r.New == null || !cls.ClassSkills.Contains(r.New) || CharacterSheet.Compute(before, lib).TrainedSkills.Contains(r.New))
+                        problems.Add(L + "the new skill must be an untrained class skill.");
+                    else
+                    {
+                        // "Where class requires one of two skills, you can swap only between those two."
+                        foreach (var group in cls.SkillChoiceGroups)
+                            if (group.Contains(r.Old) && !group.Contains(r.New) && !history.Skills.Any(k => k != r.Old && group.Contains(k)))
+                                problems.Add(L + $"train {string.Join(" or ", group)}.");
+                    }
+                    break;
+                }
+            }
+            // A swap mustn't leave another feat without its prerequisites.
+            foreach (var pick in sheet.Feats)
+            {
+                var feat = lib.TryFeat(pick.Id);
+                if (feat == null || (r.Kind == RetrainKind.Feat && pick.Id == r.New)) continue;
+                var why = FeatRules.Unmet(feat, pick, sheet, lib);
+                if (why != null) problems.Add(L + $"{feat.Name} would no longer qualify: {why}.");
+            }
+        }
+
+        public static void CheckPowerChoice(CharacterBuild b, string id, ContentLibrary lib, List<string> problems)
+        {
+            var p = lib.TryPower(id);
+            if (p == null || !p.ChooseAtCreation) return;
+            b.PowerChoices.TryGetValue(id, out var c);
+            if (p.Attack != null && p.Attack.AbilityOptions.Count > 0 && (c?.Ability == null || !p.Attack.AbilityOptions.Contains(c.Ability.Value)))
+                problems.Add($"{p.Name}: choose {string.Join(", ", p.Attack.AbilityOptions)} for its attacks.");
+            if (p.DamageTypeOptions.Count > 0 && (c?.DamageType == null || !p.DamageTypeOptions.Contains(c.DamageType.Value)))
+                problems.Add($"{p.Name}: choose its damage type ({string.Join(", ", p.DamageTypeOptions)}).");
+        }
+
+        // ---------------------------------------------------------------- Auto-pick (Brief 12 §6 L14)
+
+        /// <summary>
+        /// A legal default for every choice of the hero's next level, without retraining: the class's key abilities, a feat
+        /// its builds suggest, else a common one, and the highest-level power the engine can run.
+        /// </summary>
+        public static LevelChoices AutoPick(CharacterBuild before, ContentLibrary lib)
+        {
+            int level = before.Level + 1;
+            var choices = new LevelChoices { Level = level };
+            var cls = lib.TryClass(before.Class);
+            var plan = LevelUpPlan.For(before, level, lib);
+
+            if (plan.AbilityIncreases > 0)
+                choices.Abilities.AddRange(cls.KeyAbilities
+                    .Concat(Enum.GetValues(typeof(Ability)).Cast<Ability>()).Distinct().Take(plan.AbilityIncreases));
+
+            for (int i = 0; i < plan.Feats; i++)
+            {
+                var pick = SuggestedFeat(before.With(choices), cls, lib);
+                if (pick != null) choices.Feats.Add(pick);
+            }
+
+            plan = LevelUpPlan.For(before, level, lib, choices); // Expanded Spellbook adds spells
+            foreach (var slot in plan.Powers.OrderByDescending(s => s.ExactLevel))
+                choices.Powers.AddRange(PowerOptions(before, slot, lib)
+                    .Where(o => !choices.Powers.Contains(o.Power.Id))
+                    .OrderByDescending(o => o.Selectable).ThenByDescending(o => o.Power.Unsupported == null)
+                    .Take(slot.Count).Select(o => o.Power.Id).ToList());
+
+            if (plan.Replace != null)
+            {
+                var held = CharacterHistory.Of(before).Powers.Select(lib.TryPower)
+                    .Where(p => p != null && p.Owner == before.Class && p.Kind == PowerKind.Attack && p.Usage == plan.Replace)
+                    .OrderBy(p => p.Level).FirstOrDefault();
+                var next = PowerOptions(before, new PowerSlot { Kind = PowerKind.Attack, Usage = plan.Replace, Level = level, ExactLevel = true, Count = 1 }, lib)
+                    .FirstOrDefault(o => o.Selectable);
+                if (held != null && next != null) choices.Replaced.Add(new PowerSwap { Old = held.Id, New = next.Power.Id });
+            }
+            return choices;
+        }
+
+        private static readonly string[] CommonFeats = { "toughness", "improved-initiative", "durable" };
+
+        private static FeatPick SuggestedFeat(CharacterBuild at, ClassDefinition cls, ContentLibrary lib)
+        {
+            var sheet = CharacterSheet.Compute(at, lib);
+            var suggested = lib.Advancement.SuggestedFeats.Where(s => s.Class == cls.Id).SelectMany(s => s.Feats);
+            var ordered = suggested.Concat(CommonFeats)
+                .Concat(lib.Feats.Where(f => f.Choice == FeatChoiceKind.None && f.Effects.Any(e => e.Kind != FeatEffectKind.NoCombatEffect))
+                    .Select(f => f.Id).OrderBy(id => id, StringComparer.Ordinal))
+                .Concat(lib.Feats.Select(f => f.Id).OrderBy(id => id, StringComparer.Ordinal));
+            foreach (var id in ordered)
+            {
+                var feat = lib.TryFeat(id);
+                if (feat == null || !FeatRules.Supported(feat)) continue;
+                // A weapon feat goes to the weapon the hero holds.
+                var picks = PicksFor(feat, sheet, lib).ToList();
+                if (picks.Count == 0) continue;
+                return picks.FirstOrDefault(p => p.Choice != null && sheet.MainWeapon != null
+                                                 && (p.Choice == sheet.MainWeapon.Id
+                                                     || sheet.MainWeapon.Groups.Any(g => string.Equals(g, p.Choice, StringComparison.OrdinalIgnoreCase))))
+                       ?? picks[0];
+            }
+            return null;
+        }
+
+        /// <summary>The build raised to <paramref name="level"/> by auto-picks (a new or lagging hero joining the party,
+        /// DMG p. 143 "Starting at Higher Level"; Brief 12 §6 L12).</summary>
+        public static CharacterBuild AutoLevel(CharacterBuild build, int level, ContentLibrary lib)
+        {
+            var b = build;
+            while (b.Level < level) b = b.With(AutoPick(b, lib));
+            return b;
+        }
+    }
+}

@@ -819,6 +819,1353 @@
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Flames of Phlegethos — Warlock (Infernal) Attack 1 (PHB p. 133)"
       }
+    },
+    {
+      "id": "warlock-beguiling-tongue",
+      "name": "Beguiling Tongue",
+      "owner": "warlock",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Arcane · Minor Action · Personal",
+        "Effect: You gain a +5 power bonus to your next Bluff, Diplomacy, or Intimidate check during this encounter."
+      ],
+      "unsupported": "effect: 'You gain a +5 power bonus to your next Bluff, Diplomacy, or Intimidate check during this encounter'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Beguiling Tongue — Warlock (Fey) Utility 2 (PHB p. 133)"
+      }
+    },
+    {
+      "id": "warlock-ethereal-stride",
+      "name": "Ethereal Stride",
+      "owner": "warlock",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Teleportation"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Teleport",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 3
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfNextTurn",
+          "powerBonus": true
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Teleportation · Move Action · Personal",
+        "Effect: You can teleport 3 squares, and you gain a +2 power bonus to all defenses until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Ethereal Stride — Warlock (Star) Utility 2 (PHB p. 133)"
+      }
+    },
+    {
+      "id": "warlock-fiendish-resilience",
+      "name": "Fiendish Resilience",
+      "owner": "warlock",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "TemporaryHitPoints",
+          "applies": "User",
+          "ability": "Constitution",
+          "hook": "None",
+          "types": "None",
+          "amount": 5,
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane · Minor Action · Personal",
+        "Effect: You gain temporary hit points equal to 5 + your Constitution modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Fiendish Resilience — Warlock (Infernal) Utility 2 (PHB p. 133)"
+      }
+    },
+    {
+      "id": "warlock-shadow-veil",
+      "name": "Shadow Veil",
+      "owner": "warlock",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Illusion"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Arcane, Illusion · Minor Action · Personal",
+        "Effect: You gain a +5 power bonus to Stealth checks until the end of your next turn."
+      ],
+      "unsupported": "effect: 'You gain a +5 power bonus to Stealth checks until the end of your next turn'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Shadow Veil — Warlock (Star) Utility 2 (PHB p. 133)"
+      }
+    },
+    {
+      "id": "warlock-eldritch-rain",
+      "name": "Eldritch Rain",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement · Standard Action · Ranged 10",
+        "Targets: One creature, or two creatures no more than 5 squares apart from each other",
+        "Attack: Charisma vs. Reflex, one attack per target",
+        "Hit: 2d8 + Charisma modifier damage.",
+        "Fey Pact: Gain a bonus to each attack's damage roll equal to your Intelligence modifier."
+      ],
+      "unsupported": "target: 'One creature, or two creatures no more than 5 squares apart from each other'; attack: 'Charisma vs. Reflex, one attack per target'; fey pact rider",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Eldritch Rain — Warlock (Fey) Attack 3 (PHB p. 133)"
+      }
+    },
+    {
+      "id": "warlock-fiery-bolt",
+      "name": "Fiery Bolt",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Fire",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Constitution",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d6",
+          "ability": "Constitution",
+          "hook": "None",
+          "types": "Fire",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Fire, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Constitution vs. Reflex",
+        "Hit: 3d6 + Constitution modifier fire damage, and creatures adjacent to the target take 1d6 + Constitution modifier fire damage.",
+        "Infernal Pact: Creatures adjacent to the target take extra fire damage equal to your Intelligence modifier."
+      ],
+      "unsupported": "hit: 'creatures adjacent to the target take 1d6 + Constitution modifier fire damage'; infernal pact rider",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Fiery Bolt — Warlock (Infernal) Attack 3 (PHB p. 133)"
+      }
+    },
+    {
+      "id": "warlock-frigid-darkness",
+      "name": "Frigid Darkness",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Cold",
+        "Fear",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Constitution",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Constitution",
+          "hook": "None",
+          "types": "Cold",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Cold, Fear, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Constitution vs. Fortitude",
+        "Hit: 2d8 + Constitution modifier cold damage, and the target grants combat advantage to you and your allies until the end of your next turn.",
+        "Star Pact: The target takes a penalty to AC equal to your Intelligence modifier until the end of your next turn."
+      ],
+      "unsupported": "hit: 'the target grants combat advantage to you and your allies until the end of your next turn'; star pact rider",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Frigid Darkness — Warlock (Star) Attack 3 (PHB p. 133)"
+      }
+    },
+    {
+      "id": "warlock-otherwind-stride",
+      "name": "Otherwind Stride",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Teleportation"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement, Teleportation · Standard Action · Close burst 1",
+        "Target: Each creature in burst",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 1d8 + Charisma modifier damage, and the target is immobilized until the end of your next turn.",
+        "Effect: You teleport 5 squares.",
+        "Fey Pact: You teleport a number of squares equal to 5 + your Intelligence modifier."
+      ],
+      "unsupported": "effect: 'You teleport 5 squares'; fey pact rider",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Otherwind Stride — Warlock (Fey) Attack 3 (PHB p. 134)"
+      }
+    },
+    {
+      "id": "warlock-avernian-eruption",
+      "name": "Avernian Eruption",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Fire",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Constitution",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d10",
+          "ability": "Constitution",
+          "hook": "None",
+          "types": "Fire",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Fire, Implement · Standard Action · Area burst 1 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Constitution vs. Reflex",
+        "Hit: 2d10 + Constitution modifier fire damage.",
+        "Effect: The targets take ongoing 5 fire damage (save ends)."
+      ],
+      "unsupported": "effect: 'The targets take ongoing 5 fire damage (save ends)'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Avernian Eruption — Warlock (Infernal) Attack 5 (PHB p. 134)"
+      }
+    },
+    {
+      "id": "warlock-crown-of-madness",
+      "name": "Crown of Madness",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Charm",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d10",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Psychic",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Charm, Implement, Psychic · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Will",
+        "Hit: 2d10 + Charisma modifier psychic damage, and the target must use a free action to make a melee basic attack against one of its adjacent allies of your choice.",
+        "Miss: Half damage.",
+        "Effect: The target is subjected to madness (save ends). Until the effect ends, you can use a minor action once per round, starting on your next turn, to cause the target to make a melee basic attack as a free action against one of its adjacent allies of your choice."
+      ],
+      "unsupported": "hit: 'the target must use a free action to make a melee basic attack against one of its adjacent allies of your choice'; effect: 'The target is subjected to madness (save ends)'; effect: 'Until the effect ends, you can use a minor action once per round, starting on your next turn, to cause the target to make a melee basic attack as a free action against one of its adjacent allies of your choice'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Crown of Madness — Warlock (Fey) Attack 5 (PHB p. 134)"
+      }
+    },
+    {
+      "id": "warlock-curse-of-the-bloody-fangs",
+      "name": "Curse of the Bloody Fangs",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d10",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 3d10 + Charisma modifier damage.",
+        "Miss: Half damage.",
+        "Effect: The target is subjected to bloody fangs (save ends). Until the effect ends, you can use a minor action once per round, starting on your next turn, to deal 1d10 damage to the target and each of your enemies adjacent to it."
+      ],
+      "unsupported": "effect: 'The target is subjected to bloody fangs (save ends)'; effect: 'Until the effect ends, you can use a minor action once per round, starting on your next turn, to deal 1d10 damage to the target and each of your enemies adjacent to it'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Curse of the Bloody Fangs — Warlock (Fey) Attack 5 (PHB p. 134)"
+      }
+    },
+    {
+      "id": "warlock-hunger-of-hadar",
+      "name": "Hunger of Hadar",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Necrotic",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "attack": {
+          "ability": "Constitution",
+          "defense": "Fortitude"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "dice": "1d6",
+            "ability": "Constitution",
+            "hook": "None",
+            "types": "Necrotic",
+            "duration": "SaveEnds"
+          }
+        ]
+      },
+      "text": [
+        "Daily ✦ Arcane, Implement, Necrotic, Zone · Standard Action · Area burst 1 within 10 squares",
+        "Effect: The burst creates a zone of darkness until the end of your next turn, blocking line of sight. Creatures that enter the zone or start their turns there take 2d10 necrotic damage. The zone can damage an enemy only once per turn.",
+        "Sustain Minor: When you sustain the power, you make a secondary attack.",
+        "Secondary Target: Each creature within the zone",
+        "Secondary Attack: Constitution vs. Fortitude",
+        "Hit: 1d6 + Constitution modifier necrotic damage."
+      ],
+      "unsupported": "effect: 'The burst creates a zone of darkness until the end of your next turn, blocking line of sight'; effect: 'Creatures that enter the zone or start their turns there take 2d10 necrotic damage'; effect: 'The zone can damage an enemy only once per turn'; sustain; secondary target: 'Each creature within the zone'; no attack or effect read; secondary attack never made",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Hunger of Hadar — Warlock (Star) Attack 5 (PHB p. 134)"
+      }
+    },
+    {
+      "id": "warlock-dark-ones-own-luck",
+      "name": "Dark One's Own Luck",
+      "owner": "warlock",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "Free",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane · Free Action · Personal",
+        "Trigger: You make a roll you dislike",
+        "Effect: Reroll the attack roll, skill check, ability check, or saving throw, using the higher of the two results."
+      ],
+      "unsupported": "trigger: 'You make a roll you dislike'; effect: 'Reroll the attack roll, skill check, ability check, or saving throw, using the higher of the two results'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Dark One's Own Luck — Warlock (Star) Utility 6 (PHB p. 134)"
+      }
+    },
+    {
+      "id": "warlock-fey-switch",
+      "name": "Fey Switch",
+      "owner": "warlock",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Teleportation"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Arcane, Teleportation · Move Action · Ranged 10",
+        "Targets: You and one willing ally",
+        "Effect: You and your ally trade spaces."
+      ],
+      "unsupported": "target: 'You and one willing ally'; effect: 'You and your ally trade spaces'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Fey Switch — Warlock (Fey) Utility 6 (PHB p. 134)"
+      }
+    },
+    {
+      "id": "warlock-shroud-of-black-steel",
+      "name": "Shroud of Black Steel",
+      "owner": "warlock",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane · Minor Action · Personal",
+        "Effect: You change your skin into living steel. You gain a +2 power bonus to AC and Fortitude defense but take a –2 penalty to speed until the end of the encounter. You can end this effect as a minor action."
+      ],
+      "unsupported": "effect: 'You change your skin into living steel'; effect: 'You gain a +2 power bonus to AC and Fortitude defense but take a –2 penalty to speed until the end of the encounter'; effect: 'You can end this effect as a minor action'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Shroud of Black Steel — Warlock (Infernal) Utility 6 (PHB p. 134)"
+      }
+    },
+    {
+      "id": "warlock-spider-climb",
+      "name": "Spider Climb",
+      "owner": "warlock",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Arcane · Move Action · Personal",
+        "Effect: On this move action, you move with a climb speed equal to your speed."
+      ],
+      "unsupported": "effect: 'On this move action, you move with a climb speed equal to your speed'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Spider Climb — Warlock (Infernal) Utility 6 (PHB p. 134)"
+      }
+    },
+    {
+      "id": "warlock-howl-of-doom",
+      "name": "Howl of Doom",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Fear",
+        "Implement",
+        "Thunder"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Constitution",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d6",
+          "ability": "Constitution",
+          "hook": "None",
+          "types": "Thunder",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 2,
+          "rider": {
+            "feature": "InfernalPact",
+            "amount": 1,
+            "ability": "Intelligence"
+          }
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Fear, Implement, Thunder · Standard Action · Close blast 3",
+        "Target: Each creature in blast",
+        "Attack: Constitution vs. Fortitude",
+        "Hit: 2d6 + Constitution modifier thunder damage, and you push the target 2 squares.",
+        "Infernal Pact: You push the target a number of squares equal to 1 + your Intelligence modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Howl of Doom — Warlock (Infernal) Attack 7 (PHB p. 135)"
+      }
+    },
+    {
+      "id": "warlock-infernal-moon-curse",
+      "name": "Infernal Moon Curse",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Poison"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Constitution",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Constitution",
+          "hook": "None",
+          "types": "Poison",
+          "duration": "SaveEnds",
+          "rider": {
+            "feature": "InfernalPact",
+            "extraAbility": "Intelligence"
+          }
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement, Poison · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Constitution vs. Fortitude",
+        "Hit: 2d8 + Constitution modifier poison damage, and the target is held immobilized 5 feet off the ground until the end of your next turn.",
+        "Infernal Pact: You gain a bonus to the damage roll equal to your Intelligence modifier."
+      ],
+      "unsupported": "hit: 'the target is held immobilized 5 feet off the ground until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Infernal Moon Curse — Warlock (Infernal) Attack 7 (PHB p. 135)"
+      }
+    },
+    {
+      "id": "warlock-mire-the-mind",
+      "name": "Mire the Mind",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Illusion",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d10",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Psychic",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Illusion, Implement, Psychic · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Will",
+        "Hit: 1d10 + Charisma modifier psychic damage, and you and all of your allies in range are invisible to the target until the end of your next turn.",
+        "Fey Pact: You gain a power bonus to Stealth checks equal to your Intelligence modifier until the end of the encounter."
+      ],
+      "unsupported": "hit: 'you and all of your allies in range are invisible to the target until the end of your next turn'; fey pact rider",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Mire the Mind — Warlock (Fey) Attack 7 (PHB p. 135)"
+      }
+    },
+    {
+      "id": "warlock-sign-of-ill-omen",
+      "name": "Sign of Ill Omen",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d6",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Will",
+        "Hit: 2d6 + Charisma modifier damage, and the target must roll twice for its next attack and use the lower of the two rolls.",
+        "Star Pact: When the target rolls twice, it takes a penalty to both rolls equal to your Intelligence modifier."
+      ],
+      "unsupported": "hit: 'the target must roll twice for its next attack and use the lower of the two rolls'; star pact rider",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Sign of Ill Omen — Warlock (Star) Attack 7 (PHB p. 135)"
+      }
+    },
+    {
+      "id": "warlock-curse-of-the-black-frost",
+      "name": "Curse of the Black Frost",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Cold",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Cold",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Cold, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 3d8 + Charisma modifier cold damage.",
+        "Effect: The first time the target moves on each of its turns it takes 1d8 cold damage (save ends). Until the effect ends, you can use a minor action once per round, starting on your next turn, to deal 10 cold damage to the target."
+      ],
+      "unsupported": "effect: 'The first time the target moves on each of its turns it takes 1d8 cold damage (save ends)'; effect: 'Until the effect ends, you can use a minor action once per round, starting on your next turn, to deal 10 cold damage to the target'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Curse of the Black Frost — Warlock (Fey) Attack 9 (PHB p. 135)"
+      }
+    },
+    {
+      "id": "warlock-iron-spike-of-dis",
+      "name": "Iron Spike of Dis",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Constitution",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d10",
+          "ability": "Constitution",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Constitution vs. Reflex",
+        "Hit: 3d10 + Constitution modifier damage, and the target is immobilized (save ends).",
+        "Miss: Half damage, and the target is slowed (save ends)."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Iron Spike of Dis — Warlock (Infernal) Attack 9 (PHB p. 135)"
+      }
+    },
+    {
+      "id": "warlock-summons-of-khirad",
+      "name": "Summons of Khirad",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Psychic",
+        "Teleportation"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Constitution",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d8",
+          "ability": "Constitution",
+          "hook": "None",
+          "types": "Psychic",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Implement, Psychic, Teleportation · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Constitution vs. Will",
+        "Hit: 3d8 + Constitution modifier psychic damage, and you teleport the target to an unoccupied square within 3 squares of you.",
+        "Effect: Until the end of the encounter, once per round as a minor action, starting on your next turn, you can make a Constitution vs. Will attack against the target if it is within range but not necessarily within line of sight. On a hit, you teleport the target to an unoccupied square within 3 squares of you. On a miss, the effect ends."
+      ],
+      "unsupported": "hit: 'you teleport the target to an unoccupied square within 3 squares of you'; effect: 'once per round as a minor action, starting on your next turn, you can make a Constitution vs. Will attack against the target if it is within range but not necessarily within line of sight Until the end of the encounter'; effect: 'On a hit, you teleport the target to an unoccupied square within 3 squares of you'; effect: 'On a miss, the effect ends'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Summons of Khirad — Warlock (Star) Attack 9 (PHB p. 135)"
+      }
+    },
+    {
+      "id": "warlock-thief-of-five-fates",
+      "name": "Thief of Five Fates",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d6",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Psychic",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Will",
+        "Hit: 2d6 + Charisma modifier psychic damage, and the target is subjected to the curse of five fates. Until the effect ends, the target takes a –4 penalty to attack rolls and saving throws, and gains vulnerable 5 to all damage. The effect ends after five instances of the target making an attack roll, making a saving throw, or taking damage.",
+        "Miss: Half damage. In addition, the target is subjected to the curse of five fates, but it ends after two instances."
+      ],
+      "unsupported": "hit: 'the target is subjected to the curse of five fates'; hit: 'Until the effect ends, the target takes a –4 penalty to attack rolls and saving throws'; hit: 'gains vulnerable 5 to all damage'; hit: 'The effect ends after five instances of the target making an attack roll, making a saving throw, or taking damage'; miss: 'the target is subjected to the curse of five fates, but it ends after two instances'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Thief of Five Fates — Warlock (Star) Attack 9 (PHB p. 135)"
+      }
+    },
+    {
+      "id": "warlock-ambassador-imp",
+      "name": "Ambassador Imp",
+      "owner": "warlock",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Conjuration"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane, Conjuration · Standard Action · Ranged 100 miles",
+        "Effect: You whisper a message into the air, and an implike presence appears next to the creature you wish to speak to and delivers your message. If the creature has a reply, the imp appears adjacent to you at the end of your next turn to utter it. If the creature has no reply or is not within range, the imp appears adjacent to you at the end of your next turn to tell you so. The imp then disappears."
+      ],
+      "unsupported": "range: 'Ranged 100 miles'; effect: 'You whisper a message into the air'; effect: 'an implike presence appears next to the creature you wish to speak to and delivers your message'; effect: 'If the creature has a reply, the imp appears adjacent to you at the end of your next turn to utter it'; effect: 'If the creature has no reply or is not within range, the imp appears adjacent to you at the end of your next turn to tell you so'; effect: 'The imp then disappears'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Ambassador Imp — Warlock (Infernal) Utility 10 (PHB p. 136)"
+      }
+    },
+    {
+      "id": "warlock-shadow-form",
+      "name": "Shadow Form",
+      "owner": "warlock",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Polymorph"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane, Polymorph · Minor Action · Personal",
+        "Effect: You assume a shadowy form until the end of the encounter or for 5 minutes. In this form you are insubstantial, gain fly 6, and can't take standard actions. Reverting to your normal form is a minor action."
+      ],
+      "unsupported": "effect: 'You assume a shadowy form until the end of the encounter or for 5 minutes'; effect: 'In this form you are insubstantial, gain fly 6'; effect: 'can't take standard actions'; effect: 'Reverting to your normal form is a minor action'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Shadow Form — Warlock (Star) Utility 10 (PHB p. 136)"
+      }
+    },
+    {
+      "id": "warlock-shielding-shades",
+      "name": "Shielding Shades",
+      "owner": "warlock",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "HitByAttack",
+      "text": [
+        "Daily ✦ Arcane · Immediate Reaction · Personal",
+        "Trigger: You are hit by an attack",
+        "Effect: Reduce the attack's damage to 0. If the attack targets other creatures, they take damage as normal."
+      ],
+      "unsupported": "effect: 'Reduce the attack's damage to 0'; effect: 'If the attack targets other creatures, they take damage as normal'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Shielding Shades — Warlock (Star) Utility 10 (PHB p. 136)"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "warlock-warlocks-leap",
+      "name": "Warlock's Leap",
+      "owner": "warlock",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Teleportation"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane, Teleportation · Move Action · Personal",
+        "Effect: You teleport 6 squares. You do not need line of sight to the destination, but if you attempt to teleport to a space you can't occupy, you don't move."
+      ],
+      "unsupported": "effect: 'You teleport 6 squares'; effect: 'You do not need line of sight to the destination, but if you attempt to teleport to a space you can't occupy, you don't move'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Warlock's Leap — Warlock (Fey) Utility 10 (PHB p. 136)"
+      }
     }
   ]
 }

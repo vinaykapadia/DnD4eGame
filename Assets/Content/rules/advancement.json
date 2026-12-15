@@ -1,0 +1,318 @@
+{
+  "advancement": {
+    "openLevel": 10,
+    "experience": [
+      0,
+      1000,
+      2250,
+      3750,
+      5500,
+      7500,
+      10000,
+      13000,
+      16500,
+      20500,
+      26000,
+      32000,
+      39000,
+      47000,
+      57000,
+      69000,
+      83000,
+      99000,
+      119000,
+      143000,
+      175000,
+      210000,
+      255000,
+      310000,
+      375000,
+      450000,
+      550000,
+      675000,
+      825000,
+      1000000
+    ],
+    "abilityIncreaseLevels": [
+      4,
+      8,
+      14,
+      18,
+      24,
+      28
+    ],
+    "allAbilityLevels": [
+      11,
+      21
+    ],
+    "featLevels": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      11,
+      12,
+      14,
+      16,
+      18,
+      20,
+      21,
+      22,
+      24,
+      26,
+      28,
+      30
+    ],
+    "powers": [
+      {
+        "level": 2,
+        "gain": "Utility"
+      },
+      {
+        "level": 3,
+        "gain": "Encounter"
+      },
+      {
+        "level": 5,
+        "gain": "Daily"
+      },
+      {
+        "level": 6,
+        "gain": "Utility"
+      },
+      {
+        "level": 7,
+        "gain": "Encounter"
+      },
+      {
+        "level": 9,
+        "gain": "Daily"
+      },
+      {
+        "level": 10,
+        "gain": "Utility"
+      },
+      {
+        "level": 13,
+        "gain": "ReplaceEncounter"
+      },
+      {
+        "level": 15,
+        "gain": "ReplaceDaily"
+      },
+      {
+        "level": 16,
+        "gain": "Utility"
+      },
+      {
+        "level": 17,
+        "gain": "ReplaceEncounter"
+      },
+      {
+        "level": 19,
+        "gain": "ReplaceDaily"
+      },
+      {
+        "level": 22,
+        "gain": "Utility"
+      },
+      {
+        "level": 23,
+        "gain": "ReplaceEncounter"
+      },
+      {
+        "level": 25,
+        "gain": "ReplaceDaily"
+      },
+      {
+        "level": 27,
+        "gain": "ReplaceEncounter"
+      },
+      {
+        "level": 29,
+        "gain": "ReplaceDaily"
+      }
+    ],
+    "fixedEnhancement": {
+      "enabled": true,
+      "attack": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6,
+        6,
+        6
+      ],
+      "defense": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/10_boons_and_alternative_rewards.md",
+        "heading": "Fixed Enhancement Bonus (DSCS p. 209)"
+      }
+    },
+    "suggestedFeats": [
+      {
+        "class": "fighter",
+        "feats": [
+          "weapon-focus",
+          "power-attack",
+          "human-perseverance",
+          "action-surge"
+        ],
+        "source": {
+          "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+          "heading": "Fighter Builds (PHB p. 76)"
+        }
+      },
+      {
+        "class": "ranger",
+        "feats": [
+          "agile-hunter",
+          "lethal-hunter",
+          "human-perseverance",
+          "action-surge"
+        ],
+        "source": {
+          "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+          "heading": "Ranger Builds (PHB p. 104)"
+        }
+      },
+      {
+        "class": "rogue",
+        "feats": [
+          "weapon-focus",
+          "backstabber",
+          "toughness",
+          "human-perseverance"
+        ],
+        "source": {
+          "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+          "heading": "Rogue Builds (PHB p. 117)"
+        }
+      },
+      {
+        "class": "warlord",
+        "feats": [
+          "inspired-recovery",
+          "tactical-assault",
+          "toughness",
+          "weapon-focus"
+        ],
+        "source": {
+          "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+          "heading": "Warlord Builds (PHB p. 144)"
+        }
+      },
+      {
+        "class": "warlock",
+        "feats": [
+          "improved-misty-step",
+          "improved-dark-ones-blessing",
+          "human-perseverance",
+          "action-surge"
+        ],
+        "source": {
+          "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+          "heading": "Warlock Builds (PHB p. 130)"
+        }
+      },
+      {
+        "class": "wizard",
+        "feats": [
+          "improved-initiative",
+          "expanded-spellbook",
+          "human-perseverance",
+          "action-surge"
+        ],
+        "source": {
+          "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+          "heading": "Wizard Builds (PHB p. 157)"
+        }
+      },
+      {
+        "class": "cleric",
+        "feats": [
+          "weapon-focus",
+          "action-surge",
+          "human-perseverance"
+        ],
+        "source": {
+          "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+          "heading": "Cleric Builds (PHB p. 61)"
+        }
+      },
+      {
+        "class": "paladin",
+        "feats": [
+          "power-attack",
+          "healing-hands",
+          "human-perseverance",
+          "action-surge"
+        ],
+        "source": {
+          "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+          "heading": "Paladin Builds (PHB p. 90)"
+        }
+      }
+    ],
+    "source": {
+      "file": "01_core_mechanics_and_skills.md",
+      "heading": "Gaining Levels (RC pp. 85–87)"
+    }
+  }
+}

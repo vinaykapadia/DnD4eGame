@@ -1186,7 +1186,7 @@ namespace DnD4e.Presentation.Combat
             foreach (var sq in area.Value.Squares())
                 if (Grid.InBounds(sq)) _board.Highlight(sq, PathColor * 0.6f, 0.08f);
             bool each = _power.Target.Kind == TargetKind.EachCreature || _power.Target.Kind == TargetKind.EachEnemy
-                        || _power.Target.Kind == TargetKind.EachAlly || _power.Target.Kind == TargetKind.EachUndead;
+                        || _power.Target.Kind == TargetKind.EachAlly || _power.Target.Kind == TargetKind.SelfAndAllies || _power.Target.Kind == TargetKind.EachUndead;
             var inArea = PowerResolver.AreaTargets(Grid, me, _power, area.Value);
             foreach (var t in inArea)
                 foreach (var sq in Grid.SpaceOf(t).Squares()) _board.Highlight(sq, TargetColor * 0.85f, 0.12f);

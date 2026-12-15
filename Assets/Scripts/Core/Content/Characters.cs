@@ -405,6 +405,12 @@ namespace DnD4e.Core.Content
         public string Id { get; set; }
         public string Name { get; set; }
         public int Level { get; set; } = 1;
+        /// <summary>The choices made on reaching each level after 1st, in order (Brief 12). The fields below hold the
+        /// 1st-level choices.</summary>
+        public List<LevelChoices> Levels { get; set; } = new List<LevelChoices>();
+        /// <summary>Wizard: the daily and utility spells prepared after the last extended rest (PHB p. 158). Empty: the
+        /// defaults (<see cref="CharacterSheet.PreparedSpells"/>).</summary>
+        public List<string> PreparedSpells { get; set; } = new List<string>();
         public string Race { get; set; }
         public string Class { get; set; }
         /// <summary>Scores bought with point buy, before racial bonuses (Brief 07 D3).</summary>
@@ -445,5 +451,31 @@ namespace DnD4e.Core.Content
         public string Design { get; set; }
 
         public IEnumerable<string> FeatIds => Feats.Select(f => f.Id);
+
+        /// <summary>This hero as it was at a level it has reached.</summary>
+        public CharacterBuild At(int level)
+        {
+            var b = Clone();
+            b.Level = level;
+            b.Levels = Levels.Where(l => l.Level <= level).ToList();
+            if (level < Level) b.PreparedSpells = new List<string>();
+            return b;
+        }
+
+        /// <summary>This hero one level up with these choices (not checked).</summary>
+        public CharacterBuild With(LevelChoices choices)
+        {
+            var b = Clone();
+            b.Level = choices.Level;
+            b.Levels = Levels.Where(l => l.Level < choices.Level).Concat(new[] { choices }).ToList();
+            return b;
+        }
+
+        private CharacterBuild Clone()
+        {
+            var b = (CharacterBuild)MemberwiseClone();
+            b.PowerChoices = new Dictionary<string, PowerChoice>(PowerChoices);
+            return b;
+        }
     }
 }

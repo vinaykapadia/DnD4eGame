@@ -37,6 +37,7 @@ namespace DnD4e.Core.Content
                 InitiativeModifier = sheet.Initiative.Total,
                 Speed = Math.Max(1, sheet.Speed.Total),
                 SaveBonus = sheet.SaveBonus,
+                EnhancementBonus = sheet.EnhancementBonus,
             };
             // Weapons in hand at the start of a fight: the melee weapons, or the ranged weapon (Brief 08 G11). The rest are
             // stowed, ready to draw. A shield stays on the arm; a two-handed ranged weapon can't be held with a shield, so a
@@ -77,11 +78,44 @@ namespace DnD4e.Core.Content
             c.Implement = sheet.Implement?.Id;
             foreach (var kv in build.PowerChoices) c.PowerChoices[kv.Key] = kv.Value;
 
+            RegisterPowers(c, build, sheet, library);
+            return c;
+        }
+
+        /// <summary>
+        /// Brings a hero already in the world up to its build (after a level-up or preparing spells). Hit points rise by
+        /// the hit points gained and new healing surges are added to the remaining ones (Brief 12 §6 L3); new powers are
+        /// ready at once ("new capabilities are usable as soon as the level is gained", RC pp. 85–87).
+        /// </summary>
+        public static void Refresh(Combatant c, CharacterBuild build, ContentLibrary library)
+        {
+            var fresh = Create(build, library, c.Side, c.Id);
+            var sheet = CharacterSheet.Compute(build, library);
+            c.Level = fresh.Level;
+            c.HitPoints.ChangeMaximum(fresh.HitPoints.Maximum, fresh.HitPoints.SurgesPerDay);
+            c.HitPoints.SurgeValueBonus = fresh.HitPoints.SurgeValueBonus;
+            c.DexterityScore = fresh.DexterityScore;
+            c.InitiativeModifier = fresh.InitiativeModifier;
+            c.Speed = fresh.Speed;
+            c.SaveBonus = fresh.SaveBonus;
+            c.EnhancementBonus = fresh.EnhancementBonus;
+            c.HealSkill = fresh.HealSkill;
+            c.BaseDefenses = fresh.BaseDefenses;
+            foreach (var kv in fresh.AbilityScores) c.AbilityScores[kv.Key] = kv.Value;
+            foreach (var kv in fresh.SkillModifiers) c.SkillModifiers[kv.Key] = kv.Value;
+            foreach (var kv in fresh.PowerChoices) c.PowerChoices[kv.Key] = kv.Value;
+            c.PowerDefinitions.Clear();
+            RegisterPowers(c, build, sheet, library);
+        }
+
+        private static void RegisterPowers(Combatant c, CharacterBuild build, CharacterSheet sheet, ContentLibrary library)
+        {
             // Every creature has the basic attacks (02_combat "Basic Attacks (RC pp. 238–239)"). A wizard brings only the
-            // prepared daily spell (Brief 07 G4). Dilettante's power is used as an encounter power (half-elf, PHB p. 41).
+            // prepared daily and utility spells (PHB p. 158). Dilettante's power is used as an encounter power (half-elf,
+            // PHB p. 41).
             var ids = new[] { MeleeBasicAttack, RangedBasicAttack }
                 .Concat(sheet.Powers)
-                .Where(id => !(sheet.Features.Contains(ClassFeature.Spellbook) && IsUnpreparedDaily(id, build, library)))
+                .Where(id => !IsUnprepared(id, build, sheet, library))
                 .Distinct();
             foreach (var id in ids)
             {
@@ -89,6 +123,12 @@ namespace DnD4e.Core.Content
                 if (p == null || p.Unsupported != null) continue; // powers the engine can't run yet stay off the power bar (Brief 07 §6.3)
                 var usage = id == build.DilettantePower ? PowerUsage.Encounter : p.Usage;
                 c.PowerDefinitions.Add(p);
+                if (c.Powers.IsRegistered(p.Id))
+                {
+                    // A level-up may have raised the ability that counts the uses.
+                    if (p.UsesAbility != null) c.Powers.SetUsesPerEncounter(p.Id, Math.Max(1, c.AbilityModifier(p.UsesAbility.Value)));
+                    continue;
+                }
                 c.Powers.Register(p.Id, usage, p.RechargeOn.ToArray());
                 if (p.UsesPerEncounter > 0) c.Powers.SetUsesPerEncounter(p.Id, p.UsesPerEncounter);
                 if (p.OncePerRound) c.Powers.SetOncePerRound(p.Id);
@@ -96,13 +136,15 @@ namespace DnD4e.Core.Content
                 if (p.UsesAbility != null) c.Powers.SetUsesPerEncounter(p.Id, Math.Max(1, c.AbilityModifier(p.UsesAbility.Value)));
                 if (p.ChannelDivinity) c.Powers.SetGroup(p.Id, "channel-divinity");
             }
-            return c;
         }
 
-        private static bool IsUnpreparedDaily(string id, CharacterBuild build, ContentLibrary library)
+        private static bool IsUnprepared(string id, CharacterBuild build, CharacterSheet sheet, ContentLibrary library)
         {
+            if (!sheet.Features.Contains(ClassFeature.Spellbook)) return false;
             var p = library.TryPower(id);
-            return p != null && p.Owner == build.Class && p.Kind == PowerKind.Attack && p.Usage == PowerUsage.Daily && id != build.PreparedDaily;
+            return p != null && p.Owner == build.Class && p.Level >= 1
+                   && (p.Kind == PowerKind.Utility || (p.Kind == PowerKind.Attack && p.Usage == PowerUsage.Daily))
+                   && !sheet.PreparedSpells.Contains(id);
         }
     }
 }

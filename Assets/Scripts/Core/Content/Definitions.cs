@@ -207,6 +207,8 @@ namespace DnD4e.Core.Content
         EachAlly,
         /// <summary>"You or one ally".</summary>
         SelfOrAlly,
+        /// <summary>"You and each ally in burst" (bless, shield of faith).</summary>
+        SelfAndAllies,
         /// <summary>"Each undead creature in burst" (turn undead): creatures with the undead keyword.</summary>
         EachUndead,
         /// <summary>No Target line: the power affects squares, not creatures (guardian of faith's conjuration).</summary>
@@ -373,6 +375,8 @@ namespace DnD4e.Core.Content
         DivineChallenge,
         /// <summary>Lay on hands: you spend a healing surge and regain nothing; the target regains hit points as if it spent one.</summary>
         TransferSurge,
+        /// <summary>"Regains hit points as if it had spent a healing surge" (cure light wounds): no surge is spent.</summary>
+        HealAsSurge,
         /// <summary>Dice, [W] multiples, a flat amount and an ability modifier, to the target or another creature.</summary>
         Damage,
         /// <summary>The power's Hit damage steps again, halved (a Miss line's "half damage").</summary>
@@ -573,6 +577,9 @@ namespace DnD4e.Core.Content
     {
         public StepKind Kind { get; set; }
         public StepTarget Applies { get; set; } = StepTarget.Target;
+
+        /// <summary>A shift of this many times the mover's speed (expeditious retreat); 0 to use <see cref="Distance"/>.</summary>
+        public int SpeedTimes { get; set; }
 
         // Damage
         /// <summary>Extra dice, for example "1d6".</summary>
@@ -974,6 +981,8 @@ namespace DnD4e.Core.Content
 
     public sealed class ContentFile
     {
+        /// <summary>The levelling tables (Brief 12).</summary>
+        public AdvancementDefinition Advancement { get; set; }
         public List<DiseaseDefinition> Diseases { get; set; } = new List<DiseaseDefinition>();
         public List<WeaponDefinition> Weapons { get; set; } = new List<WeaponDefinition>();
         public List<ArmorDefinition> Armor { get; set; } = new List<ArmorDefinition>();

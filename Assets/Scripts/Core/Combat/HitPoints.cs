@@ -29,7 +29,7 @@ namespace DnD4e.Core.Combat
     /// </summary>
     public sealed class HitPoints
     {
-        public int Maximum { get; }
+        public int Maximum { get; private set; }
         public int Current { get; private set; }
         public int Temporary { get; private set; }
         public int SurgesRemaining { get; private set; }
@@ -51,7 +51,23 @@ namespace DnD4e.Core.Combat
         }
 
         /// <summary>Healing surges a day: what an extended rest restores.</summary>
-        public int SurgesPerDay { get; }
+        public int SurgesPerDay { get; private set; }
+
+        /// <summary>
+        /// A level gained partway through a day (Brief 12 §6 L3): current hit points rise by the hit points gained, and new
+        /// healing surges are added to the remaining ones. The dead stay as they are.
+        /// </summary>
+        public void ChangeMaximum(int maximum, int surgesPerDay)
+        {
+            if (maximum < 1) throw new ArgumentOutOfRangeException(nameof(maximum));
+            int gained = maximum - Maximum, surges = surgesPerDay - SurgesPerDay;
+            Maximum = maximum;
+            SurgesPerDay = Math.Max(0, surgesPerDay);
+            if (State == LifeState.Dead) return;
+            Current = Math.Min(Maximum, Current + Math.Max(0, gained));
+            SurgesRemaining = Math.Max(0, Math.Min(SurgesPerDay, SurgesRemaining + surges));
+            if (Current > 0) BecomeConscious();
+        }
 
         /// <summary>
         /// Extended rest: all hit points and healing surges return; temporary hit points and death save failures end; an

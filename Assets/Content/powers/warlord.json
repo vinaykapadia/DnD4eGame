@@ -34,6 +34,28 @@
           "duration": "SaveEnds"
         }
       ],
+      "scaling": [
+        {
+          "level": 6,
+          "dice": "2d6"
+        },
+        {
+          "level": 11,
+          "dice": "3d6"
+        },
+        {
+          "level": 16,
+          "dice": "4d6"
+        },
+        {
+          "level": 21,
+          "dice": "5d6"
+        },
+        {
+          "level": 26,
+          "dice": "6d6"
+        }
+      ],
       "text": [
         "Encounter (Special) ✦ Martial, Healing · Minor Action · Close burst 5 (10 at 11th level, 15 at 21st level)",
         "Special: You can use this power twice per encounter, but only once per round. At 16th level, you can use inspiring word three times per encounter.",
@@ -803,6 +825,1144 @@
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "White Raven Onslaught — Warlord Attack 1 (PHB p. 146)"
       }
+    },
+    {
+      "id": "warlord-aid-the-injured",
+      "name": "Aid the Injured",
+      "owner": "warlord",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Encounter",
+      "keywords": [
+        "Healing",
+        "Martial"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeTouch",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "SelfOrAlly",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Healing, Martial · Standard Action · Melee touch",
+        "Target: You or one adjacent ally",
+        "Effect: The target can spend a healing surge."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "Aid the Injured — Warlord Utility 2 (PHB p. 146)"
+      }
+    },
+    {
+      "id": "warlord-crescendo-of-violence",
+      "name": "Crescendo of Violence",
+      "owner": "warlord",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Martial · Immediate Reaction · Ranged 5",
+        "Trigger: An ally within range scores a critical hit",
+        "Effect: The ally gains temporary hit points equal to your Charisma modifier."
+      ],
+      "unsupported": "trigger: 'An ally within range scores a critical hit'; effect: 'The ally gains temporary hit points equal to your Charisma modifier'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "Crescendo of Violence — Warlord Utility 2 (PHB p. 146)"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "warlord-knights-move",
+      "name": "Knight's Move",
+      "owner": "warlord",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Martial · Move Action · Ranged 10",
+        "Target: One ally",
+        "Effect: The target takes a move action as a free action."
+      ],
+      "unsupported": "target: 'One ally'; effect: 'The target takes a move action as a free action'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "Knight's Move — Warlord Utility 2 (PHB p. 146)"
+      }
+    },
+    {
+      "id": "warlord-shake-it-off",
+      "name": "Shake It Off",
+      "owner": "warlord",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "SelfOrAlly",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "SavingThrow",
+          "applies": "Target",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial · Minor Action · Ranged 10",
+        "Target: You or one ally",
+        "Effect: The target makes a saving throw with a power bonus equal to your Charisma modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "Shake It Off — Warlord Utility 2 (PHB p. 146)"
+      }
+    },
+    {
+      "id": "warlord-hold-the-line",
+      "name": "Hold the Line",
+      "owner": "warlord",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage.",
+        "Effect: Until the end of your next turn, allies adjacent to you gain a +2 power bonus to AC and cannot be pulled, pushed, or slid."
+      ],
+      "unsupported": "effect: 'allies adjacent to you gain a +2 power bonus to AC and cannot be pulled, pushed, or slid Until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "Hold the Line — Warlord Attack 3 (PHB p. 146)"
+      }
+    },
+    {
+      "id": "warlord-inspiring-war-cry",
+      "name": "Inspiring War Cry",
+      "owner": "warlord",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage.",
+        "Effect: One ally who can hear you and is within 5 squares of you makes a saving throw."
+      ],
+      "unsupported": "effect: 'One ally who can hear you and is within 5 squares of you makes a saving throw'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "Inspiring War Cry — Warlord Attack 3 (PHB p. 146)"
+      }
+    },
+    {
+      "id": "warlord-steel-monsoon",
+      "name": "Steel Monsoon",
+      "owner": "warlord",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and one ally within 5 squares of you can shift 1 square as a free action.",
+        "Tactical Presence: The number of allies who can shift equals your Intelligence modifier."
+      ],
+      "unsupported": "hit: 'one ally within 5 squares of you can shift 1 square as a free action'; tactical presence rider",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "Steel Monsoon — Warlord Attack 3 (PHB p. 147)"
+      }
+    },
+    {
+      "id": "warlord-warlords-strike",
+      "name": "Warlord's Strike",
+      "owner": "warlord",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage. Until the end of your next turn, all of your allies gain a +2 bonus to damage rolls against the target.",
+        "Inspiring Presence: The bonus to damage rolls equals 1 + your Charisma modifier."
+      ],
+      "unsupported": "hit: 'all of your allies gain a +2 bonus to damage rolls against the target Until the end of your next turn'; inspiring presence rider",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "Warlord's Strike — Warlord Attack 3 (PHB p. 147)"
+      }
+    },
+    {
+      "id": "warlord-stand-the-fallen",
+      "name": "Stand the Fallen",
+      "owner": "warlord",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Healing",
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Healing, Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage.",
+        "Effect: Each ally within 10 squares can spend a healing surge and regains additional hit points equal to your Charisma modifier."
+      ],
+      "unsupported": "effect: 'Each ally within 10 squares can spend a healing surge and regains additional hit points equal to your Charisma modifier'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "Stand the Fallen — Warlord Attack 5 (PHB p. 147)"
+      }
+    },
+    {
+      "id": "warlord-turning-point",
+      "name": "Turning Point",
+      "owner": "warlord",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage. You or one ally within 5 squares makes a saving throw.",
+        "Miss: You or one ally within 5 squares of you makes a saving throw against one effect that the target caused and that a save can end."
+      ],
+      "unsupported": "hit: 'You or one ally within 5 squares makes a saving throw'; miss: 'You or one ally within 5 squares of you makes a saving throw against one effect that the target caused and that a save can end'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "Turning Point — Warlord Attack 5 (PHB p. 147)"
+      }
+    },
+    {
+      "id": "warlord-villains-nightmare",
+      "name": "Villain's Nightmare",
+      "owner": "warlord",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. Reflex",
+        "Hit: 3[W] + Strength modifier damage.",
+        "Effect: Until the end of the encounter, when you are adjacent to the target and it walks or runs, you can cancel that movement as an immediate interrupt."
+      ],
+      "unsupported": "effect: 'when you are adjacent to the target and it walks or runs, you can cancel that movement as an immediate interrupt Until the end of the encounter'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "Villain's Nightmare — Warlord Attack 5 (PHB p. 147)"
+      }
+    },
+    {
+      "id": "warlord-guide-the-charge",
+      "name": "Guide the Charge",
+      "owner": "warlord",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Martial · Immediate Interrupt · Ranged 10",
+        "Trigger: An ally charges",
+        "Effect: If the ally hits, he or she adds your Intelligence modifier to the damage roll and pushes the attack's target 2 squares. The ally can shift 2 squares to remain adjacent to the target."
+      ],
+      "unsupported": "trigger: 'An ally charges'; effect: 'If the ally hits, he or she adds your Intelligence modifier to the damage roll and pushes the attack's target 2 squares'; effect: 'The ally can shift 2 squares to remain adjacent to the target'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "Guide the Charge — Warlord Utility 6 (PHB p. 147)"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "warlord-inspiring-reaction",
+      "name": "Inspiring Reaction",
+      "owner": "warlord",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Encounter",
+      "keywords": [
+        "Healing",
+        "Martial"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "MeleeTouch",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Healing, Martial · Immediate Reaction · Melee touch",
+        "Trigger: You or an adjacent ally takes damage",
+        "Effect: You or the ally can spend a healing surge and regain additional hit points equal to your Charisma modifier."
+      ],
+      "unsupported": "trigger: 'You or an adjacent ally takes damage'; effect: 'You or the ally can spend a healing surge and regain additional hit points equal to your Charisma modifier'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "Inspiring Reaction — Warlord Utility 6 (PHB p. 147)"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "warlord-quick-step",
+      "name": "Quick Step",
+      "owner": "warlord",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Daily",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Martial · Minor Action · Ranged 10",
+        "Target: One ally",
+        "Effect: Increase the ally's speed by 2 until the end of the encounter."
+      ],
+      "unsupported": "target: 'One ally'; effect: 'Increase the ally's speed by 2 until the end of the encounter'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "Quick Step — Warlord Utility 6 (PHB p. 147)"
+      }
+    },
+    {
+      "id": "warlord-stand-tough",
+      "name": "Stand Tough",
+      "owner": "warlord",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Daily",
+      "keywords": [
+        "Healing",
+        "Martial"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "SelfAndAllies",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Healing, Martial · Minor Action · Close burst 5",
+        "Targets: You and each ally in burst",
+        "Effect: The targets regain hit points equal to 10 + your Charisma modifier."
+      ],
+      "unsupported": "effect: 'The targets regain hit points equal to 10 + your Charisma modifier'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "Stand Tough — Warlord Utility 6 (PHB p. 147)"
+      }
+    },
+    {
+      "id": "warlord-lions-roar",
+      "name": "Lion's Roar",
+      "owner": "warlord",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Healing",
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "UserOrOneAlly",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "within": 5
+        }
+      ],
+      "text": [
+        "Encounter ✦ Healing, Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage.",
+        "Effect: You or one ally within 5 squares of you can spend a healing surge.",
+        "Inspiring Presence: Your ally (but not you) gains additional hit points equal to your Charisma modifier."
+      ],
+      "unsupported": "inspiring presence rider",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "Lion's Roar — Warlord Attack 7 (PHB p. 148)"
+      }
+    },
+    {
+      "id": "warlord-sunder-armor",
+      "name": "Sunder Armor",
+      "owner": "warlord",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage. Until the end of your next turn, any attack roll against the target can score a critical hit on a roll of 18-20."
+      ],
+      "unsupported": "hit: 'any attack roll against the target can score a critical hit on a roll of 18-20 Until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "Sunder Armor — Warlord Attack 7 (PHB p. 148)"
+      }
+    },
+    {
+      "id": "warlord-surprise-attack",
+      "name": "Surprise Attack",
+      "owner": "warlord",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage. An ally within 5 squares of you makes a basic attack with combat advantage as a free action against a target of his or her choice.",
+        "Tactical Presence: The ally gains a bonus to the attack roll equal to your Intelligence modifier."
+      ],
+      "unsupported": "hit: 'An ally within 5 squares of you makes a basic attack with combat advantage as a free action against a target of his or her choice'; tactical presence rider",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "Surprise Attack — Warlord Attack 7 (PHB p. 148)"
+      }
+    },
+    {
+      "id": "warlord-surround-foe",
+      "name": "Surround Foe",
+      "owner": "warlord",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage.",
+        "Effect: You slide one ally adjacent to the target up to 5 squares to another square adjacent to the target. You can slide the ally through the target's space."
+      ],
+      "unsupported": "effect: 'You slide one ally adjacent to the target up to 5 squares to another square adjacent to the target'; effect: 'You can slide the ally through the target's space'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "Surround Foe — Warlord Attack 7 (PHB p. 148)"
+      }
+    },
+    {
+      "id": "warlord-iron-dragon-charge",
+      "name": "Iron Dragon Charge",
+      "owner": "warlord",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Special: You must charge as part of this attack.",
+        "Hit: 3[W] + Strength modifier damage.",
+        "Effect: Until the end of the encounter, as an immediate reaction, an ally of your choice within 5 squares of you can charge a target that you charge."
+      ],
+      "unsupported": "special: 'You must charge as part of this attack'; effect: 'as an immediate reaction, an ally of your choice within 5 squares of you can charge a target that you charge Until the end of the encounter'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "Iron Dragon Charge — Warlord Attack 9 (PHB p. 148)"
+      }
+    },
+    {
+      "id": "warlord-knock-them-down",
+      "name": "Knock Them Down",
+      "owner": "warlord",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and the target is knocked prone. Every ally within 10 squares of you can move 3 squares and make a melee basic attack against one target of his or her choice as a free action. These attacks deal no damage but knock a target prone on a hit.",
+        "Miss: Half damage, and the target is knocked prone."
+      ],
+      "unsupported": "hit: 'Every ally within 10 squares of you can move 3 squares and make a melee basic attack against one target of his or her choice as a free action'; hit: 'These attacks deal no damage but knock a target prone on a hit'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "Knock Them Down — Warlord Attack 9 (PHB p. 148)"
+      }
+    },
+    {
+      "id": "warlord-white-raven-strike",
+      "name": "White Raven Strike",
+      "owner": "warlord",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage.",
+        "Effect: One or two allies within 10 squares gain 15 temporary hit points. If you dropped the target to 0 hit points or fewer with this attack, add your Charisma modifier to the temporary hit points your allies gain."
+      ],
+      "unsupported": "effect: 'One or two allies within 10 squares gain 15 temporary hit points'; effect: 'If you dropped the target to 0 hit points or fewer with this attack, add your Charisma modifier to the temporary hit points your allies gain'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "White Raven Strike — Warlord Attack 9 (PHB p. 149)"
+      }
+    },
+    {
+      "id": "warlord-defensive-rally",
+      "name": "Defensive Rally",
+      "owner": "warlord",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Daily",
+      "keywords": [
+        "Healing",
+        "Martial"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "DefenseModifier",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfNextTurn",
+          "powerBonus": true
+        }
+      ],
+      "text": [
+        "Daily ✦ Healing, Martial · Standard Action · Close burst 5",
+        "Target: Each ally in burst",
+        "Effect: Each target can spend a healing surge and make a saving throw against any single effect that a save can end. In addition, all targets gain a +2 power bonus to all defenses until the end of your next turn."
+      ],
+      "unsupported": "target: 'Each ally in burst'; effect: 'Each target can spend a healing surge and make a saving throw against any single effect that a save can end'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "Defensive Rally — Warlord Utility 10 (PHB p. 149)"
+      }
+    },
+    {
+      "id": "warlord-ease-suffering",
+      "name": "Ease Suffering",
+      "owner": "warlord",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Daily",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Martial · Minor Action · Personal",
+        "Effect: Allies ignore ongoing damage on any turn they start adjacent to you, neither taking ongoing damage nor making saving throws to end it. This effect persists until the end of the encounter or for 5 minutes."
+      ],
+      "unsupported": "effect: 'Allies ignore ongoing damage on any turn they start adjacent to you, neither taking ongoing damage nor making saving throws to end it'; effect: 'This effect persists until the end of the encounter or for 5 minutes'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "Ease Suffering — Warlord Utility 10 (PHB p. 149)"
+      }
+    },
+    {
+      "id": "warlord-tactical-shift",
+      "name": "Tactical Shift",
+      "owner": "warlord",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Daily",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Martial · Immediate Interrupt · Ranged 10",
+        "Trigger: A creature hits your ally with a melee or a ranged attack",
+        "Effect: The ally can shift a number of squares equal to 1 + your Intelligence modifier."
+      ],
+      "unsupported": "trigger: 'A creature hits your ally with a melee or a ranged attack'; effect: 'The ally can shift a number of squares equal to 1 + your Intelligence modifier'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
+        "heading": "Tactical Shift — Warlord Utility 10 (PHB p. 149)"
+      },
+      "isTriggered": true
     }
   ]
 }

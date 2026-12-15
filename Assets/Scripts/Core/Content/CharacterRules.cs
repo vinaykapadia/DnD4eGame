@@ -126,9 +126,15 @@ namespace DnD4e.Core.Content
         public int SaveBonus { get; private set; }
         public List<SkillLine> Skills { get; } = new List<SkillLine>();
         public Vision Vision { get; private set; }
+        /// <summary>DSCS fixed enhancement bonus to attack and damage rolls (Brief 12 §7 L8).</summary>
+        public int EnhancementBonus { get; private set; }
+        /// <summary>Wizard: the daily and utility spells prepared (PHB p. 158): as many of each as the hero uses a day, with
+        /// no spell twice. Empty for other classes.</summary>
+        public List<string> PreparedSpells { get; } = new List<string>();
         public double GoldSpent { get; private set; }
 
         private readonly ContentLibrary _lib;
+        private CharacterHistory _history;
 
         private CharacterSheet(ContentLibrary lib) => _lib = lib;
 
@@ -165,7 +171,7 @@ namespace DnD4e.Core.Content
         {
             if (build == null) throw new ArgumentNullException(nameof(build));
             if (lib == null) throw new ArgumentNullException(nameof(lib));
-            var s = new CharacterSheet(lib) { Build = build };
+            var s = new CharacterSheet(lib) { Build = build, _history = CharacterHistory.Of(build) };
             s.Race = lib.TryRace(build.Race);
             s.Class = lib.TryClass(build.Class);
             s.ComputeScores();
@@ -174,6 +180,7 @@ namespace DnD4e.Core.Content
             s.ComputeGear();
             s.ComputeSkills();
             s.ComputeNumbers();
+            s.ComputePrepared();
             return s;
         }
 
@@ -181,6 +188,10 @@ namespace DnD4e.Core.Content
         {
             foreach (Ability a in Enum.GetValues(typeof(Ability)))
                 Scores[a] = Build.AbilityScores.TryGetValue(a, out var v) ? v : 10;
+            // Level increases (RC pp. 85–87): +1 to two scores, and +1 to all at 11th and 21st.
+            foreach (var a in _history.Increases) Scores[a] += 1;
+            int all = _lib.Advancement?.AllAbilityLevels.Count(l => l <= Level) ?? 0;
+            foreach (Ability a in Enum.GetValues(typeof(Ability))) Scores[a] += all;
             if (Race == null) return;
             // Racial ability bonuses: +2 to the fixed ability and +2 to the chosen one (01a_races.md "Race Summary Table", 08/2012 errata).
             if (Race.FixedAbility != null) Scores[Race.FixedAbility.Value] += 2;
@@ -213,9 +224,9 @@ namespace DnD4e.Core.Content
                 var opt = Race.Options.FirstOrDefault(o => o.Id == Build.RaceOption);
                 if (opt?.Power != null) Powers.Add(opt.Power);
             }
-            foreach (var f in Build.Feats) Feats.Add(f);
+            foreach (var f in _history.Feats) Feats.Add(f);
             foreach (var f in Feats) FeatDefinitions.Add(_lib.TryFeat(f.Id));
-            foreach (var p in Build.Powers)
+            foreach (var p in _history.Powers)
                 if (!Powers.Contains(p)) Powers.Add(p);
         }
 
@@ -254,13 +265,32 @@ namespace DnD4e.Core.Content
                         + (OffHandWeapon?.PriceGp ?? 0) + (RangedWeapon?.PriceGp ?? 0) + (Implement?.PriceGp ?? 0);
         }
 
+        private void ComputePrepared()
+        {
+            if (!Features.Contains(ClassFeature.Spellbook) || _lib.Advancement == null) return;
+            var book = Powers.Select(_lib.TryPower).Where(p => p != null && p.Owner == Build.Class && p.Level >= 1
+                && (p.Kind == PowerKind.Utility || (p.Kind == PowerKind.Attack && p.Usage == Combat.PowerUsage.Daily))).ToList();
+            void Fill(PowerKind kind, int slots)
+            {
+                var mine = book.Where(p => p.Kind == kind).ToList();
+                // The player's choice, else the 1st-level daily picked at creation; then the highest-level spells.
+                var chosen = Build.PreparedSpells.Count > 0 ? Build.PreparedSpells : new List<string> { Build.PreparedDaily };
+                var ids = chosen.Distinct().Where(id => mine.Any(p => p.Id == id))
+                    .Concat(mine.OrderByDescending(p => p.Unsupported == null).ThenByDescending(p => p.Level).ThenBy(p => p.Name, StringComparer.Ordinal).Select(p => p.Id))
+                    .Distinct().Take(slots);
+                PreparedSpells.AddRange(ids);
+            }
+            Fill(PowerKind.Attack, _lib.Advancement.DailySlots(Level));
+            Fill(PowerKind.Utility, _lib.Advancement.UtilitySlots(Level));
+        }
+
         /// <summary>The armor check penalty of the armor and shield worn (RC p. 123; both are negative numbers).</summary>
         public int ArmorCheckPenalty => (Armor?.CheckPenalty ?? 0) + (Shield?.CheckPenalty ?? 0);
 
         private void ComputeSkills()
         {
             if (Class != null) foreach (var k in Class.FixedSkills) TrainedSkills.Add(k);
-            foreach (var k in Build.Skills) TrainedSkills.Add(k);
+            foreach (var k in _history.Skills) TrainedSkills.Add(k);
             foreach (var (e, pick, _) in EffectsOf(FeatEffectKind.SkillTraining))
                 if (pick.Choice != null) TrainedSkills.Add(pick.Choice);
 
@@ -330,6 +360,11 @@ namespace DnD4e.Core.Content
             if (Armor != null && Armor.SpeedPenalty != 0 && !(Race?.Has(RaceTrait.EncumberedSpeed) ?? false))
                 Speed.Add(Armor.SpeedPenalty, BonusType.Untyped, Armor.Name);
 
+            // Fixed enhancement bonuses, a stand-in for magic items (DSCS p. 209).
+            EnhancementBonus = _lib.Advancement?.EnhancementAttack(Level) ?? 0;
+            foreach (var kv in Defenses)
+                kv.Value.Add(_lib.Advancement?.EnhancementDefense(Level) ?? 0, BonusType.Enhancement, "fixed enhancement");
+
             SaveBonus = FeatAmount(FeatEffectKind.SaveBonus);
             if (EffectsOf(FeatEffectKind.LowLightVision).Any() && Vision == Vision.Normal) Vision = Vision.LowLight;
         }
@@ -347,11 +382,17 @@ namespace DnD4e.Core.Content
         {
             var problems = new List<string>();
             if (b == null) throw new ArgumentNullException(nameof(b));
+            var full = b;
+            // Creation rules apply to the 1st-level choices; each later level is checked against the hero as it was then.
+            if (full.Level != 1) b = full.At(1);
             var sheet = CharacterSheet.Compute(b, lib);
             var race = sheet.Race;
             var cls = sheet.Class;
             if (string.IsNullOrWhiteSpace(b.Name)) problems.Add("Give the character a name.");
-            if (b.Level != 1) problems.Add("Only 1st-level characters can be created for now.");
+            int open = lib.Advancement?.OpenLevel ?? 1;
+            bool levelsOk = full.Level >= 1 && full.Level <= open && full.Levels.Count == full.Level - 1
+                            && full.Levels.Select((l, i) => l.Level == i + 2).All(x => x);
+            if (!levelsOk) problems.Add($"Characters can be levels 1 to {open}, with the choices for every level after 1st.");
             if (race == null) problems.Add(b.Race == null ? "Choose a race." : $"Unknown race '{b.Race}'.");
             if (cls == null) problems.Add(b.Class == null ? "Choose a class." : $"Unknown class '{b.Class}'.");
 
@@ -363,6 +404,9 @@ namespace DnD4e.Core.Content
             if (cls != null && race != null) CheckPowers(b, sheet, lib, problems);
             if (cls != null) CheckGear(b, sheet, problems);
             if (cls != null) CheckDeity(b, cls, lib, problems);
+            if (levelsOk && cls != null && race != null)
+                for (int level = 2; level <= full.Level; level++)
+                    LevelRules.Check(full.At(level - 1), full.Levels[level - 2], lib, problems);
             return problems;
         }
 
@@ -502,17 +546,7 @@ namespace DnD4e.Core.Content
                 problems.Add("Only wizards prepare daily spells.");
             }
 
-            foreach (var id in sheet.Powers)
-            {
-                var p = lib.TryPower(id);
-                if (p == null || !p.ChooseAtCreation) continue;
-                b.PowerChoices.TryGetValue(id, out var c);
-                if (p.Attack != null && p.Attack.AbilityOptions.Count > 0
-                    && (c?.Ability == null || !p.Attack.AbilityOptions.Contains(c.Ability.Value)))
-                    problems.Add($"{p.Name}: choose {string.Join(", ", p.Attack.AbilityOptions)} for its attacks.");
-                if (p.DamageTypeOptions.Count > 0 && (c?.DamageType == null || !p.DamageTypeOptions.Contains(c.DamageType.Value)))
-                    problems.Add($"{p.Name}: choose its damage type ({string.Join(", ", p.DamageTypeOptions)}).");
-            }
+            foreach (var id in sheet.Powers) LevelRules.CheckPowerChoice(b, id, lib, problems);
         }
 
         private static void CheckGear(CharacterBuild b, CharacterSheet sheet, List<string> problems)

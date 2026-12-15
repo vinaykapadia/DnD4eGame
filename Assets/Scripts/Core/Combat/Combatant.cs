@@ -25,6 +25,8 @@ namespace DnD4e.Core.Combat
         public int Skill(string name) => SkillModifiers.TryGetValue(name, out var v) ? v : 0;
         /// <summary>Passive Perception: 10 + the Perception modifier (01 §3 "Opposed Checks, Taking 10, Passive Checks").</summary>
         public int PassivePerception => 10 + Skill("Perception");
+        /// <summary>A hero's fixed enhancement bonus to attack and damage rolls (DSCS p. 209; Brief 12 §7 L8).</summary>
+        public int EnhancementBonus { get; set; }
         /// <summary>Zombie weakness (MV Grasping Zombie): a critical hit reduces the creature to 0 hit points.</summary>
         public bool CriticalHitKills { get; set; }
         /// <summary>Beast master's exhortation (MV p. 156): temporary hit points an adjacent allied beast gains when it hits (0: none).</summary>

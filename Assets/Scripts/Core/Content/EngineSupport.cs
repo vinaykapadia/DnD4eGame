@@ -34,8 +34,9 @@ namespace DnD4e.Core.Content
         }
     }
 
-    /// <summary>Which corpus powers the game imports (Brief 07 D1, D2): the PHB 1st-level class attack powers and class
-    /// feature powers of the eight PHB classes, and the racial powers of the eight PHB races (current printings).</summary>
+    /// <summary>Which corpus powers the game imports (Brief 07 D1, D2; Brief 12 L5): the PHB heroic-tier class attack and
+    /// utility powers and class feature powers of the eight PHB classes, and the racial powers of the eight PHB races
+    /// (current printings).</summary>
     public static class PowerSelection
     {
         public const string ClassRoot = "04_character_creation_and_classes/";
@@ -49,6 +50,9 @@ namespace DnD4e.Core.Content
 
         public const string RaceFile = "01a_races.md";
 
+        /// <summary>The highest power level imported: the heroic tier (Brief 12 §6 L5).</summary>
+        public const int MaxLevel = 10;
+
         public static readonly string[] RacialHeadings =
         {
             "Dragon Breath — Dragonborn Racial Attack (HOFK p. 240)",
@@ -61,10 +65,11 @@ namespace DnD4e.Core.Content
             "Infernal Wrath — Tiefling Racial Attack (HOFK p. 270)",
         };
 
-        /// <summary>Whether a block from a class file is imported: PHB attack powers of level 1 and PHB feature powers
-        /// (wizard cantrips are out of scope, Brief 07 D8).</summary>
+        /// <summary>Whether a block from a class file is imported: PHB attack and utility powers up to
+        /// <see cref="MaxLevel"/> and PHB feature powers (wizard cantrips are out of scope, Brief 07 D8).</summary>
         public static bool TakeFromClassFile(CorpusPower p) =>
-            p.Heading.Contains("(PHB p.") && ((p.KindLabel == "Attack" && p.Level == 1) || p.KindLabel == "Feature");
+            p.Heading.Contains("(PHB p.") && (((p.KindLabel == "Attack" || p.KindLabel == "Utility") && p.Level >= 1 && p.Level <= MaxLevel)
+                                              || p.KindLabel == "Feature");
 
         public static bool TakeFromRaceFile(CorpusPower p) => RacialHeadings.Contains(p.Heading);
 

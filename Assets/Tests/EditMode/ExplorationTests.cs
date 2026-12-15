@@ -365,7 +365,7 @@ namespace DnD4e.Tests.EditMode
             Assert.That(session.Result, Is.EqualTo(CombatResult.PartyWins));
             Assert.That(hero.HitPoints.NeedsDeathSave, Is.False, "first aid, a death save or death settled it");
             s.EndFight(session);
-            Assert.That(s.Xp, Is.EqualTo(375).Or.EqualTo(425), "the lookouts may hear the aftermath and join");
+            Assert.That(s.Xp, Is.EqualTo(375 / 4).Or.EqualTo(425 / 4), "the lookouts may hear the aftermath and join");
         }
 
         [Test]
@@ -398,7 +398,7 @@ namespace DnD4e.Tests.EditMode
             Win("hall-guards");
             Assert.That(s.EncountersSinceExtendedRest, Is.EqualTo(2));
             Assert.That(s.Party[0].Creature.ActionPoints.Count, Is.EqualTo(ap + 1));
-            Assert.That(s.Xp, Is.EqualTo(50 + 275 + 375));
+            Assert.That(s.Xp, Is.EqualTo(50 / 4 + 275 / 4 + 375 / 4), "each fight's XP is divided among the heroes");
         }
 
         // ---- Rests ----

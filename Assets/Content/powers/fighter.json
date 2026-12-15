@@ -758,6 +758,1212 @@
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Villain's Menace — Fighter Attack 1 (PHB p. 78)"
       }
+    },
+    {
+      "id": "fighter-boundless-endurance",
+      "name": "Boundless Endurance",
+      "owner": "fighter",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Daily",
+      "keywords": [
+        "Healing",
+        "Martial",
+        "Stance"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Healing, Martial, Stance · Minor Action · Personal",
+        "Effect: You gain regeneration 2 + your Constitution modifier when you are bloodied."
+      ],
+      "unsupported": "effect: 'You gain regeneration 2 + your Constitution modifier when you are bloodied'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Boundless Endurance — Fighter Utility 2 (PHB p. 78)"
+      }
+    },
+    {
+      "id": "fighter-get-over-here",
+      "name": "Get Over Here",
+      "owner": "fighter",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "Melee",
+        "distance": 1,
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Martial · Move Action · Melee 1",
+        "Target: One willing adjacent ally",
+        "Effect: You slide the target 2 squares to a square that is adjacent to you."
+      ],
+      "unsupported": "target: 'One willing adjacent ally'; effect: 'You slide the target 2 squares to a square that is adjacent to you'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Get Over Here — Fighter Utility 2 (PHB p. 78)"
+      }
+    },
+    {
+      "id": "fighter-no-opening",
+      "name": "No Opening",
+      "owner": "fighter",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Martial · Immediate Interrupt · Personal",
+        "Trigger: An enemy attacks you and has combat advantage against you",
+        "Effect: Cancel the combat advantage you were about to grant to the attack."
+      ],
+      "unsupported": "trigger: 'An enemy attacks you and has combat advantage against you'; effect: 'Cancel the combat advantage you were about to grant to the attack'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "No Opening — Fighter Utility 2 (PHB p. 78)"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "fighter-unstoppable",
+      "name": "Unstoppable",
+      "owner": "fighter",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Daily",
+      "keywords": [
+        "Healing",
+        "Martial"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "TemporaryHitPoints",
+          "applies": "User",
+          "dice": "2d6",
+          "ability": "Constitution",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Healing, Martial · Minor Action · Personal",
+        "Effect: You gain temporary hit points equal to 2d6 + your Constitution modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Unstoppable — Fighter Utility 2 (PHB p. 78)"
+      }
+    },
+    {
+      "id": "fighter-armor-piercing-thrust",
+      "name": "Armor-Piercing Thrust",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. Reflex",
+        "Weapon: If you're wielding a light blade or a spear, you gain a bonus to the attack roll equal to your Dexterity modifier.",
+        "Hit: 1[W] + Strength modifier damage.",
+        "Weapon: If you're wielding a light blade or a spear, you gain a bonus to the damage roll equal to your Dexterity modifier."
+      ],
+      "unsupported": "weapon rider",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Armor-Piercing Thrust — Fighter Attack 3 (PHB p. 79)"
+      }
+    },
+    {
+      "id": "fighter-crushing-blow",
+      "name": "Crushing Blow",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage.",
+        "Weapon: If you're wielding an axe, a hammer, or a mace, you gain a bonus to the damage roll equal to your Constitution modifier."
+      ],
+      "unsupported": "weapon rider",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Crushing Blow — Fighter Attack 3 (PHB p. 79)"
+      }
+    },
+    {
+      "id": "fighter-dance-of-steel",
+      "name": "Dance of Steel",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage.",
+        "Weapon: If you're wielding a polearm or a heavy blade, the target is immobilized until the end of your next turn."
+      ],
+      "unsupported": "weapon rider",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Dance of Steel — Fighter Attack 3 (PHB p. 79)"
+      }
+    },
+    {
+      "id": "fighter-precise-strike",
+      "name": "Precise Strike",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "powerBonus": 4,
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength + 4 vs. AC",
+        "Hit: 1[W] + Strength modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Precise Strike — Fighter Attack 3 (PHB p. 79)"
+      }
+    },
+    {
+      "id": "fighter-rain-of-blows",
+      "name": "Rain of Blows",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC, two attacks",
+        "Hit: 1[W] damage.",
+        "Weapon: If you're wielding a flail, a light blade, or a spear and have Dexterity 15 or higher, make the attack a third time against either the target or a different creature."
+      ],
+      "unsupported": "attack: 'Strength vs. AC, two attacks'; weapon rider",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Rain of Blows — Fighter Attack 3 (PHB p. 79)"
+      }
+    },
+    {
+      "id": "fighter-sweeping-blow",
+      "name": "Sweeping Blow",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Close burst 1",
+        "Target: Each enemy in burst you can see",
+        "Attack: Strength vs. AC",
+        "Weapon: If you're wielding an axe, a flail, a heavy blade, or a pick, you gain a bonus to the attack roll equal to one-half your Strength modifier.",
+        "Hit: 1[W] + Strength modifier damage."
+      ],
+      "unsupported": "weapon rider",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Sweeping Blow — Fighter Attack 3 (PHB p. 79)"
+      }
+    },
+    {
+      "id": "fighter-crack-the-shell",
+      "name": "Crack the Shell",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Reliable",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Reliable, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and the target takes ongoing 5 damage and a –2 penalty to AC (save ends both)."
+      ],
+      "unsupported": "hit: 'the target takes ongoing 5 damage and a –2 penalty to AC (save ends both)'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Crack the Shell — Fighter Attack 5 (PHB p. 79)"
+      }
+    },
+    {
+      "id": "fighter-dizzying-blow",
+      "name": "Dizzying Blow",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Reliable",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Reliable, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and the target is immobilized (save ends)."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Dizzying Blow — Fighter Attack 5 (PHB p. 79)"
+      }
+    },
+    {
+      "id": "fighter-rain-of-steel",
+      "name": "Rain of Steel",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Stance",
+        "Weapon"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Martial, Stance, Weapon · Minor Action · Personal",
+        "Effect: Any enemy that starts its turn adjacent to you takes 1[W] damage, as long as you are able to make opportunity attacks."
+      ],
+      "unsupported": "effect: 'Any enemy that starts its turn adjacent to you takes 1[W] damage, as long as you are able to make opportunity attacks'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Rain of Steel — Fighter Attack 5 (PHB p. 79)"
+      }
+    },
+    {
+      "id": "fighter-battle-awareness",
+      "name": "Battle Awareness",
+      "owner": "fighter",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Daily",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "NoAction",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Martial · No Action · Personal",
+        "Effect: You gain a +10 bonus to your initiative check. Use this power after rolling your initiative."
+      ],
+      "unsupported": "effect: 'You gain a +10 bonus to your initiative check'; effect: 'Use this power after rolling your initiative'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Battle Awareness — Fighter Utility 6 (PHB p. 80)"
+      }
+    },
+    {
+      "id": "fighter-defensive-training",
+      "name": "Defensive Training",
+      "owner": "fighter",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Stance"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Martial, Stance · Minor Action · Personal",
+        "Effect: You assume the defensive training stance. Until the stance ends, you gain a +2 power bonus to Fortitude, Reflex, and Will."
+      ],
+      "unsupported": "effect: 'You assume the defensive training stance'; effect: 'Until the stance ends, you gain a +2 power bonus to Fortitude, Reflex'; effect: 'Will'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Defensive Training — Fighter Utility 6 (PHB p. 80)"
+      }
+    },
+    {
+      "id": "fighter-unbreakable",
+      "name": "Unbreakable",
+      "owner": "fighter",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "HitByAttack",
+      "text": [
+        "Encounter ✦ Martial · Immediate Reaction · Personal",
+        "Trigger: You are hit by an attack",
+        "Effect: Reduce the damage from the attack by 5 + your Constitution modifier."
+      ],
+      "unsupported": "effect: 'Reduce the damage from the attack by 5 + your Constitution modifier'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Unbreakable — Fighter Utility 6 (PHB p. 80)"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "fighter-come-and-get-it",
+      "name": "Come and Get It",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Will"
+      },
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Close burst 3",
+        "Target: Each enemy you can see in the burst",
+        "Attack: Strength vs. Will",
+        "Hit: You pull the target up to 2 squares, but only if it can end the pull adjacent to you. If the target is adjacent to you after the pull, it takes 1[W] damage."
+      ],
+      "unsupported": "target: 'Each enemy you can see in the burst'; hit: 'You pull the target up to 2 squares, but only if it can end the pull adjacent to you'; hit: 'If the target is adjacent to you after the pull, it takes 1[W] damage'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Come and Get It — Fighter Attack 7 (PHB p. 80)"
+      }
+    },
+    {
+      "id": "fighter-griffons-wrath",
+      "name": "Griffon's Wrath",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": -2,
+          "duration": "EndOfNextTurn",
+          "defense": "AC"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and the target takes a –2 penalty to AC until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Griffon's Wrath — Fighter Attack 7 (PHB p. 80)"
+      }
+    },
+    {
+      "id": "fighter-iron-bulwark",
+      "name": "Iron Bulwark",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage.",
+        "Effect: You gain a +1 power bonus to AC (or a +2 bonus if you're using a shield) until the end of your next turn."
+      ],
+      "unsupported": "effect: 'You gain a +1 power bonus to AC (or a +2 bonus if you're using a shield) until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Iron Bulwark — Fighter Attack 7 (PHB p. 80)"
+      }
+    },
+    {
+      "id": "fighter-reckless-strike",
+      "name": "Reckless Strike",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength –2 vs. AC",
+        "Hit: 3[W] + Strength modifier damage."
+      ],
+      "unsupported": "attack: 'Strength –2 vs. AC'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Reckless Strike — Fighter Attack 7 (PHB p. 80)"
+      }
+    },
+    {
+      "id": "fighter-sudden-surge",
+      "name": "Sudden Surge",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage.",
+        "Effect: Move a number of squares equal to your Dexterity modifier (minimum 1)."
+      ],
+      "unsupported": "effect: 'Move a number of squares equal to your Dexterity modifier (minimum 1)'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Sudden Surge — Fighter Attack 7 (PHB p. 80)"
+      }
+    },
+    {
+      "id": "fighter-shift-the-battlefield",
+      "name": "Shift the Battlefield",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Slide",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Close burst 1",
+        "Target: Each enemy in burst you can see",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and you slide the target 1 square.",
+        "Miss: Half damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Shift the Battlefield — Fighter Attack 9 (PHB p. 80)"
+      }
+    },
+    {
+      "id": "fighter-thicket-of-blades",
+      "name": "Thicket of Blades",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Reliable",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Reliable, Weapon · Standard Action · Close burst 1",
+        "Target: Each enemy in burst you can see",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and the target is slowed (save ends)."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Thicket of Blades — Fighter Attack 9 (PHB p. 80)"
+      }
+    },
+    {
+      "id": "fighter-victorious-surge",
+      "name": "Victorious Surge",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Healing",
+        "Martial",
+        "Reliable",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Healing, Martial, Reliable, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and you regain hit points as if you had spent a healing surge."
+      ],
+      "unsupported": "hit: 'you regain hit points as if you had spent a healing surge'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Victorious Surge — Fighter Attack 9 (PHB p. 81)"
+      }
+    },
+    {
+      "id": "fighter-into-the-fray",
+      "name": "Into the Fray",
+      "owner": "fighter",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Martial · Minor Action · Personal",
+        "Effect: You can move 3 squares, as long as you can end your move adjacent to an enemy."
+      ],
+      "unsupported": "effect: 'You can move 3 squares, as long as you can end your move adjacent to an enemy'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Into the Fray — Fighter Utility 10 (PHB p. 81)"
+      }
+    },
+    {
+      "id": "fighter-last-ditch-evasion",
+      "name": "Last Ditch Evasion",
+      "owner": "fighter",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Daily",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "HitByAttack",
+      "text": [
+        "Daily ✦ Martial · Immediate Interrupt · Personal",
+        "Trigger: You are hit by an attack",
+        "Effect: You take no damage from the attack that just hit you. However, you are stunned and take a –2 penalty to all defenses until the end of your next turn."
+      ],
+      "unsupported": "effect: 'You take no damage from the attack that just hit you'; effect: 'However, you are stunned and take a –2 penalty to all defenses until the end of your next turn'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Last Ditch Evasion — Fighter Utility 10 (PHB p. 81)"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "fighter-stalwart-guard",
+      "name": "Stalwart Guard",
+      "owner": "fighter",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Stance"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Martial, Stance · Minor Action · Personal",
+        "Effect: Any ally gains a +1 shield bonus to AC while adjacent to you. If you are using a shield, the bonus increases to +2 and applies to Reflex defense as well."
+      ],
+      "unsupported": "effect: 'Any ally gains a +1 shield bonus to AC while adjacent to you'; effect: 'If you are using a shield, the bonus increases to +2 and applies to Reflex defense as well'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Stalwart Guard — Fighter Utility 10 (PHB p. 81)"
+      }
     }
   ]
 }

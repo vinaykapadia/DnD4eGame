@@ -33,6 +33,8 @@ namespace DnD4e.Core.Content
         private readonly List<string> _errors = new List<string>();
 
         public IReadOnlyList<string> Errors => _errors;
+        /// <summary>The levelling tables (Brief 12), or null if no content file has them.</summary>
+        public AdvancementDefinition Advancement { get; private set; }
         public IEnumerable<WeaponDefinition> Weapons => _weapons.Values;
         public IEnumerable<ArmorDefinition> Armor => _armor.Values;
         public IEnumerable<ShieldDefinition> Shields => _shields.Values;
@@ -170,6 +172,12 @@ namespace DnD4e.Core.Content
         /// <summary>Every entry with a source citation, for the citation check.</summary>
         public IEnumerable<(string what, SourceRef source)> Citations()
         {
+            if (Advancement != null)
+            {
+                yield return ("advancement", Advancement.Source);
+                if (Advancement.FixedEnhancement != null) yield return ("fixed enhancement bonuses", Advancement.FixedEnhancement.Source);
+                foreach (var s in Advancement.SuggestedFeats) yield return ($"suggested feats {s.Class}", s.Source);
+            }
             foreach (var w in Weapons) yield return ($"weapon {w.Id}", w.Source);
             foreach (var a in Armor) yield return ($"armor {a.Id}", a.Source);
             foreach (var s in Shields) yield return ($"shield {s.Id}", s.Source);
@@ -196,6 +204,11 @@ namespace DnD4e.Core.Content
         {
             if (file == null) throw new ArgumentNullException(nameof(file));
             string where = fileName ?? "(content)";
+            if (file.Advancement != null)
+            {
+                if (Advancement != null) _errors.Add($"{where}: a second advancement table");
+                else CheckAdvancement(Advancement = file.Advancement, where);
+            }
             foreach (var w in file.Weapons ?? new List<WeaponDefinition>())
             {
                 if (Put(_weapons, w.Id, w, where, "weapon")) CheckWeapon(w, where);
@@ -262,6 +275,19 @@ namespace DnD4e.Core.Content
         {
             if (s == null || string.IsNullOrWhiteSpace(s.File) || string.IsNullOrWhiteSpace(s.Heading))
                 _errors.Add($"{where}: {what} has no source citation");
+        }
+
+        private void CheckAdvancement(AdvancementDefinition a, string where)
+        {
+            RequireSource(a.Source, "advancement", where);
+            if (a.Experience.Count < a.OpenLevel || a.OpenLevel < 1) _errors.Add($"{where}: the XP table doesn't reach level {a.OpenLevel}");
+            for (int i = 1; i < a.Experience.Count; i++)
+                if (a.Experience[i] <= a.Experience[i - 1]) _errors.Add($"{where}: XP for level {i + 1} must be above level {i}");
+            var f = a.FixedEnhancement;
+            if (f == null) return;
+            RequireSource(f.Source, "fixed enhancement bonuses", where);
+            if (f.Attack.Count != a.Experience.Count || f.Defense.Count != a.Experience.Count)
+                _errors.Add($"{where}: fixed enhancement bonuses need one entry per level");
         }
 
         private void CheckWeapon(WeaponDefinition w, string where)
@@ -388,7 +414,7 @@ namespace DnD4e.Core.Content
                 case StepKind.Pull:
                 case StepKind.Slide:
                 case StepKind.Shift:
-                    if (s.Distance < 1 && !s.IntoVacatedSquare && s.DistanceAbility == null) _errors.Add($"{where}: {what} needs a distance");
+                    if (s.Distance < 1 && !s.IntoVacatedSquare && s.DistanceAbility == null && s.SpeedTimes < 1) _errors.Add($"{where}: {what} needs a distance");
                     break;
                 case StepKind.RollTable:
                     if (s.Die < 2 || s.Entries == null || s.Entries.Count == 0)

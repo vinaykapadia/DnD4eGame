@@ -766,6 +766,1192 @@
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Sudden Strike — Ranger Attack 1 (PHB p. 106)"
       }
+    },
+    {
+      "id": "ranger-crucial-advice",
+      "name": "Crucial Advice",
+      "owner": "ranger",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Martial · Immediate Reaction · Ranged 5",
+        "Trigger: An ally within range that you can see or hear makes a skill check using a skill in which you're trained",
+        "Effect: Grant the ally the ability to reroll the skill check, with a power bonus equal to your Wisdom modifier."
+      ],
+      "unsupported": "trigger: 'An ally within range that you can see or hear makes a skill check using a skill in which you're trained'; effect: 'Grant the ally the ability to reroll the skill check, with a power bonus equal to your Wisdom modifier'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Crucial Advice — Ranger Utility 2 (PHB p. 106)"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "ranger-unbalancing-parry",
+      "name": "Unbalancing Parry",
+      "owner": "ranger",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "Melee",
+        "distance": 1,
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Martial, Weapon · Immediate Reaction · Melee 1",
+        "Trigger: An enemy misses you with a melee attack",
+        "Effect: You slide the enemy 3 squares into a square adjacent to you and gain combat advantage against it until the end of your next turn."
+      ],
+      "unsupported": "trigger: 'An enemy misses you with a melee attack'; effect: 'You slide the enemy 3 squares into a square adjacent to you and gain combat advantage against it until the end of your next turn'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Unbalancing Parry — Ranger Utility 2 (PHB p. 106)"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "ranger-yield-ground",
+      "name": "Yield Ground",
+      "owner": "ranger",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Martial · Immediate Reaction · Personal",
+        "Trigger: An enemy damages you with a melee attack",
+        "Effect: You can shift a number of squares equal to your Wisdom modifier. Gain a +2 power bonus to all defenses until the end of your next turn."
+      ],
+      "unsupported": "trigger: 'An enemy damages you with a melee attack'; effect: 'You can shift a number of squares equal to your Wisdom modifier'; effect: 'Gain a +2 power bonus to all defenses until the end of your next turn'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Yield Ground — Ranger Utility 2 (PHB p. 106)"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "ranger-cut-and-run",
+      "name": "Cut and Run",
+      "owner": "ranger",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 2
+      },
+      "requirement": "TwoMeleeWeaponsOrRanged",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC",
+        "rangedAbility": "Dexterity",
+        "attacks": 2
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "rangedAbility": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Requirement: You must be wielding two melee weapons or a ranged weapon.",
+        "Target: One or two creatures",
+        "Attack: Strength vs. AC (melee; main weapon and off-hand weapon) or Dexterity vs. AC (ranged), two attacks",
+        "Special: After the first or the second attack, you can shift a number of squares equal to 1 + your Wisdom modifier.",
+        "Hit: 1[W] + Strength modifier damage (melee) or 1[W] + Dexterity modifier damage (ranged) per attack."
+      ],
+      "unsupported": "special: 'After the first or the second attack, you can shift a number of squares equal to 1 + your Wisdom modifier'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Cut and Run — Ranger Attack 3 (PHB p. 106)"
+      }
+    },
+    {
+      "id": "ranger-disruptive-strike",
+      "name": "Disruptive Strike",
+      "owner": "ranger",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC",
+        "rangedAbility": "Dexterity"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "rangedAbility": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Immediate Interrupt · Melee or Ranged weapon",
+        "Trigger: You or an ally is attacked by a creature",
+        "Target: The attacking creature",
+        "Attack: Strength vs. AC (melee) or Dexterity vs. AC (ranged)",
+        "Hit: 1[W] + Strength modifier damage (melee) or 1[W] + Dexterity modifier damage (ranged). The target takes a penalty to its attack roll for the triggering attack equal to 3 + your Wisdom modifier."
+      ],
+      "unsupported": "trigger: 'You or an ally is attacked by a creature'; target: 'The attacking creature'; hit: 'The target takes a penalty to its attack roll for the triggering attack equal to 3 + your Wisdom modifier'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Disruptive Strike — Ranger Attack 3 (PHB p. 106)"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "ranger-shadow-wasp-strike",
+      "name": "Shadow Wasp Strike",
+      "owner": "ranger",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Reflex",
+        "rangedAbility": "Dexterity"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "rangedAbility": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Target: One creature that is your quarry",
+        "Attack: Strength vs. Reflex (melee) or Dexterity vs. Reflex (ranged)",
+        "Hit: 2[W] + Strength modifier damage (melee) or 2[W] + Dexterity modifier damage (ranged)."
+      ],
+      "unsupported": "target: 'One creature that is your quarry'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Shadow Wasp Strike — Ranger Attack 3 (PHB p. 107)"
+      }
+    },
+    {
+      "id": "ranger-thundertusk-boar-strike",
+      "name": "Thundertusk Boar Strike",
+      "owner": "ranger",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 2
+      },
+      "requirement": "TwoMeleeWeaponsOrRanged",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC",
+        "rangedAbility": "Dexterity",
+        "attacks": 2
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "rangedAbility": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Requirement: You must be wielding two melee weapons or a ranged weapon.",
+        "Targets: One or two creatures",
+        "Attack: Strength vs. AC (melee; main weapon and off-hand weapon) or Dexterity vs. AC (ranged), two attacks",
+        "Hit: 1[W] + Strength modifier damage (melee) or 1[W] + Dexterity modifier damage (ranged) per attack. With each hit, you push the target 1 square. If both attacks hit the same target, you push the target a number of squares equal to 1 + your Wisdom modifier."
+      ],
+      "unsupported": "hit: 'With each hit, you push the target 1 square'; hit: 'If both attacks hit the same target, you push the target a number of squares equal to 1 + your Wisdom modifier'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Thundertusk Boar Strike — Ranger Attack 3 (PHB p. 107)"
+      }
+    },
+    {
+      "id": "ranger-excruciating-shot",
+      "name": "Excruciating Shot",
+      "owner": "ranger",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "RangedWeapon",
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Weakened"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Ranged weapon",
+        "Target: One creature",
+        "Attack: Dexterity vs. AC",
+        "Hit: 3[W] + Dexterity modifier damage, and the target is weakened (save ends).",
+        "Miss: Half damage, and the target is not weakened."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Excruciating Shot — Ranger Attack 5 (PHB p. 107)"
+      }
+    },
+    {
+      "id": "ranger-frenzied-skirmish",
+      "name": "Frenzied Skirmish",
+      "owner": "ranger",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 2
+      },
+      "requirement": "TwoMeleeWeapons",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC",
+        "attacks": 2
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be wielding two melee weapons.",
+        "Targets: One or two creatures",
+        "Attack: Strength vs. AC (main weapon and off-hand weapon), two attacks",
+        "Special: Before or after these attacks, you can move your speed without provoking opportunity attacks.",
+        "Hit: 1[W] + Strength modifier damage per attack. If an attack hits, the target is dazed until the end of your next turn. If both attacks hit the same target, it is dazed and slowed until the end of your next turn."
+      ],
+      "unsupported": "special: 'Before or after these attacks, you can move your speed without provoking opportunity attacks'; hit: 'If an attack hits, the target is dazed until the end of your next turn'; hit: 'If both attacks hit the same target, it is dazed and slowed until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Frenzied Skirmish — Ranger Attack 5 (PHB p. 107)"
+      }
+    },
+    {
+      "id": "ranger-splintering-shot",
+      "name": "Splintering Shot",
+      "owner": "ranger",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "RangedWeapon",
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "AttackModifier",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": -2,
+          "duration": "EndOfEncounter"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "AttackModifier",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": -1,
+          "duration": "EndOfEncounter"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Ranged weapon",
+        "Target: One creature",
+        "Attack: Dexterity vs. AC",
+        "Hit: 3[W] + Dexterity modifier damage, and the target takes a –2 penalty to attack rolls until the end of the encounter.",
+        "Miss: Half damage, and the target takes a –1 penalty to attack rolls until the end of the encounter."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Splintering Shot — Ranger Attack 5 (PHB p. 107)"
+      }
+    },
+    {
+      "id": "ranger-two-wolf-pounce",
+      "name": "Two-Wolf Pounce",
+      "owner": "ranger",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "TwoMeleeWeapons",
+      "trigger": "None",
+      "attack": {
+        "defense": "AC"
+      },
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "otherThanPrimary": true,
+        "attack": {
+          "ability": "Strength",
+          "defense": "AC",
+          "offHand": true
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "weaponDice": 2,
+            "hook": "None",
+            "types": "None",
+            "duration": "SaveEnds"
+          }
+        ]
+      },
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be wielding two melee weapons.",
+        "Special: You can shift 2 squares before making this attack.",
+        "Primary Target: One creature",
+        "Attack: Strength vs. AC, two attacks (main weapon and off-hand weapon)",
+        "Hit: 2[W] + Strength modifier damage (main weapon) and 1[W] + Strength modifier damage (off-hand weapon).",
+        "Effect: After attacking the primary target, you can shift 2 squares and make a secondary attack.",
+        "Secondary Target: One creature other than the primary target",
+        "Secondary Attack: Strength vs. AC (off-hand weapon)",
+        "Hit: 2[W] damage (off-hand weapon)."
+      ],
+      "unsupported": "special: 'You can shift 2 squares before making this attack'; attack: 'Strength vs. AC, two attacks (main weapon and off-hand weapon)'; hit: '2[W] + Strength modifier damage and 1[W] + Strength modifier damage'; effect: 'After attacking the primary target, you can shift 2 squares and make a secondary attack'; secondary attack never made",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Two-Wolf Pounce — Ranger Attack 5 (PHB p. 107)"
+      }
+    },
+    {
+      "id": "ranger-evade-ambush",
+      "name": "Evade Ambush",
+      "owner": "ranger",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Daily",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "NoAction",
+      "range": {
+        "kind": "RangedSight",
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Martial · No Action · Ranged sight",
+        "Effect: At the start of a surprise round in which any allies are surprised, use this power to allow a number of allies equal to your Wisdom modifier to avoid being surprised."
+      ],
+      "unsupported": "effect: 'At the start of a surprise round in which any allies are surprised, use this power to allow a number of allies equal to your Wisdom modifier to avoid being surprised'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Evade Ambush — Ranger Utility 6 (PHB p. 107)"
+      }
+    },
+    {
+      "id": "ranger-skilled-companion",
+      "name": "Skilled Companion",
+      "owner": "ranger",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Daily",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Martial · Minor Action · Ranged 10",
+        "Target: One ally",
+        "Effect: Any ally within 10 squares of you who attempts an untrained check with a skill in which you are trained gains a power bonus to checks with a single skill of your choice equal to your Wisdom modifier. The ally must be able to see or hear you to gain this bonus. The benefit lasts until the end of the encounter or for 5 minutes."
+      ],
+      "unsupported": "target: 'One ally'; effect: 'Any ally within 10 squares of you who attempts an untrained check with a skill in which you are trained gains a power bonus to checks with a single skill of your choice equal to your Wisdom modifier'; effect: 'The ally must be able to see or hear you to gain this bonus'; effect: 'The benefit lasts until the end of the encounter or for 5 minutes'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Skilled Companion — Ranger Utility 6 (PHB p. 107)"
+      }
+    },
+    {
+      "id": "ranger-weave-through-the-fray",
+      "name": "Weave through the Fray",
+      "owner": "ranger",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Martial · Immediate Interrupt · Personal",
+        "Trigger: An enemy moves adjacent to you",
+        "Effect: You can shift a number of squares equal to your Wisdom modifier."
+      ],
+      "unsupported": "trigger: 'An enemy moves adjacent to you'; effect: 'You can shift a number of squares equal to your Wisdom modifier'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Weave through the Fray — Ranger Utility 6 (PHB p. 108)"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "ranger-claws-of-the-griffon",
+      "name": "Claws of the Griffon",
+      "owner": "ranger",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 2
+      },
+      "requirement": "TwoMeleeWeapons",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC",
+        "attacks": 2
+      },
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be wielding two melee weapons.",
+        "Target: One or two creatures",
+        "Attack: Strength vs. AC (main weapon and off-hand weapon), two attacks",
+        "Hit: 2[W] + Strength modifier damage (main weapon) and 1[W] + Strength modifier damage (off-hand weapon)."
+      ],
+      "unsupported": "hit: '2[W] + Strength modifier damage and 1[W] + Strength modifier damage'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Claws of the Griffon — Ranger Attack 7 (PHB p. 108)"
+      }
+    },
+    {
+      "id": "ranger-hawks-talon",
+      "name": "Hawk's Talon",
+      "owner": "ranger",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "rangedAbility": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC (melee) or Dexterity vs. AC (ranged). Gain a power bonus to this attack equal to your Wisdom modifier. Ignore any penalties from cover or concealment (but not superior cover or total concealment).",
+        "Hit: 2[W] + Strength modifier damage (melee) or 2[W] + Dexterity modifier damage (ranged)."
+      ],
+      "unsupported": "attack: 'Strength vs. AC (melee) or Dexterity vs. AC (ranged). Gain a power bonus to this attack equal to your Wisdom modifier. Ignore any penalties from cover or concealment (but not superior cover or total concealment).'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Hawk's Talon — Ranger Attack 7 (PHB p. 108)"
+      }
+    },
+    {
+      "id": "ranger-spikes-of-the-manticore",
+      "name": "Spikes of the Manticore",
+      "owner": "ranger",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "RangedWeapon",
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 2
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "defense": "AC"
+      },
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Ranged weapon",
+        "Target: One or two creatures",
+        "Attack: Dexterity vs. AC, one attack per target",
+        "Hit: 2[W] + Dexterity modifier damage (first shot) and 1[W] + Dexterity modifier damage (second shot)."
+      ],
+      "unsupported": "attack: 'Dexterity vs. AC, one attack per target'; hit: '2[W] + Dexterity modifier damage (first shot) and 1[W] + Dexterity modifier damage (second shot)'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Spikes of the Manticore — Ranger Attack 7 (PHB p. 108)"
+      }
+    },
+    {
+      "id": "ranger-sweeping-whirlwind",
+      "name": "Sweeping Whirlwind",
+      "owner": "ranger",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "TwoMeleeWeapons",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Close burst 1",
+        "Requirement: You must be wielding two melee weapons.",
+        "Target: Each enemy in burst",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage, and you push the target a number of squares equal to your Wisdom modifier and it is knocked prone."
+      ],
+      "unsupported": "hit: 'you push the target a number of squares equal to your Wisdom modifier and it is knocked prone'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Sweeping Whirlwind — Ranger Attack 7 (PHB p. 108)"
+      }
+    },
+    {
+      "id": "ranger-attacks-on-the-run",
+      "name": "Attacks on the Run",
+      "owner": "ranger",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 2
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "rangedAbility": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Target: One or two creatures",
+        "Attack: You can move your speed. At any point during your move, you can make two Strength vs. AC attacks with a melee weapon or two Dexterity vs. AC attacks with a ranged weapon.",
+        "Hit: 3[W] + Strength modifier damage (melee) or 3[W] + Dexterity modifier damage (ranged) per attack.",
+        "Miss: Half damage per attack."
+      ],
+      "unsupported": "attack: 'You can move your speed. At any point during your move, you can make two Strength vs. AC attacks with a melee weapon or two Dexterity vs. AC attacks with a ranged weapon.'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Attacks on the Run — Ranger Attack 9 (PHB p. 108)"
+      }
+    },
+    {
+      "id": "ranger-close-quarters-shot",
+      "name": "Close Quarters Shot",
+      "owner": "ranger",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 1,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Ranged 1",
+        "Target: One adjacent enemy",
+        "Attack: Dexterity vs. AC. This attack does not provoke opportunity attacks.",
+        "Hit: 4[W] + Dexterity modifier damage.",
+        "Miss: Half damage."
+      ],
+      "unsupported": "target: 'One adjacent enemy'; attack: 'Dexterity vs. AC. This attack does not provoke opportunity attacks.'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Close Quarters Shot — Ranger Attack 9 (PHB p. 108)"
+      }
+    },
+    {
+      "id": "ranger-spray-of-arrows",
+      "name": "Spray of Arrows",
+      "owner": "ranger",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Close blast 3",
+        "Requirement: You must be wielding a ranged weapon.",
+        "Target: Each enemy in blast you can see",
+        "Attack: Dexterity vs. AC",
+        "Hit: 2[W] + Dexterity modifier damage.",
+        "Miss: Half damage."
+      ],
+      "unsupported": "requirement: 'You must be wielding a ranged weapon.'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Spray of Arrows — Ranger Attack 9 (PHB p. 108)"
+      }
+    },
+    {
+      "id": "ranger-swirling-leaves-of-steel",
+      "name": "Swirling Leaves of Steel",
+      "owner": "ranger",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "TwoMeleeWeapons",
+      "trigger": "None",
+      "attack": {
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Close burst 1",
+        "Requirement: You must be wielding two melee weapons.",
+        "Target: Each enemy in burst you can see",
+        "Attack: Strength vs. AC, one attack per target",
+        "Hit: 2[W] + Strength modifier damage.",
+        "Miss: Half damage."
+      ],
+      "unsupported": "attack: 'Strength vs. AC, one attack per target'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Swirling Leaves of Steel — Ranger Attack 9 (PHB p. 108)"
+      }
+    },
+    {
+      "id": "ranger-expeditious-stride",
+      "name": "Expeditious Stride",
+      "owner": "ranger",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Martial · Minor Action · Personal",
+        "Effect: Until the end of your next turn, your speed increases by 4, and when you shift, you can shift 1 additional square."
+      ],
+      "unsupported": "effect: 'your speed increases by 4'; effect: 'when you shift, you can shift 1 additional square Until the end of your next turn'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Expeditious Stride — Ranger Utility 10 (PHB p. 108)"
+      }
+    },
+    {
+      "id": "ranger-open-the-range",
+      "name": "Open the Range",
+      "owner": "ranger",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Daily",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Martial · Immediate Interrupt · Personal",
+        "Trigger: An enemy moves adjacent to you",
+        "Effect: You can shift 1 square and then move a number of squares equal to 1 + your Wisdom modifier. You can't end your move adjacent to the triggering enemy."
+      ],
+      "unsupported": "trigger: 'An enemy moves adjacent to you'; effect: 'You can shift 1 square and then move a number of squares equal to 1 + your Wisdom modifier'; effect: 'You can't end your move adjacent to the triggering enemy'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Open the Range — Ranger Utility 10 (PHB p. 109)"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "ranger-undaunted-stride",
+      "name": "Undaunted Stride",
+      "owner": "ranger",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Stance"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Martial, Stance · Minor Action · Personal",
+        "Effect: Your movement is not hindered by difficult terrain."
+      ],
+      "unsupported": "effect: 'Your movement is not hindered by difficult terrain'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
+        "heading": "Undaunted Stride — Ranger Utility 10 (PHB p. 109)"
+      }
     }
   ]
 }

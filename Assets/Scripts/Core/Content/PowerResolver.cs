@@ -221,7 +221,8 @@ namespace DnD4e.Core.Content
             // The Effect line applies once per target, after its attacks.
             foreach (var target in targets) ctx.Apply(power.Effect, target, crit: false, fromMiss: false, result: results[target]);
             // "Recharge when the attack misses" (MV Common Bandit's dazing strike): regained when no target was hit.
-            if (power.RechargeOnMiss && a != null && outcome.Targets.Count > 0 && outcome.Targets.All(t => !t.Hit)
+            // Reliable: not expended if it misses every target (02_combat_and_conditions.md, keyword table).
+            if ((power.RechargeOnMiss || power.HasKeyword("Reliable")) && a != null && outcome.Targets.Count > 0 && outcome.Targets.All(t => !t.Hit)
                 && user.Powers.IsRegistered(power.Id))
             {
                 user.Powers.Recharge(power.Id);
@@ -322,7 +323,7 @@ namespace DnD4e.Core.Content
             }
         }
 
-        private static bool IsEach(TargetKind k) => k == TargetKind.EachCreature || k == TargetKind.EachEnemy || k == TargetKind.EachAlly || k == TargetKind.EachUndead;
+        private static bool IsEach(TargetKind k) => k == TargetKind.EachCreature || k == TargetKind.EachEnemy || k == TargetKind.EachAlly || k == TargetKind.EachUndead || k == TargetKind.SelfAndAllies;
 
         /// <summary>
         /// Close blasts, area bursts, and close bursts that hit each creature in them: the user picks an area (one of
@@ -385,7 +386,7 @@ namespace DnD4e.Core.Content
             var origin = AreaOrigin(grid, user, p, area);
             return grid.Combatants
                 .Where(c => c.HitPoints.State != LifeState.Dead && grid.SpaceOf(c).Overlaps(area))
-                .Where(c => p.Range.Kind == RangeKind.AreaBurst || c != user)
+                .Where(c => p.Range.Kind == RangeKind.AreaBurst || c != user || p.Target.Kind == TargetKind.SelfAndAllies)
                 .Where(c => includeAllies || TargetKindAllows(p.Target.Kind, user, c))
                 .Where(c => GridGeometry.LineOfEffect(grid, origin, grid.SpaceOf(c)))
                 .ToList();
@@ -399,7 +400,8 @@ namespace DnD4e.Core.Content
                 case TargetKind.EachEnemy: return !t.IsAllyOf(user);
                 case TargetKind.Ally:
                 case TargetKind.EachAlly: return t.IsAllyOf(user) && t != user;
-                case TargetKind.SelfOrAlly: return t.IsAllyOf(user);
+                case TargetKind.SelfOrAlly:
+                case TargetKind.SelfAndAllies: return t.IsAllyOf(user);
                 case TargetKind.EachUndead: return t.Keywords.Contains("Undead");
                 default: return true;
             }
@@ -597,6 +599,8 @@ namespace DnD4e.Core.Content
             // Rogue Weapon Talent: +1 to weapon attack rolls with daggers (rogue.md PHB p. 117).
             if (power.HasKeyword("Weapon") && ClassFeatures.WeaponAttackBonus(user, weapon) != 0)
                 others.Add(ClassFeatures.WeaponAttackBonus(user, weapon), BonusType.Untyped, "Rogue Weapon Talent");
+            // Fixed enhancement bonus, as a magic weapon or implement would give (DSCS p. 209).
+            if (user.EnhancementBonus != 0) others.Add(user.EnhancementBonus, BonusType.Enhancement, "enhancement");
             var ability = ranged && a.RangedAbility != null ? a.RangedAbility.Value : AttackAbility(user, power, a).Value;
             if (HeavyThrownBasic(power, weapon, ranged)) ability = Ability.Strength;
             return AttackRolls.AdventurerAttackModifier(user.Level, user.AbilityModifier(ability), others);
@@ -866,6 +870,28 @@ namespace DnD4e.Core.Content
                         Log.Add($"{target.Id} uses {chance.Name}: {_user.Id} rerolls.");
                     }
                 }
+                // Shield (wizard utility 2): "You are hit by an attack"; +4 to AC and Reflex until the end of your next turn
+                // (immediate interrupt). Offered when it turns this hit into a miss.
+                if (roll.IsHit && !roll.AutomaticHit && target != _user && target.Id != _turnId)
+                {
+                    var ward = target.PowerDefinitions.FirstOrDefault(p => p.Trigger == TriggerKind.HitByAttack
+                        && p.Effect.All(st => st.Kind == StepKind.DefenseModifier) && CanOffer(target, p));
+                    int bonus = ward?.Effect.FirstOrDefault(st => st.Defense == attack.Defense)?.Amount ?? 0;
+                    if (bonus > 0 && roll.Total < roll.Defense + bonus && ChoicesOf(target) is IPowerChoices warded
+                        && warded.UseFeature(target, $"{ward.Name}: +{bonus} to {attack.Defense} against {_user.Id}'s attack (immediate interrupt)? It would miss."))
+                    {
+                        target.ImmediateActionAvailable = false;
+                        if (target.Powers.IsRegistered(ward.Id)) target.Powers.TryUse(ward.Id);
+                        foreach (var st in ward.Effect)
+                            target.AddEffect(new Effect($"{ward.Name} ({st.Defense})", target.Id, st.Duration, target.Id)
+                            {
+                                DefenseModifier = st.Amount, DefenseOnly = st.Defense, ModifierType = BonusType.Power, Beneficial = true,
+                            }, _turnId);
+                        tr.Defense += bonus;
+                        roll = AttackRolls.Resolve(roll.Natural, tr.AttackBonus, tr.Defense);
+                        Log.Add($"{target.Id} uses {ward.Name}: +{bonus} to {attack.Defense}.");
+                    }
+                }
                 tr.Roll = roll;
                 if (attackIndex == 0) _firstAttackHit = roll.IsHit;
                 _user.AttackRollMade(target, kind == AttackKind.Melee); // "next attack roll" bonuses are used up
@@ -1122,7 +1148,16 @@ namespace DnD4e.Core.Content
                     int amount = kv.Value.amount;
                     // Bonuses to damage rolls against this creature (villain's menace), for the attack's damage roll.
                     if (result?.Roll != null && kv.Key == target)
-                        amount = Math.Max(0, amount + _user.DamageRollModifier(target) + (fromMiss ? 0 : _options?.DamageBonus ?? 0));
+                        amount = Math.Max(0, amount + _user.DamageRollModifier(target) + (fromMiss ? 0 : _options?.DamageBonus ?? 0)
+                                             + _user.EnhancementBonus);
+                    // On a critical hit, 1d6 more per point of the fixed enhancement bonus (DSCS p. 209).
+                    if (crit && !fromMiss && result?.Roll != null && kv.Key == target && _user.EnhancementBonus > 0)
+                    {
+                        int dice = 0;
+                        for (int i = 0; i < _user.EnhancementBonus; i++) dice += _random.NextInclusive(1, 6);
+                        amount += dice;
+                        Log.Add($"Enhancement critical +{dice}.");
+                    }
                     // Hunter's Quarry, Warlock's Curse, Sneak Attack: extra damage on a hit that deals damage, with the
                     // attack's types (02 "Extra damage"); maximized on a critical hit (02 "Critical hit"). Brief 08 G1.
                     if (kv.Key == target && result?.Roll != null && result.Roll.Value.IsHit && !fromMiss && ReferenceEquals(steps, _hitSteps)
@@ -1510,12 +1545,26 @@ namespace DnD4e.Core.Content
                             Log.Add($"{who.Id} is unhurt and keeps the healing surge.");
                             break;
                         }
-                        int extra = string.IsNullOrEmpty(step.Dice) ? 0 : DiceExpression.Parse(step.Dice).Roll(_random).Total;
+                        // Healing word and inspiring word add more dice at 6th level and up (their Scaling lines).
+                        string surgeDice = step.Dice;
+                        if (!string.IsNullOrEmpty(surgeDice) && !_power.Hit.Concat(_power.Effect).Any(s => s.Kind == StepKind.Damage && s.Dice != null))
+                            foreach (var sc in _power.Scaling.Where(s => s.Dice != null && _user.Level >= s.Level).OrderBy(s => s.Level))
+                                surgeDice = sc.Dice;
+                        int extra = string.IsNullOrEmpty(surgeDice) ? 0 : DiceExpression.Parse(surgeDice).Roll(_random).Total;
                         // Healer's Lore: a cleric healing power adds the cleric's Wisdom modifier (cleric.md PHB p. 62, errata).
                         extra += HealingExtra(spendsSurge: true);
                         int before = who.HitPoints.Current;
                         who.HitPoints.HealWithSurge(extra);
                         Log.Add($"{who.Id} spends a healing surge and regains {who.HitPoints.Current - Math.Max(0, before)} hit points.");
+                        break;
+                    }
+                    case StepKind.HealAsSurge:
+                    {
+                        if (who.HitPoints.State == LifeState.Dead) break;
+                        int before = Math.Max(0, who.HitPoints.Current);
+                        // No surge is spent, so Healer's Lore doesn't apply (cleric.md PHB p. 62, errata).
+                        who.Heal(who.HitPoints.SurgeValue + HealingExtra(spendsSurge: false));
+                        Log.Add($"{who.Id} regains {who.HitPoints.Current - before} hit points.");
                         break;
                     }
                     case StepKind.PreventShift:
@@ -1787,7 +1836,8 @@ namespace DnD4e.Core.Content
             }
 
             private int TemporaryHitPointsOf(EffectStep step) =>
-                step.Amount + (step.Ability != null ? _user.AbilityModifier(step.Ability.Value) : 0) + (step.HalfLevel ? _user.Level / 2 : 0);
+                step.Amount + (step.Ability != null ? _user.AbilityModifier(step.Ability.Value) : 0) + (step.HalfLevel ? _user.Level / 2 : 0)
+                + (string.IsNullOrEmpty(step.Dice) ? 0 : DiceExpression.Parse(step.Dice).Roll(_random).Total);
 
             /// <summary>
             /// An ally's shift granted by the power ("an ally adjacent to the target can shift 2 squares"): the ally's controller
@@ -2023,8 +2073,9 @@ namespace DnD4e.Core.Content
                 }
                 else
                 {
-                    path = _choices.ShiftPath(_user, step.Distance) ?? Array.Empty<GridPos>();
-                    allowance = step.Distance;
+                    // "Shift up to twice your speed" (expeditious retreat).
+                    allowance = step.SpeedTimes > 0 ? step.SpeedTimes * _user.Speed : step.Distance;
+                    path = _choices.ShiftPath(_user, allowance) ?? Array.Empty<GridPos>();
                 }
                 if (path.Count == 0) return;
                 if (_options.BeforeShift != null && !_options.BeforeShift(_user))

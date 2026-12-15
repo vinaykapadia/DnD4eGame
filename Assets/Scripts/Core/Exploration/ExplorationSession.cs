@@ -82,6 +82,8 @@ namespace DnD4e.Core.Exploration
         public List<Combatant> Surprised { get; } = new List<Combatant>();
         public List<MonsterGroup> Groups { get; } = new List<MonsterGroup>();
         public Morale Morale { get; internal set; }
+        /// <summary>Heroes who started this fight: its XP is divided among them (Brief 12 §7 L1).</summary>
+        public int Heroes { get; internal set; }
         internal readonly HashSet<Combatant> Fled = new HashSet<Combatant>();
         internal readonly HashSet<MonsterGroup> HeardChecked = new HashSet<MonsterGroup>();
     }
@@ -123,8 +125,9 @@ namespace DnD4e.Core.Exploration
         public List<Door> Doors { get; } = new List<Door>();
         public GameClock Clock { get; }
         public ExplorationState State { get; private set; } = ExplorationState.Exploring;
-        /// <summary>The party's one XP bank (Brief 11 §6 E16, the user's house rule).</summary>
-        public int Xp { get; private set; }
+        /// <summary>The party's one XP bank and level (Brief 12).</summary>
+        public PartyProgress Progress { get; private set; }
+        public int Xp => Progress.Xp;
         /// <summary>Encounters since the last extended rest: every second one is a milestone (RC pp. 21–22).</summary>
         public int EncountersSinceExtendedRest { get; private set; }
         public bool Sneaking { get; set; }
@@ -138,7 +141,8 @@ namespace DnD4e.Core.Exploration
         public event Action<string> Logged;
         public bool IsMoving => _plans.Count > 0;
 
-        public ExplorationSession(ContentLibrary library, string levelId, IReadOnlyList<CharacterBuild> party, IRandomProvider random, GameClock clock = null)
+        public ExplorationSession(ContentLibrary library, string levelId, IReadOnlyList<CharacterBuild> party, IRandomProvider random, GameClock clock = null,
+            PartyProgress progress = null)
         {
             _library = library ?? throw new ArgumentNullException(nameof(library));
             _random = random ?? throw new ArgumentNullException(nameof(random));
@@ -170,6 +174,7 @@ namespace DnD4e.Core.Exploration
                 Grid.Place(c, new GridPos(Level.Start[i].X, Level.Start[i].Y));
                 Party.Add(new PartyMember { Build = b, Sheet = CharacterSheet.Compute(b, library), Creature = c });
             }
+            Progress = progress ?? new PartyProgress(library.Advancement, party.Max(b => b.Level));
             var counts = new Dictionary<string, int>();
             foreach (var gd in Level.Groups)
             {
@@ -649,6 +654,7 @@ namespace DnD4e.Core.Exploration
                 grid.Place(h, Grid.PositionOf(h));
                 fight.Combatants.Add(h);
             }
+            fight.Heroes = fight.Combatants.Count;
             foreach (var g in start.Groups)
             {
                 fight.Groups.Add(g);
@@ -869,8 +875,11 @@ namespace DnD4e.Core.Exploration
                 Say($"{Clock}: the party has fallen.");
                 return;
             }
-            Xp += xp;
-            Say($"{Clock}: the fight is over. The party earns {xp} XP (bank {Xp} XP).");
+            // Divided by the heroes who were in this fight, including one who died in it (Brief 12 §7 L1).
+            bool ready = Progress.LevelUpReady;
+            int share = Progress.Award(xp, fight.Heroes);
+            Say($"{Clock}: the fight is over. {xp} XP among {fight.Heroes}: the party banks {share} XP ({Progress.Describe()}).");
+            if (!ready && Progress.LevelUpReady) Say($"Level {Progress.Level + 1} ready: the party takes it at the next rest.");
             if (!_mergedEncounter)
             {
                 EncountersSinceExtendedRest++;
@@ -885,6 +894,36 @@ namespace DnD4e.Core.Exploration
             State = ExplorationState.Exploring;
             if (!Awake.Any()) State = ExplorationState.Defeated;
             CheckAwareness(doorOpened: false);
+        }
+
+        // ---- Levels and spells (Brief 12) ----
+
+        /// <summary>
+        /// Takes the next level for the whole party, in party order, or for no one. It happens out of combat, before a rest
+        /// (Brief 12 §6 L2). Returns the problems; empty when the party levelled up.
+        /// </summary>
+        public List<string> LevelUp(IReadOnlyList<LevelChoices> choices)
+        {
+            if (State != ExplorationState.Exploring) return new List<string> { "Not while fighting." };
+            var problems = Progress.LevelParty(Party.Select(p => p.Build).ToList(), choices, _library, out var levelled);
+            if (problems.Count > 0) return problems;
+            for (int i = 0; i < Party.Count; i++)
+            {
+                var m = Party[i];
+                m.Build = levelled[i];
+                m.Sheet = CharacterSheet.Compute(m.Build, _library);
+                HeroFactory.Refresh(m.Creature, m.Build, _library);
+            }
+            Say($"{Clock}: the party reaches level {Progress.Level}.");
+            return problems;
+        }
+
+        /// <summary>A wizard prepares its daily and utility spells after an extended rest (PHB p. 158; Brief 12 §6 L10).</summary>
+        public void Prepare(PartyMember member, IEnumerable<string> spells)
+        {
+            member.Build.PreparedSpells = spells.ToList();
+            member.Sheet = CharacterSheet.Compute(member.Build, _library);
+            HeroFactory.Refresh(member.Creature, member.Build, _library);
         }
 
         // ---- Rests ----
