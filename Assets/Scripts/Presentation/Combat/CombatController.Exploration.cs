@@ -7,6 +7,7 @@ using DnD4e.Core.Exploration;
 using DnD4e.Core.Grid;
 using DnD4e.Core.Play;
 using DnD4e.Core.Rules;
+using DnD4e.Data;
 using DnD4e.Presentation.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -33,6 +34,8 @@ namespace DnD4e.Presentation.Combat
         private Label _clockLabel;
         private Button _skipButton;
         private VisualElement _restPanel;
+        private VisualElement _preparePanel;
+        private readonly LevelUpScreen _levelUp = new LevelUpScreen();
         private float _stepTimer;
         private Combatant _alone;
         private Door _doorTarget;
@@ -132,6 +135,9 @@ namespace DnD4e.Presentation.Combat
             _skipButton = null;
             _restPanel?.RemoveFromHierarchy();
             _restPanel = null;
+            _preparePanel?.RemoveFromHierarchy();
+            _preparePanel = null;
+            _levelUp.Hide();
             _alone = null;
             _doorTarget = null;
             _walkScript.Clear();
@@ -157,6 +163,9 @@ namespace DnD4e.Presentation.Combat
                 UpdateSkipButton();
                 return false;
             }
+
+            // Choosing a level or spells: the world waits.
+            if (_levelUp.Visible || _preparePanel != null) return true;
 
             if (kb != null && kb.escapeKey.wasPressedThisFrame)
             {
@@ -342,10 +351,13 @@ namespace DnD4e.Presentation.Combat
                     Enabled = !_world.IsMoving, OnClick = () => { _hud.SetHint(_world.Search()); _worldBarDirty = true; } },
                 new HudButton { Label = "Short rest", Detail = "5 min", Enabled = _world.WhyCannotRest() == null,
                     Tooltip = _world.WhyCannotRest() is string w1 ? "Can't rest: " + w1 : "Encounter powers return; spend healing surges.",
-                    OnClick = OpenRestPanel },
+                    OnClick = () => OfferLevelUp(OpenRestPanel) },
                 new HudButton { Label = "Extended rest", Detail = "6 h", Enabled = _world.WhyCannotRestLong() == null,
                     Tooltip = _world.WhyCannotRestLong() is string w2 ? "Can't rest: " + w2 : "Everything returns; once a day.",
-                    OnClick = () => { Report(_world.ExtendedRest()); _worldBarDirty = true; } },
+                    OnClick = () => OfferLevelUp(ExtendedRestNow) },
+                new HudButton { Label = "XP (test)", Detail = "next level", Enabled = !_world.Progress.AtOpenLimit && !_world.Progress.LevelUpReady,
+                    Tooltip = "A test control: gives the XP for the next level (Brief 12).",
+                    OnClick = () => { _world.Progress.GrantToNextLevel(); _hud.AppendLog($"Test: {_world.Progress.Describe()}."); _worldBarDirty = true; } },
             };
             foreach (var g in _world.UnawareInSight())
             {
@@ -354,7 +366,7 @@ namespace DnD4e.Presentation.Combat
                     OnClick = () => _world.AttackFirst(group) });
             }
             string who = _alone != null ? $" · {_alone.Id} alone" : "";
-            _hud.SetActionBar($"{_world.Level.Name} · XP {_world.Xp}{who}", buttons);
+            _hud.SetActionBar($"{_world.Level.Name} · {_world.Progress.Describe()}{who}", buttons);
         }
 
         private void WorldTurnOrder()
@@ -421,6 +433,101 @@ namespace DnD4e.Presentation.Combat
         {
             _restPanel?.RemoveFromHierarchy();
             _restPanel = null;
+            _worldBarDirty = true;
+        }
+
+        // ---- Levels and prepared spells (Brief 12) ----
+
+        /// <summary>A level the party has the XP for is taken at the next rest, or put off (Brief 12 §6 L2).</summary>
+        private void OfferLevelUp(Action thenRest)
+        {
+            if (!_world.Progress.LevelUpReady) { thenRest(); return; }
+            _levelUp.Show(_uiRoot, _library, _world.Party.Select(p => p.Build).ToList(), choices =>
+            {
+                var problems = _world.LevelUp(choices);
+                if (problems.Count > 0) _hud.SetHint(string.Join(" ", problems));
+                else
+                {
+                    foreach (var m in _world.Party) SaveHero(m.Build);
+                    _worldParty = _world.Party.Select(p => p.Build).ToList();
+                }
+                _worldBarDirty = true;
+                thenRest();
+            }, thenRest);
+        }
+
+        /// <summary>Saved heroes keep what they gained; the examples are left as they are.</summary>
+        private void SaveHero(CharacterBuild build)
+        {
+            if (!_library.Heroes.Any(h => h.Id == build.Id)) HeroStore.Save(build);
+        }
+
+        private void ExtendedRestNow()
+        {
+            var why = _world.ExtendedRest();
+            Report(why);
+            _worldBarDirty = true;
+            if (why == null) PrepareSpells(0);
+        }
+
+        /// <summary>After an extended rest each wizard with more spells than it uses a day chooses them (PHB p. 158).</summary>
+        private void PrepareSpells(int from)
+        {
+            _preparePanel?.RemoveFromHierarchy();
+            _preparePanel = null;
+            for (int i = from; i < _world.Party.Count; i++)
+            {
+                var member = _world.Party[i];
+                var spells = LevelRules.Preparable(member.Sheet, _library);
+                int level = member.Build.Level;
+                var table = _library.Advancement;
+                if (member.IsDead || (spells.Count(p => p.Kind == PowerKind.Utility) <= table.UtilitySlots(level)
+                                      && spells.Count(p => p.Kind == PowerKind.Attack) <= table.DailySlots(level))) continue;
+                int next = i + 1;
+                var chosen = member.Sheet.PreparedSpells.ToList();
+                _preparePanel = new VisualElement();
+                var s = _preparePanel.style;
+                s.position = Position.Absolute;
+                s.top = new Length(15, LengthUnit.Percent);
+                s.left = new Length(50, LengthUnit.Percent);
+                s.translate = new Translate(new Length(-50, LengthUnit.Percent), 0);
+                s.backgroundColor = new Color(0.08f, 0.09f, 0.11f, 0.97f);
+                s.paddingLeft = s.paddingRight = 16;
+                s.paddingTop = s.paddingBottom = 12;
+                s.width = 640;
+                _uiRoot.Add(_preparePanel);
+                var about = Ui.Line("", Ui.Muted, 12);
+                Ui.Describe = text => about.text = text;
+                Build();
+                return;
+
+                void Build()
+                {
+                    _preparePanel.Clear();
+                    _preparePanel.Add(Ui.Heading($"{member.Creature.Id}: prepare spells", 16));
+                    _preparePanel.Add(Ui.Line($"Up to {table.DailySlots(level)} daily and {table.UtilitySlots(level)} utility spells.", Ui.Muted, 12));
+                    foreach (var kind in new[] { PowerKind.Attack, PowerKind.Utility })
+                    {
+                        var row = Ui.Wrap();
+                        foreach (var p in spells.Where(x => x.Kind == kind))
+                        {
+                            var id = p.Id;
+                            row.Add(Ui.Choice(p.Name + (p.Unsupported != null ? " *" : ""), chosen.Contains(id), true,
+                                () => { chosen = LevelRules.TogglePrepared(chosen, id, level, _library); Build(); }, PowerText.Full(p)));
+                        }
+                        _preparePanel.Add(Ui.Heading(kind == PowerKind.Utility ? "Utility" : "Daily", 13));
+                        _preparePanel.Add(row);
+                    }
+                    var done = Ui.Choice("Done", false, true, () =>
+                    {
+                        _world.Prepare(member, chosen);
+                        SaveHero(member.Build);
+                        PrepareSpells(next);
+                    });
+                    _preparePanel.Add(done);
+                    _preparePanel.Add(about);
+                }
+            }
             _worldBarDirty = true;
         }
 

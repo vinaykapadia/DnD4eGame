@@ -227,6 +227,96 @@ namespace DnD4e.Core.Content
                 problems.Add($"{p.Name}: choose its damage type ({string.Join(", ", p.DamageTypeOptions)}).");
         }
 
+        // ---------------------------------------------------------------- What the screen offers
+
+        /// <summary>The hero's own feats, powers or skills that could be given up by retraining (ids).</summary>
+        public static List<string> RetrainOldOptions(CharacterBuild before, RetrainKind kind, ContentLibrary lib)
+        {
+            var history = CharacterHistory.Of(before);
+            switch (kind)
+            {
+                case RetrainKind.Feat:
+                    return history.Feats.Select(f => f.Id).Where(id => id != LevelUpPlan.ExpandedSpellbook).Distinct().ToList();
+                case RetrainKind.Power:
+                    return history.Powers.Where(id => id != before.DilettantePower && lib.TryPower(id) is PowerDefinition p
+                                                      && p.Owner == before.Class && p.Level >= 1).ToList();
+                default:
+                    var fixedSkills = lib.TryClass(before.Class)?.FixedSkills;
+                    return history.Skills.Where(k => fixedSkills == null || !fixedSkills.Contains(k)).ToList();
+            }
+        }
+
+        /// <summary>The legal swaps for <paramref name="old"/>: those that add no problem to the level's other choices. A power
+        /// the engine can't run yet is offered only if nothing else is (Brief 12 §6 L6).</summary>
+        public static List<Retraining> RetrainNewOptions(CharacterBuild before, LevelChoices choices, RetrainKind kind, string old, ContentLibrary lib)
+        {
+            var trial = choices.Copy();
+            trial.Retrain = null;
+            var baseline = new HashSet<string>();
+            var found = new List<string>();
+            Check(before, trial, lib, found);
+            baseline.UnionWith(found);
+
+            IEnumerable<Retraining> candidates;
+            var sheet = CharacterSheet.Compute(before.With(trial), lib);
+            switch (kind)
+            {
+                case RetrainKind.Feat:
+                    candidates = lib.Feats.Where(f => FeatRules.Supported(f) && f.Id != old).OrderBy(f => f.Name, StringComparer.Ordinal)
+                        .SelectMany(f => Choices(f.Choice, sheet, lib).Select(c => new Retraining { Kind = kind, Old = old, New = f.Id, NewChoice = c }));
+                    break;
+                case RetrainKind.Power:
+                    var was = lib.TryPower(old);
+                    if (was == null) return new List<Retraining>();
+                    candidates = lib.Powers.Where(p => p.Owner == was.Owner && p.Kind == was.Kind && p.Usage == was.Usage && p.Level >= 1
+                                                       && p.Level <= was.Level && p.Id != old && !sheet.Powers.Contains(p.Id))
+                        .OrderByDescending(p => p.Level).ThenBy(p => p.Name, StringComparer.Ordinal)
+                        .Select(p => new Retraining { Kind = kind, Old = old, New = p.Id });
+                    break;
+                default:
+                    candidates = (lib.TryClass(before.Class)?.ClassSkills ?? Enumerable.Empty<string>())
+                        .Select(k => new Retraining { Kind = kind, Old = old, New = k });
+                    break;
+            }
+
+            var legal = new List<Retraining>();
+            foreach (var r in candidates)
+            {
+                trial.Retrain = r;
+                var problems = new List<string>();
+                Check(before, trial, lib, problems);
+                // A new Expanded Spellbook asks for more spells; those are picked afterwards.
+                if (problems.All(baseline.Contains) || (kind == RetrainKind.Feat && r.New == LevelUpPlan.ExpandedSpellbook)) legal.Add(r);
+            }
+            if (kind == RetrainKind.Power && legal.Any(r => lib.TryPower(r.New).Unsupported == null))
+                legal.RemoveAll(r => lib.TryPower(r.New).Unsupported != null);
+            return legal;
+        }
+
+        /// <summary>
+        /// A wizard's prepared spells after a click on <paramref name="id"/>: it is added or removed, and when the daily
+        /// or utility spells prepared would exceed the number used a day, the earliest of that kind makes way (PHB p. 158).
+        /// </summary>
+        public static List<string> TogglePrepared(IReadOnlyList<string> prepared, string id, int level, ContentLibrary lib)
+        {
+            var list = prepared.ToList();
+            if (list.Remove(id)) return list;
+            var spell = lib.TryPower(id);
+            if (spell == null) return list;
+            int limit = spell.Kind == PowerKind.Utility ? lib.Advancement.UtilitySlots(level) : lib.Advancement.DailySlots(level);
+            list.Add(id);
+            while (list.Count(x => lib.TryPower(x)?.Kind == spell.Kind) > limit)
+                list.RemoveAt(list.FindIndex(x => lib.TryPower(x)?.Kind == spell.Kind));
+            return list;
+        }
+
+        /// <summary>The daily and utility spells a wizard of this build can prepare from.</summary>
+        public static List<PowerDefinition> Preparable(CharacterSheet sheet, ContentLibrary lib) =>
+            !sheet.Features.Contains(ClassFeature.Spellbook) ? new List<PowerDefinition>()
+                : sheet.Powers.Select(lib.TryPower).Where(p => p != null && p.Owner == sheet.Build.Class && p.Level >= 1
+                        && (p.Kind == PowerKind.Utility || (p.Kind == PowerKind.Attack && p.Usage == PowerUsage.Daily)))
+                    .OrderBy(p => p.Kind).ThenBy(p => p.Level).ThenBy(p => p.Name, StringComparer.Ordinal).ToList();
+
         // ---------------------------------------------------------------- Auto-pick (Brief 12 §6 L14)
 
         /// <summary>

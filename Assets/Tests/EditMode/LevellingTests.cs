@@ -179,6 +179,44 @@ namespace DnD4e.Tests.EditMode
             Assert.That(prepared.Count(p => p.Kind == PowerKind.Utility), Is.EqualTo(Lib.Advancement.UtilitySlots(5)));
         }
 
+        [Test]
+        public void Retraining_OffersOnlyLegalSwaps()
+        {
+            var build = At("example-fighter", 5);
+            var choices = LevelRules.AutoPick(build, Lib);
+            foreach (RetrainKind kind in new[] { RetrainKind.Feat, RetrainKind.Power, RetrainKind.Skill })
+                foreach (var old in LevelRules.RetrainOldOptions(build, kind, Lib))
+                    foreach (var offer in LevelRules.RetrainNewOptions(build, choices, kind, old, Lib).Take(3))
+                    {
+                        var with = choices.Copy();
+                        with.Retrain = offer;
+                        Assert.That(Check(build, with), Is.Empty, $"{kind}: {old} for {offer.New}");
+                    }
+            Assert.That(LevelRules.RetrainNewOptions(build, choices, RetrainKind.Feat, "toughness", Lib), Is.Not.Empty);
+        }
+
+        [Test]
+        public void Summary_ShowsOldAndNewNumbers()
+        {
+            var one = Lib.Hero("example-fighter");
+            var lines = LevelUpSummary.Changes(one, At("example-fighter", 2), Lib);
+            Assert.That(lines, Has.Member("Level 1 → 2"));
+            Assert.That(lines.Any(l => l.StartsWith("Hit points ")), Is.True);
+            Assert.That(lines.Any(l => l.StartsWith("New power: ")), Is.True);
+            Assert.That(lines.Any(l => l.StartsWith("New feat: ")), Is.True);
+        }
+
+        [Test]
+        public void Wizard_PreparingASpellMakesTheEarliestOfItsKindGiveWay()
+        {
+            var sheet = CharacterSheet.Compute(At("example-wizard", 5), Lib);
+            var spare = LevelRules.Preparable(sheet, Lib).First(p => p.Kind == PowerKind.Attack && !sheet.PreparedSpells.Contains(p.Id));
+            var now = LevelRules.TogglePrepared(sheet.PreparedSpells, spare.Id, 5, Lib);
+            Assert.That(now, Has.Member(spare.Id));
+            Assert.That(now.Count, Is.EqualTo(sheet.PreparedSpells.Count));
+            Assert.That(LevelRules.TogglePrepared(now, spare.Id, 5, Lib), Has.No.Member(spare.Id));
+        }
+
         // ---- In the world ----
 
         [Test]

@@ -917,10 +917,13 @@ namespace DnD4e.Presentation.UI
         private string _encounter;
         private VisualElement _list;
         private VisualElement _detail;
+        private VisualElement _parent;
+        private readonly LevelUpScreen _levelUp = new LevelUpScreen();
 
         public void Show(VisualElement parent, ContentLibrary lib, string encounterId, string selectedId = null)
         {
             Hide();
+            _parent = parent;
             _lib = lib;
             _encounter = encounterId;
             _root = Ui.FullScreen();
@@ -945,7 +948,23 @@ namespace DnD4e.Presentation.UI
         /// <summary>The hero objects are reloaded on every Show; match party members by id.</summary>
         private int PartyIndex(CharacterBuild h) => _party.FindIndex(p => p.Id == h.Id);
 
-        public void Hide() => _root?.RemoveFromHierarchy();
+        public void Hide()
+        {
+            _levelUp.Hide();
+            _root?.RemoveFromHierarchy();
+        }
+
+        /// <summary>
+        /// Puts <paramref name="raised"/> in the place of <paramref name="old"/> as a saved hero: an example keeps its own
+        /// entry and the raised hero is a copy of it.
+        /// </summary>
+        private void Keep(CharacterBuild old, CharacterBuild raised)
+        {
+            int at = PartyIndex(old);
+            HeroStore.Save(raised);
+            if (at >= 0) _party[at] = raised;
+            if (_selected?.Id == old.Id) _selected = raised;
+        }
 
         private List<CharacterBuild> Heroes() => HeroStore.LoadAll().Concat(_lib.Heroes).ToList();
 
@@ -974,7 +993,7 @@ namespace DnD4e.Presentation.UI
             string cls = _lib.TryClass(h.Class)?.Name ?? h.Class;
             int at = PartyIndex(h);
             string mark = at >= 0 ? $"<b>{at + 1}.</b> " : "";
-            var b = Ui.Choice($"{mark}{h.Name}\n<size=11>{race} {cls}{(at >= 0 ? " · in the party" : "")}</size>", _selected?.Id == h.Id, true, () => { _selected = h; Refresh(); });
+            var b = Ui.Choice($"{mark}{h.Name}\n<size=11>Level {h.Level} {race} {cls}{(at >= 0 ? " · in the party" : "")}</size>", _selected?.Id == h.Id, true, () => { _selected = h; Refresh(); });
             b.style.unityTextAlign = TextAnchor.MiddleLeft;
             return b;
         }
@@ -987,7 +1006,7 @@ namespace DnD4e.Presentation.UI
             var s = CharacterSheet.Compute(_selected, _lib);
             bool example = _lib.Heroes.Contains(_selected);
             _detail.Add(Ui.Heading(_selected.Name, 20));
-            _detail.Add(Ui.Line($"Level 1 {s.Race?.Name} {s.Class?.Name}{(example ? " (example)" : "")}", Ui.Muted));
+            _detail.Add(Ui.Line($"Level {_selected.Level} {s.Race?.Name} {s.Class?.Name}{(example ? " (example)" : "")}", Ui.Muted));
             if (s.Race != null && s.Class != null)
             {
                 _detail.Add(Ui.Line($"Hit points {s.HitPoints.Total}   Surges {s.HealingSurges.Total}   AC {s.Defenses[DefenseKind.AC].Total}   " +
@@ -1000,7 +1019,24 @@ namespace DnD4e.Presentation.UI
             }
             foreach (var p in problems) _detail.Add(Ui.Line("• " + p, Ui.Bad, 12));
 
-            if (s.Features.Contains(ClassFeature.Spellbook))
+            if (_selected.Level > 1 && s.Features.Contains(ClassFeature.Spellbook))
+            {
+                var table = _lib.Advancement;
+                _detail.Add(Ui.Heading($"Prepared spells (up to {table.DailySlots(_selected.Level)} daily, {table.UtilitySlots(_selected.Level)} utility)", 14));
+                var spells = Ui.Wrap();
+                foreach (var p in LevelRules.Preparable(s, _lib))
+                {
+                    var id = p.Id;
+                    spells.Add(Ui.Choice(p.Name + (p.Unsupported != null ? " *" : ""), s.PreparedSpells.Contains(id), true, () =>
+                    {
+                        _selected.PreparedSpells = LevelRules.TogglePrepared(s.PreparedSpells, id, _selected.Level, _lib);
+                        if (!example) HeroStore.Save(_selected);
+                        Refresh();
+                    }));
+                }
+                _detail.Add(spells);
+            }
+            else if (s.Features.Contains(ClassFeature.Spellbook))
             {
                 _detail.Add(Ui.Heading("Daily spell prepared for this fight", 14));
                 var row = Ui.Wrap();
@@ -1072,6 +1108,18 @@ namespace DnD4e.Presentation.UI
                 _detail.Add(Ui.Heading("Explore", 14));
                 var levels = Ui.Wrap();
                 bool ready = _party.Count > 0 && !_party.Any(h => CharacterRules.Validate(h, _lib).Count > 0);
+                // A party shares one level (Brief 12 §6 L12).
+                int top = _party.Count == 0 ? 1 : _party.Max(h => h.Level);
+                if (ready && _party.Any(h => h.Level != top))
+                {
+                    ready = false;
+                    _detail.Add(Ui.Line($"A party that explores is all one level.", Ui.Bad, 12));
+                    _detail.Add(Ui.Choice($"Raise everyone to level {top} (suggested choices)", false, true, () =>
+                    {
+                        foreach (var h in _party.Where(x => x.Level != top).ToList()) Keep(h, LevelRules.AutoLevel(h, top, _lib));
+                        Refresh();
+                    }));
+                }
                 foreach (var l in _lib.Levels)
                 {
                     var id = l.Id;
@@ -1087,7 +1135,14 @@ namespace DnD4e.Presentation.UI
 
             var row2 = Ui.Wrap();
             row2.style.marginTop = 16;
-            row2.Add(Ui.Choice(example ? "Make a copy to edit" : "Edit", false, true, () => Edit?.Invoke(_selected)));
+            bool first = _selected.Level == 1;
+            row2.Add(Ui.Choice(example ? "Make a copy to edit" : first ? "Edit" : "Edit (1st level only)", false, first, () => Edit?.Invoke(_selected)));
+            if (problems.Count == 0 && _lib.Advancement != null && _selected.Level < _lib.Advancement.OpenLevel)
+                row2.Add(Ui.Choice($"Level up to {_selected.Level + 1} (test)", false, true, () =>
+                {
+                    var old = _selected;
+                    _levelUp.Show(_parent, _lib, new[] { old }, choices => { Keep(old, old.With(choices[0])); Refresh(); }, Refresh, "Cancel");
+                }));
             if (!example)
                 row2.Add(Ui.Choice("Delete", false, true, () =>
                 {
