@@ -91,6 +91,8 @@ namespace DnD4e.Core.Content
         public List<Combatant> ProvokedOpportunityAttacks { get; } = new List<Combatant>();
         /// <summary>A bonus to the user's initiative result (battle awareness); the session applies it to the initiative order.</summary>
         public int InitiativeBonus { get; internal set; }
+        /// <summary>Free movement, and attacks after it, that allies make because of the power (knight's move, knock them down); the session carries them out.</summary>
+        public List<AllyMoveOrder> AllyMoves { get; } = new List<AllyMoveOrder>();
         /// <summary>Attacks allies made as part of the power (commander's strike, hammer and anvil).</summary>
         public List<FollowUpAttack> FollowUps { get; } = new List<FollowUpAttack>();
         /// <summary>Creatures the power makes move away from the user (cause fear), and how many squares; the session moves them.</summary>
@@ -141,6 +143,16 @@ namespace DnD4e.Core.Content
         public bool ZoneWide { get; set; }
         /// <summary>The conjuration or zone a power that targets one is used on (dispel magic).</summary>
         public PowerZone TargetZone { get; set; }
+    }
+
+    /// <summary>An ally's free movement (and the attack after it) ordered by a power.</summary>
+    public sealed class AllyMoveOrder
+    {
+        public Combatant Mover { get; set; }
+        /// <summary>The most squares it moves; 0: its speed.</summary>
+        public int Squares { get; set; }
+        /// <summary>Then a melee basic attack that deals no damage and knocks the target prone on a hit.</summary>
+        public bool AttackProne { get; set; }
     }
 
     /// <summary>An attack another creature makes because of the power (commander's strike), reported after it.</summary>
@@ -535,7 +547,7 @@ namespace DnD4e.Core.Content
 
         /// <summary>Null if the power can be used on these targets, otherwise why not.</summary>
         public static string CheckUse(BattleGrid grid, Combatant user, PowerDefinition power, IReadOnlyList<Combatant> targets,
-            GridRect? area = null, bool? ranged = null, PowerZone zone = null)
+            GridRect? area = null, bool? ranged = null, PowerZone zone = null, bool skipReach = false)
         {
             if (power.Target.Kind == TargetKind.ConjurationOrZone)
             {
@@ -616,7 +628,7 @@ namespace DnD4e.Core.Content
                 foreach (var t2 in targets)
                     if (t1 != t2 && Targeting.Range(grid, grid.SpaceOf(t1), grid.SpaceOf(t2)) > power.Target.WithinEachOther)
                         return $"the targets must be within {power.Target.WithinEachOther} squares of each other";
-            if (power.Range.Kind == RangeKind.MeleeOrRangedWeapon)
+            if (power.Range.Kind == RangeKind.MeleeOrRangedWeapon && !skipReach)
             {
                 // One mode for the whole power: melee against every target, or ranged against every target.
                 var modes = ranged != null ? new[] { ranged.Value } : new[] { false, true };
@@ -635,7 +647,7 @@ namespace DnD4e.Core.Content
                 if (power.Target.Kind == TargetKind.Ally && !t.IsAllyOf(user)) return $"{t.Id} isn't an ally";
                 if (power.Target.Kind == TargetKind.SelfOrAlly && !t.IsAllyOf(user)) return $"{t.Id} isn't you or an ally";
                 if (power.Target.Kind == TargetKind.Creature && t == user) return "can't target itself";
-                var why = InRange(grid, user, power, t);
+                var why = skipReach ? null : InRange(grid, user, power, t);
                 if (why != null) return why;
             }
             if (each && power.Range.Kind == RangeKind.CloseBurst)
@@ -792,6 +804,25 @@ namespace DnD4e.Core.Content
             if (user.PowerChoices.TryGetValue(power.Id, out var ch) && ch.Ability != null && a.AbilityOptions.Contains(ch.Ability.Value))
                 return ch.Ability;
             return a.AbilityOptions.OrderByDescending(user.AbilityModifier).First();
+        }
+
+        /// <summary>A power the rules offer by name only (an interrupt or reaction a feature grants), so the screen can ask about it.</summary>
+        public static PowerDefinition Synthetic(string id, string name, PowerAction action) => new PowerDefinition
+        {
+            Id = id, Name = name, Owner = "feature", Kind = PowerKind.Feature, Usage = PowerUsage.AtWill, Action = action,
+            Range = new RangeDefinition { Kind = RangeKind.Personal }, Target = new TargetDefinition { Kind = TargetKind.Self },
+        };
+
+        /// <summary>The minor action that ends shadow form; the form gives it to the warlock while it lasts.</summary>
+        public static PowerDefinition ShadowFormRevert()
+        {
+            var p = new PowerDefinition
+            {
+                Id = "warlock-shadow-form-revert", Name = "Revert from Shadow Form", Owner = "warlock", Kind = PowerKind.Utility, Usage = PowerUsage.AtWill,
+                Action = PowerAction.Minor, Range = new RangeDefinition { Kind = RangeKind.Personal }, Target = new TargetDefinition { Kind = TargetKind.Self },
+            };
+            p.Effect.Add(new EffectStep { Kind = StepKind.RevertShadowForm, Applies = StepTarget.User });
+            return p;
         }
 
         internal static bool CanOffer(Combatant owner, PowerDefinition p)
@@ -2300,6 +2331,53 @@ namespace DnD4e.Core.Content
                     }
                     case StepKind.TeleportSwap:
                         TeleportSwap(who);
+                        break;
+                    case StepKind.ShadowForm:
+                    {
+                        if (_user.Effects.Any(e => e.FlySpeed > 0 && e.Name == "shadow form")) break;
+                        _user.AddEffect(new Effect("shadow form", _user.Id, DurationKind.EndOfEncounter)
+                            { Insubstantial = true, FlySpeed = Math.Max(1, step.Amount), NoStandardActions = true, Beneficial = true }, _turnId);
+                        var revert = ShadowFormRevert();
+                        if (_user.PowerDefinitions.All(p => p.Id != revert.Id)) _user.PowerDefinitions.Add(revert);
+                        if (!_user.Powers.IsRegistered(revert.Id)) _user.Powers.Register(revert.Id, revert.Usage);
+                        Log.Add($"{_user.Id} becomes a swarm of shadows (insubstantial, fly {Math.Max(1, step.Amount)}, no standard actions).");
+                        break;
+                    }
+                    case StepKind.RevertShadowForm:
+                        foreach (var e in _user.Effects.Where(e => e.Name == "shadow form").ToList()) _user.RemoveEffect(e);
+                        _user.PowerDefinitions.RemoveAll(p => p.Id == "warlock-shadow-form-revert");
+                        Log.Add($"{_user.Id} returns to its normal form.");
+                        break;
+                    case StepKind.AllyMove:
+                        if (who != null && who.IsAllyOf(_user) && who.HitPoints.State == LifeState.Conscious && _grid.IsPlaced(who))
+                            _outcome.AllyMoves.Add(new AllyMoveOrder { Mover = who });
+                        break;
+                    case StepKind.AllyMoveAndAttack:
+                        foreach (var ally in _grid.Combatants.Where(c => c != _user && c.IsAllyOf(_user) && c.HitPoints.State == LifeState.Conscious && _grid.IsPlaced(c)
+                                     && Targeting.Range(_grid, _grid.SpaceOf(_user), _grid.SpaceOf(c)) <= step.Within).OrderBy(c => c.Id, StringComparer.Ordinal).ToList())
+                            _outcome.AllyMoves.Add(new AllyMoveOrder { Mover = ally, Squares = step.Distance, AttackProne = true });
+                        break;
+                    case StepKind.ChargeBoost:
+                    {
+                        if (who == null) break;
+                        int extra = Math.Max(0, _user.AbilityModifier(step.Ability ?? Ability.Intelligence));
+                        if (extra > 0)
+                            who.AddEffect(new Effect(EffectName("charge damage"), _user.Id, DurationKind.EndOfTurn, who.Id) { NextAttackDamage = extra, Beneficial = true }, _turnId);
+                        who.AddEffect(new Effect(EffectName("charge push"), _user.Id, DurationKind.EndOfTurn, who.Id)
+                            { ChargePush = step.Distance, ChargeShift = step.Amount, Beneficial = true }, _turnId);
+                        Log.Add($"{who.Id}'s charge gets +{extra} damage on a hit and pushes the target {step.Distance} squares.");
+                        break;
+                    }
+                    case StepKind.CancelMovement:
+                        if (target != null)
+                        {
+                            _user.AddEffect(new Effect(EffectName($"can cancel {target.Id}'s movement"), _user.Id, DurationKind.EndOfEncounter) { CancelMovesOfId = target.Id, Beneficial = true }, _turnId);
+                            Log.Add($"{_user.Id} can cancel {target.Id}'s movement while adjacent to it.");
+                        }
+                        break;
+                    case StepKind.AlliesMayCharge:
+                        _user.AddEffect(new Effect(EffectName($"allies within {step.Within} can charge"), _user.Id, DurationKind.EndOfEncounter) { AlliesMayChargeWithin = step.Within, Beneficial = true }, _turnId);
+                        Log.Add($"Allies within {step.Within} squares of {_user.Id} can charge a target it charges.");
                         break;
                     case StepKind.InitiativeBonus:
                         _outcome.InitiativeBonus += step.Amount;

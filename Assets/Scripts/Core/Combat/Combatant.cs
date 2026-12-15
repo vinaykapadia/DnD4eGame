@@ -303,6 +303,10 @@ namespace DnD4e.Core.Combat
             HitPoints.ResetDeathSaves();
         }
 
+        /// <summary>Fly speed from an effect (shadow form), or 0.</summary>
+        public int FlySpeed => _effects.Select(e => e.FlySpeed).DefaultIfEmpty(0).Max();
+        /// <summary>An effect says the creature can't take standard actions (shadow form).</summary>
+        public bool NoStandardActions => _effects.Any(e => e.NoStandardActions);
         public bool IsInsubstantial => InsubstantialTrait || _effects.Any(e => e.Insubstantial);
 
         /// <summary>Only the largest regeneration applies.</summary>

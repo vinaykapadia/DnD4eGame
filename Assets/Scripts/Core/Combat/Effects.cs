@@ -192,6 +192,18 @@ namespace DnD4e.Core.Combat
         public int AdjacentAllyReflex { get; set; }
         /// <summary>Divine bodyguard: the holder (the protected ally) passes half of the damage it takes to this creature.</summary>
         public Combatant Bodyguard { get; set; }
+        /// <summary>Shadow form: the creature flies this many squares (0: it doesn't).</summary>
+        public int FlySpeed { get; set; }
+        /// <summary>Shadow form: "can't take standard actions".</summary>
+        public bool NoStandardActions { get; set; }
+        /// <summary>Villain's nightmare: on this effect's holder, the id of the creature whose walking or running the holder can cancel when adjacent to it.</summary>
+        public string CancelMovesOfId { get; set; }
+        /// <summary>Iron dragon charge: on the holder, allies within this many squares can charge a target the holder charges (0: none).</summary>
+        public int AlliesMayChargeWithin { get; set; }
+        /// <summary>Guide the charge: on the charging ally, the target is pushed this far after a hit (0: no).</summary>
+        public int ChargePush { get; set; }
+        /// <summary>Guide the charge: and the ally can shift this far to stay adjacent to it.</summary>
+        public int ChargeShift { get; set; }
         /// <summary>
         /// Curse of the black frost: the damage the holder takes the first time it moves on each of its turns (dice, flat, types);
         /// <see cref="MoveDamageUsed"/> once taken this turn.

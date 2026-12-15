@@ -77,6 +77,12 @@ namespace DnD4e.Core.Content
                     DistanceAbility = Ab(m, "a"), Optional = true, OnceInPower = true });
                 return true;
             }
+            // Iron dragon charge.
+            if (Regex.IsMatch(plain, @"^You must charge as part of this attack$", I))
+            {
+                def.Maneuver = new ManeuverDefinition { Before = true, Speed = true, Charge = true };
+                return true;
+            }
             // One stands alone.
             var alone = Regex.Match(plain, @"^You cannot use this power if any allies are within (?<n>\d+) squares of you$", I);
             if (alone.Success)

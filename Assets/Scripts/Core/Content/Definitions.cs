@@ -413,6 +413,8 @@ namespace DnD4e.Core.Content
         public bool MinimumOne { get; set; }
         /// <summary>"As long as you can end your move adjacent to an enemy" (into the fray): the move must end next to an enemy.</summary>
         public bool EndAdjacentToEnemy { get; set; }
+        /// <summary>"You must charge as part of this attack" (iron dragon charge): the movement before the attack is a charge on the target.</summary>
+        public bool Charge { get; set; }
     }
 
     public sealed class AttackDefinition
@@ -726,6 +728,26 @@ namespace DnD4e.Core.Content
         AdjacentAllyDefense,
         /// <summary>"You take half that ally's damage until the end of the encounter" (divine bodyguard): the target is the protected ally.</summary>
         Bodyguard,
+        /// <summary>"You assume a shadowy form ... insubstantial, gain fly 6, and can't take standard actions" (shadow form): <see cref="EffectStep.Amount"/> is the fly speed.</summary>
+        ShadowForm,
+        /// <summary>"Reverting to your normal form is a minor action" (shadow form).</summary>
+        RevertShadowForm,
+        /// <summary>"The target takes a move action as a free action" (knight's move): the ally moves up to its speed.</summary>
+        AllyMove,
+        /// <summary>
+        /// "Every ally within 10 squares of you can move 3 squares and make a melee basic attack against one target of his or her choice as a
+        /// free action. These attacks deal no damage but knock a target prone on a hit" (knock them down): <see cref="EffectStep.Within"/> and <see cref="EffectStep.Distance"/>.
+        /// </summary>
+        AllyMoveAndAttack,
+        /// <summary>
+        /// "If the ally hits, he or she adds your Intelligence modifier to the damage roll and pushes the attack's target 2 squares. The ally can
+        /// shift 2 squares to remain adjacent" (guide the charge): <see cref="EffectStep.Ability"/>, <see cref="EffectStep.Distance"/> (push), <see cref="EffectStep.Amount"/> (shift).
+        /// </summary>
+        ChargeBoost,
+        /// <summary>"When you are adjacent to the target and it walks or runs, you can cancel that movement as an immediate interrupt" (villain's nightmare): marks the target.</summary>
+        CancelMovement,
+        /// <summary>"An ally of your choice within 5 squares of you can charge a target that you charge" (iron dragon charge): <see cref="EffectStep.Within"/>.</summary>
+        AlliesMayCharge,
     }
 
     /// <summary>What an <see cref="StepKind.AttackInterrupt"/> step does to the triggering attack.</summary>

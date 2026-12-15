@@ -1568,7 +1568,8 @@
             "oncePerTurn": true,
             "obscured": "None",
             "blocksSight": true,
-            "sustainSecondaryAttack": true
+            "sustainSecondaryAttack": true,
+            "anchor": "None"
           },
           "types": "None",
           "duration": "SaveEnds"
@@ -2407,11 +2408,20 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "ShadowForm",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 6,
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Arcane, Polymorph · Minor Action · Personal",
         "Effect: You assume a shadowy form until the end of the encounter or for 5 minutes. In this form you are insubstantial, gain fly 6, and can't take standard actions. Reverting to your normal form is a minor action."
       ],
-      "unsupported": "effect: 'You assume a shadowy form until the end of the encounter or for 5 minutes'; effect: 'In this form you are insubstantial, gain fly 6'; effect: 'can't take standard actions'; effect: 'Reverting to your normal form is a minor action'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Shadow Form — Warlock (Star) Utility 10 (PHB p. 136)"

@@ -105,7 +105,7 @@ namespace DnD4e.Core.Grid
         /// </summary>
         public static int Allowance(Combatant mover, MoveMode mode)
         {
-            int speed = Math.Max(0, mover.Speed + mover.SpeedModifier);
+            int speed = Math.Max(0, Math.Max(mover.Speed, mover.FlySpeed) + mover.SpeedModifier);
             if (mover.Conditions.Has(Condition.Slowed)) speed = Math.Min(speed, 2);
             switch (mode)
             {
@@ -183,7 +183,7 @@ namespace DnD4e.Core.Grid
                 }
 
                 int stepCost = 1;
-                if (!mover.Phasing && entered.Any(p => grid[p].Difficult))
+                if (!mover.Phasing && mover.FlySpeed == 0 && entered.Any(p => grid[p].Difficult))
                 {
                     if (mode == MoveMode.Shift && allowance < 2)
                         return MoveResult.Fail("can't shift into difficult terrain");

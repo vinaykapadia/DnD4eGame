@@ -477,6 +477,11 @@ namespace DnD4e.Core.Play
                 Encounter.TakeAction(ActionType.Move);
                 return null;
             }
+            if ((cmd.Mode == MoveMode.Walk || cmd.Mode == MoveMode.Run) && MovementCancelled(c))
+            {
+                Encounter.TakeAction(ActionType.Move); // the action is spent; the movement doesn't happen
+                return null;
+            }
             var start = Grid.PositionOf(c);
             var result = Encounter.MoveAsking(cmd.Path, cmd.Mode, null, cmd.DoubleMove, oa => OpportunityAttack(oa, c));
             if (!result.Legal) return result.Reason;
@@ -504,10 +509,37 @@ namespace DnD4e.Core.Play
                 return null;
             }
             if (!BeforeAttack(c, mba, new[] { target })) return null;
+            OfferChargeGuides(c);
+            if (!IsUp(c) || !IsUp(target)) return null;
             var outcome = PowerResolver.Resolve(Grid, c, mba, new[] { target }, _random, DecisionsFor(c), c.Id,
                 new ResolveOptions { Charge = true, BeforeShift = BeforeShift, ChoicesFor = DecisionsFor });
             Report(c, outcome);
+            ChargeAftermath(c, target, outcome.Targets.Any(t => t.Hit));
+            if (IsUp(c)) OfferAllyCharges(c, target);
             return null;
+        }
+
+        /// <summary>Guide the charge: on a hit the target is pushed 2 squares and the ally may shift 2 to stay adjacent; the effect ends either way.</summary>
+        private void ChargeAftermath(Combatant c, Combatant target, bool hit)
+        {
+            foreach (var boost in c.Effects.Where(e => e.ChargePush > 0).ToList())
+            {
+                c.RemoveEffect(boost);
+                foreach (var spent in c.Effects.Where(e => e.NextAttackDamage > 0 && e.SourceId == boost.SourceId).ToList()) c.RemoveEffect(spent); // a miss leaves the bonus unused
+                if (!hit || !IsUp(target) || !Grid.IsPlaced(target) || !IsUp(c) || !target.CanBeForceMoved) continue;
+                var path = DecisionsFor(c).ForcedMovePath(c, target, ForcedMoveKind.Push, boost.ChargePush) ?? Array.Empty<GridPos>();
+                var check = ForcedMovement.Validate(Grid, target, ForcedMoveKind.Push, Grid.SpaceOf(c), boost.ChargePush, path);
+                if (path.Count > 0 && check.Legal) Say($"{c.Id} pushes {target.Id} to {ForcedMovement.Apply(Grid, target, check, path, _random)} (guide the charge).");
+                if (boost.ChargeShift <= 0 || GridGeometry.Adjacent(Grid.SpaceOf(c), Grid.SpaceOf(target)) || !c.CanShift) continue;
+                var shift = DecisionsFor(c).ShiftPath(c, boost.ChargeShift) ?? Array.Empty<GridPos>();
+                if (shift.Count == 0) continue;
+                var ok = Movement.Validate(Grid, c, shift, MoveMode.Shift, null, boost.ChargeShift - 1);
+                if (ok.Legal && GridGeometry.Adjacent(BattleGrid.SpaceAt(c, ok.End), Grid.SpaceOf(target)))
+                {
+                    Grid.Place(c, ok.End);
+                    Say($"{c.Id} shifts to {ok.End} to stay next to {target.Id}.");
+                }
+            }
         }
 
         private void EmitMove(Combatant c, GridPos start, IReadOnlyList<GridPos> path, MoveResult result)
@@ -582,7 +614,9 @@ namespace DnD4e.Core.Play
             var targets = cmd.Targets;
             if (cmd.Area != null && PowerResolver.UsesArea(power) && targets.Count == 0)
                 targets = PowerResolver.AreaTargets(Grid, c, power, cmd.Area.Value);
-            var why = PowerResolver.CheckUse(Grid, c, power, targets, cmd.Area, null, cmd.TargetZone);
+            // Iron dragon charge: "you must charge as part of this attack", so the target needn't be in reach before the charge.
+            bool charging = power.Maneuver != null && power.Maneuver.Charge;
+            var why = PowerResolver.CheckUse(Grid, c, power, targets, cmd.Area, null, cmd.TargetZone, skipReach: charging);
             if (why != null) return why;
 
             // Movement the power allows before its attack (nimble strike, deft strike): the targets must still be valid after it.
@@ -599,6 +633,11 @@ namespace DnD4e.Core.Play
                     return null;
                 }
                 moved = m.Value;
+                if (charging && !moved)
+                {
+                    Say($"{power.Name}: {c.Id} must charge to use it.");
+                    return null;
+                }
                 if (PowerResolver.CheckUse(Grid, c, power, targets, cmd.Area) != null)
                 {
                     Say($"{c.Id} can no longer reach the target with {power.Name}.");
@@ -613,10 +652,11 @@ namespace DnD4e.Core.Play
                 Encounter.TakeAction(action);
                 return null;
             }
-            var outcome = Encounter.UsePower(power, targets, DecisionsFor(c), new ResolveOptions { BeforeShift = BeforeShift, Area = cmd.Area, TargetZone = cmd.TargetZone, ChoicesFor = DecisionsFor });
+            var outcome = Encounter.UsePower(power, targets, DecisionsFor(c), new ResolveOptions { BeforeShift = BeforeShift, Area = cmd.Area, TargetZone = cmd.TargetZone, ChoicesFor = DecisionsFor, Charge = charging && moved });
             if (!outcome.Used) return outcome.Reason;
             Report(c, outcome);
             HandleTriggers(outcome.Triggers);
+            if (charging && moved && IsUp(c)) OfferAllyCharges(c, targets.FirstOrDefault());
             if (power.Maneuver != null && power.Maneuver.After && !moved && IsUp(c) && Encounter.Active == c)
             {
                 _hiding = power.Effect.Any(s => s.Kind == StepKind.StealthCheck);
@@ -637,13 +677,15 @@ namespace DnD4e.Core.Play
             int distance = m.Distance + (m.DistanceAbility != null ? c.AbilityModifier(m.DistanceAbility.Value) : 0)
                            + (m.Speed ? Movement.Allowance(c, MoveMode.Walk) : 0);
             if (m.MinimumOne) distance = Math.Max(1, distance);
-            var mode = m.Shift ? MoveMode.Shift : MoveMode.Walk;
+            var mode = m.Charge ? MoveMode.Charge : m.Shift ? MoveMode.Shift : MoveMode.Walk;
+            var chargeTarget = m.Charge ? targets.FirstOrDefault() : null;
+            if (m.Charge && chargeTarget == null) return false;
             if (distance <= 0 || (m.Shift && !c.CanShift)) return false;
             for (int attempt = 0; attempt < 3; attempt++)
             {
                 var path = DecisionsFor(c).ManeuverPath(c, power, targets, distance, before) ?? Array.Empty<GridPos>();
                 if (path.Count == 0) return false;
-                var check = Movement.Validate(Grid, c, path, mode, null, distance - Movement.Allowance(c, mode));
+                var check = Movement.Validate(Grid, c, path, mode, chargeTarget, distance - Movement.Allowance(c, mode));
                 if (!check.Legal || path.Count > distance)
                 {
                     Say($"{c.Id} can't move that way ({(check.Legal ? $"at most {distance} squares" : check.Reason)}).");
@@ -686,7 +728,7 @@ namespace DnD4e.Core.Play
                 }
                 if (m.Shift && !BeforeShift(c)) return CanStillAct(c) ? false : (bool?)null;
                 var from = Grid.PositionOf(c);
-                var result = Encounter.PowerMove(path, mode, distance, oa => m.NoOpportunity ? null : OpportunityAttack(oa, c));
+                var result = Encounter.PowerMove(path, mode, distance, oa => m.NoOpportunity ? null : OpportunityAttack(oa, c), chargeTarget);
                 if (!result.Legal) return false;
                 EmitMove(c, from, path, result);
                 HandleTriggers(result.Triggers);
@@ -927,7 +969,111 @@ namespace DnD4e.Core.Play
                 EmitMove(mover, from, path, result);
                 HandleTriggers(result.Triggers);
             }
+            foreach (var order in outcome.AllyMoves) AllyFreeMove(user, order);
             foreach (var f in outcome.FollowUps) Report(f.User, f.Outcome);
+            // Shadow form: no standard action for the rest of the turn.
+            if (user == Encounter.Active && user.NoStandardActions) Encounter.Budget?.ForbidStandard();
+        }
+
+        private static readonly PowerDefinition VillainsNightmareCancel = PowerResolver.Synthetic("warlord-villains-nightmare-cancel", "Villain's Nightmare", PowerAction.ImmediateInterrupt);
+        private static readonly PowerDefinition IronDragonAllyCharge = PowerResolver.Synthetic("warlord-iron-dragon-charge-ally", "Iron Dragon Charge", PowerAction.ImmediateReaction);
+
+        /// <summary>
+        /// An ally's free movement from a power: its path comes from its own side's decisions; opportunity attacks apply. Knock them down:
+        /// the ally picks a target within its move and reach, moves, and makes a melee basic attack that does no damage but knocks the target prone.
+        /// </summary>
+        private void AllyFreeMove(Combatant user, AllyMoveOrder order)
+        {
+            var ally = order.Mover;
+            if (!IsUp(ally) || !Grid.IsPlaced(ally) || !ally.Conditions.CanTakeActions) return;
+            var dec = DecisionsFor(ally);
+            int squares = order.Squares > 0 ? order.Squares : Movement.Allowance(ally, MoveMode.Walk);
+            var mba = ally.MeleeBasicAttack;
+            Combatant foe = null;
+            if (order.AttackProne)
+            {
+                if (mba == null) return;
+                var mine = Grid.SpaceOf(ally);
+                var candidates = Combatants.Where(e => !e.IsAllyOf(ally) && IsUp(e) && Grid.IsPlaced(e)
+                    && GridGeometry.PlainDistance(mine, Grid.SpaceOf(e)) <= squares + 1).OrderBy(e => e.Id, StringComparer.Ordinal).ToList();
+                if (candidates.Count == 0) { Say($"{ally.Id} has no enemy within reach of the move."); return; }
+                foe = candidates.Count == 1 ? candidates[0] : dec.ChooseCreature(ally, candidates) ?? candidates[0];
+            }
+            var path = (order.AttackProne ? dec.ManeuverPath(ally, mba, new[] { foe }, squares, true) : dec.ShiftPath(ally, squares)) ?? Array.Empty<GridPos>();
+            if (path.Count > 0)
+            {
+                var from = Grid.PositionOf(ally);
+                var result = Encounter.MoveOther(ally, path, squares - Movement.Allowance(ally, MoveMode.Walk), oa => OpportunityAttack(oa, ally));
+                if (!result.Legal) { Say($"{ally.Id} can't move that way ({result.Reason})."); return; }
+                Say($"{ally.Id} moves as a free action.");
+                EmitMove(ally, from, path, result);
+                HandleTriggers(result.Triggers);
+                if (result.Stopped || !IsUp(ally)) return;
+            }
+            if (!order.AttackProne || foe == null || !IsUp(foe) || !Grid.IsPlaced(foe)) return;
+            if (PowerResolver.CheckUse(Grid, ally, mba, new[] { foe }) != null) { Say($"{ally.Id} can't reach {foe.Id}."); return; }
+            var attack = new PowerDefinition
+            {
+                Id = mba.Id + "-knock-down", Name = mba.Name, Owner = mba.Owner, Kind = PowerKind.Attack, Level = mba.Level, Usage = PowerUsage.AtWill,
+                Keywords = mba.Keywords.ToList(), Action = PowerAction.NoAction, Range = mba.Range, Target = mba.Target, Attack = mba.Attack, Source = mba.Source,
+            };
+            attack.Hit.Add(new EffectStep { Kind = StepKind.Condition, Applies = StepTarget.Target, Conditions = { Condition.Prone }, Duration = DurationKind.UntilRemoved });
+            Say($"{ally.Id} attacks {foe.Id} (no damage; knocks it prone on a hit).");
+            Report(ally, PowerResolver.Resolve(Grid, ally, attack, new[] { foe }, _random, dec, Encounter.Active?.Id,
+                new ResolveOptions { BeforeShift = BeforeShift, ChoicesFor = DecisionsFor }));
+        }
+
+        /// <summary>Iron dragon charge: allies within reach of the warlord's effect may charge the target the warlord just charged, as an immediate reaction.</summary>
+        private void OfferAllyCharges(Combatant charger, Combatant target)
+        {
+            if (target == null || !IsUp(target) || !Grid.IsPlaced(target)) return;
+            var rule = charger.Effects.FirstOrDefault(e => e.AlliesMayChargeWithin > 0);
+            if (rule == null || !Grid.IsPlaced(charger)) return;
+            foreach (var ally in Combatants.Where(a => a != charger && a.IsAllyOf(charger) && IsUp(a) && Grid.IsPlaced(a)).OrderBy(a => a.Id, StringComparer.Ordinal).ToList())
+            {
+                if (Targeting.Range(Grid, Grid.SpaceOf(charger), Grid.SpaceOf(ally)) > rule.AlliesMayChargeWithin) continue;
+                if (!IsUp(target) || !ally.ImmediateActionAvailable || !ally.Conditions.CanTakeImmediateOrOpportunityActions || ally == Encounter.Active) continue;
+                var mba = ally.MeleeBasicAttack;
+                if (mba == null) continue;
+                var dec = DecisionsFor(ally);
+                if (!dec.UseTrigger(this, new TriggerOffer(ally, IronDragonAllyCharge, target))) continue;
+                var path = dec.ManeuverPath(ally, mba, new[] { target }, Movement.Allowance(ally, MoveMode.Charge), true) ?? Array.Empty<GridPos>();
+                if (path.Count == 0 || !Encounter.UseImmediateAction(ally)) continue;
+                var from = Grid.PositionOf(ally);
+                var result = Encounter.MoveOther(ally, path, 0, oa => OpportunityAttack(oa, ally), MoveMode.Charge, target);
+                if (!result.Legal) { Say($"{ally.Id} can't charge that way ({result.Reason})."); continue; }
+                Say($"{ally.Id} charges {target.Id} (iron dragon charge).");
+                EmitMove(ally, from, path, result);
+                HandleTriggers(result.Triggers);
+                if (result.Stopped || !IsUp(ally) || !IsUp(target) || PowerResolver.CheckUse(Grid, ally, mba, new[] { target }) != null) continue;
+                Report(ally, PowerResolver.Resolve(Grid, ally, mba, new[] { target }, _random, dec, Encounter.Active?.Id,
+                    new ResolveOptions { Charge = true, BeforeShift = BeforeShift, ChoicesFor = DecisionsFor }));
+            }
+        }
+
+        /// <summary>Guide the charge: warlords within range may interrupt an ally's charge.</summary>
+        private void OfferChargeGuides(Combatant charger)
+        {
+            var offers = new List<TriggerOffer>();
+            foreach (var owner in Combatants.Where(o => o != charger && o.IsAllyOf(charger) && IsUp(o) && Grid.IsPlaced(o)).ToList())
+                foreach (var p in owner.PowerDefinitions.Where(p => p.Trigger == TriggerKind.AllyCharges))
+                    if (PowerResolver.CanOffer(owner, p) && Targeting.Range(Grid, Grid.SpaceOf(owner), Grid.SpaceOf(charger)) <= Math.Max(1, p.Range.Distance))
+                        offers.Add(new TriggerOffer(owner, p, charger));
+            if (offers.Count > 0) HandleTriggers(offers);
+        }
+
+        /// <summary>Villain's nightmare: a warlord adjacent to a creature it marked can cancel that creature's walking or running.</summary>
+        private bool MovementCancelled(Combatant mover)
+        {
+            foreach (var w in Combatants.Where(x => x != mover && IsUp(x) && Grid.IsPlaced(x) && x.Effects.Any(e => e.CancelMovesOfId == mover.Id)).ToList())
+            {
+                if (!w.ImmediateActionAvailable || !w.Conditions.CanTakeImmediateOrOpportunityActions || w == Encounter.Active) continue;
+                if (!GridGeometry.Adjacent(Grid.SpaceOf(w), Grid.SpaceOf(mover))) continue;
+                if (!DecisionsFor(w).UseTrigger(this, new TriggerOffer(w, VillainsNightmareCancel, mover)) || !Encounter.UseImmediateAction(w)) continue;
+                Say($"{w.Id} cancels {mover.Id}'s movement (villain's nightmare).");
+                return true;
+            }
+            return false;
         }
 
         // ---- Zones and conjurations (02 §5 "Conjuration (RC p. 117)", "Zone (RC p. 121)"; Brief 08 §4.5) ----

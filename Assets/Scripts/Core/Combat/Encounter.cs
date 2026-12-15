@@ -159,6 +159,7 @@ namespace DnD4e.Core.Combat
                 foreach (var p in c.Powers.RollRecharges(_random)) log.Add($"{c.Id} recharges {p}.");
             }
             Budget = new ActionBudget(c.Conditions, InSurpriseRound);
+            if (c.NoStandardActions) Budget.ForbidStandard();
             return log;
         }
 
@@ -419,31 +420,33 @@ namespace DnD4e.Core.Combat
         /// "move 2 squares before the attack"): no action is spent, and <paramref name="distance"/> replaces its speed.
         /// A move (not a shift) provokes opportunity attacks as usual.
         /// </summary>
-        public MoveResult PowerMove(IReadOnlyList<GridPos> path, MoveMode mode, int distance, Func<ProvokedAttack, bool?> opportunityAttack)
+        public MoveResult PowerMove(IReadOnlyList<GridPos> path, MoveMode mode, int distance, Func<ProvokedAttack, bool?> opportunityAttack,
+            Combatant chargeTarget = null)
         {
             RequireTurn();
             RequireGrid();
             var c = Active;
             if (path.Count > distance) return new MoveResult { Legal = false, Reason = $"at most {distance} squares" };
-            var result = Movement.Validate(Grid, c, path, mode, null, distance - Movement.Allowance(c, mode));
+            var result = Movement.Validate(Grid, c, path, mode, chargeTarget, distance - Movement.Allowance(c, mode));
             if (!result.Legal) return result;
-            return Carry(c, path, mode, result, opportunityAttack);
+            return Carry(c, path, mode, result, opportunityAttack, endsActions: false);
         }
 
         /// <summary>
         /// A creature's own movement that another creature's power causes (cause fear's flight): a walk of its speed +
         /// <paramref name="extraSquares"/>, on anyone's turn, spending none of its actions; it provokes opportunity attacks.
         /// </summary>
-        public MoveResult MoveOther(Combatant c, IReadOnlyList<GridPos> path, int extraSquares, Func<ProvokedAttack, bool?> opportunityAttack)
+        public MoveResult MoveOther(Combatant c, IReadOnlyList<GridPos> path, int extraSquares, Func<ProvokedAttack, bool?> opportunityAttack,
+            MoveMode mode = MoveMode.Walk, Combatant chargeTarget = null)
         {
             RequireGrid();
-            var result = Movement.Validate(Grid, c, path, MoveMode.Walk, null, extraSquares);
+            var result = Movement.Validate(Grid, c, path, mode, chargeTarget, extraSquares);
             if (!result.Legal) return result;
-            return Carry(c, path, MoveMode.Walk, result, opportunityAttack);
+            return Carry(c, path, mode, result, opportunityAttack, endsActions: false);
         }
 
         private MoveResult Carry(Combatant c, IReadOnlyList<GridPos> path, MoveMode mode, MoveResult result,
-            Func<ProvokedAttack, bool?> opportunityAttack)
+            Func<ProvokedAttack, bool?> opportunityAttack, bool endsActions = true)
         {
             if (mode == MoveMode.Squeeze) c.Squeezing = true;
             var start = Grid.PositionOf(c);
@@ -470,7 +473,7 @@ namespace DnD4e.Core.Combat
             if (mode == MoveMode.Run)
                 c.AddEffect(new Effect(RunningEffectName, c.Id, DurationKind.StartOfNextTurn)
                     { AttackModifier = -5, GrantsCombatAdvantage = true }, c.Id);
-            if (mode == MoveMode.Charge) Budget.OnlyFreeActionsRemain();
+            if (mode == MoveMode.Charge && endsActions) Budget.OnlyFreeActionsRemain();
             return result;
         }
 

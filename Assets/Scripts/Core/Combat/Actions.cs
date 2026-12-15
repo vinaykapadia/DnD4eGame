@@ -53,6 +53,9 @@ namespace DnD4e.Core.Combat
             return Slot(type) != SlotKind.None;
         }
 
+        /// <summary>"Can't take standard actions" (shadow form): the standard action is gone, and nothing else can stand in for it.</summary>
+        public void ForbidStandard() => _standard = 0;
+
         public bool TryTake(ActionType type)
         {
             if (!CanTake(type)) return false;

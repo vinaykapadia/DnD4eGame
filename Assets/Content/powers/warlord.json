@@ -932,12 +932,20 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "AllyMove",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Encounter ✦ Martial · Move Action · Ranged 10",
         "Target: One ally",
         "Effect: The target takes a move action as a free action."
       ],
-      "unsupported": "effect: 'The target takes a move action as a free action'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Knight's Move — Warlord Utility 2 (PHB p. 146)"
@@ -1406,6 +1414,15 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "CancelMovement",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfEncounter"
+        }
+      ],
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -1413,7 +1430,6 @@
         "Hit: 3[W] + Strength modifier damage.",
         "Effect: Until the end of the encounter, when you are adjacent to the target and it walks or runs, you can cancel that movement as an immediate interrupt."
       ],
-      "unsupported": "effect: 'when you are adjacent to the target and it walks or runs, you can cancel that movement as an immediate interrupt Until the end of the encounter'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Villain's Nightmare — Warlord Attack 5 (PHB p. 147)"
@@ -1441,12 +1457,23 @@
       },
       "requirement": "None",
       "trigger": "AllyCharges",
+      "effect": [
+        {
+          "kind": "ChargeBoost",
+          "applies": "Target",
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "duration": "SaveEnds",
+          "distance": 2
+        }
+      ],
       "text": [
         "Encounter ✦ Martial · Immediate Interrupt · Ranged 10",
         "Trigger: An ally charges",
         "Effect: If the ally hits, he or she adds your Intelligence modifier to the damage roll and pushes the attack's target 2 squares. The ally can shift 2 squares to remain adjacent to the target."
       ],
-      "unsupported": "effect: 'If the ally hits, he or she adds your Intelligence modifier to the damage roll and pushes the attack's target 2 squares'; effect: 'The ally can shift 2 squares to remain adjacent to the target'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Guide the Charge — Warlord Utility 6 (PHB p. 147)"
@@ -1850,6 +1877,11 @@
         "ability": "Strength",
         "defense": "AC"
       },
+      "maneuver": {
+        "before": true,
+        "speed": true,
+        "charge": true
+      },
       "hit": [
         {
           "kind": "Damage",
@@ -1861,6 +1893,16 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "AlliesMayCharge",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfEncounter",
+          "within": 5
+        }
+      ],
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -1869,7 +1911,6 @@
         "Hit: 3[W] + Strength modifier damage.",
         "Effect: Until the end of the encounter, as an immediate reaction, an ally of your choice within 5 squares of you can charge a target that you charge."
       ],
-      "unsupported": "special: 'You must charge as part of this attack'; effect: 'as an immediate reaction, an ally of your choice within 5 squares of you can charge a target that you charge Until the end of the encounter'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Iron Dragon Charge — Warlord Attack 9 (PHB p. 148)"
@@ -1920,6 +1961,15 @@
             "Prone"
           ],
           "duration": "UntilRemoved"
+        },
+        {
+          "kind": "AllyMoveAndAttack",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 3,
+          "within": 10
         }
       ],
       "miss": [
@@ -1948,7 +1998,6 @@
         "Hit: 3[W] + Strength modifier damage, and the target is knocked prone. Every ally within 10 squares of you can move 3 squares and make a melee basic attack against one target of his or her choice as a free action. These attacks deal no damage but knock a target prone on a hit.",
         "Miss: Half damage, and the target is knocked prone."
       ],
-      "unsupported": "hit: 'Every ally within 10 squares of you can move 3 squares and make a melee basic attack against one target of his or her choice as a free action'; hit: 'These attacks deal no damage but knock a target prone on a hit'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Knock Them Down — Warlord Attack 9 (PHB p. 148)"
