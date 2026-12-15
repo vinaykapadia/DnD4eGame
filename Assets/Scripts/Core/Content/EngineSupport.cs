@@ -14,10 +14,6 @@ namespace DnD4e.Core.Content
         public static List<string> Gaps(PowerDefinition p)
         {
             var gaps = new List<string>();
-            switch (p.Range.Kind)
-            {
-                case RangeKind.AreaWall: gaps.Add("walls"); break;
-            }
             return gaps.Distinct().ToList();
         }
 

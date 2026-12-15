@@ -223,6 +223,8 @@ namespace DnD4e.Core.Content
         public bool OtherThanPrimary { get; set; }
         /// <summary>"Make a secondary attack against the target": the primary target again.</summary>
         public bool SameTarget { get; set; }
+        /// <summary>"Each creature within the zone" (hunger of hadar): the secondary attack is made against every creature in the power's zone.</summary>
+        public bool InZone { get; set; }
         /// <summary>"Area burst N centered on the primary target"; null when the secondary attack uses the power's own range.</summary>
         public int? BurstOnPrimary { get; set; }
         public AttackDefinition Attack { get; set; }
@@ -310,6 +312,35 @@ namespace DnD4e.Core.Content
         /// <see cref="MoveDistance"/> squares as part of sustaining it (no other action).
         /// </summary>
         public bool MoveOnSustain { get; set; }
+
+        // ---- Higher-level zones and walls (Brief 13) ----
+        /// <summary>A wall: a straight line of squares (Area wall N within M) that can be set across a battlefield (wall of fire, blade barrier, wall of fog).</summary>
+        public bool Wall { get; set; }
+        /// <summary>"The zone is lightly obscured" / "heavily obscured": every square of it counts as obscured (concealment, hiding).</summary>
+        public Obscurement Obscured { get; set; }
+        /// <summary>"The zone blocks line of sight" (hunger of hadar, wall of fire, wall of fog): sight can't pass through it.</summary>
+        public bool BlocksSight { get; set; }
+        /// <summary>The damage of <see cref="EnterOrStartDamage"/> is taken only at the start of the creature's turn, not on entering ("start their turns within the zone").</summary>
+        public bool DamageAtStartOnly { get; set; }
+        /// <summary>Only enemies of the owner take <see cref="EnterOrStartDamage"/> ("Enemies that start their turns within the zone").</summary>
+        public bool DamageEnemiesOnly { get; set; }
+        /// <summary>Ongoing damage (save ends) a creature takes along with <see cref="EnterOrStartDamage"/> (blade barrier: "plus ongoing 5 damage (save ends)").</summary>
+        public int EnterOrStartOngoing { get; set; }
+        /// <summary>"You and any allies who are bloodied and start their turns within the zone regain hit points equal to 1 + your Charisma modifier": the amount.</summary>
+        public bool StartHealsBloodied { get; set; }
+        /// <summary>The flat part of that amount ("1 +"), and the ability whose modifier of the owner is added ("Charisma").</summary>
+        public int StartHealFlat { get; set; }
+        public Ability? StartHealAbility { get; set; }
+        /// <summary>A power bonus to defenses for the owner and allies in the zone (sacred circle +1 AC, hallowed circle +1 to all defenses).</summary>
+        public int DefenseBonus { get; set; }
+        /// <summary>The defense <see cref="DefenseBonus"/> applies to; null: all defenses.</summary>
+        public DefenseKind? DefenseBonusKind { get; set; }
+        /// <summary>"Any creature that ends its move in the web is immobilized (save ends)".</summary>
+        public bool EndMoveImmobilizes { get; set; }
+        /// <summary>"Each square of movement that includes one or more squares of the wall costs 3 extra squares of movement" (wall of fire).</summary>
+        public int ExtraMoveCost { get; set; }
+        /// <summary>"When you sustain the power, you make a secondary attack" (hunger of hadar): sustaining makes the power's secondary attack against each creature in the zone.</summary>
+        public bool SustainSecondaryAttack { get; set; }
     }
 
     /// <summary>

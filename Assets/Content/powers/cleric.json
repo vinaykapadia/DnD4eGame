@@ -973,7 +973,8 @@
               "hook": "None",
               "types": "Radiant",
               "duration": "SaveEnds"
-            }
+            },
+            "obscured": "None"
           },
           "types": "None",
           "duration": "SaveEnds"
@@ -1487,17 +1488,45 @@
         "attackKind": "Close"
       },
       "target": {
-        "kind": "Creature",
+        "kind": "None",
         "count": 1
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "moveAction": "Move",
+            "enterOrStartDamage": {
+              "kind": "Damage",
+              "applies": "Target",
+              "dice": "1d6",
+              "ability": "Charisma",
+              "hook": "None",
+              "types": "Radiant",
+              "duration": "SaveEnds"
+            },
+            "obscured": "None",
+            "damageAtStartOnly": true,
+            "damageEnemiesOnly": true,
+            "startHealsBloodied": true,
+            "startHealFlat": 1,
+            "startHealAbility": "Charisma"
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Divine, Healing, Radiant, Zone · Standard Action · Close burst 1",
         "Effect: The burst creates a zone of sanctified ground that lasts until the end of your next turn. Enemies that start their turns within the zone take 1d6 + your Charisma modifier radiant damage. You and any allies who are bloodied and start their turns within the zone regain hit points equal to 1 + your Charisma modifier.",
         "Sustain Minor: The zone persists."
       ],
-      "unsupported": "effect: 'The burst creates a zone of sanctified ground that lasts until the end of your next turn'; effect: 'Enemies that start their turns within the zone take 1d6 + your Charisma modifier radiant damage'; effect: 'You and any allies who are bloodied and start their turns within the zone regain hit points equal to 1 + your Charisma modifier'; sustain; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Consecrated Ground — Cleric Attack 5 (PHB p. 65)"
@@ -2100,17 +2129,44 @@
         "attackKind": "Area"
       },
       "target": {
-        "kind": "Creature",
+        "kind": "None",
         "count": 1
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "difficultTerrain": true,
+            "moveAction": "Move",
+            "enterOrStartDamage": {
+              "kind": "Damage",
+              "applies": "Target",
+              "dice": "3d6",
+              "ability": "Wisdom",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds"
+            },
+            "oncePerTurn": true,
+            "wall": true,
+            "obscured": "None",
+            "enterOrStartOngoing": 5
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Conjuration, Divine, Implement · Standard Action · Area wall 5 within 10 squares",
         "Effect: You conjure a wall of contiguous squares filled with spinning blades of astral energy that lasts until the end of your next turn. The wall can be up to 5 squares long and up to 2 squares high. The spaces occupied by the blade barrier are difficult terrain. If a creature enters the barrier's space or starts its turn there, it takes 3d6 + Wisdom modifier damage plus ongoing 5 damage (save ends). A creature can take this damage only once per turn.",
         "Sustain Minor: The barrier persists."
       ],
-      "unsupported": "effect: 'You conjure a wall of contiguous squares filled with spinning blades of astral energy that lasts until the end of your next turn'; effect: 'The wall can be up to 5 squares long and up to 2 squares high'; effect: 'The spaces occupied by the blade barrier are difficult terrain'; effect: 'If a creature enters the barrier's space or starts its turn there, it takes 3d6 + Wisdom modifier damage plus ongoing 5 damage (save ends)'; effect: 'A creature can take this damage only once per turn'; sustain; no attack or effect read; walls",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Blade Barrier — Cleric Attack 9 (PHB p. 66–67)"

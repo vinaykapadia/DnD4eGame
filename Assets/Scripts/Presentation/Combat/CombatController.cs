@@ -700,8 +700,12 @@ namespace DnD4e.Presentation.Combat
                     }
                     break;
                 case Mode.ZoneMove:
-                    _zoneSquares = _zone == null ? new List<GridPos>() : Zones.MoveDestinations(Grid, _zone)
-                        .Where(p => Targeting.Range(Grid, Grid.SpaceOf(me), GridRect.Square(p)) <= System.Math.Max(1, _zone.Power.Range.Distance)).ToList();
+                    _zoneSquares = _zone == null ? new List<GridPos>()
+                        : !_zone.Conjuration
+                            // A zone that fills an area (stinking cloud) moves by its centre square, up to its move distance.
+                            ? Zones.AreaMoveOrigins(Grid, _zone).Select(o => new GridPos(o.X + (_zone.Area.Width - 1) / 2, o.Y + (_zone.Area.Height - 1) / 2)).ToList()
+                            : Zones.MoveDestinations(Grid, _zone)
+                                .Where(p => Targeting.Range(Grid, Grid.SpaceOf(me), GridRect.Square(p)) <= System.Math.Max(1, _zone.Power.Range.Distance)).ToList();
                     break;
                 case Mode.ZoneAttack:
                     _targets = _zone == null ? new List<Combatant>() : Zones.AttackTargets(Grid, _zone);
@@ -1066,7 +1070,9 @@ namespace DnD4e.Presentation.Combat
                 {
                     _board.Highlight(hover.Value, PathColor, 0.3f, 0.02f);
                     _hud.SetHint($"Move the {_zone.Name} here.");
-                    if (click) Answer(r, CombatCommand.MoveZone(_zone, hover.Value));
+                    if (click)
+                        Answer(r, CombatCommand.MoveZone(_zone, _zone.Conjuration ? hover.Value
+                            : new GridPos(hover.Value.X - (_zone.Area.Width - 1) / 2, hover.Value.Y - (_zone.Area.Height - 1) / 2)));
                 }
                 else _hud.SetHint(_zoneSquares.Count == 0 ? $"The {_zone.Name} has nowhere to go." : $"Click where the {_zone.Name} goes.");
                 return;

@@ -179,6 +179,7 @@ namespace DnD4e.Core.Grid
                         return MoveResult.Fail("can't shift into difficult terrain");
                     stepCost = 2;
                 }
+                stepCost += grid.ExtraMoveCost(entered); // a wall of fire
                 cost += stepCost;
                 if (cost > allowance) return MoveResult.Fail($"needs {cost} squares of movement, has {allowance}");
                 current = next;
@@ -265,7 +266,7 @@ namespace DnD4e.Core.Grid
                         var space = BattleGrid.SpaceAt(mover, next);
                         if (!grid.InBounds(space) || grid.AnyBlocking(space)) continue;
                         if (GridGeometry.PlainDistance(awayFrom, space) <= here) continue;
-                        int step = space.Squares().Any(p => grid[p].Difficult) && !mover.Phasing ? 2 : 1;
+                        int step = (space.Squares().Any(p => grid[p].Difficult) && !mover.Phasing ? 2 : 1) + grid.ExtraMoveCost(space.Squares());
                         if (cost + step > allowance) continue;
                         path.Add(next);
                         Walk(next, cost + step);

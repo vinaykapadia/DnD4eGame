@@ -1454,16 +1454,17 @@
         "attackKind": "Area"
       },
       "target": {
-        "kind": "Creature",
+        "kind": "None",
         "count": 1
       },
       "requirement": "None",
       "trigger": "None",
       "secondary": {
         "target": {
-          "kind": "Creature",
+          "kind": "EachCreature",
           "count": 1
         },
+        "inZone": true,
         "attack": {
           "ability": "Constitution",
           "defense": "Fortitude"
@@ -1480,6 +1481,32 @@
           }
         ]
       },
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "moveAction": "Move",
+            "enterOrStartDamage": {
+              "kind": "Damage",
+              "applies": "Target",
+              "dice": "2d10",
+              "hook": "None",
+              "types": "Necrotic",
+              "duration": "SaveEnds"
+            },
+            "oncePerTurn": true,
+            "obscured": "None",
+            "blocksSight": true,
+            "sustainSecondaryAttack": true
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Arcane, Implement, Necrotic, Zone · Standard Action · Area burst 1 within 10 squares",
         "Effect: The burst creates a zone of darkness until the end of your next turn, blocking line of sight. Creatures that enter the zone or start their turns there take 2d10 necrotic damage. The zone can damage an enemy only once per turn.",
@@ -1488,7 +1515,6 @@
         "Secondary Attack: Constitution vs. Fortitude",
         "Hit: 1d6 + Constitution modifier necrotic damage."
       ],
-      "unsupported": "effect: 'The burst creates a zone of darkness until the end of your next turn, blocking line of sight'; effect: 'Creatures that enter the zone or start their turns there take 2d10 necrotic damage'; effect: 'The zone can damage an enemy only once per turn'; sustain; secondary target: 'Each creature within the zone'; no attack or effect read; secondary attack never made",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Hunger of Hadar — Warlock (Star) Attack 5 (PHB p. 134)"

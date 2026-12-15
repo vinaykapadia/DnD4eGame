@@ -447,6 +447,8 @@ namespace DnD4e.Core.Play
             Say(result.Stopped ? $"{c.Id}'s move stops at {result.End}." : $"{c.Id} moves to {result.End}.");
             // Cloud of daggers, freezing cloud: entering the zone, even passing through it.
             foreach (var line in Zones.CheckEntered(Grid, _random, c, taken)) Say(line);
+            // Web: ending a move in the zone immobilizes the creature.
+            foreach (var line in Zones.EndedMove(Grid, c)) Say(line);
             // Dire radiance: moving nearer the warlock on its own turn.
             var size = Grid.SpaceOf(c);
             foreach (var line in EffectHooks.Moved(Grid, c, new GridRect(start.X, start.Y, size.Width, size.Height), c == Encounter.Active, _random)) Say(line);
@@ -840,6 +842,17 @@ namespace DnD4e.Core.Play
                     z.Sustain();
                     Say($"{c.Id} sustains the {z.Name}.");
                     if (cmd.MovesZone && Zones.MoveArea(Grid, z, cmd.Destination) == null) Say($"{c.Id} moves the {z.Name}.");
+                    // Hunger of hadar: "When you sustain the power, you make a secondary attack" against each creature in the zone.
+                    if (z.Def.SustainSecondaryAttack && z.Power.Secondary?.Attack != null)
+                    {
+                        var inside = Zones.InsideZone(Grid, z);
+                        if (inside.Count > 0)
+                        {
+                            var outcome = PowerResolver.Resolve(Grid, c, Zones.SecondaryPower(z), inside, _random, DecisionsFor(c), c.Id,
+                                new ResolveOptions { Zone = z, ZoneWide = true, BeforeShift = BeforeShift, ChoicesFor = DecisionsFor });
+                            Report(c, outcome);
+                        }
+                    }
                     return null;
                 case ZoneOrder.Dismiss:
                     if (!z.Def.DismissAsMinor) return $"the {z.Name} can't be ended early";
@@ -850,13 +863,17 @@ namespace DnD4e.Core.Play
                 case ZoneOrder.Move:
                 {
                     if (!z.CanMove) return z.Def.MoveDistance > 0 ? $"the {z.Name} has already moved this round" : $"the {z.Name} can't move";
-                    if (!Zones.MoveDestinations(Grid, z).Contains(cmd.Destination)) return $"the {z.Name} can't move there";
+                    // A zone that fills an area (stinking cloud) moves by its corner; a conjuration by its square.
+                    bool areaZone = !z.Conjuration;
+                    if (areaZone ? !Zones.AreaMoveOrigins(Grid, z).Contains(cmd.Destination) : !Zones.MoveDestinations(Grid, z).Contains(cmd.Destination))
+                        return $"the {z.Name} can't move there";
                     action = Encounter.ToActionType(z.Def.MoveAction);
                     if (!Encounter.Budget.CanTake(action)) return $"no {action.ToString().ToLowerInvariant()} action left";
-                    var why = Zones.Move(Grid, z, cmd.Destination);
+                    var why = areaZone ? Zones.MoveArea(Grid, z, cmd.Destination) : Zones.Move(Grid, z, cmd.Destination);
                     if (why != null) return why;
                     Encounter.TakeAction(action);
                     Say($"{c.Id} moves the {z.Name} to ({cmd.Destination.X},{cmd.Destination.Y}).");
+                    if (areaZone) foreach (var line in Zones.CheckEntered(Grid, _random)) Say(line); // creatures the cloud moves onto
                     return null;
                 }
                 default:

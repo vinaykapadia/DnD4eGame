@@ -990,16 +990,31 @@
         "attackKind": "Close"
       },
       "target": {
-        "kind": "Creature",
+        "kind": "None",
         "count": 1
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Encounter",
+            "moveAction": "Move",
+            "obscured": "None",
+            "defenseBonus": 1,
+            "defenseBonusKind": "AC"
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Divine, Implement, Zone · Standard Action · Close burst 3",
         "Effect: The burst creates a zone that, until the end of the encounter, gives you and allies within it a +1 power bonus to AC."
       ],
-      "unsupported": "effect: 'The burst creates a zone that, until the end of the encounter, gives you and allies within it a +1 power bonus to AC'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Sacred Circle — Paladin Utility 2 (PHB p. 93)"
@@ -1292,6 +1307,21 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Encounter",
+            "moveAction": "Move",
+            "obscured": "None",
+            "defenseBonus": 1
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Divine, Implement, Zone · Standard Action · Close burst 3",
         "Target: Each enemy in burst",
@@ -1299,7 +1329,6 @@
         "Hit: 2d6 + Charisma modifier damage.",
         "Effect: The burst creates a zone of bright light that lasts until the end of the encounter. You and your allies gain a +1 power bonus to all defenses while within the zone."
       ],
-      "unsupported": "effect: 'The burst creates a zone of bright light that lasts until the end of the encounter'; effect: 'You and your allies gain a +1 power bonus to all defenses while within the zone'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Hallowed Circle — Paladin Attack 5 (PHB p. 93)"

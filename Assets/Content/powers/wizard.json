@@ -59,7 +59,8 @@
               "duration": "SaveEnds"
             },
             "oncePerTurn": true,
-            "damageMinimum": 1
+            "damageMinimum": 1,
+            "obscured": "None"
           },
           "types": "None",
           "duration": "SaveEnds"
@@ -600,7 +601,8 @@
             "lasts": "EndOfYourNextTurn",
             "dismissAsMinor": true,
             "difficultTerrain": true,
-            "moveAction": "Move"
+            "moveAction": "Move",
+            "obscured": "None"
           },
           "types": "None",
           "duration": "SaveEnds"
@@ -872,7 +874,8 @@
               "hook": "None",
               "types": "Fire",
               "duration": "SaveEnds"
-            }
+            },
+            "obscured": "None"
           },
           "types": "None",
           "duration": "SaveEnds"
@@ -958,7 +961,8 @@
               "types": "Cold",
               "duration": "SaveEnds"
             },
-            "oncePerTurn": true
+            "oncePerTurn": true,
+            "obscured": "None"
           },
           "types": "None",
           "duration": "SaveEnds"
@@ -1634,6 +1638,32 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "moveDistance": 6,
+            "moveAction": "Move",
+            "enterOrStartDamage": {
+              "kind": "Damage",
+              "applies": "Target",
+              "flat": 5,
+              "ability": "Intelligence",
+              "hook": "None",
+              "types": "Poison",
+              "duration": "SaveEnds"
+            },
+            "oncePerTurn": true,
+            "obscured": "Heavy"
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Arcane, Implement, Poison, Zone · Standard Action · Area burst 2 within 20 squares",
         "Target: Each creature in burst",
@@ -1642,7 +1672,6 @@
         "Effect: The burst creates a zone that lasts until the end of your next turn. The zone is heavily obscured. Creatures that enter the zone or start their turns there take 5 + your Intelligence modifier poison damage (a creature can take this damage only once per turn). As a move action, you can move the zone up to 6 squares.",
         "Sustain Minor: The zone persists."
       ],
-      "unsupported": "effect: 'The burst creates a zone that lasts until the end of your next turn'; effect: 'The zone is heavily obscured'; effect: 'Creatures that enter the zone or start their turns there take 5 + your Intelligence modifier poison damage (a creature can take this damage only once per turn)'; effect: 'As a move action, you can move the zone up to 6 squares'; sustain",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Stinking Cloud — Wizard Attack 5 (PHB p. 161)"
@@ -1689,6 +1718,22 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Encounter",
+            "difficultTerrain": true,
+            "moveAction": "Move",
+            "obscured": "None",
+            "endMoveImmobilizes": true
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Arcane, Implement, Zone · Standard Action · Area burst 2 within 20 squares",
         "Target: Each creature in burst",
@@ -1696,7 +1741,6 @@
         "Hit: The target is immobilized (save ends).",
         "Effect: The burst creates a zone of webs that fills the area until the end of the encounter or for 5 minutes. The zone is considered difficult terrain. Any creature that ends its move in the web is immobilized (save ends)."
       ],
-      "unsupported": "effect: 'The burst creates a zone of webs that fills the area until the end of the encounter or for 5 minutes'; effect: 'The zone is considered difficult terrain'; effect: 'Any creature that ends its move in the web is immobilized (save ends)'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Web — Wizard Attack 5 (PHB p. 161)"
@@ -1910,17 +1954,33 @@
         "attackKind": "Area"
       },
       "target": {
-        "kind": "Creature",
+        "kind": "None",
         "count": 1
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "moveAction": "Move",
+            "wall": true,
+            "obscured": "Heavy",
+            "blocksSight": true
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Arcane, Conjuration · Standard Action · Area wall 8 within 10",
         "Effect: You conjure a wall that consists of contiguous squares filled with arcane fog. The wall lasts until the end of your next turn. It can be up to 8 squares long and up to 4 squares high. The fog's area is heavily obscured and blocks line of sight.",
         "Sustain Minor: The wall persists."
       ],
-      "unsupported": "effect: 'You conjure a wall that consists of contiguous squares filled with arcane fog'; effect: 'The wall lasts until the end of your next turn'; effect: 'It can be up to 8 squares long and up to 4 squares high'; effect: 'The fog's area is heavily obscured and blocks line of sight'; sustain; no attack or effect read; walls",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Wall of Fog — Wizard Utility 6 (PHB p. 162)"
@@ -2167,7 +2227,17 @@
           "zone": {
             "lasts": "EndOfYourNextTurn",
             "dismissAsMinor": true,
-            "moveAction": "Move"
+            "moveAction": "Move",
+            "enterOrStartDamage": {
+              "kind": "Damage",
+              "applies": "Target",
+              "ability": "Intelligence",
+              "hook": "None",
+              "types": "Cold",
+              "duration": "SaveEnds"
+            },
+            "obscured": "Light",
+            "damageAtStartOnly": true
           },
           "types": "None",
           "duration": "SaveEnds"
@@ -2180,7 +2250,6 @@
         "Hit: 2d8 + Intelligence modifier cold damage.",
         "Effect: The burst creates a zone that lasts until the end of your next turn or until you dismiss it as a minor action. The zone is lightly obscured, and any creature that starts its turn in the zone takes cold damage equal to your Intelligence modifier."
       ],
-      "unsupported": "effect: 'The zone is lightly obscured, and any creature that starts its turn in the zone takes cold damage equal to your Intelligence modifier'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Winter's Wrath — Wizard Attack 7 (PHB p. 163)"
@@ -2256,6 +2325,21 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Encounter",
+            "difficultTerrain": true,
+            "moveAction": "Move",
+            "obscured": "None"
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Arcane, Cold, Implement, Zone · Standard Action · Area burst 3 within 20 squares",
         "Target: Each creature in burst",
@@ -2264,7 +2348,6 @@
         "Miss: Half damage, and the target is slowed (save ends).",
         "Effect: The burst creates a zone of ice. The zone is difficult terrain until the end of the encounter or for 5 minutes."
       ],
-      "unsupported": "effect: 'The burst creates a zone of ice'; effect: 'The zone is difficult terrain until the end of the encounter or for 5 minutes'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Ice Storm — Wizard Attack 9 (PHB p. 163)"
@@ -2428,17 +2511,53 @@
         "attackKind": "Area"
       },
       "target": {
-        "kind": "Creature",
+        "kind": "None",
         "count": 1
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "moveAction": "Move",
+            "enterOrStartDamage": {
+              "kind": "Damage",
+              "applies": "Target",
+              "dice": "3d6",
+              "ability": "Intelligence",
+              "hook": "None",
+              "types": "Fire",
+              "duration": "SaveEnds"
+            },
+            "oncePerTurn": true,
+            "startAdjacentDamage": {
+              "kind": "Damage",
+              "applies": "Target",
+              "dice": "1d6",
+              "ability": "Intelligence",
+              "hook": "None",
+              "types": "Fire",
+              "duration": "SaveEnds"
+            },
+            "wall": true,
+            "obscured": "None",
+            "blocksSight": true,
+            "extraMoveCost": 3
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Arcane, Conjuration, Fire, Implement · Standard Action · Area wall 8 within 10 squares",
         "Effect: You conjure a wall of fire that lasts until the end of your next turn. The wall can be up to 4 squares high. Any creature that starts its turn adjacent to the wall takes 1d6 + Intelligence modifier fire damage. Any creature that enters the wall or starts its turn there takes 3d6 + Intelligence modifier fire damage (a creature can take this damage only once per turn). The wall blocks line of sight. Each square of movement that includes one or more squares of the wall costs 3 extra squares of movement.",
         "Sustain Minor: The wall persists."
       ],
-      "unsupported": "effect: 'You conjure a wall of fire that lasts until the end of your next turn'; effect: 'The wall can be up to 4 squares high'; effect: 'Any creature that starts its turn adjacent to the wall takes 1d6 + Intelligence modifier fire damage'; effect: 'Any creature that enters the wall or starts its turn there takes 3d6 + Intelligence modifier fire damage (a creature can take this damage only once per turn)'; effect: 'The wall blocks line of sight'; effect: 'Each square of movement that includes one or more squares of the wall costs 3 extra squares of movement'; sustain; no attack or effect read; walls",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Wall of Fire — Wizard Attack 9 (PHB p. 163)"

@@ -159,8 +159,19 @@ namespace DnD4e.Core.Combat
             if (step.Ability != null) amount += z.Owner.AbilityModifier(step.Ability.Value);
             amount = Math.Max(z.Def.DamageMinimum, Math.Max(0, amount));
             var r = victim.TakeDamage(new DamageInstance(amount, step.Types, DamageSource.Other));
-            return $"{victim.Id} takes {r.Final} damage from {z.Owner.Id}'s {z.Name}.";
+            string line = $"{victim.Id} takes {r.Final} damage from {z.Owner.Id}'s {z.Name}.";
+            // Blade barrier: "plus ongoing 5 damage (save ends)".
+            if (z.Def.EnterOrStartOngoing > 0 && Alive(victim))
+            {
+                victim.AddEffect(new Effect($"ongoing {z.Def.EnterOrStartOngoing} damage from {z.Name}", z.Owner.Id, DurationKind.SaveEnds, victim.Id)
+                    .WithOngoing(z.Def.EnterOrStartOngoing, step.Types), victim.Id);
+                line += $" {victim.Id} takes ongoing {z.Def.EnterOrStartOngoing} damage (save ends).";
+            }
+            return line;
         }
+
+        /// <summary>Whether <paramref name="c"/> takes the zone's damage: not an ally of the owner when the zone hurts only enemies.</summary>
+        private static bool Hurts(PowerZone z, Combatant c) => !z.Def.DamageEnemiesOnly || !c.IsAllyOf(z.Owner);
 
         private static bool CanBeDamagedNow(PowerZone z, Combatant c) => !z.Def.OncePerTurn || !z.DamagedThisTurn.Contains(c);
 
@@ -186,12 +197,24 @@ namespace DnD4e.Core.Combat
             foreach (var z in grid.Zones.ToList())
             {
                 if (!Alive(active)) break;
-                if (z.Def.EnterOrStartDamage != null && me.Overlaps(z.Area) && CanBeDamagedNow(z, active))
+                if (z.Def.EnterOrStartDamage != null && me.Overlaps(z.Area) && CanBeDamagedNow(z, active) && Hurts(z, active))
                 {
                     z.DamagedThisTurn.Add(active);
                     log.Add(Damage(z, z.Def.EnterOrStartDamage, active, random));
                 }
-                if (z.Def.StartAdjacentDamage != null && GridGeometry.Adjacent(me, z.Area))
+                // Consecrated ground: the owner and bloodied allies starting their turns in the zone regain hit points.
+                if (z.Def.StartHealsBloodied && me.Overlaps(z.Area) && Alive(z.Owner) && active.IsAllyOf(z.Owner)
+                    && active.HitPoints.IsBloodied && active.HitPoints.State != LifeState.Dead)
+                {
+                    int amount = z.Def.StartHealFlat + (z.Def.StartHealAbility != null ? z.Owner.AbilityModifier(z.Def.StartHealAbility.Value) : 0);
+                    if (amount > 0)
+                    {
+                        int had = active.HitPoints.Current;
+                        active.Heal(amount);
+                        log.Add($"{active.Id} regains {Math.Max(0, active.HitPoints.Current - had)} hit points from {z.Owner.Id}'s {z.Name}.");
+                    }
+                }
+                if (z.Def.StartAdjacentDamage != null && !me.Overlaps(z.Area) && GridGeometry.Adjacent(me, z.Area)) // in the wall: not next to it
                     log.Add(Damage(z, z.Def.StartAdjacentDamage, active, random));
             }
             return log;
@@ -212,7 +235,7 @@ namespace DnD4e.Core.Combat
                     bool entered = (inside || passed) && !z.Inside.Contains(c);
                     if (inside) z.Inside.Add(c);
                     else z.Inside.Remove(c);
-                    if (!entered || z.Def.EnterOrStartDamage == null || !Alive(c) || !CanBeDamagedNow(z, c)) continue;
+                    if (!entered || z.Def.EnterOrStartDamage == null || z.Def.DamageAtStartOnly || !Alive(c) || !CanBeDamagedNow(z, c) || !Hurts(z, c)) continue;
                     z.DamagedThisTurn.Add(c);
                     log.Add(Damage(z, z.Def.EnterOrStartDamage, c, random));
                 }
@@ -273,7 +296,7 @@ namespace DnD4e.Core.Combat
         public static List<GridPos> AreaMoveOrigins(BattleGrid grid, PowerZone z)
         {
             var list = new List<GridPos>();
-            if (!z.Def.MoveOnSustain || z.Def.MoveDistance <= 0) return list;
+            if (z.Conjuration || z.Def.MoveDistance <= 0) return list; // a zone that moves as part of sustaining it, or as a move action (stinking cloud)
             int d = z.Def.MoveDistance;
             for (int dy = -d; dy <= d; dy++)
             for (int dx = -d; dx <= d; dx++)
@@ -316,5 +339,58 @@ namespace DnD4e.Core.Combat
             z.MovedThisRound = true;
             return null;
         }
+        /// <summary>
+        /// The power bonus to <paramref name="kind"/> that zones give a creature standing in them (sacred circle: +1 AC for you and
+        /// allies; hallowed circle: +1 to all defenses). Zones of different powers give the largest, not the sum.
+        /// </summary>
+        public static (int Bonus, string Name) DefenseBonus(BattleGrid grid, Combatant target, DefenseKind kind)
+        {
+            if (grid.Zones.Count == 0 || !grid.IsPlaced(target)) return (0, null);
+            var me = grid.SpaceOf(target);
+            var z = grid.Zones.Where(x => x.Def.DefenseBonus != 0 && (x.Def.DefenseBonusKind == null || x.Def.DefenseBonusKind == kind)
+                                          && Alive(x.Owner) && (x.Owner == target || x.Owner.IsAllyOf(target)) && me.Overlaps(x.Area))
+                .OrderByDescending(x => x.Def.DefenseBonus).FirstOrDefault();
+            return z == null ? (0, null) : (z.Def.DefenseBonus, z.Name);
+        }
+
+        /// <summary>
+        /// "Any creature that ends its move in the web is immobilized (save ends)": the creature finished a move inside such a zone.
+        /// </summary>
+        public static List<string> EndedMove(BattleGrid grid, Combatant mover)
+        {
+            var log = new List<string>();
+            if (!Alive(mover) || !grid.IsPlaced(mover)) return log;
+            var me = grid.SpaceOf(mover);
+            foreach (var z in grid.Zones.Where(x => x.Def.EndMoveImmobilizes && me.Overlaps(x.Area)).ToList())
+            {
+                if (mover.Conditions.Has(Condition.Immobilized) && mover.Effects.Any(e => e.Name == $"immobilized by {z.Name}")) continue;
+                mover.AddEffect(new Effect($"immobilized by {z.Name}", z.Owner.Id, DurationKind.SaveEnds, mover.Id).With(Condition.Immobilized), mover.Id);
+                log.Add($"{mover.Id} is immobilized in the {z.Name} (save ends).");
+            }
+            return log;
+        }
+
+        /// <summary>
+        /// The secondary attack made when a zone is sustained (hunger of hadar), as a power of its owner: the power's secondary
+        /// attack, hit and miss, against every creature in the zone (see <see cref="ResolveOptions.ZoneWide"/>).
+        /// </summary>
+        public static PowerDefinition SecondaryPower(PowerZone z)
+        {
+            var s = z.Power.Secondary;
+            var p = new PowerDefinition
+            {
+                Id = z.Power.Id + "-secondary", Name = z.Power.Name, Owner = z.Power.Owner, Kind = PowerKind.Attack, Level = z.Power.Level,
+                Usage = PowerUsage.AtWill, Keywords = z.Power.Keywords.ToList(), Action = PowerAction.NoAction,
+                Range = new RangeDefinition { Kind = RangeKind.AreaBurst, Distance = 99, Size = 1 },
+                Target = new TargetDefinition { Kind = TargetKind.EachCreature }, Attack = s.Attack, Source = z.Power.Source,
+            };
+            p.Hit.AddRange(s.Hit);
+            p.Miss.AddRange(s.Miss);
+            return p;
+        }
+
+        /// <summary>Creatures in a zone's area, for attacks the zone's owner makes against everything in it (hunger of hadar).</summary>
+        public static List<Combatant> InsideZone(BattleGrid grid, PowerZone z) =>
+            grid.Combatants.Where(c => Alive(c) && grid.SpaceOf(c).Overlaps(z.Area)).OrderBy(c => c.Id, StringComparer.Ordinal).ToList();
     }
 }

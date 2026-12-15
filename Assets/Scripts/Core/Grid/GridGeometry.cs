@@ -186,7 +186,7 @@ namespace DnD4e.Core.Grid
 
         /// <summary>Line of sight: as line of effect, but transparent blocking terrain doesn't block it.</summary>
         public static bool LineOfSight(BattleGrid grid, GridRect from, GridRect to) =>
-            AnyClearLine(from, to, p => grid[p].BlocksLineOfSight, grid.InBounds);
+            AnyClearLine(from, to, p => grid[p].BlocksLineOfSight || (grid.ZoneBlocksSight(p) && !from.Contains(p) && !to.Contains(p)), grid.InBounds);
 
         private static bool AnyClearLine(GridRect from, GridRect to, Func<GridPos, bool> blocks, Func<GridPos, bool> onGrid)
         {

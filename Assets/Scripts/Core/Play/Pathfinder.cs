@@ -116,12 +116,13 @@ namespace DnD4e.Core.Play
                 if (oldSpace.Overlaps(grid.SpaceOf(other)) || other.IsAllyOf(mover)) continue;
                 if (!Movement.CanEnterEnemySpace(mover, other)) return -1;
             }
+            int extra = grid.ExtraMoveCost(entered); // a wall of fire
             if (!mover.Phasing && entered.Any(p => grid[p].Difficult))
             {
                 if (mode == MoveMode.Shift && allowance < 2) return -1;
-                return 2;
+                return 2 + extra;
             }
-            return 1;
+            return 1 + extra;
         }
 
         /// <summary>Squares an enemy of <paramref name="mover"/> threatens (leaving one may provoke).</summary>

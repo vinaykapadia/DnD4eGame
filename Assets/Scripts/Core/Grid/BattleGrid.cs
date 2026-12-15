@@ -153,7 +153,13 @@ namespace DnD4e.Core.Grid
             {
                 if (!InBounds(p)) return new TerrainCell { Blocking = true };
                 var cell = _cells[p.X, p.Y];
-                if (!cell.Difficult && Zones.Count > 0 && Zones.Any(z => z.Def.DifficultTerrain && z.Area.Contains(p))) cell.Difficult = true;
+                if (Zones.Count == 0) return cell;
+                foreach (var z in Zones)
+                {
+                    if (!z.Area.Contains(p)) continue;
+                    if (z.Def.DifficultTerrain) cell.Difficult = true;
+                    if (z.Def.Obscured > cell.Obscured) cell.Obscured = z.Def.Obscured;
+                }
                 return cell;
             }
             set
@@ -175,6 +181,20 @@ namespace DnD4e.Core.Grid
         public List<Combat.GroundItem> Items { get; } = new List<Combat.GroundItem>();
         /// <summary>Zones and conjurations in play (see <see cref="Combat.Zones"/>).</summary>
         public List<Combat.PowerZone> Zones { get; } = new List<Combat.PowerZone>();
+
+        /// <summary>Whether a zone that blocks line of sight (hunger of hadar, wall of fire, wall of fog) covers the square.</summary>
+        public bool ZoneBlocksSight(GridPos p) => Zones.Count > 0 && Zones.Any(z => z.Def.BlocksSight && z.Area.Contains(p));
+
+        /// <summary>Extra squares of movement for entering any of these squares (a wall of fire: 3).</summary>
+        public int ExtraMoveCost(IEnumerable<GridPos> entered)
+        {
+            if (Zones.Count == 0) return 0;
+            int extra = 0;
+            foreach (var p in entered)
+                foreach (var z in Zones)
+                    if (z.Def.ExtraMoveCost > extra && z.Area.Contains(p)) extra = z.Def.ExtraMoveCost;
+            return extra;
+        }
         /// <summary>What the heroes have learned about monster defenses in this fight (Brief 10 F8).</summary>
         public Combat.DefenseKnowledge Knowledge { get; } = new Combat.DefenseKnowledge();
         public bool IsPlaced(Combatant c) => _positions.ContainsKey(c);

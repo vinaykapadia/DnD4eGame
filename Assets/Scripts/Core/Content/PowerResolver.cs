@@ -127,6 +127,11 @@ namespace DnD4e.Core.Content
         /// line of effect from it; the power's Zone step doesn't happen again. Ref: 02 §5 "Conjuration (RC p. 117)".
         /// </summary>
         public PowerZone Zone { get; set; }
+        /// <summary>
+        /// With <see cref="Zone"/>: the attack is made against every creature in the zone, not one creature next to a conjuration
+        /// (hunger of hadar's secondary attack when sustained); the targets only have to be inside the zone.
+        /// </summary>
+        public bool ZoneWide { get; set; }
     }
 
     /// <summary>An attack another creature makes because of the power (commander's strike), reported after it.</summary>
@@ -155,7 +160,9 @@ namespace DnD4e.Core.Content
             if (random == null) throw new ArgumentNullException(nameof(random));
             targets = targets ?? Array.Empty<Combatant>();
 
-            var reason = options.Zone != null
+            var reason = options.Zone != null && options.ZoneWide
+                ? (targets.Count == 0 ? "no target" : targets.Any(t => !grid.IsPlaced(t) || !grid.SpaceOf(t).Overlaps(options.Zone.Area)) ? "a target isn't in the zone" : null)
+                : options.Zone != null
                 ? (targets.Count != 1 ? "one target" : Zones.AttackProblem(grid, options.Zone, targets[0]))
                 : CheckUse(grid, user, power, targets, options.Area, options.Ranged);
             if (reason != null) return PowerOutcome.Fail(reason);
@@ -334,8 +341,12 @@ namespace DnD4e.Core.Content
         /// <see cref="AreaChoices"/>) and the targets follow from it (<see cref="AreaTargets"/>).
         /// </summary>
         public static bool UsesArea(PowerDefinition p) =>
-            p.Range.Kind == RangeKind.CloseBlast || p.Range.Kind == RangeKind.AreaBurst
-            || (p.Range.Kind == RangeKind.CloseBurst && IsEach(p.Target.Kind));
+            p.Range.Kind == RangeKind.CloseBlast || p.Range.Kind == RangeKind.AreaBurst || p.Range.Kind == RangeKind.AreaWall
+            || (p.Range.Kind == RangeKind.CloseBurst && (IsEach(p.Target.Kind) || AreaZoneOf(p) != null));
+
+        /// <summary>The zone (not a one-square conjuration) a power creates in its area: consecrated ground, stinking cloud, wall of fire.</summary>
+        public static ZoneDefinition AreaZoneOf(PowerDefinition power) =>
+            power.Effect.FirstOrDefault(s => s.Kind == StepKind.Zone && s.Zone != null && !s.Zone.Conjuration)?.Zone;
 
         /// <summary>
         /// Every area the user could pick for a close or area power. Ref: 02 "Areas of Effect (RC pp. 108–110)": a blast N
@@ -366,6 +377,18 @@ namespace DnD4e.Core.Content
                         if (Targeting.AreaOriginValid(grid, user, new GridPos(x, y), p.Range.Distance))
                             list.Add(Targeting.AreaBurst(new GridPos(x, y), n));
                     break;
+                case RangeKind.AreaWall:
+                    // A wall is a straight line of n squares, across or up and down (a bent wall isn't offered; Docs/Briefs 13 §3).
+                    for (int y = 0; y < grid.Height; y++)
+                    for (int x = 0; x < grid.Width; x++)
+                    foreach (var r in n == 1 ? new[] { new GridRect(x, y, 1, 1) } : new[] { new GridRect(x, y, n, 1), new GridRect(x, y, 1, n) })
+                    {
+                        if (!grid.InBounds(r)) continue;
+                        var squares = r.Squares().OrderBy(q => Targeting.Range(grid, s, GridRect.Square(q))).ToList();
+                        if (squares.Any(q => grid[q].Blocking)) continue;
+                        if (Targeting.IsValidWall(grid, user, squares, n, p.Range.Distance, solid: false, out _)) list.Add(r);
+                    }
+                    break;
             }
             return list;
         }
@@ -373,8 +396,16 @@ namespace DnD4e.Core.Content
         private static bool SameRect(GridRect a, GridRect b) => a.X == b.X && a.Y == b.Y && a.Width == b.Width && a.Height == b.Height;
 
         /// <summary>The origin square of an area: the user's space for close powers, the centre square for an area burst.</summary>
-        private static GridRect AreaOrigin(BattleGrid grid, Combatant user, PowerDefinition p, GridRect area) =>
-            p.Range.Kind == RangeKind.AreaBurst ? GridRect.Square(new GridPos(area.X + p.Range.Size, area.Y + p.Range.Size)) : grid.SpaceOf(user);
+        private static GridRect AreaOrigin(BattleGrid grid, Combatant user, PowerDefinition p, GridRect area)
+        {
+            if (p.Range.Kind == RangeKind.AreaWall)
+            {
+                // The wall's origin square is the one nearest the user.
+                var s = grid.SpaceOf(user);
+                return GridRect.Square(area.Squares().OrderBy(q => Targeting.Range(grid, s, GridRect.Square(q))).First());
+            }
+            return p.Range.Kind == RangeKind.AreaBurst ? GridRect.Square(new GridPos(area.X + p.Range.Size, area.Y + p.Range.Size)) : grid.SpaceOf(user);
+        }
 
         /// <summary>
         /// The creatures a power picked by area affects: every matching creature with a square in the area and line of
@@ -387,10 +418,11 @@ namespace DnD4e.Core.Content
         /// <summary>The creatures in the area, every creature when <paramref name="includeAllies"/> (whatever the target line says).</summary>
         private static List<Combatant> AreaTargets(BattleGrid grid, Combatant user, PowerDefinition p, GridRect area, bool includeAllies)
         {
+            if (p.Target.Kind == TargetKind.None) return new List<Combatant>(); // it affects squares, not creatures (a wall, sacred circle)
             var origin = AreaOrigin(grid, user, p, area);
             return grid.Combatants
                 .Where(c => c.HitPoints.State != LifeState.Dead && grid.SpaceOf(c).Overlaps(area))
-                .Where(c => p.Range.Kind == RangeKind.AreaBurst || c != user || p.Target.Kind == TargetKind.SelfAndAllies)
+                .Where(c => p.Range.Kind == RangeKind.AreaBurst || p.Range.Kind == RangeKind.AreaWall || c != user || p.Target.Kind == TargetKind.SelfAndAllies)
                 .Where(c => includeAllies || TargetKindAllows(p.Target.Kind, user, c))
                 .Where(c => GridGeometry.LineOfEffect(grid, origin, grid.SpaceOf(c)))
                 .ToList();
@@ -422,6 +454,13 @@ namespace DnD4e.Core.Content
             if (power.Effect.Any(s => s.Kind == StepKind.SecondWind) && !Encounter.SecondWindAllowed(user)) return "second wind already used";
             if (power.Range.IsPersonal || power.Target.Kind == TargetKind.Self)
                 return targets.Count == 0 || (targets.Count == 1 && targets[0] == user) ? null : "a personal power has no other targets";
+            // A zone or wall with no attack and no targets (consecrated ground, sacred circle, wall of fire): only the area is chosen.
+            if (power.Target.Kind == TargetKind.None && UsesArea(power))
+            {
+                if (targets.Count > 0) return "the power has no targets";
+                if (area == null) return "choose an area";
+                return AreaChoices(grid, user, power).Any(a => SameRect(a, area.Value)) ? null : "that area can't be chosen";
+            }
             // A conjuration placed on a square (guardian of faith).
             if (power.Target.Kind == TargetKind.None)
             {
@@ -440,7 +479,7 @@ namespace DnD4e.Core.Content
                 return Zones.PlacementSquares(grid, user, power, t).Count > 0 ? null : $"no square within range next to {t.Id} for the {ConjurationOf(power)?.Name ?? "conjuration"}";
             }
             bool each = IsEach(power.Target.Kind);
-            if (power.Range.Kind == RangeKind.CloseBlast || power.Range.Kind == RangeKind.AreaBurst)
+            if (power.Range.Kind == RangeKind.CloseBlast || power.Range.Kind == RangeKind.AreaBurst || power.Range.Kind == RangeKind.AreaWall)
             {
                 if (area == null) return "choose an area";
                 if (!AreaChoices(grid, user, power).Any(a => SameRect(a, area.Value))) return "that area can't be chosen";
@@ -795,6 +834,10 @@ namespace DnD4e.Core.Content
                 // Artful Dodger: +Charisma modifier to AC against opportunity attacks (rogue.md PHB p. 117).
                 if (_options != null && _options.OpportunityAttack && attack.Defense == DefenseKind.AC && target.Has(ClassFeature.ArtfulDodger))
                     tr.Defense += Math.Max(0, target.AbilityModifier(Ability.Charisma));
+                // Sacred circle, hallowed circle: a power bonus to defenses for the owner and allies in the zone.
+                var (zoneBonus, zoneName) = Zones.DefenseBonus(_grid, target, attack.Defense);
+                if (zoneBonus != 0)
+                    tr.Defense += target.ExtraDefenseModifier(zoneBonus, BonusType.Power, zoneName, attack.Defense);
                 // Mob rule (MV Human Goon p. 170): a power bonus to all defenses while enough goons are near.
                 if (MobRuleHolds(_grid, target))
                     tr.Defense += target.ExtraDefenseModifier(target.MobRule.Bonus, BonusType.Power, "Mob Rule", attack.Defense);
@@ -1150,7 +1193,7 @@ namespace DnD4e.Core.Content
                 {
                     if (_options?.Area == null) return null;
                     Created = Zones.Create(_grid, _user, _power, def, _options.Area.Value, ownTurn);
-                    Log.Add($"{_power.Name} becomes a zone" + (def.DifficultTerrain ? " of difficult terrain." : "."));
+                    Log.Add(def.Wall ? $"{_user.Id} conjures a {_power.Name.ToLowerInvariant()}." : $"{_power.Name} becomes a zone" + (def.DifficultTerrain ? " of difficult terrain." : "."));
                     _outcome.Zone = Created;
                     return Created;
                 }
