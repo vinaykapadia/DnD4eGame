@@ -2,7 +2,7 @@
   "encounters": [
     {
       "id": "party-l2-raiders",
-      "name": "Level 2: two Wasteland Raiders and two Elf Archers (standard for four)",
+      "name": "Level 2: two Wasteland Raiders, an Elf Archer, a Hobgoblin Spear Soldier and a Gray Wolf (standard for four)",
       "map": "party-hall",
       "partyLevel": 2,
       "heroes": [
@@ -48,16 +48,21 @@
           "y": 4
         },
         {
-          "id": "elf-archer",
+          "id": "hobgoblin-spear-soldier",
           "x": 15,
           "y": 9
+        },
+        {
+          "id": "gray-wolf",
+          "x": 11,
+          "y": 7
         }
       ],
-      "design": "500 XP (2 × 125 + 2 × 125): a level 2 encounter for four level 2 heroes, standard (RC pp. 285–288). The raiders pin heroes with barbed spears and gut them; the archers shoot from behind."
+      "design": "650 XP (2 × 125 + 125 + 150 + 125): encounter level 3 for four level 2 heroes, standard (RC pp. 285–288). The raiders pin heroes with barbed spears and gut them; the archer shoots from behind and the wolf and spear soldier run down whoever is exposed."
     },
     {
       "id": "party-l2-hunters",
-      "name": "Level 2: two Gray Wolves, an Elf Archer and a Wasteland Raider (standard for four)",
+      "name": "Level 2: two Gray Wolves, an Elf Archer, a Wasteland Raider, a Town Guard and a Human Bandit (hard for four)",
       "map": "party-hall",
       "partyLevel": 2,
       "heroes": [
@@ -106,9 +111,19 @@
           "id": "human-wasteland-raider",
           "x": 11,
           "y": 6
+        },
+        {
+          "id": "town-guard",
+          "x": 12,
+          "y": 7
+        },
+        {
+          "id": "common-bandit",
+          "x": 13,
+          "y": 7
         }
       ],
-      "design": "500 XP (4 × 125): a level 2 encounter for four level 2 heroes, standard. Wolves knock heroes prone for the raider to grab."
+      "design": "775 XP (4 × 125 + 150 + 125): encounter level 4 for four level 2 heroes (+2), so hard (RC pp. 285–288). Wolves knock heroes prone for the raider to grab while the guard holds the front and the bandit picks off the wounded."
     },
     {
       "id": "party-l3-orc-band",
@@ -167,7 +182,7 @@
     },
     {
       "id": "party-l3-orc-hard",
-      "name": "Level 3: two Battletested Orcs, a Town Guard, a Human Bandit and an Elf Archer (hard for four)",
+      "name": "Level 3: two Battletested Orcs, a Town Guard, a Human Bandit, an Elf Archer and a Hobgoblin Spear Soldier (hard for four)",
       "map": "party-hall",
       "partyLevel": 3,
       "heroes": [
@@ -221,9 +236,14 @@
           "id": "elf-archer",
           "x": 15,
           "y": 6
+        },
+        {
+          "id": "hobgoblin-spear-soldier",
+          "x": 14,
+          "y": 8
         }
       ],
-      "design": "700 XP (2 × 150 + 150 + 125 + 125 = 700 would be level 4): encounter level 4 for four level 3 heroes, so hard (RC pp. 285–288)."
+      "design": "850 XP (2 × 150 + 150 + 125 + 125 + 150): encounter level 5 for four level 3 heroes (+2), so hard (RC pp. 285–288)."
     },
     {
       "id": "party-l4-bugbear-ambush",
@@ -282,7 +302,7 @@
     },
     {
       "id": "party-l4-duergar-zombies",
-      "name": "Level 4: two Duergar Guards and two Hulking Zombies (standard for four)",
+      "name": "Level 4: two Duergar Guards, two Hulking Zombies and a Bugbear Backstabber (standard for four)",
       "map": "party-hall",
       "partyLevel": 4,
       "heroes": [
@@ -331,9 +351,14 @@
           "id": "hulking-zombie",
           "x": 14,
           "y": 8
+        },
+        {
+          "id": "bugbear-backstabber",
+          "x": 15,
+          "y": 6
         }
       ],
-      "design": "700 XP (4 × 175): a level 4 encounter for four level 4 heroes, standard. Zombies hit hard and keep coming while the duergar hold the line."
+      "design": "900 XP (2 × 175 + 2 × 175 + 200): encounter level 5 for four level 4 heroes, standard. Zombies hit hard and keep coming while the duergar hold the line and the backstabber waits for a lone hero."
     },
     {
       "id": "party-l5-ghoul-pack",
@@ -392,7 +417,7 @@
     },
     {
       "id": "party-l5-warband",
-      "name": "Level 5: a Hobgoblin Commander, a Dragonborn Soldier and two Bugbear Backstabbers (standard for four)",
+      "name": "Level 5: a Hobgoblin Commander, a Dragonborn Soldier, two Bugbear Backstabbers and a Dire Wolf (standard for four)",
       "map": "party-hall",
       "partyLevel": 5,
       "heroes": [
@@ -441,9 +466,14 @@
           "id": "bugbear-backstabber",
           "x": 12,
           "y": 9
+        },
+        {
+          "id": "dire-wolf",
+          "x": 13,
+          "y": 8
         }
       ],
-      "design": "800 XP (4 × 200): a level 5 encounter for four level 5 heroes, standard. The commander's spear marks a hero and the whole band gains +2 against it."
+      "design": "1000 XP (5 × 200): encounter level 6 for four level 5 heroes, standard. The commander's spear marks a hero and the whole band gains +2 against it."
     },
     {
       "id": "party-l5-beasts",
