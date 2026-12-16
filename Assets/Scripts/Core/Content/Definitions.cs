@@ -302,6 +302,8 @@ namespace DnD4e.Core.Content
         public bool GrabbedByUser { get; set; }
         /// <summary>"One creature granting combat advantage to the troglodyte" (MV Troglodyte Mauler's bite): the user must have combat advantage against the target.</summary>
         public bool GrantingCombatAdvantage { get; set; }
+        /// <summary>"One bloodied creature".</summary>
+        public bool Bloodied { get; set; }
         /// <summary>"Each creature marked by the gnoll in the burst" (MV Gnoll Blood Caller's blood call): every target must be marked by the user.</summary>
         public bool MarkedByUser { get; set; }
         /// <summary>"One creature that is your quarry" (shadow wasp strike): every target must be the user's quarry.</summary>
@@ -393,6 +395,13 @@ namespace DnD4e.Core.Content
         /// <summary>The flat part of that amount ("1 +"), and the ability whose modifier of the owner is added ("Charisma").</summary>
         public int StartHealFlat { get; set; }
         public Ability? StartHealAbility { get; set; }
+        /// <summary>The owner and allies ending their turn in the zone regain this much (healing sun).</summary>
+        public int EndHealFlat { get; set; }
+        public Ability? EndHealAbility { get; set; }
+        /// <summary>The zone only damages creatures with one of these keywords; empty: all it would hurt.</summary>
+        public List<string> DamageKeywords { get; set; } = new List<string>();
+        /// <summary>The zone ends at the end of its owner's turn if the owner is bloodied.</summary>
+        public bool EndsWhenOwnerBloodied { get; set; }
         /// <summary>A power bonus to defenses for the owner and allies in the zone (sacred circle +1 AC, hallowed circle +1 to all defenses).</summary>
         public int DefenseBonus { get; set; }
         /// <summary>The defense <see cref="DefenseBonus"/> applies to; null: all defenses.</summary>

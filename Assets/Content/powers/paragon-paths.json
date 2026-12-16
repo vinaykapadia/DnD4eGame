@@ -2297,6 +2297,7 @@
         "attackKind": "Melee"
       },
       "target": {
+        "bloodied": true,
         "kind": "Creature",
         "count": 1
       },
@@ -5107,6 +5108,11 @@
             },
             "obscured": "None",
             "damageAtStartOnly": true,
+            "damageAtEndOfTurn": true,
+            "damageKeywords": [ "demon", "undead" ],
+            "endHealFlat": 5,
+            "endHealAbility": "Charisma",
+            "endsWhenOwnerBloodied": true,
             "damageEnemiesOnly": true,
             "anchor": "None"
           },

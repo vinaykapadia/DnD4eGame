@@ -768,6 +768,7 @@ namespace DnD4e.Core.Content
                 return $"the target must be {string.Join(" or ", power.Target.Keywords)}";
             if (power.Target.RequiresAnyCondition.Count > 0 && targets.Any(t => !power.Target.RequiresAnyCondition.Any(c => t.Conditions.Has(c))))
                 return $"the target must be {string.Join(", ", power.Target.RequiresAnyCondition.Select(c => c.ToString().ToLowerInvariant()))}";
+            if (power.Target.Bloodied && targets.Any(t => !t.HitPoints.IsBloodied)) return "the target must be bloodied";
             if (power.Target.GrantingCombatAdvantage && targets.Any(t => !AttackContext.HasCombatAdvantage(grid, user, t, power.Range.AttackKind)))
                 return "the target must grant combat advantage";
             if (power.OnlyAgainstGrabbed && grid.Combatants.Any(g => Grabs.GrabsOn(g).Any(e => e.SourceId == user.Id)) && targets.Any(t => !Grabs.GrabsOn(t).Any(e => e.SourceId == user.Id)))

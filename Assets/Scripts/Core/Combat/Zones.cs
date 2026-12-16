@@ -291,7 +291,8 @@ namespace DnD4e.Core.Combat
         }
 
         /// <summary>Whether <paramref name="c"/> takes the zone's damage: not an ally of the owner when the zone hurts only enemies.</summary>
-        private static bool Hurts(PowerZone z, Combatant c) => !z.Def.DamageEnemiesOnly || !c.IsAllyOf(z.Owner);
+        private static bool Hurts(PowerZone z, Combatant c) => (!z.Def.DamageEnemiesOnly || !c.IsAllyOf(z.Owner))
+            && (z.Def.DamageKeywords.Count == 0 || z.Def.DamageKeywords.Any(k => c.Keywords.Contains(k, StringComparer.OrdinalIgnoreCase)));
 
         private static bool CanBeDamagedNow(PowerZone z, Combatant c) => !z.Def.OncePerTurn || !z.DamagedThisTurn.Contains(c);
 
@@ -366,6 +367,12 @@ namespace DnD4e.Core.Combat
             foreach (var z in grid.Zones.ToList())
                 if (Alive(active) && z.Def.DamageAtEndOfTurn && z.Def.EnterOrStartDamage != null && me.Overlaps(z.Area) && Hurts(z, active))
                     log.Add(Damage(z, z.Def.EnterOrStartDamage, active, random));
+            foreach (var z in grid.Zones.Where(z => z.Def.EndHealFlat > 0 || z.Def.EndHealAbility != null).ToList())
+            {
+                if (!Alive(active) || !Alive(z.Owner) || !active.IsAllyOf(z.Owner) || !me.Overlaps(z.Area)) continue;
+                int healed = active.Heal(z.Def.EndHealFlat + (z.Def.EndHealAbility != null ? z.Owner.AbilityModifier(z.Def.EndHealAbility.Value) : 0));
+                if (healed > 0) log.Add($"{active.Id} regains {healed} hit points in {z.Name}.");
+            }
             return log;
         }
 
@@ -439,6 +446,7 @@ namespace DnD4e.Core.Combat
                 if (z.Def.Lasts == ZoneLasts.EndOfYourNextTurn && --z.OwnerTurnEndsLeft <= 0) why = "it runs out";
                 else if (z.Def.Lasts == ZoneLasts.Sustained && !z.CreatedThisTurn && !z.SustainedThisTurn) why = "it wasn't sustained";
                 else if (z.Def.EndsWithoutTemporaryHitPoints && owner.HitPoints.Temporary <= 0) why = "no temporary hit points are left";
+                else if (z.Def.EndsWhenOwnerBloodied && owner.HitPoints.IsBloodied) why = $"{owner.Id} is bloodied";
                 else if (z.Conjuration && z.Def.MoveDistance > 0 && grid.IsPlaced(owner))
                 {
                     var me = grid.SpaceOf(owner);
