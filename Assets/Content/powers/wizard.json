@@ -60,7 +60,8 @@
             },
             "oncePerTurn": true,
             "damageMinimum": 1,
-            "obscured": "None"
+            "obscured": "None",
+            "anchor": "None"
           },
           "types": "None",
           "duration": "SaveEnds"
@@ -602,7 +603,8 @@
             "dismissAsMinor": true,
             "difficultTerrain": true,
             "moveAction": "Move",
-            "obscured": "None"
+            "obscured": "None",
+            "anchor": "None"
           },
           "types": "None",
           "duration": "SaveEnds"
@@ -875,7 +877,8 @@
               "types": "Fire",
               "duration": "SaveEnds"
             },
-            "obscured": "None"
+            "obscured": "None",
+            "anchor": "None"
           },
           "types": "None",
           "duration": "SaveEnds"
@@ -962,7 +965,8 @@
               "duration": "SaveEnds"
             },
             "oncePerTurn": true,
-            "obscured": "None"
+            "obscured": "None",
+            "anchor": "None"
           },
           "types": "None",
           "duration": "SaveEnds"
@@ -1545,6 +1549,7 @@
             "moveDistance": 6,
             "moveAction": "Move",
             "obscured": "None",
+            "anchor": "None",
             "idleWhileHolding": true,
             "releaseAsFree": true,
             "sustainGrabDamage": {
@@ -1696,7 +1701,8 @@
               "duration": "SaveEnds"
             },
             "oncePerTurn": true,
-            "obscured": "Heavy"
+            "obscured": "Heavy",
+            "anchor": "None"
           },
           "types": "None",
           "duration": "SaveEnds"
@@ -1766,7 +1772,8 @@
             "difficultTerrain": true,
             "moveAction": "Move",
             "obscured": "None",
-            "endMoveImmobilizes": true
+            "endMoveImmobilizes": true,
+            "anchor": "None"
           },
           "types": "None",
           "duration": "SaveEnds"
@@ -2034,7 +2041,8 @@
             "moveAction": "Move",
             "wall": true,
             "obscured": "Heavy",
-            "blocksSight": true
+            "blocksSight": true,
+            "anchor": "None"
           },
           "types": "None",
           "duration": "SaveEnds"
@@ -2310,7 +2318,8 @@
               "duration": "SaveEnds"
             },
             "obscured": "Light",
-            "damageAtStartOnly": true
+            "damageAtStartOnly": true,
+            "anchor": "None"
           },
           "types": "None",
           "duration": "SaveEnds"
@@ -2407,7 +2416,8 @@
             "lasts": "Encounter",
             "difficultTerrain": true,
             "moveAction": "Move",
-            "obscured": "None"
+            "obscured": "None",
+            "anchor": "None"
           },
           "types": "None",
           "duration": "SaveEnds"
@@ -2563,7 +2573,8 @@
             "moveDistance": 20,
             "moveAction": "Move",
             "obscured": "None",
-            "sustainRepeatsAttack": true
+            "sustainRepeatsAttack": true,
+            "anchor": "None"
           },
           "types": "None",
           "duration": "SaveEnds"
@@ -2639,7 +2650,8 @@
             "wall": true,
             "obscured": "None",
             "blocksSight": true,
-            "extraMoveCost": 3
+            "extraMoveCost": 3,
+            "anchor": "None"
           },
           "types": "None",
           "duration": "SaveEnds"
@@ -2673,18 +2685,37 @@
         "attackKind": "Ranged"
       },
       "target": {
-        "kind": "Creature",
+        "kind": "None",
         "count": 1
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "conjuration": true,
+            "name": "rift end",
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None",
+            "count": 2,
+            "portal": true
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Arcane, Teleportation · Minor Action · Ranged 20",
         "Target: Two unoccupied squares",
         "Effect: You create a dimensional rift between the two target squares that lasts until the end of your next turn. Any creature that enters one of the target squares can move to the other target square as if it were adjacent to that square. A creature cannot pass through the rift if either square is occupied by another creature.",
         "Sustain Minor: The rift persists."
       ],
-      "unsupported": "target: 'Two unoccupied squares'; effect: 'You create a dimensional rift between the two target squares that lasts until the end of your next turn'; effect: 'Any creature that enters one of the target squares can move to the other target square as if it were adjacent to that square'; effect: 'A creature cannot pass through the rift if either square is occupied by another creature'; sustain; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Arcane Gate — Wizard Utility 10 (PHB p. 163)"

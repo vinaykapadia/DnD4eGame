@@ -2138,23 +2138,31 @@
       ],
       "action": "Move",
       "range": {
-        "kind": "Personal",
-        "attackKind": "Melee",
-        "isPersonal": true
+        "kind": "Melee",
+        "distance": 1,
+        "attackKind": "Melee"
       },
       "target": {
-        "kind": "Self",
+        "kind": "Enemy",
         "count": 1
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "ShareSpace",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Martial · Move Action · Personal",
         "Prerequisite: You must be trained in Acrobatics.",
         "Effect: Move into the space of an adjacent creature larger than you and at least Large in size. (It gets its usual opportunity attack against you as you leave an adjacent square.) You gain combat advantage against the creature, and it takes a –4 penalty to attack rolls against you. When the creature moves, you move along with it, staying in the same portion of the creature's space. The creature can make a Strength or Dexterity vs. Reflex attack (as a standard action with no penalty) to slide you 1 square into an adjacent square and end this effect.",
         "Special: Allies of the target creature can attack you without penalty."
       ],
-      "unsupported": "effect: 'Move into the space of an adjacent creature larger than you and at least Large in size. (It gets its usual opportunity attack against you as you leave an adjacent square.) You gain combat advantage against the creature'; effect: 'it takes a –4 penalty to attack rolls against you'; effect: 'When the creature moves, you move along with it, staying in the same portion of the creature's space'; effect: 'The creature can make a Strength or Dexterity vs. Reflex attack (as a standard action with no penalty) to slide you 1 square into an adjacent square and end this effect'; special: 'Allies of the target creature can attack you without penalty'; no attack or effect read",
       "requiresTrained": "acrobatics",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",

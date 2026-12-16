@@ -482,7 +482,7 @@ namespace DnD4e.Core.Content
                 return new TargetDefinition { Kind = TargetKind.Creature, Count = 1, AdjacentToConjuration = true };
             // Infernal wrath: the enemy that hit you.
             if (Regex.IsMatch(t, @"^The triggering enemy in (?:the )?burst$", I)) return new TargetDefinition { Kind = TargetKind.Enemy, Count = 1 };
-            var extraTarget = ReadTargetSpecial(t) ?? ReadConjurationTarget(t);
+            var extraTarget = ReadTargetSpecial(t) ?? ReadConjurationTarget(t) ?? ReadLastPowersTarget(t);
             if (extraTarget != null) return extraTarget;
             gaps.Add($"target: '{text}'");
             return new TargetDefinition();
@@ -684,7 +684,7 @@ namespace DnD4e.Core.Content
             {
                 if (ReadConjurationSustain(s, zone)) continue;
                 if (Regex.IsMatch(s, @"^You can sustain this power until the end of the encounter$", I)) continue;
-                if (Regex.IsMatch(s, @"^The (?:zone|wall|barrier) persists$", I)) continue;
+                if (Regex.IsMatch(s, @"^The (?:zone|wall|barrier|rift) persists$", I)) continue;
                 if (Regex.IsMatch(s, @"^When you sustain this power, you can repeat the secondary attack \(the primary target is the same each time\)$", I)) continue;
                 if (zone.Anchor == ZoneAnchor.Owner && Regex.IsMatch(s, @"^You can sustain the power's effect$", I)) continue;
                 if (Regex.IsMatch(s, @"^When you sustain the power, you make a secondary attack$", I)) { zone.SustainSecondaryAttack = true; continue; }
@@ -1094,7 +1094,7 @@ namespace DnD4e.Core.Content
         private static List<EffectStep> ReadClause(string c)
         {
             Match m;
-            var utility = ReadUtilityClause(c);
+            var utility = ReadUtilityClause(c) ?? ReadLastPowersClause(c);
             if (utility != null) return utility;
             // What a Miss line says doesn't happen: nothing to do ("the target is not blinded", "no ongoing fire damage").
             if (Regex.IsMatch(c, @"^(?:the target is not (?:blinded|dazed|slowed|immobilized|weakened|pushed|pushed or immobilized|knocked prone)|no ongoing(?: \w+)? damage|the target gains no vulnerability)$", I))

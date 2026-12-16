@@ -102,6 +102,26 @@ namespace DnD4e.Core.Combat
 
         public static void End(BattleGrid grid, PowerZone z) => grid.Zones.Remove(z);
 
+        /// <summary>
+        /// Arcane gate: where a creature standing in one rift square can step to "as if it were adjacent" (the other square), or null.
+        /// Only creatures taking up one square use it, and neither square may hold another creature.
+        /// Ref: wizard_part1of2.md Arcane Gate (PHB p. 163).
+        /// </summary>
+        public static GridPos? PortalExit(BattleGrid grid, Combatant mover, GridPos from)
+        {
+            if (grid.Zones.Count == 0 || mover.Size > CreatureSize.Medium) return null;
+            foreach (var z in grid.Zones)
+            {
+                if (!z.Def.Portal || z.Group == null || z.Group.Members.Count != 2 || !z.Area.Contains(from)) continue;
+                var other = z.Group.Members[0] == z ? z.Group.Members[1] : z.Group.Members[0];
+                if (!grid.Zones.Contains(other)) continue;
+                var to = other.Area.Origin;
+                if (grid.OccupantsOf(GridRect.Square(to), mover).Any() || grid.OccupantsOf(GridRect.Square(from), mover).Any()) continue;
+                return to;
+            }
+            return null;
+        }
+
         /// <summary>A zone that follows a creature moves with it and ends when the creature is gone (dead or off the grid).</summary>
         public static void FollowAnchors(BattleGrid grid)
         {

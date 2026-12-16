@@ -165,7 +165,11 @@ namespace DnD4e.Core.Play
             Announce();
             if (CheckEnd()) return;
 
-            if (c.HitPoints.State == LifeState.Conscious && Encounter.Budget.CanAct)
+            // Astral refuge: out of play, the creature can only spend a healing surge each round.
+            bool away = c.IsInAstralRefuge;
+            if (away) AstralRefugeTurn(c);
+
+            if (!away && c.HitPoints.State == LifeState.Conscious && Encounter.Budget.CanAct)
             {
                 var decider = DecisionsFor(c);
                 int refusals = 0;
@@ -199,6 +203,48 @@ namespace DnD4e.Core.Play
             AskDelayers(_delayed ? c : null);
         }
 
+        /// <summary>
+        /// Astral refuge (cleric.md PHB p. 67): "The target is whisked away to a place of safety in the Astral Sea for 3 rounds. While there,
+        /// the target can spend a healing surge each round but cannot take any other actions." Each of its turns it may spend a surge;
+        /// after the last turn it reappears in the space it left or the nearest unoccupied one.
+        /// </summary>
+        private void AstralRefugeTurn(Combatant c)
+        {
+            var e = c.Effects.FirstOrDefault(x => x.AstralTurnsLeft > 0);
+            if (e == null) return;
+            if (c.HitPoints.State == LifeState.Conscious && c.HitPoints.SurgesRemaining > 0 && c.HitPoints.Current < c.HitPoints.Maximum
+                && DecisionsFor(c).UseFeature(c, $"{c.Id} is in the Astral Sea: spend a healing surge this round?"))
+            {
+                int before = c.HitPoints.Current;
+                c.HitPoints.HealWithSurge();
+                Say($"{c.Id} spends a healing surge in the Astral Sea and regains {c.HitPoints.Current - before} hit points.");
+            }
+            else Say($"{c.Id} is in the Astral Sea.");
+            e.AstralTurnsLeft--;
+            if (e.AstralTurnsLeft <= 0) ReturnFromAstralRefuge(c, e);
+        }
+
+        /// <summary>The creature reappears in the space it left or, if that isn't vacant, the nearest unoccupied space (astral refuge).</summary>
+        private void ReturnFromAstralRefuge(Combatant c, Effect e)
+        {
+            c.RemoveEffect(e);
+            if (Grid.IsPlaced(c)) return;
+            GridPos? spot = null;
+            int best = int.MaxValue;
+            for (int y = 0; y < Grid.Height; y++)
+                for (int x = 0; x < Grid.Width; x++)
+                {
+                    var p = new GridPos(x, y);
+                    var space = BattleGrid.SpaceAt(c, p);
+                    if (!Grid.InBounds(space) || Grid.AnyBlocking(space) || Grid.OccupantsOf(space).Any()) continue;
+                    int d = GridGeometry.PlainDistance(BattleGrid.SpaceAt(c, e.AstralOrigin), space);
+                    if (d < best) { best = d; spot = p; }
+                }
+            if (spot == null) { Say($"{c.Id} has nowhere to reappear."); return; }
+            Grid.Place(c, spot.Value);
+            Say($"{c.Id} reappears at {spot.Value}.");
+        }
+
         /// <summary>Set when the active creature delays: its turn stops without ending (02 §9 Delay).</summary>
         private bool _delayed;
         /// <summary>Set when the active creature pauses its turn for an ally next in line (Brief 09 §6), who acts next.</summary>
@@ -227,6 +273,49 @@ namespace DnD4e.Core.Play
 
         /// <summary>Carries out one command for the active creature. Returns null if done, or why it was refused.</summary>
         public string Execute(Combatant c, CombatCommand cmd)
+        {
+            var refused = ExecuteCommand(c, cmd);
+            foreach (var line in CloseQuarters.Sweep(Grid, Combatants)) Say(line);
+            return refused;
+        }
+
+        /// <summary>
+        /// Close quarters: the rogue steps into the host's space (the host gets its opportunity attack), then rides along with it.
+        /// The step is the rogue's move action, which the power already cost.
+        /// </summary>
+        private void ShareSpaceMove(Combatant rogue, Combatant host, PowerOutcome outcome)
+        {
+            if (!IsUp(rogue) || !IsUp(host) || CloseQuarters.Eligible(Grid, rogue, host) != null) return;
+            var allowed = new Effect(CloseQuarters.RiderEffect, rogue.Id, DurationKind.EndOfEncounter) { ShareSpaceWith = host.Id };
+            rogue.AddEffect(allowed, Encounter.Active?.Id);
+            var squares = CloseQuarters.EntrySquares(Grid, rogue, host);
+            if (squares.Count == 0)
+            {
+                rogue.RemoveEffect(allowed);
+                Say($"{rogue.Id} can't get into {host.Id}'s space.");
+                return;
+            }
+            var power = rogue.PowerDefinitions.FirstOrDefault(p => p.Effect.Any(s => s.Kind == StepKind.ShareSpace));
+            var at = squares.Count == 1 ? squares[0]
+                : DecisionsFor(rogue).ChooseSquare(rogue, power, squares, $"Close Quarters: which square of {host.Id}'s space does {rogue.Id} enter?") ?? squares[0];
+            if (!squares.Contains(at)) at = squares[0];
+            var from = Grid.PositionOf(rogue);
+            var path = new[] { at };
+            var result = Encounter.MoveOther(rogue, path, 0, oa => OpportunityAttack(oa, rogue));
+            if (!result.Legal || result.Stopped || !IsUp(rogue) || !Grid.SpaceOf(host).Contains(Grid.PositionOf(rogue)))
+            {
+                rogue.RemoveEffect(allowed);
+                if (result.Legal) { EmitMove(rogue, from, path, result); HandleTriggers(result.Triggers); }
+                Say($"{rogue.Id} doesn't get into {host.Id}'s space.");
+                return;
+            }
+            EmitMove(rogue, from, path, result);
+            CloseQuarters.Start(Grid, rogue, host, Encounter.Active?.Id);
+            Say($"{rogue.Id} moves into {host.Id}'s space and rides along with it.");
+            HandleTriggers(result.Triggers);
+        }
+
+        private string ExecuteCommand(Combatant c, CombatCommand cmd)
         {
             if (c != Encounter.Active) return "not this creature's turn";
             switch (cmd.Kind)
@@ -968,7 +1057,7 @@ namespace DnD4e.Core.Play
                     bool self = offer.Power.Range.IsPersonal || offer.Power.Target.Kind == TargetKind.Self || TriggerInfo.UsesSubject(offer.Power.Trigger);
                     var targets = self ? Array.Empty<Combatant>() : new[] { offer.TriggeringCreature };
                     var outcome = Encounter.UseTriggeredPower(offer, targets, DecisionsFor(offer.Owner),
-                        new ResolveOptions { BeforeShift = BeforeShift, ChoicesFor = DecisionsFor, TriggerSubject = offer.Subject });
+                        new ResolveOptions { BeforeShift = BeforeShift, ChoicesFor = DecisionsFor, TriggerSubject = offer.Subject, TriggeringCreature = offer.TriggeringCreature });
                     if (!outcome.Used) continue;
                     Report(offer.Owner, outcome);
                     HandleTriggers(outcome.Triggers);
@@ -1163,6 +1252,7 @@ namespace DnD4e.Core.Play
                 HandleTriggers(result.Triggers);
             }
             foreach (var order in outcome.AllyMoves) AllyFreeMove(user, order);
+            foreach (var host in outcome.ShareSpace) ShareSpaceMove(user, host, outcome);
             foreach (var f in outcome.FollowUps) Report(f.User, f.Outcome);
             ReactiveSaves();
             WeakenedParalysis(outcome);
@@ -1197,6 +1287,13 @@ namespace DnD4e.Core.Play
                 foe = candidates.Count == 1 ? candidates[0] : dec.ChooseCreature(ally, candidates) ?? candidates[0];
             }
             var path = (order.AttackProne ? dec.ManeuverPath(ally, mba, new[] { foe }, squares, true) : dec.ShiftPath(ally, squares)) ?? Array.Empty<GridPos>();
+            // Open the range: "You can't end your move adjacent to the triggering enemy."
+            if (path.Count > 0 && order.NotAdjacentTo != null && IsUp(order.NotAdjacentTo) && Grid.IsPlaced(order.NotAdjacentTo)
+                && GridGeometry.Adjacent(BattleGrid.SpaceAt(ally, path[path.Count - 1]), Grid.SpaceOf(order.NotAdjacentTo)))
+            {
+                Say($"{ally.Id} can't end the move next to {order.NotAdjacentTo.Id}.");
+                return;
+            }
             if (path.Count > 0)
             {
                 var from = Grid.PositionOf(ally);
@@ -1335,6 +1432,7 @@ namespace DnD4e.Core.Play
                     if (cmd.MovesZone && !Zones.AreaMoveOrigins(Grid, z).Contains(cmd.Destination)) return $"the {z.Name} can't move there";
                     if (!Encounter.TakeAction(action)) return $"no {action.ToString().ToLowerInvariant()} action left";
                     z.Sustain();
+                    if (z.Def.Portal && z.Group != null) foreach (var mate in z.Group.Members) mate.Sustain(); // arcane gate: both ends
                     Say($"{c.Id} sustains the {z.Name}.");
                     foreach (var line in Zones.SustainDamage(Grid, z, _random)) Say(line); // Bigby's icy grasp hurts what it holds
                     if (cmd.MovesZone && Zones.MoveArea(Grid, z, cmd.Destination) == null) Say($"{c.Id} moves the {z.Name}.");
@@ -1542,6 +1640,8 @@ namespace DnD4e.Core.Play
                 return false;
             }
             Result = partyUp ? CombatResult.PartyWins : CombatResult.MonstersWin;
+            foreach (var away in Combatants.Where(x => x.IsInAstralRefuge).ToList())
+                ReturnFromAstralRefuge(away, away.Effects.First(x => x.AstralTurnsLeft > 0)); // astral refuge ends with the fight
             Encounter.End();
             Grid.Zones.Clear();
             // Disease exposure: a saving throw at the end of the encounter (01 §7 "Disease (RC pp. 184–185)").

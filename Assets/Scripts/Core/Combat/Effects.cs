@@ -171,6 +171,8 @@ namespace DnD4e.Core.Combat
         public Rules.BonusType ModifierType { get; set; } = Rules.BonusType.Untyped;
         /// <summary>The attack and damage modifiers apply only against this creature ("against the target").</summary>
         public string AgainstId { get; set; }
+        /// <summary>Close quarters: the holder may enter and share the space of this creature (its host).</summary>
+        public string ShareSpaceWith { get; set; }
         /// <summary>The attack modifier applies only to melee attack rolls.</summary>
         public bool MeleeOnly { get; set; }
         /// <summary>
@@ -255,6 +257,30 @@ namespace DnD4e.Core.Combat
         public int HealingPowerBonus { get; set; }
         /// <summary>The creature can't shift while the effect lasts.</summary>
         public bool CannotShift { get; set; }
+        /// <summary>Rune of peace: the holder "cannot attack" at all (save ends).</summary>
+        public bool CannotAttack { get; set; }
+        /// <summary>Rune of peace, on a miss: "The target cannot attack you until the end of your next turn" - the creature the holder can't attack.</summary>
+        public string CannotAttackId { get; set; }
+        /// <summary>
+        /// Weapon of the gods: attacks the holder makes with <see cref="BlessedWeapon"/> (in the off hand when <see cref="BlessedOffHand"/>)
+        /// deal an extra <see cref="BlessingDice"/> of <see cref="BlessingTypes"/> damage, and an enemy they hit takes a penalty to AC
+        /// of <see cref="BlessingAcPenalty"/> until the end of the holder's next turn (cleric.md PHB p. 65).
+        /// </summary>
+        public Content.WeaponDefinition BlessedWeapon { get; set; }
+        public bool BlessedOffHand { get; set; }
+        public string BlessingDice { get; set; }
+        public DamageTypes BlessingTypes { get; set; }
+        public int BlessingAcPenalty { get; set; }
+        /// <summary>
+        /// Astral refuge: the holder is out of play, in the Astral Sea, for this many more of its own turns (0: not away); it comes back
+        /// to <see cref="AstralOrigin"/> or the nearest unoccupied square (cleric.md PHB p. 67).
+        /// </summary>
+        public int AstralTurnsLeft { get; set; }
+        public Grid.GridPos AstralOrigin { get; set; }
+        /// <summary>Expeditious stride: "when you shift, you can shift 1 additional square" (ranger.md PHB p. 108).</summary>
+        public int ShiftBonus { get; set; }
+        /// <summary>Undaunted stride: "Your movement is not hindered by difficult terrain" (ranger.md PHB p. 109).</summary>
+        public bool IgnoreDifficultTerrain { get; set; }
         /// <summary>
         /// A monster's grab (the effect holds the grabbed condition; <see cref="SourceId"/> is the grabber): the escape DC
         /// printed with it ("escape DC 12"), or 0 for the default (Acrobatics vs. Reflex, Athletics vs. Fortitude). Ref: 02 §9

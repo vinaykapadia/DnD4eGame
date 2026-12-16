@@ -216,13 +216,45 @@ namespace DnD4e.Core.Grid
         {
             if (!InBounds(SpaceAt(c, origin))) throw new ArgumentOutOfRangeException(nameof(origin));
             _positions[c] = origin;
+            if (_riding.Count == 0) return;
+            // A rider that leaves its host's space stops riding; one that moves inside it keeps its place there.
+            if (_riding.TryGetValue(c, out var ride))
+            {
+                if (!_positions.ContainsKey(ride.host) || !SpaceOf(ride.host).Contains(origin)) _riding.Remove(c);
+                else _riding[c] = (ride.host, origin.X - PositionOf(ride.host).X, origin.Y - PositionOf(ride.host).Y);
+            }
+            // A host takes its riders along, each in the same portion of the host's space.
+            foreach (var kv in _riding.Where(kv => kv.Value.host == c).ToList())
+                _positions[kv.Key] = new GridPos(origin.X + kv.Value.dx, origin.Y + kv.Value.dy);
         }
 
-        public void Remove(Combatant c) => _positions.Remove(c);
+        public void Remove(Combatant c)
+        {
+            _positions.Remove(c);
+            if (_riding.Count == 0) return;
+            _riding.Remove(c);
+            foreach (var rider in _riding.Where(kv => kv.Value.host == c).Select(kv => kv.Key).ToList()) _riding.Remove(rider); // they stay where they are
+        }
+
+        // Close quarters: a creature sharing a host's space moves along with it.
+        private readonly Dictionary<Combatant, (Combatant host, int dx, int dy)> _riding = new Dictionary<Combatant, (Combatant host, int dx, int dy)>();
+
+        /// <summary>The creature whose space <paramref name="rider"/> shares and moves along with (close quarters), or null.</summary>
+        public Combatant HostOf(Combatant rider) => _riding.TryGetValue(rider, out var r) ? r.host : null;
+
+        /// <summary>Makes <paramref name="rider"/> (standing in the host's space) move along with it, staying in the same part of it.</summary>
+        public void StartRide(Combatant rider, Combatant host)
+        {
+            var h = PositionOf(host);
+            var p = PositionOf(rider);
+            _riding[rider] = (host, p.X - h.X, p.Y - h.Y);
+        }
+
+        public void EndRide(Combatant rider) => _riding.Remove(rider);
 
         /// <summary>Creatures other than <paramref name="except"/> whose space overlaps the rectangle.</summary>
         public IEnumerable<Combatant> OccupantsOf(GridRect r, Combatant except = null) =>
-            _positions.Keys.Where(c => c != except && SpaceOf(c).Overlaps(r)).ToList();
+            _positions.Keys.Where(c => c != except && (except == null || HostOf(c) != except) && SpaceOf(c).Overlaps(r)).ToList();
 
         public bool AnyBlocking(GridRect r) => r.Squares().Any(p => this[p].Blocking);
     }

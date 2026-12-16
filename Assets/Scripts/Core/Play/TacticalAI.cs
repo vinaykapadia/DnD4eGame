@@ -65,6 +65,14 @@ namespace DnD4e.Core.Play
             bool artillery = me.Role.IndexOf("Artillery", StringComparison.OrdinalIgnoreCase) >= 0;
             bool adjacentToEnemy = enemies.Any(e => Adjacent(grid, me, e));
 
+            // Close quarters: a rogue in this creature's space is shaken off.
+            if (budget.CanTake(ActionType.Standard) && me.PowerDefinitions.Any(p => p.Id == CloseQuarters.ShakeOffId))
+            {
+                var rider = grid.Combatants.FirstOrDefault(r => grid.HostOf(r) == me);
+                var shake = rider == null ? null : CombatCommand.Power(CloseQuarters.ShakeOffId, rider);
+                if (shake != null && !_refused.Contains(shake.ToString())) return shake;
+            }
+
             // Grabbed: attack first if there is something to attack; otherwise use the move action to escape (RC p. 243).
             if (Grabs.GrabsOn(me).Any() && budget.CanTake(ActionType.Move)
                 && (!budget.CanTake(ActionType.Standard) || BestAttack(s, me, enemies, artillery) == null))

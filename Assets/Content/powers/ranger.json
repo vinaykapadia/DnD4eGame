@@ -2177,11 +2177,28 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "SpeedModifier",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 4,
+          "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "ShiftBonus",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 1,
+          "duration": "EndOfNextTurn"
+        }
+      ],
       "text": [
         "Encounter ✦ Martial · Minor Action · Personal",
         "Effect: Until the end of your next turn, your speed increases by 4, and when you shift, you can shift 1 additional square."
       ],
-      "unsupported": "effect: 'your speed increases by 4'; effect: 'when you shift, you can shift 1 additional square Until the end of your next turn'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Expeditious Stride — Ranger Utility 10 (PHB p. 108)"
@@ -2209,12 +2226,33 @@
       },
       "requirement": "None",
       "trigger": "EnemyEntersAdjacent",
+      "effect": [
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "optional": true
+        },
+        {
+          "kind": "FreeMove",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "distanceAbility": "Wisdom",
+          "optional": true,
+          "notAdjacentToTrigger": true
+        }
+      ],
       "text": [
         "Daily ✦ Martial · Immediate Interrupt · Personal",
         "Trigger: An enemy moves adjacent to you",
         "Effect: You can shift 1 square and then move a number of squares equal to 1 + your Wisdom modifier. You can't end your move adjacent to the triggering enemy."
       ],
-      "unsupported": "effect: 'You can shift 1 square and then move a number of squares equal to 1 + your Wisdom modifier'; effect: 'You can't end your move adjacent to the triggering enemy'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Open the Range — Ranger Utility 10 (PHB p. 109)"
@@ -2244,11 +2282,19 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "IgnoreDifficultTerrain",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfEncounter"
+        }
+      ],
       "text": [
         "Daily ✦ Martial, Stance · Minor Action · Personal",
         "Effect: Your movement is not hindered by difficult terrain."
       ],
-      "unsupported": "effect: 'Your movement is not hindered by difficult terrain'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Undaunted Stride — Ranger Utility 10 (PHB p. 109)"

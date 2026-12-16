@@ -351,6 +351,24 @@ namespace DnD4e.Core.Combat
         /// <summary>False while an effect says the creature "cannot shift".</summary>
         public bool CanShift => !_effects.Any(e => e.CannotShift);
 
+        /// <summary>An effect says the creature cannot attack at all (rune of peace).</summary>
+        /// <summary>Close quarters: this creature is allowed to share <paramref name="other"/>'s space.</summary>
+        public bool SharesSpaceWith(Combatant other) => other != null && _effects.Any(e => e.ShareSpaceWith == other.Id);
+
+        public bool CannotAttackAnyone => _effects.Any(e => e.CannotAttack);
+
+        /// <summary>An effect says the creature cannot attack this creature (rune of peace's miss).</summary>
+        public bool CannotAttack(Combatant other) => other != null && _effects.Any(e => e.CannotAttackId != null && e.CannotAttackId == other.Id);
+
+        /// <summary>The creature is in the Astral Sea (astral refuge): out of play, with no actions.</summary>
+        public bool IsInAstralRefuge => _effects.Any(e => e.AstralTurnsLeft > 0);
+
+        /// <summary>Extra squares a shift allows (expeditious stride).</summary>
+        public int ShiftBonus => _effects.Sum(e => e.ShiftBonus);
+
+        /// <summary>An effect says difficult terrain doesn't hinder the creature's movement (undaunted stride).</summary>
+        public bool IgnoresDifficultTerrain => _effects.Any(e => e.IgnoreDifficultTerrain);
+
         /// <summary>Short rest: encounter and recharge powers return, second wind returns, temporary hit points end,
         /// death save failures reset. Ref: 02 §5 Usage Types; §9 Second Wind; §11.</summary>
         public void ShortRest()

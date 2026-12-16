@@ -95,6 +95,8 @@ namespace DnD4e.Core.Content
         public int InitiativeBonus { get; internal set; }
         /// <summary>Free movement, and attacks after it, that allies make because of the power (knight's move, knock them down); the session carries them out.</summary>
         public List<AllyMoveOrder> AllyMoves { get; } = new List<AllyMoveOrder>();
+        /// <summary>Close quarters: creatures whose space the user moves into; the session makes the move.</summary>
+        public List<Combatant> ShareSpace { get; } = new List<Combatant>();
         /// <summary>Attacks allies made as part of the power (commander's strike, hammer and anvil).</summary>
         public List<FollowUpAttack> FollowUps { get; } = new List<FollowUpAttack>();
         /// <summary>Creatures the power makes move away from the user (cause fear), and how many squares; the session moves them.</summary>
@@ -126,6 +128,8 @@ namespace DnD4e.Core.Content
         public GridRect? Area { get; set; }
         /// <summary>The creature a triggered power is about (<see cref="StepTarget.TriggerSubject"/>).</summary>
         public Combatant TriggerSubject { get; set; }
+        /// <summary>The creature whose action set a triggered power off (the enemy that moved adjacent, in open the range).</summary>
+        public Combatant TriggeringCreature { get; set; }
         /// <summary>
         /// For a "melee or ranged weapon" power: true for a ranged attack, false for melee, null to let the game pick (melee
         /// when every target is in melee reach, otherwise ranged; see <see cref="PowerResolver.RangedMode"/>).
@@ -155,6 +159,8 @@ namespace DnD4e.Core.Content
         public int Squares { get; set; }
         /// <summary>Then a melee basic attack that deals no damage and knocks the target prone on a hit.</summary>
         public bool AttackProne { get; set; }
+        /// <summary>The move can't end next to this creature (open the range: the triggering enemy).</summary>
+        public Combatant NotAdjacentTo { get; set; }
     }
 
     /// <summary>An attack another creature makes because of the power (commander's strike), reported after it.</summary>
@@ -561,6 +567,24 @@ namespace DnD4e.Core.Content
                 if (targets != null && targets.Count > 0) return "the power targets a conjuration or a zone";
                 return zone == null ? "choose a conjuration or a zone" : Zones.DispelProblem(grid, user, power, zone);
             }
+            // Close quarters: an adjacent enemy that is at least Large and larger than the user.
+            if (power.Effect.Any(s => s.Kind == StepKind.ShareSpace))
+            {
+                if (targets == null || targets.Count != 1) return "choose one adjacent creature";
+                var why = CloseQuarters.Eligible(grid, user, targets[0]);
+                if (why != null) return why;
+            }
+            // The host's shake-off attack can only be made against the creature in its space.
+            if (power.Id == CloseQuarters.ShakeOffId && targets != null && targets.Any(t => grid.HostOf(t) != user)) return "that creature isn't in your space";
+            // Rune of peace: "the target cannot attack (save ends)", "cannot attack you until the end of your next turn".
+            if (power.Attack != null)
+            {
+                if (user.CannotAttackAnyone) return "it cannot attack";
+                if (targets != null && targets.Any(t => user.CannotAttack(t))) return "it cannot attack that creature";
+            }
+            // Weapon of the gods: the target is a creature holding a weapon.
+            if (power.Effect.Any(s => s.Kind == StepKind.WeaponBlessing) && targets != null && targets.Any(t => t.MainWeapon == null && t.OffHandWeapon == null))
+                return "the target must hold a weapon";
             if (power.Range.Kind == RangeKind.RangedWeapon) ranged = true;
             else if (power.Range.Kind != RangeKind.MeleeOrRangedWeapon) ranged = null;
             var unmet = RequirementUnmet(user, power.Requirement, ranged);
@@ -1338,6 +1362,7 @@ namespace DnD4e.Core.Content
                             break;
                         }
                     Apply(hit, target, crit, fromMiss: false, result: tr);
+                    WeaponBlessingOnHit(target, hit, crit, tr, offHand || attack.OffHand);
                 }
                 else Apply(miss, target, crit: false, fromMiss: true, result: tr);
                 _hitSteps = previous;
@@ -1367,6 +1392,40 @@ namespace DnD4e.Core.Content
                         bool missed = p.Trigger == TriggerKind.MissedByMeleeAttack && !roll.IsHit && kind == AttackKind.Melee;
                         if ((wrath || fox || missed) && CanOffer(target, p)) _outcome.Triggers.Add(new TriggerOffer(target, p, _user));
                     }
+            }
+
+            /// <summary>
+            /// Weapon of the gods (cleric.md PHB p. 65): "all attacks made with the weapon deal an extra 1d6 radiant damage. When the weapon
+            /// hits an enemy, the enemy takes a -2 penalty to AC until the end of the weapon wielder's next turn." The extra damage is a
+            /// separate part of the hit (so resistance applies to it alone), maximized on a critical hit (02 "Critical hit"); it needs an
+            /// attack that deals damage. Which weapon: the one the effect was made on, in the same hand.
+            /// </summary>
+            private void WeaponBlessingOnHit(Combatant target, List<EffectStep> hit, bool crit, TargetResult tr, bool offHand)
+            {
+                if (target == null || target == _user || _weapon == null || target.HitPoints.State == LifeState.Dead) return;
+                if (!_power.HasKeyword("Weapon") && !_power.BasicAttack) return; // "all attacks made with the weapon": weapon attacks, not implement ones
+                bool off = _power.HasKeyword("Weapon") && !_ranged && offHand && _user.OffHandWeapon != null;
+                foreach (var e in _user.Effects.Where(x => x.BlessedWeapon != null).ToList())
+                {
+                    if (!ReferenceEquals(e.BlessedWeapon, _weapon)) continue;
+                    if (_user.MainWeapon != null && ReferenceEquals(_user.MainWeapon, _user.OffHandWeapon) && e.BlessedOffHand != off) continue;
+                    if (!string.IsNullOrEmpty(e.BlessingDice) && hit != null && hit.Any(s => s.Kind == StepKind.Damage))
+                    {
+                        var dice = DiceExpression.Parse(e.BlessingDice);
+                        int amount = crit ? dice.Maximum : dice.Roll(_random).Total;
+                        var part = target.TakeDamage(new DamageInstance(amount, e.BlessingTypes) { AttackerWeakened = _user.Conditions.IsWeakened && _power.Attack != null, Critical = crit });
+                        foreach (var note in target.DamageNotes) Log.Add(note);
+                        target.DamageNotes.Clear();
+                        tr?.Damage.Add(part);
+                        Log.Add($"{target.Id} takes {part.Final} extra {e.BlessingTypes.ToString().ToLowerInvariant()} damage from the blessed {_weapon.Name} (rolled {part.Rolled}).");
+                    }
+                    if (e.BlessingAcPenalty > 0 && !target.IsAllyOf(_user) && target.HitPoints.State != LifeState.Dead)
+                    {
+                        target.AddEffect(new Effect($"Weapon of the Gods (-{e.BlessingAcPenalty} AC)", _user.Id, DurationKind.EndOfNextTurn, _user.Id)
+                            { DefenseModifier = -e.BlessingAcPenalty, DefenseOnly = DefenseKind.AC }, _turnId);
+                        Log.Add($"{target.Id} takes a -{e.BlessingAcPenalty} penalty to AC until the end of {_user.Id}'s next turn.");
+                    }
+                }
             }
 
             /// <summary>
@@ -1691,8 +1750,42 @@ namespace DnD4e.Core.Content
                     if (Created == null) Created = made;
                     Log.Add($"{_user.Id} conjures a {def.Name} at ({at.Value.X},{at.Value.Y}).");
                 }
+                if (def.Portal && group != null && group.Members.Count < count)
+                {
+                    // A rift needs both ends.
+                    foreach (var m in group.Members) Zones.End(_grid, m);
+                    Created = null;
+                }
                 _outcome.Zone = Created;
                 return Created;
+            }
+
+            /// <summary>Close quarters: the host slides the rider 1 square, out of its space, and the effect ends.</summary>
+            private void ThrowRider(Combatant rider)
+            {
+                if (!_grid.IsPlaced(rider) || !_grid.IsPlaced(_user) || _grid.HostOf(rider) != _user) return;
+                var host = _grid.SpaceOf(_user);
+                var at = _grid.PositionOf(rider);
+                var squares = new List<GridPos>();
+                for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    if (dx == 0 && dy == 0) continue;
+                    var p = at.Offset(dx, dy);
+                    var sq = BattleGrid.SpaceAt(rider, p);
+                    if (!_grid.InBounds(sq) || host.Overlaps(sq) || _grid.AnyBlocking(sq) || _grid.OccupantsOf(sq, rider).Any()) continue;
+                    squares.Add(p);
+                }
+                if (squares.Count == 0)
+                {
+                    Log.Add($"{rider.Id} has nowhere to be slid to and stays in {_user.Id}'s space.");
+                    return;
+                }
+                var to = squares.Count == 1 ? squares[0] : _choices?.ChooseSquare(_user, _power, squares, $"{_power.Name}: where is {rider.Id} slid to?") ?? squares[0];
+                if (!squares.Contains(to)) to = squares[0];
+                _grid.Place(rider, to);
+                CloseQuarters.End(_grid, rider, _grid.Combatants.ToList());
+                Log.Add($"{_user.Id} slides {rider.Id} to ({to.X},{to.Y}); the close quarters ends.");
             }
 
             /// <summary>The user's living allies adjacent to the target ("one ally adjacent to the target"), or to the user or the target.</summary>
@@ -2262,6 +2355,62 @@ namespace DnD4e.Core.Content
                             { SpeedModifier = step.Amount, Beneficial = step.Amount > 0 }, _turnId);
                         Log.Add($"{who.Id}'s speed {(step.Amount > 0 ? "increases" : "decreases")} by {Math.Abs(step.Amount)} ({step.Duration}).");
                         break;
+                    case StepKind.ShiftBonus:
+                        if (who == null || step.Amount <= 0) break;
+                        who.AddEffect(new Effect(EffectName("longer shifts"), _user.Id, step.Duration, Holder(step, who)) { ShiftBonus = step.Amount, Beneficial = true }, _turnId);
+                        Log.Add($"{who.Id} can shift {step.Amount} additional square{(step.Amount == 1 ? "" : "s")} when it shifts ({step.Duration}).");
+                        break;
+                    case StepKind.IgnoreDifficultTerrain:
+                        if (who == null) break;
+                        who.AddEffect(new Effect(EffectName("ignores difficult terrain"), _user.Id, step.Duration, Holder(step, who)) { IgnoreDifficultTerrain = true, Beneficial = true }, _turnId);
+                        Log.Add($"{who.Id}'s movement is not hindered by difficult terrain ({step.Duration}).");
+                        break;
+                    case StepKind.FreeMove:
+                    {
+                        if (who == null || _choices == null || !_grid.IsPlaced(who)) break;
+                        int squares = Math.Max(0, step.Distance + (step.DistanceAbility != null ? _user.AbilityModifier(step.DistanceAbility.Value) : 0));
+                        if (squares <= 0 || (step.Optional && !_choices.TakeOptional(_user, step))) break;
+                        _outcome.AllyMoves.Add(new AllyMoveOrder { Mover = who, Squares = squares, NotAdjacentTo = step.NotAdjacentToTrigger ? _options?.TriggeringCreature : null });
+                        break;
+                    }
+                    case StepKind.CannotAttack:
+                        if (who == null) break;
+                        who.AddEffect(new Effect(EffectName(step.AgainstUser ? $"can't attack {_user.Id}" : "can't attack"), _user.Id, step.Duration, Holder(step, who))
+                            { CannotAttack = !step.AgainstUser, CannotAttackId = step.AgainstUser ? _user.Id : null }, _turnId);
+                        Log.Add($"{who.Id} cannot attack{(step.AgainstUser ? " " + _user.Id : "")} ({step.Duration}).");
+                        break;
+                    case StepKind.WeaponBlessing:
+                    {
+                        if (who == null) break;
+                        bool off = who.MainWeapon == null && who.OffHandWeapon != null;
+                        var held = who.MainWeapon ?? who.OffHandWeapon;
+                        if (held == null)
+                        {
+                            Log.Add($"{who.Id} holds no weapon.");
+                            break;
+                        }
+                        who.AddEffect(new Effect(EffectName($"{held.Name} blessed"), _user.Id, step.Duration, who.Id)
+                        {
+                            BlessedWeapon = held, BlessedOffHand = off, BlessingDice = step.Dice, BlessingTypes = step.Types, BlessingAcPenalty = step.Amount, Beneficial = true,
+                        }, _turnId);
+                        Log.Add($"{who.Id}'s {held.Name} deals an extra {step.Dice} {step.Types.ToString().ToLowerInvariant()} damage and lowers the AC of enemies it hits by {step.Amount} ({step.Duration}).");
+                        break;
+                    }
+                    case StepKind.ShareSpace:
+                        if (who != null) _outcome.ShareSpace.Add(who);
+                        break;
+                    case StepKind.ThrowRider:
+                        if (who != null) ThrowRider(who);
+                        break;
+                    case StepKind.AstralRefuge:
+                    {
+                        if (who == null || !_grid.IsPlaced(who) || who.HitPoints.State == LifeState.Dead || who.IsInAstralRefuge) break;
+                        who.AddEffect(new Effect(EffectName("in the Astral Sea"), _user.Id, DurationKind.EndOfEncounter, who.Id)
+                            { AstralTurnsLeft = Math.Max(1, step.Count), AstralOrigin = _grid.PositionOf(who), Beneficial = true }, _turnId);
+                        _grid.Remove(who);
+                        Log.Add($"{who.Id} is whisked away to the Astral Sea for {Math.Max(1, step.Count)} rounds.");
+                        break;
+                    }
                     case StepKind.Regeneration:
                     {
                         int regen = step.Amount + (step.Ability != null ? _user.AbilityModifier(step.Ability.Value) : 0);

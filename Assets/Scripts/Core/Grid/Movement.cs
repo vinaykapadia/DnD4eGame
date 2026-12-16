@@ -109,7 +109,7 @@ namespace DnD4e.Core.Grid
             if (mover.Conditions.Has(Condition.Slowed)) speed = Math.Min(speed, 2);
             switch (mode)
             {
-                case MoveMode.Shift: return 1;
+                case MoveMode.Shift: return 1 + Math.Max(0, mover.ShiftBonus);
                 case MoveMode.Run: return speed + 2;
                 case MoveMode.Charge: return speed > 0 ? speed + mover.ChargeSpeedBonus : 0;
                 case MoveMode.Crawl:
@@ -136,7 +136,8 @@ namespace DnD4e.Core.Grid
             {
                 var next = path[i];
                 int dx = next.X - current.X, dy = next.Y - current.Y;
-                if (Math.Abs(dx) > 1 || Math.Abs(dy) > 1 || (dx == 0 && dy == 0))
+                bool jump = (Math.Abs(dx) > 1 || Math.Abs(dy) > 1) && Combat.Zones.PortalExit(grid, mover, current) == next;
+                if (!jump && (Math.Abs(dx) > 1 || Math.Abs(dy) > 1 || (dx == 0 && dy == 0)))
                     return MoveResult.Fail($"step {i + 1} isn't a move to a neighbouring square");
 
                 var oldSpace = BattleGrid.SpaceAt(mover, current);
@@ -147,7 +148,7 @@ namespace DnD4e.Core.Grid
                 if (!mover.Phasing)
                 {
                     if (entered.Any(p => grid[p].Blocking)) return MoveResult.Fail($"step {i + 1} enters blocking terrain");
-                    if (CutsCorner(grid, mover, current, dx, dy))
+                    if (!jump && CutsCorner(grid, mover, current, dx, dy))
                         return MoveResult.Fail($"step {i + 1} cuts the corner of an obstacle");
                 }
 
@@ -184,7 +185,7 @@ namespace DnD4e.Core.Grid
                 }
 
                 int stepCost = 1;
-                if (!mover.Phasing && !(mode == MoveMode.Shift && mover.WildStep) && mover.FlySpeed == 0 && entered.Any(p => grid[p].Difficult))
+                if (!mover.Phasing && !mover.IgnoresDifficultTerrain && !(mode == MoveMode.Shift && mover.WildStep) && mover.FlySpeed == 0 && entered.Any(p => grid[p].Difficult))
                 {
                     if (mode == MoveMode.Shift && allowance < 2)
                         return MoveResult.Fail("can't shift into difficult terrain");
@@ -200,6 +201,7 @@ namespace DnD4e.Core.Grid
             if (mover.Phasing && grid.AnyBlocking(endSpace)) return MoveResult.Fail("can't end in blocking terrain");
             foreach (var other in grid.OccupantsOf(endSpace, mover))
             {
+                if (mover.SharesSpaceWith(other)) continue; // close quarters
                 var conds = other.Conditions;
                 if (other.IsAllyOf(mover) ? !conds.Has(Condition.Prone) : !conds.Has(Condition.Helpless))
                     return MoveResult.Fail($"can't end the move in {other.Id}'s space");
@@ -229,6 +231,7 @@ namespace DnD4e.Core.Grid
         /// <summary>An enemy's space can be entered if it is helpless or two size categories away (02 §3 Basic Movement Rules).</summary>
         public static bool CanEnterEnemySpace(Combatant mover, Combatant enemy) =>
             mover.Phasing
+            || mover.SharesSpaceWith(enemy)
             || enemy.Conditions.Has(Condition.Helpless)
             || Math.Abs(mover.Size.Category() - enemy.Size.Category()) >= 2;
 

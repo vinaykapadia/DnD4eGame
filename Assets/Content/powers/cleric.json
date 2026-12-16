@@ -974,7 +974,8 @@
               "types": "Radiant",
               "duration": "SaveEnds"
             },
-            "obscured": "None"
+            "obscured": "None",
+            "anchor": "None"
           },
           "types": "None",
           "duration": "SaveEnds"
@@ -1516,7 +1517,8 @@
             "damageEnemiesOnly": true,
             "startHealsBloodied": true,
             "startHealFlat": 1,
-            "startHealAbility": "Charisma"
+            "startHealAbility": "Charisma",
+            "anchor": "None"
           },
           "types": "None",
           "duration": "SaveEnds"
@@ -1568,6 +1570,23 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "CannotAttack",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "CannotAttack",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "againstUser": true
         }
       ],
       "text": [
@@ -1577,7 +1596,6 @@
         "Hit: 1[W] + Strength modifier damage, and the target cannot attack (save ends).",
         "Miss: The target cannot attack you until the end of your next turn."
       ],
-      "unsupported": "hit: 'the target cannot attack (save ends)'; miss: 'The target cannot attack you until the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Rune of Peace — Cleric Attack 5 (PHB p. 65)"
@@ -1635,6 +1653,7 @@
             "moveAction": "Move",
             "obscured": "None",
             "sustainRepeatsAttack": true,
+            "anchor": "None",
             "occupiesTarget": true,
             "alliesCombatAdvantage": true,
             "moveToEnemySquare": true
@@ -1674,17 +1693,27 @@
         "attackKind": "Melee"
       },
       "target": {
-        "kind": "Creature",
+        "kind": "SelfOrAlly",
         "count": 1
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "WeaponBlessing",
+          "applies": "Target",
+          "dice": "1d6",
+          "hook": "None",
+          "types": "Radiant",
+          "amount": 2,
+          "duration": "EndOfEncounter"
+        }
+      ],
       "text": [
         "Daily ✦ Divine, Radiant, Weapon · Minor Action · Melee touch",
         "Target: One held weapon",
         "Effect: Until the end of the encounter, all attacks made with the weapon deal an extra 1d6 radiant damage. When the weapon hits an enemy, the enemy takes a –2 penalty to AC until the end of the weapon wielder's next turn."
       ],
-      "unsupported": "target: 'One held weapon'; effect: 'all attacks made with the weapon deal an extra 1d6 radiant damage Until the end of the encounter'; effect: 'When the weapon hits an enemy, the enemy takes a –2 penalty to AC until the end of the weapon wielder's next turn'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Weapon of the Gods — Cleric Attack 5 (PHB p. 65)"
@@ -2145,6 +2174,7 @@
               "duration": "SaveEnds"
             },
             "obscured": "None",
+            "anchor": "None",
             "count": 2,
             "moveGroupTotal": true,
             "attackOnProvoke": true
@@ -2209,7 +2239,8 @@
             "oncePerTurn": true,
             "wall": true,
             "obscured": "None",
-            "enterOrStartOngoing": 5
+            "enterOrStartOngoing": 5,
+            "anchor": "None"
           },
           "types": "None",
           "duration": "SaveEnds"
@@ -2398,12 +2429,21 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "AstralRefuge",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfEncounter",
+          "count": 3
+        }
+      ],
       "text": [
         "Daily ✦ Divine, Healing · Standard Action · Melee touch",
         "Target: One willing ally",
         "Effect: The target is whisked away to a place of safety in the Astral Sea for 3 rounds. While there, the target can spend a healing surge each round but cannot take any other actions. At the end of the effect, the target reappears in the space he or she left or, if the space is not vacant, in the nearest unoccupied space."
       ],
-      "unsupported": "effect: 'The target is whisked away to a place of safety in the Astral Sea for 3 rounds'; effect: 'While there, the target can spend a healing surge each round but cannot take any other actions'; effect: 'At the end of the effect, the target reappears in the space he or she left or, if the space is not vacant, in the nearest unoccupied space'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Astral Refuge — Cleric Utility 10 (PHB p. 67)"
@@ -2445,6 +2485,7 @@
             "moveDistance": 2,
             "moveAction": "Move",
             "obscured": "None",
+            "anchor": "None",
             "count": 4,
             "blocksEnemies": true,
             "coverForAllies": true

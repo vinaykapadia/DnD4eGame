@@ -45,12 +45,16 @@ namespace DnD4e.Core.Play
                 {
                     var (pos, _) = key;
                     int risk = best[key].risk;
+                    var steps = new List<(int dx, int dy, bool jump)>();
                     for (int dy = -1; dy <= 1; dy++)
                     for (int dx = -1; dx <= 1; dx++)
+                        if (dx != 0 || dy != 0) steps.Add((dx, dy, false));
+                    var exit = Zones.PortalExit(grid, mover, pos); // arcane gate: step into the other end of the rift
+                    if (exit != null) steps.Add((exit.Value.X - pos.X, exit.Value.Y - pos.Y, true));
+                    foreach (var (dx, dy, jump) in steps)
                     {
-                        if (dx == 0 && dy == 0) continue;
                         var next = pos.Offset(dx, dy);
-                        int step = StepCost(grid, mover, pos, next, dx, dy, mode, allowance);
+                        int step = StepCost(grid, mover, pos, next, dx, dy, mode, allowance, jump);
                         if (step < 0 || cost + step > allowance) continue;
                         if (targetSpace != null &&
                             GridGeometry.PlainDistance(BattleGrid.SpaceAt(mover, next), targetSpace.Value)
@@ -100,7 +104,7 @@ namespace DnD4e.Core.Play
         }
 
         /// <summary>The cost of one step, or −1 if it isn't allowed. Ends of moves are checked by <see cref="Movement.Validate"/>.</summary>
-        private static int StepCost(BattleGrid grid, Combatant mover, GridPos from, GridPos to, int dx, int dy, MoveMode mode, int allowance)
+        private static int StepCost(BattleGrid grid, Combatant mover, GridPos from, GridPos to, int dx, int dy, MoveMode mode, int allowance, bool jump = false)
         {
             var oldSpace = BattleGrid.SpaceAt(mover, from);
             var newSpace = BattleGrid.SpaceAt(mover, to);
@@ -109,7 +113,7 @@ namespace DnD4e.Core.Play
             if (!mover.Phasing)
             {
                 if (entered.Any(p => grid[p].Blocking)) return -1;
-                if (Movement.CutsCorner(grid, mover, from, dx, dy)) return -1;
+                if (!jump && Movement.CutsCorner(grid, mover, from, dx, dy)) return -1;
             }
             foreach (var other in grid.OccupantsOf(newSpace, mover))
             {
@@ -118,7 +122,7 @@ namespace DnD4e.Core.Play
             }
             if (!mover.Phasing && Zones.BlocksMover(grid, mover, newSpace) && !Zones.BlocksMover(grid, mover, oldSpace)) return -1; // a conjured knight
             int extra = grid.ExtraMoveCost(entered); // a wall of fire
-            if (!mover.Phasing && !(mode == MoveMode.Shift && mover.WildStep) && entered.Any(p => grid[p].Difficult))
+            if (!mover.Phasing && !mover.IgnoresDifficultTerrain && !(mode == MoveMode.Shift && mover.WildStep) && entered.Any(p => grid[p].Difficult))
             {
                 if (mode == MoveMode.Shift && allowance < 2) return -1;
                 return 2 + extra;

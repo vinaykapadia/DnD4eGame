@@ -392,6 +392,8 @@ namespace DnD4e.Core.Content
         /// conjuration of the power in one move action, not each one's own.
         /// </summary>
         public bool MoveGroupTotal { get; set; }
+        /// <summary>Arcane gate: two conjured squares joined by a rift; a creature in one can step into the other as if adjacent.</summary>
+        public bool Portal { get; set; }
         /// <summary>"While the hand persists and doesn't have a creature grabbed, you can ... attack again or ... move it": a conjuration holding a creature can't attack or move.</summary>
         public bool IdleWhileHolding { get; set; }
         /// <summary>"You can end the grab as a free action" (Bigby's icy grasp).</summary>
@@ -777,6 +779,32 @@ namespace DnD4e.Core.Content
         /// step's duration (MV Shambling Mummy's rotting grasp, Troglodyte Mauler's bite).
         /// </summary>
         HealingModifier,
+        /// <summary>"When you shift, you can shift 1 additional square" (expeditious stride): <see cref="EffectStep.Amount"/> extra squares for the recipient's shifts.</summary>
+        ShiftBonus,
+        /// <summary>"Your movement is not hindered by difficult terrain" (undaunted stride).</summary>
+        IgnoreDifficultTerrain,
+        /// <summary>
+        /// "Move a number of squares equal to 1 + your Wisdom modifier" (open the range): the user moves (not shifts) up to
+        /// <see cref="EffectStep.Distance"/> + <see cref="EffectStep.DistanceAbility"/> squares as a free movement the session carries out;
+        /// <see cref="EffectStep.NotAdjacentToTrigger"/>: not ending next to the creature that triggered the power.
+        /// </summary>
+        FreeMove,
+        /// <summary>
+        /// "The target cannot attack (save ends)" (rune of peace's hit); with <see cref="EffectStep.AgainstUser"/> "cannot attack you"
+        /// (its miss): the recipient can't make attacks (or can't attack the user).
+        /// </summary>
+        CannotAttack,
+        /// <summary>
+        /// "All attacks made with the weapon deal an extra 1d6 radiant damage ... the enemy takes a -2 penalty to AC" (weapon of the gods):
+        /// the target's held weapon (<see cref="EffectStep.Dice"/>, <see cref="EffectStep.Types"/>, <see cref="EffectStep.Amount"/> = the AC penalty).
+        /// </summary>
+        WeaponBlessing,
+        /// <summary>"The target is whisked away to a place of safety in the Astral Sea for 3 rounds" (astral refuge): <see cref="EffectStep.Count"/> turns.</summary>
+        AstralRefuge,
+        /// <summary>"Move into the space of an adjacent creature larger than you" (close quarters): the user (Applies = Target: the creature) is entered by the session.</summary>
+        ShareSpace,
+        /// <summary>A creature in the user's space is slid 1 square out of it and its close quarters ends (the host's shake-off attack).</summary>
+        ThrowRider,
     }
 
     /// <summary>What an <see cref="StepKind.AttackInterrupt"/> step does to the triggering attack.</summary>
@@ -1020,6 +1048,10 @@ namespace DnD4e.Core.Content
         public bool RequiresOpportunity { get; set; }
         /// <summary>The bonus of <see cref="StepKind.AdjacentAllyDefense"/> while the user is using a shield (+2); it then applies to Reflex too.</summary>
         public int ShieldAmount { get; set; }
+        /// <summary>With <see cref="StepKind.FreeMove"/>: "you can't end your move adjacent to the triggering enemy" (open the range).</summary>
+        public bool NotAdjacentToTrigger { get; set; }
+        /// <summary>With <see cref="StepKind.CannotAttack"/>: the recipient can't attack the user only.</summary>
+        public bool AgainstUser { get; set; }
 
         // Bonuses and penalties (attack, defense and damage modifiers)
         /// <summary>A power bonus (bonuses of the same type don't stack); otherwise untyped.</summary>

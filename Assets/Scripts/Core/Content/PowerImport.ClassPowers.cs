@@ -90,6 +90,8 @@ namespace DnD4e.Core.Content
                 def.NoAlliesWithin = Int(alone.Groups["n"]);
                 return true;
             }
+            // Close quarters: creature cover isn't modelled, so allies of the target already attack the rogue without penalty.
+            if (Regex.IsMatch(plain, @"^Allies of the target creature can attack you without penalty$", I)) return true;
             if (Regex.IsMatch(plain, @"^Before or after these attacks, you can move your speed without provoking opportunity attacks$", I))
             {
                 def.Maneuver = new ManeuverDefinition { Speed = true, Before = true, After = true, NoOpportunity = true };
@@ -108,6 +110,8 @@ namespace DnD4e.Core.Content
             Match m;
             var utility = ReadUtilitySentence(t, def, steps);
             if (utility != null) return utility;
+            var lastPowers = ReadLastPowersSentence(t, def, steps);
+            if (lastPowers != null) return lastPowers;
             var curse = ReadCurse(t, steps);
             if (curse != null) return curse;
             var ally = ReadWarlordSentence(t, def, steps);
