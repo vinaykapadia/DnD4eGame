@@ -51,7 +51,7 @@ namespace DnD4e.Core.Combat
             foreach (var p in to.Squares())
             {
                 ConcealmentLevel level;
-                switch (grid[p].Obscured)
+                switch (grid.ObscurementFor(observer, p))
                 {
                     case Obscurement.None: level = ConcealmentLevel.None; break;
                     case Obscurement.Light: level = ConcealmentLevel.Partial; break;

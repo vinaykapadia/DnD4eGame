@@ -105,6 +105,11 @@ namespace DnD4e.Core.Content
         public string ParagonPath { get; set; }
         /// <summary>The epic destiny taken at 21st level.</summary>
         public string EpicDestiny { get; set; }
+        /// <summary>Power-swap feats traded again at this level: feat id to "power given up&gt;power gained" (PHB p. 209:
+        /// "each time you gain a level you can redo the swap").</summary>
+        public Dictionary<string, string> Swaps { get; set; }
+        /// <summary>Paragon multiclassing at 11th level: an at-will power traded for one of the second class.</summary>
+        public PowerSwap AtWillSwap { get; set; }
         /// <summary>The path's and destiny's <see cref="ParagonChoice"/> answers: choice id to option or weapon id.</summary>
         public Dictionary<string, string> PathChoices { get; set; }
 
@@ -113,6 +118,8 @@ namespace DnD4e.Core.Content
             Level = Level,
             ParagonPath = ParagonPath,
             EpicDestiny = EpicDestiny,
+            Swaps = Swaps == null ? null : new Dictionary<string, string>(Swaps),
+            AtWillSwap = AtWillSwap == null ? null : new PowerSwap { Old = AtWillSwap.Old, New = AtWillSwap.New },
             PathChoices = PathChoices == null ? null : new Dictionary<string, string>(PathChoices),
             Abilities = Abilities.ToList(),
             Feats = Feats.Select(f => new FeatPick { Id = f.Id, Choice = f.Choice }).ToList(),
@@ -153,6 +160,13 @@ namespace DnD4e.Core.Content
             Feats.AddRange(l.Feats);
             Powers.AddRange(l.Powers);
             foreach (var swap in l.Replaced) Replace(Powers, swap.Old, swap.New);
+            if (l.AtWillSwap != null) Replace(Powers, l.AtWillSwap.Old, l.AtWillSwap.New);
+            if (l.Swaps != null)
+                foreach (var kv in l.Swaps)
+                {
+                    int at = Feats.FindIndex(f => f.Id == kv.Key);
+                    if (at >= 0) Feats[at] = new FeatPick { Id = kv.Key, Choice = kv.Value };
+                }
             var r = l.Retrain;
             if (r == null || r.Old == null || r.New == null) return;
             switch (r.Kind)
@@ -192,15 +206,18 @@ namespace DnD4e.Core.Content
         public int Count { get; set; }
         /// <summary>Other classes whose powers can fill the slot (Eternal Seeker: "from any class"), or null.</summary>
         public HashSet<string> AlsoClasses { get; set; }
+        /// <summary>The only class whose powers can fill the slot (paragon multiclassing), or null.</summary>
+        public string OnlyClass { get; set; }
 
         public bool Fits(PowerDefinition p, string classId) =>
-            (p.Owner == classId || AlsoClasses?.Contains(p.Owner) == true) && p.Kind == Kind && (Usage == null || p.Usage == Usage)
+            (OnlyClass != null ? p.Owner == OnlyClass : p.Owner == classId || AlsoClasses?.Contains(p.Owner) == true) && p.Kind == Kind && (Usage == null || p.Usage == Usage)
             && p.Level >= 1 && (ExactLevel ? p.Level == Level : p.Level <= Level);
 
         public string Describe()
         {
             string what = Kind == PowerKind.Utility ? "utility power" : $"{(Usage == PowerUsage.Daily ? "daily" : "encounter")} attack power";
             if (ExactLevel) what = what.Replace("power", "spell");
+            if (OnlyClass != null) what = $"{OnlyClass} {what}";
             return $"{Count} {what}{(Count > 1 ? "s" : "")} of level {Level}{(ExactLevel ? "" : " or lower")}";
         }
     }
@@ -267,6 +284,19 @@ namespace DnD4e.Core.Content
                         break;
                 }
             }
+            // Paragon multiclassing: powers of the second class instead of a path's (PHB p. 209).
+            var paragon = choices?.ParagonPath ?? CharacterHistory.Of(before).ParagonPath;
+            if (paragon == MulticlassRules.ParagonMulticlass
+                && MulticlassRules.ClassOf(CharacterHistory.Of(before).Feats, lib) is string second)
+            {
+                if (level == ParagonLevel)
+                {
+                    plan.AtWillSwapClass = second;
+                    plan.Powers.Add(new PowerSlot { Kind = PowerKind.Attack, Usage = PowerUsage.Encounter, Level = 7, Count = 1, OnlyClass = second });
+                }
+                if (level == 12) plan.Powers.Add(new PowerSlot { Kind = PowerKind.Utility, Level = 10, Count = 1, OnlyClass = second });
+                if (level == 20) plan.Powers.Add(new PowerSlot { Kind = PowerKind.Attack, Usage = PowerUsage.Daily, Level = 19, Count = 1, OnlyClass = second });
+            }
             // Expanded Spellbook taken now also adds one daily spell of every daily level already known (PHB p. 195).
             if (spellbook && has && !had)
                 foreach (var known in new[] { 1 }.Concat(adv.Powers.Where(g => g.Gain == PowerGainKind.Daily && g.Level < level).Select(g => g.Level)))
@@ -277,7 +307,7 @@ namespace DnD4e.Core.Content
                 var classes = new HashSet<string>(lib.Classes.Select(c => c.Id));
                 if (level == 26)
                     plan.Powers.Add(new PowerSlot { Kind = PowerKind.Utility, Level = 22, ExactLevel = true, Count = 1 });
-                foreach (var slot in plan.Powers) slot.AlsoClasses = classes;
+                foreach (var slot in plan.Powers.Where(s => s.OnlyClass == null)) slot.AlsoClasses = classes;
                 plan.AnyClass = classes;
             }
             return plan;
@@ -285,5 +315,7 @@ namespace DnD4e.Core.Content
 
         /// <summary>Other classes a replaced-in power may come from (Eternal Seeker), or null.</summary>
         public HashSet<string> AnyClass { get; private set; }
+        /// <summary>Paragon multiclassing: an at-will power can be traded for one of this class's, or null.</summary>
+        public string AtWillSwapClass { get; private set; }
     }
 }

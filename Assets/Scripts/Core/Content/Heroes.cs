@@ -80,6 +80,10 @@ namespace DnD4e.Core.Content
             };
             foreach (var f in sheet.Features) c.Features.Add(f);
             foreach (var kv in CharacterHistory.Of(build).PathChoices) c.PathChoices[kv.Key] = kv.Value;
+            // Student of the Sword's weapon category, read by the combat engine.
+            for (int i = 0; i < sheet.Feats.Count && i < sheet.FeatDefinitions.Count; i++)
+                if (sheet.FeatDefinitions[i]?.Multiclass is MulticlassGrant grant && grant.Option == MulticlassOption.WeaponCategory)
+                    c.PathChoices[MulticlassRules.SwordChoice] = MulticlassRules.Parse(grant, sheet.Feats[i].Choice).Option;
             SetFeats(c, sheet);
             ApplyRaceTraits(c, sheet);
             ApplyItems(c, build, sheet);
@@ -154,6 +158,9 @@ namespace DnD4e.Core.Content
         /// <summary>The worn items' resistances and potions, and what the combat engine needs to know about them.</summary>
         private static void ApplyItems(Combatant c, CharacterBuild build, CharacterSheet sheet)
         {
+            c.Vision = sheet.Vision;
+            // A hero carrying a light source has it lit (the brightest one).
+            c.LightRadius = sheet.Gear.Select(g => g.LightRadius).DefaultIfEmpty(0).Max();
             c.MagicItems.Clear();
             c.MagicItems.AddRange(sheet.Magic.Values);
             c.Potions = build.Potions;
@@ -189,6 +196,11 @@ namespace DnD4e.Core.Content
                 c.Traits.Resist(DamageTypes.Radiant, 5 + sheet.Level / 2);
             }
             if (sheet.Race.Has(RaceTrait.ImmortalOrigin)) c.Keywords.Add("immortal");
+            // Fey Origin and Wild Step (01a_races.md "Eladrin", "Elf").
+            if (sheet.Race.Has(RaceTrait.FeyOrigin)) c.Keywords.Add("fey");
+            if (sheet.Race.Has(RaceTrait.WildStep)) c.WildStep = true;
+            // Dragonborn Fury: "While you are bloodied, you gain a +1 racial bonus to attack rolls" (01a_races.md "Dragonborn").
+            if (sheet.Race.Has(RaceTrait.DragonbornFury)) c.BloodiedAttackBonus = 1;
             c.RaceTraits.Clear();
             foreach (var t in sheet.Race.Traits) c.RaceTraits.Add(t);
             c.HasRacialStealthBonus = sheet.Race.SkillBonuses.ContainsKey("stealth");
@@ -213,7 +225,8 @@ namespace DnD4e.Core.Content
                 var p = library.TryPower(id);
                 if (p == null || p.Unsupported != null) continue; // powers the engine can't run yet stay off the power bar (Brief 07 §6.3)
                 // Archspell: the chosen daily attack spell is cast as an encounter spell (Archmage, PHB p. 174).
-                var usage = id == build.DilettantePower
+                bool overridden = sheet.UsageOverrides.TryGetValue(id, out var limited);
+                var usage = overridden ? limited : id == build.DilettantePower
                             || (sheet.Features.Contains(ClassFeature.Archspell)
                                 && CharacterHistory.Of(build).PathChoices.TryGetValue("archspell", out var arch) && arch == id)
                     ? PowerUsage.Encounter : p.Usage;
@@ -225,7 +238,7 @@ namespace DnD4e.Core.Content
                     continue;
                 }
                 c.Powers.Register(p.Id, usage, p.RechargeOn.ToArray());
-                if (p.UsesPerEncounter > 0) c.Powers.SetUsesPerEncounter(p.Id, p.UsesPerEncounter);
+                if (p.UsesPerEncounter > 0 && !overridden) c.Powers.SetUsesPerEncounter(p.Id, p.UsesPerEncounter);
                 if (p.OncePerRound) c.Powers.SetOncePerRound(p.Id);
                 if (p.OncePerTurn) c.Powers.SetOncePerTurn(p.Id);
                 if (p.UsesAbility != null) c.Powers.SetUsesPerEncounter(p.Id, Math.Max(1, c.AbilityModifier(p.UsesAbility.Value)));

@@ -149,7 +149,8 @@ namespace DnD4e.Tests.EditMode
             var k = Kobold(g, "K", 2, 1);
             int normal = Use(g, k, "melee-basic-attack", new SameRoll(1), rogue).Targets[0].Defense;
             int oa = Use(g, k, "melee-basic-attack", new SameRoll(1), rogue, new ResolveOptions { OpportunityAttack = true }).Targets[0].Defense;
-            Assert.AreEqual(rogue.AbilityModifier(Ability.Charisma), oa - normal);
+            // The example rogue is a halfling, whose Nimble Reaction adds 2 more.
+            Assert.AreEqual(rogue.AbilityModifier(Ability.Charisma) + 2, oa - normal);
         }
 
         [Test]

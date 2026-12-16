@@ -345,6 +345,12 @@ namespace DnD4e.Core.Content
         JustAction,
         JustSpirit,
         JustShelter,
+        /// <summary>Sneak of Shadows: Sneak Attack once per encounter.</summary>
+        MulticlassSneakAttack,
+        /// <summary>Warrior of the Wild: Hunter's Quarry once per encounter, until the end of the next turn.</summary>
+        MulticlassQuarry,
+        /// <summary>Student of the Sword: +1 to one weapon attack per encounter, marking the target.</summary>
+        MulticlassSword,
     }
 
     /// <summary>One choice inside a class feature (Fighter Weapon Talent, Rogue Tactics, Eldritch Pact...).</summary>
@@ -512,6 +518,8 @@ namespace DnD4e.Core.Content
         public int MinLevel { get; set; }
         /// <summary>Worships this deity.</summary>
         public string Deity { get; set; }
+        /// <summary>Has a class-specific multiclass feat (the power-swap feats).</summary>
+        public bool AnyMulticlass { get; set; }
     }
 
     /// <summary>The kinds of feat benefit the engine implements. A feat is offered only if all of its effects are known.</summary>
@@ -586,6 +594,10 @@ namespace DnD4e.Core.Content
         TrainedSkill,
         /// <summary>A second Arcane Implement Mastery option (Second Implement).</summary>
         ImplementMastery,
+        /// <summary>A class-specific multiclass feat's skill and option (<see cref="MulticlassRules"/>).</summary>
+        Multiclass,
+        /// <summary>A power-swap feat's trade: "power given up&gt;power gained".</summary>
+        PowerSwap,
     }
 
     /// <summary>Ref: 05_feats_and_rituals/02_feats_heroic_part*.md (the current printing of each feat).</summary>
@@ -603,6 +615,10 @@ namespace DnD4e.Core.Content
         public string Benefit { get; set; }
         /// <summary>The id of the feat power the feat grants (the Channel Divinity feats), or null.</summary>
         public string GrantsPower { get; set; }
+        /// <summary>For a class-specific multiclass feat, what it gives (PHB p. 208); else null.</summary>
+        public MulticlassGrant Multiclass { get; set; }
+        /// <summary>For Novice, Acolyte and Adept Power, the power they swap (PHB p. 209); else null.</summary>
+        public PowerSwapSlot? Swap { get; set; }
         /// <summary>What the engine can't do yet for this feat, or null. Unsupported feats are listed but can't be chosen (Brief 07 D5).</summary>
         public string Unsupported { get; set; }
         /// <summary>Parts of the benefit that touch things the game doesn't have yet (surprise, jumping, travel, rituals...).</summary>

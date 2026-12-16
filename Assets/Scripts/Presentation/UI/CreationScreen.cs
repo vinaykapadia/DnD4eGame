@@ -540,7 +540,7 @@ namespace DnD4e.Presentation.UI
                 if (feat == null || feat.Choice == FeatChoiceKind.None) continue;
                 _content.Add(Ui.Heading($"{feat.Name}: choose {Describe(feat.Choice)}", 13));
                 var row = Ui.Wrap();
-                foreach (var (id, label) in ChoiceOptions(feat.Choice, sheet))
+                foreach (var (id, label) in ChoiceOptions(feat, sheet))
                 {
                     var p = pick;
                     var choice = id;
@@ -567,12 +567,16 @@ namespace DnD4e.Presentation.UI
 
         private static string Describe(FeatChoiceKind k) =>
             k == FeatChoiceKind.Weapon ? "a weapon" : k == FeatChoiceKind.WeaponGroup ? "a weapon group"
-            : k == FeatChoiceKind.TrainedSkill ? "a trained skill" : k == FeatChoiceKind.ImplementMastery ? "an implement mastery" : "a skill";
+            : k == FeatChoiceKind.TrainedSkill ? "a trained skill" : k == FeatChoiceKind.ImplementMastery ? "an implement mastery"
+            : k == FeatChoiceKind.Multiclass ? "what it gives" : k == FeatChoiceKind.PowerSwap ? "the powers to swap" : "a skill";
 
-        private IEnumerable<(string id, string label)> ChoiceOptions(FeatChoiceKind kind, CharacterSheet sheet)
+        private IEnumerable<(string id, string label)> ChoiceOptions(FeatDefinition feat, CharacterSheet sheet)
         {
-            switch (kind)
+            switch (feat.Choice)
             {
+                case FeatChoiceKind.Multiclass:
+                case FeatChoiceKind.PowerSwap:
+                    return LevelRules.Choices(feat, sheet, _lib).Select(c => (c, MulticlassRules.Label(feat, c, _lib)));
                 case FeatChoiceKind.Skill:
                     return _lib.Skills.Select(s => (s.Id, s.Name));
                 case FeatChoiceKind.TrainedSkill:

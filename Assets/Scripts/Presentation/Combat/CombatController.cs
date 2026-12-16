@@ -1004,10 +1004,10 @@ namespace DnD4e.Presentation.Combat
                     OnClick = () => { me.EnlargedBreathOn = !me.EnlargedBreathOn; BuildActionBar(r); },
                 });
             }
-            if (me.Has(ClassFeature.HuntersQuarry))
+            if (me.Has(ClassFeature.HuntersQuarry) || me.Has(ClassFeature.MulticlassQuarry))
                 Add("Hunter's Quarry", "Minor action, once per turn: the nearest enemy you can see becomes your quarry. Once per round your first hit on it deals +"
                         + ClassFeatures.QuarryDice(me) + " damage.",
-                    ClassFeatures.NearestVisibleEnemies(Grid, me), me.Feature.QuarryDesignatedThisTurn, CombatCommand.Quarry);
+                    ClassFeatures.NearestVisibleEnemies(Grid, me), !ClassFeatures.CanDesignateQuarry(me), CombatCommand.Quarry);
             if (me.Has(ClassFeature.WarlocksCurse))
                 Add("Warlock's Curse", "Minor action, once per turn: curse the nearest uncursed enemy you can see. Your first hit on a cursed enemy each turn deals +"
                         + ClassFeatures.CurseDice(me.Level) + " damage. When a cursed enemy drops, you gain your pact boon.",

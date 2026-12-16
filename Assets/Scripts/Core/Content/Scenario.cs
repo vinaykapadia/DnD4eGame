@@ -10,7 +10,8 @@ namespace DnD4e.Core.Content
     /// A battle map drawn as rows of characters (row 0 is y = 0). Maps are our own designs, not corpus entries, so they
     /// carry a <see cref="Design"/> note instead of a source (Brief 06 §3.5).
     /// Legend: <c>.</c> floor, <c>#</c> wall (blocking), <c>o</c> pillar (blocking), <c>~</c> difficult terrain,
-    /// <c>r</c> rubble that gives cover but can be walked through as difficult terrain.
+    /// <c>r</c> rubble that gives cover but can be walked through as difficult terrain, <c>p</c> a 10-foot pit
+    /// (hindering: a saving throw avoids being forced in). <see cref="Light"/> is the map's light without any source.
     /// </summary>
     public sealed class MapDefinition
     {
@@ -18,6 +19,10 @@ namespace DnD4e.Core.Content
         public string Name { get; set; }
         public List<string> Rows { get; set; } = new List<string>();
         public string Design { get; set; }
+        /// <summary>Bright unless the map is a dim or dark place.</summary>
+        public LightLevel Light { get; set; }
+        /// <summary>Fixed light sources on the map.</summary>
+        public List<LightSource> Lights { get; set; } = new List<LightSource>();
 
         public int Width => Rows.Count == 0 ? 0 : Rows.Max(r => r.Length);
         public int Height => Rows.Count;
@@ -31,6 +36,8 @@ namespace DnD4e.Core.Content
                     return new TerrainCell { Blocking = true };
                 case '~':
                     return new TerrainCell { Difficult = true };
+                case 'p':
+                    return new TerrainCell { Hindering = true, DropFeet = 10 };
                 case 'r':
                     return new TerrainCell { Difficult = true, CoverTerrain = true };
                 default:
@@ -38,11 +45,12 @@ namespace DnD4e.Core.Content
             }
         }
 
-        public static bool KnownSymbol(char c) => ".#o~r".IndexOf(c) >= 0;
+        public static bool KnownSymbol(char c) => ".#o~rp".IndexOf(c) >= 0;
 
         public BattleGrid Build()
         {
-            var grid = new BattleGrid(Width, Height);
+            var grid = new BattleGrid(Width, Height) { Ambient = Light };
+            grid.Lights.AddRange(Lights);
             for (int y = 0; y < Height; y++)
             for (int x = 0; x < Rows[y].Length; x++)
             {

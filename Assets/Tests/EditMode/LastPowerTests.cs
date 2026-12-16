@@ -87,7 +87,8 @@ namespace DnD4e.Tests.EditMode
             Assert.IsTrue(Movement.Validate(g, r, new[] { new GridPos(3, 3), new GridPos(4, 3) }, MoveMode.Shift).Legal);
             Assert.IsFalse(Movement.Validate(g, r, new[] { new GridPos(3, 3), new GridPos(4, 3), new GridPos(5, 3) }, MoveMode.Shift).Legal);
             Assert.IsTrue(r.Effects.All(e => e.Duration == DurationKind.EndOfNextTurn));
-            // The shift can even go through one square of difficult terrain.
+            // The shift can even go through one square of difficult terrain. (The elf's Wild Step would ignore it.)
+            r.WildStep = false;
             g[new GridPos(4, 3)] = new TerrainCell { Difficult = true };
             Assert.IsTrue(Movement.Validate(g, r, new[] { new GridPos(3, 3), new GridPos(4, 3) }, MoveMode.Shift).Legal == false, "difficult terrain costs 2 for the second square: 3 > 2");
             foreach (var e in r.Effects.ToList()) r.RemoveEffect(e);

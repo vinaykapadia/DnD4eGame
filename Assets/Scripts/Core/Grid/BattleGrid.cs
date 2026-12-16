@@ -120,6 +120,8 @@ namespace DnD4e.Core.Grid
         /// <summary>Gives cover without blocking movement or sight (low wall, rubble pile).</summary>
         public bool CoverTerrain;
         public Obscurement Obscured;
+        /// <summary>A drop (a pit's depth in feet): a creature forced in takes falling damage and nobody walks in.</summary>
+        public int DropFeet;
 
         public bool BlocksLineOfEffect => Blocking;
         public bool BlocksLineOfSight => Blocking && !Transparent;
@@ -127,7 +129,7 @@ namespace DnD4e.Core.Grid
     }
 
     /// <summary>The battle grid: terrain per square and where each creature stands.</summary>
-    public sealed class BattleGrid
+    public sealed partial class BattleGrid
     {
         private readonly TerrainCell[,] _cells;
         private readonly Dictionary<Combatant, GridPos> _positions = new Dictionary<Combatant, GridPos>();

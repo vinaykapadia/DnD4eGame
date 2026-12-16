@@ -23,7 +23,7 @@ namespace DnD4e.Core.Content
         public static List<PowerOption> PowerOptions(CharacterBuild before, PowerSlot slot, ContentLibrary lib)
         {
             var sheet = CharacterSheet.Compute(before, lib);
-            var known = new HashSet<string>(sheet.Powers);
+            var known = new HashSet<string>(sheet.Powers.Concat(sheet.PowersBeforeSwaps));
             var fits = lib.Powers.Where(p => slot.Fits(p, before.Class) && !known.Contains(p.Id)
                     && (p.RequiresTrained == null || sheet.TrainedSkills.Contains(p.RequiresTrained)))
                 .OrderByDescending(p => p.Level).ThenBy(p => p.Name, StringComparer.Ordinal).ToList();
@@ -44,7 +44,7 @@ namespace DnD4e.Core.Content
         public static IEnumerable<FeatPick> PicksFor(FeatDefinition feat, CharacterSheet sheet, ContentLibrary lib)
         {
             if (!feat.Repeatable && sheet.HasFeat(feat.Id)) yield break;
-            foreach (var choice in Choices(feat.Choice, sheet, lib))
+            foreach (var choice in Choices(feat, sheet, lib))
             {
                 if (sheet.Feats.Any(f => f.Id == feat.Id && f.Choice == choice)) continue;
                 var pick = new FeatPick { Id = feat.Id, Choice = choice };
@@ -52,10 +52,13 @@ namespace DnD4e.Core.Content
             }
         }
 
-        public static IEnumerable<string> Choices(FeatChoiceKind kind, CharacterSheet sheet, ContentLibrary lib)
+        public static IEnumerable<string> Choices(FeatDefinition feat, CharacterSheet sheet, ContentLibrary lib)
         {
+            var kind = feat.Choice;
             switch (kind)
             {
+                case FeatChoiceKind.Multiclass: return MulticlassRules.Choices(feat.Multiclass, sheet, lib);
+                case FeatChoiceKind.PowerSwap: return MulticlassRules.SwapChoices(feat.Swap.Value, sheet, lib);
                 case FeatChoiceKind.None: return new string[] { null };
                 case FeatChoiceKind.Skill: return lib.Skills.Select(s => s.Id).OrderBy(s => s, StringComparer.Ordinal);
                 case FeatChoiceKind.TrainedSkill: return sheet.TrainedSkills.OrderBy(s => s, StringComparer.Ordinal);
@@ -86,10 +89,33 @@ namespace DnD4e.Core.Content
             CheckFeats(choices, plan, sheet, lib, problems, L);
             CheckPowers(choices, plan, old, lib, problems, L);
             CheckReplacement(choices, plan, before, old, lib, problems, L);
+            CheckSwaps(choices, plan, before, old, sheet, lib, problems, L);
             if (choices.Retrain != null) CheckRetraining(before, choices, sheet, lib, problems, L);
 
             foreach (var id in sheet.Powers.Except(old.Powers))
                 CheckPowerChoice(at, id, lib, problems);
+        }
+
+        /// <summary>Power-swap trades made again, and paragon multiclassing's at-will trade.</summary>
+        private static void CheckSwaps(LevelChoices choices, LevelUpPlan plan, CharacterBuild before, CharacterSheet old, CharacterSheet sheet,
+            ContentLibrary lib, List<string> problems, string L)
+        {
+            foreach (var kv in choices.Swaps ?? new Dictionary<string, string>())
+            {
+                var feat = lib.TryFeat(kv.Key);
+                if (feat?.Swap == null || !old.HasFeat(kv.Key)) problems.Add(L + "only a power-swap feat the hero has can be traded again.");
+                else if (MulticlassRules.SwapProblem(feat.Swap.Value, kv.Value, before.Class, sheet.SecondClass, sheet.PowersBeforeSwaps, lib) is string why)
+                    problems.Add(L + $"{feat.Name}: {why}.");
+            }
+            var trade = choices.AtWillSwap;
+            if (trade == null) return;
+            var was = lib.TryPower(trade.Old);
+            var now = lib.TryPower(trade.New);
+            if (plan.AtWillSwapClass == null) problems.Add(L + "no at-will power can be traded here.");
+            else if (was == null || !CharacterHistory.Of(before).Powers.Contains(trade.Old) || was.Owner != before.Class || was.Usage != PowerUsage.AtWill
+                     || trade.Old == before.DilettantePower || now == null || now.Owner != plan.AtWillSwapClass || now.Kind != PowerKind.Attack
+                     || now.Usage != PowerUsage.AtWill || now.Level != 1 || old.Powers.Contains(trade.New))
+                problems.Add(L + "trade one of the hero's at-will powers for an at-will attack power of the second class.");
         }
 
         private static void CheckDestiny(LevelChoices choices, LevelUpPlan plan, CharacterSheet sheet, ContentLibrary lib, List<string> problems, string L)
@@ -128,6 +154,11 @@ namespace DnD4e.Core.Content
             if (!plan.ParagonPath)
             {
                 if (choices.ParagonPath != null) problems.Add(L + "no paragon path is chosen here.");
+                return;
+            }
+            if (choices.ParagonPath == MulticlassRules.ParagonMulticlass)
+            {
+                if (!MulticlassRules.CanParagonMulticlass(sheet)) problems.Add(L + "paragon multiclassing needs Novice, Acolyte and Adept Power.");
                 return;
             }
             var path = lib.TryParagonPath(choices.ParagonPath);
@@ -268,7 +299,7 @@ namespace DnD4e.Core.Content
             {
                 var feat = lib.TryFeat(pick.Id);
                 if (feat == null || (r.Kind == RetrainKind.Feat && pick.Id == r.New)) continue;
-                var why = FeatRules.Unmet(feat, pick, sheet, lib);
+                var why = FeatRules.Unmet(feat, pick, sheet, lib, checkSwap: false);
                 if (why != null) problems.Add(L + $"{feat.Name} would no longer qualify: {why}.");
             }
         }
@@ -320,7 +351,7 @@ namespace DnD4e.Core.Content
             {
                 case RetrainKind.Feat:
                     candidates = lib.Feats.Where(f => FeatRules.Supported(f) && f.Id != old).OrderBy(f => f.Name, StringComparer.Ordinal)
-                        .SelectMany(f => Choices(f.Choice, sheet, lib).Select(c => new Retraining { Kind = kind, Old = old, New = f.Id, NewChoice = c }));
+                        .SelectMany(f => Choices(f, sheet, lib).Select(c => new Retraining { Kind = kind, Old = old, New = f.Id, NewChoice = c }));
                     break;
                 case RetrainKind.Power:
                     var was = lib.TryPower(old);
@@ -450,8 +481,15 @@ namespace DnD4e.Core.Content
         public static void PickPath(CharacterBuild before, LevelChoices choices, ContentLibrary lib, string id = null)
         {
             var sheet = CharacterSheet.Compute(before.With(choices), lib);
+            if (id == MulticlassRules.ParagonMulticlass)
+            {
+                choices.ParagonPath = id;
+                choices.PathChoices = null;
+                return;
+            }
             var path = id != null ? lib.TryParagonPath(id)
-                : lib.ParagonPaths.Where(p => ParagonRules.Unmet(p, sheet, lib) == null).OrderBy(p => p.Name, StringComparer.Ordinal).FirstOrDefault();
+                : lib.ParagonPaths.Where(p => ParagonRules.Unmet(p, sheet, lib) == null)
+                    .OrderByDescending(p => p.Class == before.Class).ThenBy(p => p.Name, StringComparer.Ordinal).FirstOrDefault();
             if (path == null) return;
             choices.ParagonPath = path.Id;
             choices.PathChoices = path.Choices.Count == 0 ? null
@@ -471,7 +509,7 @@ namespace DnD4e.Core.Content
             foreach (var id in ordered)
             {
                 var feat = lib.TryFeat(id);
-                if (feat == null || !FeatRules.Supported(feat)) continue;
+                if (feat == null || !FeatRules.Supported(feat) || feat.Multiclass != null || feat.Swap != null) continue;
                 // A weapon feat goes to the weapon the hero holds.
                 var picks = PicksFor(feat, sheet, lib).ToList();
                 if (picks.Count == 0) continue;

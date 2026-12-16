@@ -184,7 +184,53 @@ namespace DnD4e.Presentation.UI
             if (plan.Feats > 0) FeatStep(d);
             for (int i = 0; i < plan.Powers.Count; i++) PowerStep(d, plan.Powers[i], i);
             if (plan.Replace != null) ReplaceStep(d, plan);
+            SwapStep(d, plan);
             RetrainStep(d);
+        }
+
+        /// <summary>Multiclassing trades made on gaining a level: the paragon multiclass at-will trade and new choices for the
+        /// power-swap feats (PHB p. 209). Both are optional.</summary>
+        private void SwapStep(Draft d, LevelUpPlan plan)
+        {
+            var history = CharacterHistory.Of(d.Before);
+            var sheet = CharacterSheet.Compute(d.Before, _lib);
+            if (plan.AtWillSwapClass != null)
+            {
+                _steps.Add(Ui.Heading("Trade an at-will power for one of your second class (optional)", 14));
+                var row = Ui.Wrap();
+                var mine = history.Powers.Select(_lib.TryPower).Where(p => p != null && p.Owner == d.Before.Class
+                    && p.Usage == PowerUsage.AtWill && p.Id != d.Before.DilettantePower).ToList();
+                var theirs = _lib.Powers.Where(p => p.Owner == plan.AtWillSwapClass && p.Kind == PowerKind.Attack && p.Usage == PowerUsage.AtWill
+                    && p.Level == 1 && p.Unsupported == null && !sheet.Powers.Contains(p.Id)).OrderBy(p => p.Name, StringComparer.Ordinal).ToList();
+                foreach (var was in mine)
+                    foreach (var now in theirs)
+                    {
+                        var a = was;
+                        var b = now;
+                        bool on = d.Choices.AtWillSwap?.Old == a.Id && d.Choices.AtWillSwap.New == b.Id;
+                        row.Add(Ui.Choice($"{a.Name} → {b.Name}", on, true,
+                            () => Set(d, () => d.Choices.AtWillSwap = on ? null : new PowerSwap { Old = a.Id, New = b.Id }), PowerText.Full(b)));
+                    }
+                _steps.Add(row);
+            }
+            foreach (var feat in history.Feats.Select(f => _lib.TryFeat(f.Id)).Where(f => f?.Swap != null).ToList())
+            {
+                var f = feat;
+                _steps.Add(Ui.Heading($"{f.Name}: trade different powers (optional)", 14));
+                var row = Ui.Wrap();
+                foreach (var choice in LevelRules.Choices(f, sheet, _lib))
+                {
+                    var c = choice;
+                    bool on = d.Choices.Swaps != null && d.Choices.Swaps.TryGetValue(f.Id, out var v) && v == c;
+                    row.Add(Ui.Choice(MulticlassRules.Label(f, c, _lib), on, true, () => Set(d, () =>
+                    {
+                        d.Choices.Swaps = d.Choices.Swaps ?? new System.Collections.Generic.Dictionary<string, string>();
+                        if (on) d.Choices.Swaps.Remove(f.Id);
+                        else d.Choices.Swaps[f.Id] = c;
+                    }), f.Benefit));
+                }
+                _steps.Add(row);
+            }
         }
 
         private void AbilityStep(Draft d, LevelUpPlan plan)
@@ -213,7 +259,11 @@ namespace DnD4e.Presentation.UI
             bare.ParagonPath = null;
             var sheet = CharacterSheet.Compute(d.Before.With(bare), _lib);
             var row = Ui.Wrap();
-            foreach (var path in _lib.ParagonPaths.Where(p => p.Class == d.Before.Class).OrderBy(p => p.Name, StringComparer.Ordinal))
+            if (MulticlassRules.CanParagonMulticlass(sheet))
+                row.Add(Ui.Choice(MulticlassRules.ParagonMulticlassName, d.Choices.ParagonPath == MulticlassRules.ParagonMulticlass, true,
+                    () => Set(d, () => LevelRules.PickPath(d.Before, d.Choices, _lib, MulticlassRules.ParagonMulticlass)),
+                    "Instead of a paragon path, gain powers of your second class: an encounter power at 11th, a utility power at 12th and a daily power at 20th level."));
+            foreach (var path in _lib.ParagonPaths.Where(p => p.Class == d.Before.Class || p.Class == sheet.SecondClass).OrderBy(p => p.Name, StringComparer.Ordinal))
             {
                 var p = path;
                 var why = ParagonRules.Unmet(p, sheet, _lib);
@@ -315,7 +365,7 @@ namespace DnD4e.Presentation.UI
                 foreach (var pick in LevelRules.PicksFor(chosen, sheet, _lib))
                 {
                     var p = pick;
-                    choices.Add(Ui.Choice(p.Choice, d.Choices.Feats.Any(x => x.Id == p.Id && x.Choice == p.Choice), true,
+                    choices.Add(Ui.Choice(MulticlassRules.Label(chosen, p.Choice, _lib), d.Choices.Feats.Any(x => x.Id == p.Id && x.Choice == p.Choice), true,
                         () => Set(d, () => { d.Choices.Feats.Clear(); d.Choices.Feats.Add(p); d.PendingFeat = p.Id; })));
                 }
                 _steps.Add(choices);

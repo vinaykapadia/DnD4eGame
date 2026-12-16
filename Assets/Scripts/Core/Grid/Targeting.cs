@@ -221,8 +221,8 @@ namespace DnD4e.Core.Grid
         /// <summary>
         /// Concealment from obscured squares, for melee and ranged attacks only. A target in a lightly obscured square,
         /// or a heavily obscured one adjacent to the attacker, has partial concealment; heavily obscured and not adjacent,
-        /// or totally obscured, or out of sight, total. A large target uses its least obscured square. Everyone has normal
-        /// vision for now (Brief 04 §4 D6). Ref: 02 §6 "Concealment"; 02 §4 "Obscured Terrain".
+        /// or totally obscured, or out of sight, total. A large target uses its least obscured square. Poor light obscures
+        /// according to the attacker's vision. Ref: 02 §6 "Concealment"; 02 §4 "Obscured Terrain".
         /// </summary>
         public static ConcealmentLevel Concealment(BattleGrid grid, Combatant attacker, Combatant target, AttackKind kind)
         {
@@ -237,7 +237,7 @@ namespace DnD4e.Core.Grid
             foreach (var p in to.Squares())
             {
                 ConcealmentLevel level;
-                switch (grid[p].Obscured)
+                switch (grid.ObscurementFor(attacker, p))
                 {
                     case Obscurement.None: level = ConcealmentLevel.None; break;
                     case Obscurement.Light: level = ConcealmentLevel.Partial; break;

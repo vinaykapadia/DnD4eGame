@@ -340,7 +340,7 @@ namespace DnD4e.Core.Play
         {
             var grid = s.Grid;
             if (!s.Encounter.Budget.CanTake(ActionType.Minor)) return null;
-            if (me.Has(ClassFeature.HuntersQuarry) && !me.Feature.QuarryDesignatedThisTurn)
+            if (ClassFeatures.CanDesignateQuarry(me))
             {
                 var current = me.Feature.QuarryId == null ? null : enemies.FirstOrDefault(e => e.Id == me.Feature.QuarryId);
                 var nearest = ClassFeatures.NearestVisibleEnemies(grid, me);

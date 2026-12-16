@@ -101,6 +101,18 @@ namespace DnD4e.Core.Content
         public int Modifier(Ability a) => RulesMath.AbilityModifier(Scores.TryGetValue(a, out var v) ? v : 10);
 
         public HashSet<ClassFeature> Features { get; } = new HashSet<ClassFeature>();
+        /// <summary>Features counted only as prerequisites (PHB p. 208: a multiclass feat makes you count as a member).</summary>
+        public HashSet<ClassFeature> PrerequisiteFeatures { get; } = new HashSet<ClassFeature>();
+        public bool Qualifies(ClassFeature feature) => Features.Contains(feature) || PrerequisiteFeatures.Contains(feature);
+        /// <summary>The class a multiclass feat dabbles in, or null.</summary>
+        public string SecondClass { get; internal set; }
+        public bool IsMember(string classId) => classId == Build.Class || (SecondClass != null && classId == SecondClass);
+        /// <summary>Powers a feat lets the hero use less often than their class does.</summary>
+        public Dictionary<string, Combat.PowerUsage> UsageOverrides { get; } = new Dictionary<string, Combat.PowerUsage>();
+        /// <summary>The powers as they would be without the power-swap feats.</summary>
+        public List<string> PowersBeforeSwaps { get; } = new List<string>();
+        /// <summary>The implements the hero can use: its class's and a multiclass feat's.</summary>
+        public HashSet<string> ImplementIds { get; } = new HashSet<string>();
         public ParagonPathDefinition ParagonPath { get; private set; }
         public EpicDestinyDefinition EpicDestiny { get; private set; }
         /// <summary>Every feat the character has: chosen ones and bonus feats from race options and class features.</summary>
@@ -233,6 +245,7 @@ namespace DnD4e.Core.Content
             if (Class != null)
             {
                 foreach (var f in Class.Features) Features.Add(f);
+                foreach (var i in Class.Implements) ImplementIds.Add(i);
                 Powers.AddRange(Class.FeaturePowers);
                 foreach (var id in Class.BonusFeats) Feats.Add(new FeatPick { Id = id });
                 foreach (var choice in Class.FeatureChoices)
@@ -279,6 +292,7 @@ namespace DnD4e.Core.Content
             if (mastery != null) foreach (var f in mastery.Features) Features.Add(f);
             foreach (var p in _history.Powers)
                 if (!Powers.Contains(p)) Powers.Add(p);
+            MulticlassRules.Apply(this, _lib);
         }
 
         private void ComputeProficiencies()
@@ -384,6 +398,9 @@ namespace DnD4e.Core.Content
             foreach (var k in _history.Skills) TrainedSkills.Add(k);
             foreach (var (e, pick, _) in EffectsOf(FeatEffectKind.SkillTraining))
                 if (pick.Choice != null) TrainedSkills.Add(pick.Choice);
+            for (int i = 0; i < Feats.Count && i < FeatDefinitions.Count; i++)
+                if (FeatDefinitions[i]?.Multiclass is MulticlassGrant grant && MulticlassRules.Parse(grant, Feats[i].Choice).Skill is string dabbled)
+                    TrainedSkills.Add(dabbled);
 
             int untrainedFeat = FeatAmount(FeatEffectKind.UntrainedSkillBonus);
             foreach (var skill in _lib.Skills.OrderBy(k => k.Name, StringComparer.Ordinal))
@@ -647,7 +664,7 @@ namespace DnD4e.Core.Content
             var raceOpt = race.Options.FirstOrDefault(o => o.Id == b.RaceOption);
             int atWills = cls.AtWillPicks + (raceOpt?.Grant == RaceOptionGrant.BonusClassAtWill ? 1 : 0);
             int dailies = cls.DailyPicks + (cls.Features.Contains(ClassFeature.Spellbook) && sheet.HasFeat("expanded-spellbook") ? 1 : 0);
-            var granted = new HashSet<string>(sheet.Powers.Except(b.Powers));
+            var granted = new HashSet<string>(sheet.PowersBeforeSwaps.Except(b.Powers));
             var chosen = new List<PowerDefinition>();
             foreach (var id in b.Powers.Distinct())
             {
@@ -721,7 +738,7 @@ namespace DnD4e.Core.Content
             }
             if (sheet.RangedWeapon != null && !sheet.RangedWeapon.Ranged && sheet.RangedWeapon.NormalRange == null)
                 problems.Add($"A {sheet.RangedWeapon.Name.ToLowerInvariant()} isn't a ranged or thrown weapon.");
-            if (sheet.Implement != null && !sheet.Class.Implements.Contains(sheet.Implement.Id))
+            if (sheet.Implement != null && !sheet.ImplementIds.Contains(sheet.Implement.Id))
                 problems.Add($"A {sheet.Class.Name} can't use a {sheet.Implement.Name.ToLowerInvariant()} as an implement.");
             foreach (var w in new[] { main, sheet.OffHandWeapon, sheet.RangedWeapon })
                 if (w != null && w.PriceGp == null) problems.Add($"A {w.Name.ToLowerInvariant()} can't be bought.");
@@ -770,7 +787,9 @@ namespace DnD4e.Core.Content
         /// <summary>Null if the character qualifies for the path, otherwise what is missing.</summary>
         public static string Unmet(ParagonPathDefinition path, CharacterSheet sheet, ContentLibrary lib)
         {
-            if (path.Class != null && path.Class != sheet.Build.Class) return $"needs the {path.Class} class";
+            // A multiclass feat qualifies for the class's paragon paths, not its epic destinies (PHB p. 208).
+            if (path.Class != null && path.Class != sheet.Build.Class && (path is EpicDestinyDefinition || !sheet.IsMember(path.Class)))
+                return $"needs the {path.Class} class";
             if (path is EpicDestinyDefinition epic)
             {
                 if (epic.AnyAbility.Count > 0 && !epic.AnyAbility.Any(kv => sheet.Scores[kv.Key] >= kv.Value))
@@ -779,7 +798,7 @@ namespace DnD4e.Core.Content
                     return $"needs training in {string.Join(" or ", epic.AnyTrainedSkill)}";
             }
             foreach (var f in path.RequiredFeatures)
-                if (!sheet.Features.Contains(f)) return $"needs {f}";
+                if (!sheet.Qualifies(f)) return $"needs {f}";
             if (path.RequiredWeapon != null && lib.TryWeapon(path.RequiredWeapon) is WeaponDefinition w && !sheet.IsProficientWith(w))
                 return $"needs proficiency with the {w.Name.ToLowerInvariant()}";
             if (path.RequiredWeaponGroup != null && !lib.Weapons.Any(x => InGroup(x, path.RequiredWeaponGroup) && sheet.IsProficientWith(x)))
@@ -829,7 +848,7 @@ namespace DnD4e.Core.Content
     public static class FeatRules
     {
         /// <summary>Null if the character qualifies for the feat with this pick, otherwise what is missing.</summary>
-        public static string Unmet(FeatDefinition feat, FeatPick pick, CharacterSheet sheet, ContentLibrary lib)
+        public static string Unmet(FeatDefinition feat, FeatPick pick, CharacterSheet sheet, ContentLibrary lib, bool checkSwap = true)
         {
             var pre = feat.Prerequisites ?? new FeatPrerequisites();
             if (sheet.Level < pre.MinLevel) return $"needs level {pre.MinLevel}";
@@ -841,9 +860,17 @@ namespace DnD4e.Core.Content
                 if (!pre.Races.Contains(race) && !(dual && pre.Races.Any(r => r == "elf" || r == "human")))
                     return $"needs {string.Join(" or ", pre.Races)}";
             }
-            if (pre.Classes.Count > 0 && !pre.Classes.Contains(sheet.Build.Class)) return $"needs {string.Join(" or ", pre.Classes)}";
+            if (pre.Classes.Count > 0 && !pre.Classes.Any(sheet.IsMember)) return $"needs {string.Join(" or ", pre.Classes)}";
             foreach (var f in pre.Features)
-                if (!sheet.Features.Contains(f)) return $"needs {f}";
+                if (!sheet.Qualifies(f)) return $"needs {f}";
+            if (feat.Multiclass != null)
+            {
+                // PHB p. 208: not your own class, and only one second class.
+                if (feat.Multiclass.Class == sheet.Build.Class) return "is for other classes";
+                var other = sheet.FeatDefinitions.FirstOrDefault(f => f?.Multiclass != null && f.Id != feat.Id);
+                if (other != null) return $"can't be taken with {other.Name}: only one second class";
+            }
+            if (pre.AnyMulticlass && sheet.SecondClass == null) return "needs a class-specific multiclass feat";
             foreach (var kv in pre.Abilities)
                 if (sheet.Scores[kv.Key] < kv.Value) return $"needs {kv.Key} {kv.Value}";
             if (pre.AnyAbility.Count > 0 && !pre.AnyAbility.Any(kv => sheet.Scores[kv.Key] >= kv.Value))
@@ -865,6 +892,15 @@ namespace DnD4e.Core.Content
 
             switch (feat.Choice)
             {
+                case FeatChoiceKind.Multiclass:
+                    var problem = MulticlassRules.ChoiceProblem(feat.Multiclass, pick, lib);
+                    if (problem != null) return problem;
+                    break;
+                case FeatChoiceKind.PowerSwap:
+                    if (checkSwap && MulticlassRules.SwapProblem(feat.Swap.Value, pick.Choice, sheet.Build.Class, sheet.SecondClass,
+                            sheet.PowersBeforeSwaps, lib) is string swapWhy)
+                        return swapWhy;
+                    break;
                 case FeatChoiceKind.None:
                     if (pick.Choice != null) return "takes no choice";
                     break;

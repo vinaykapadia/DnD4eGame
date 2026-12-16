@@ -67,9 +67,16 @@ namespace DnD4e.Core.Combat
         public bool FirstAttackMade { get; set; }
         /// <summary>Ascendant Lineage: Memory of a Thousand Lifetimes failed and waits for the next turn.</summary>
         public bool MemoryLocked { get; set; }
+        /// <summary>The multiclass feats' once-per-encounter uses (PHB p. 208).</summary>
+        public bool MulticlassSneakUsed { get; set; }
+        public bool MulticlassQuarryUsed { get; set; }
+        public bool MulticlassSwordUsed { get; set; }
 
         internal void Reset()
         {
+            MulticlassSneakUsed = false;
+            MulticlassQuarryUsed = false;
+            MulticlassSwordUsed = false;
             BloodiedBefore = false;
             FirstSaveMade = false;
             FirstAttackMade = false;
@@ -140,11 +147,26 @@ namespace DnD4e.Core.Combat
         /// <summary>Why <paramref name="c"/> can't make <paramref name="target"/> its quarry now (minor action, once per turn).</summary>
         public static string WhyNoQuarry(BattleGrid grid, Combatant c, Combatant target)
         {
-            if (!c.Has(ClassFeature.HuntersQuarry)) return "no Hunter's Quarry";
+            if (!c.Has(ClassFeature.HuntersQuarry))
+            {
+                if (!c.Has(ClassFeature.MulticlassQuarry)) return "no Hunter's Quarry";
+                if (c.Feature.MulticlassQuarryUsed) return "Hunter's Quarry is used for this encounter";
+            }
             if (c.Feature.QuarryDesignatedThisTurn) return "already designated a quarry this turn";
             if (!NearestVisibleEnemies(grid, c).Contains(target)) return $"{target.Id} isn't the nearest enemy you can see";
             return null;
         }
+
+        private const string MulticlassQuarryEffect = "Warrior of the Wild";
+
+        /// <summary>Whether the creature could designate a quarry now: a ranger, or Warrior of the Wild's unused use.</summary>
+        public static bool CanDesignateQuarry(Combatant c) =>
+            !c.Feature.QuarryDesignatedThisTurn
+            && (c.Has(ClassFeature.HuntersQuarry) || (c.Has(ClassFeature.MulticlassQuarry) && !c.Feature.MulticlassQuarryUsed));
+
+        /// <summary>The quarry's extra damage applies: always for a ranger, for Warrior of the Wild while its quarry lasts.</summary>
+        public static bool QuarryActive(Combatant c) =>
+            c.Has(ClassFeature.HuntersQuarry) || (c.Has(ClassFeature.MulticlassQuarry) && c.Effects.Any(e => e.Name == MulticlassQuarryEffect));
 
         /// <summary>A creature can bear only one Warlock's Curse: none of yours or anyone else's.</summary>
         public static bool IsCursed(Combatant c) => c.CursedBy != null;
@@ -168,6 +190,11 @@ namespace DnD4e.Core.Combat
             }
             c.Feature.QuarryId = target.Id;
             c.Feature.QuarryDesignatedThisTurn = true;
+            if (!c.Has(ClassFeature.HuntersQuarry) && c.Has(ClassFeature.MulticlassQuarry))
+            {
+                c.Feature.MulticlassQuarryUsed = true;
+                c.AddEffect(new Effect(MulticlassQuarryEffect, c.Id, DurationKind.EndOfNextTurn, c.Id) { Beneficial = true }, c.Id);
+            }
         }
 
         public static void Curse(Combatant c, Combatant target)
@@ -220,7 +247,7 @@ namespace DnD4e.Core.Combat
                 var e = DiceExpression.Parse(dice);
                 return crit ? e.Maximum : e.Roll(random).Total;
             }
-            if (user.Has(ClassFeature.HuntersQuarry) && user.Feature.HasQuarry(target.Id) && !user.Feature.QuarryDamageDealt)
+            if (QuarryActive(user) && user.Feature.HasQuarry(target.Id) && !user.Feature.QuarryDamageDealt)
             {
                 int n = Roll(QuarryDice(user));
                 // Chosen Prey: +2 against creatures of the chosen kind.
@@ -237,9 +264,11 @@ namespace DnD4e.Core.Combat
                 user.Feature.CurseDamageThisTurn = true;
                 notes.Add($"Warlock's Curse +{n}");
             }
-            if (user.Has(ClassFeature.SneakAttack) && combatAdvantage && !target.IsAllyOf(user) && SneakAttackWeapon(weapon)
+            bool dabbled = !user.Has(ClassFeature.SneakAttack) && user.Has(ClassFeature.MulticlassSneakAttack) && !user.Feature.MulticlassSneakUsed;
+            if ((user.Has(ClassFeature.SneakAttack) || dabbled) && combatAdvantage && !target.IsAllyOf(user) && SneakAttackWeapon(weapon)
                 && !user.Feature.SneakAttackThisTurn)
             {
+                if (dabbled) user.Feature.MulticlassSneakUsed = true;
                 int n = Roll(SneakAttackDice(user));
                 if (user.Has(ClassFeature.BrutalScoundrel)) n += user.AbilityModifier(Ability.Strength);
                 if (user.Has(ClassFeature.BloodyEvisceration) && target.HitPoints.IsBloodied) n += Roll("1d6");

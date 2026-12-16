@@ -86,7 +86,7 @@ namespace DnD4e.Core.Play
             // Hunter's Quarry and Warlock's Curse cost a minor action the AI rarely needs otherwise.
             if (s.Encounter.Budget.CanTake(ActionType.Minor))
             {
-                if (me.Has(ClassFeature.HuntersQuarry) && !me.Feature.QuarryDesignatedThisTurn)
+                if (ClassFeatures.CanDesignateQuarry(me))
                 {
                     var current = me.Feature.QuarryId == null ? null : enemies.FirstOrDefault(e => e.Id == me.Feature.QuarryId);
                     var nearest = ClassFeatures.NearestVisibleEnemies(grid, me);

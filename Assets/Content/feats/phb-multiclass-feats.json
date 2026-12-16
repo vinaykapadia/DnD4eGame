@@ -1,0 +1,311 @@
+{
+  "feats": [
+    {
+      "id": "arcane-initiate",
+      "name": "Arcane Initiate",
+      "type": "Multiclass Wizard",
+      "prerequisites": {
+        "abilities": {
+          "Intelligence": 13
+        }
+      },
+      "choice": "Multiclass",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "multiclass": {
+        "class": "wizard",
+        "skill": "arcana",
+        "powerUsage": "Encounter",
+        "implements": [
+          "orb",
+          "staff",
+          "wand"
+        ],
+        "option": "AtWillPower"
+      },
+      "benefit": "You gain training in Arcana. Choose a 1st-level wizard at-will power: you can use it once per encounter. You can use wizard implements.",
+      "source": {
+        "file": "05_feats_and_rituals/04_feats_multiclass_and_combat_styles.md",
+        "heading": "Arcane Initiate [Multiclass Wizard] (PHB p. 208)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "initiate-of-the-faith",
+      "name": "Initiate of the Faith",
+      "type": "Multiclass Cleric",
+      "prerequisites": {
+        "abilities": {
+          "Wisdom": 13
+        }
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "multiclass": {
+        "class": "cleric",
+        "skill": "religion",
+        "power": "cleric-healing-word",
+        "powerUsage": "Daily",
+        "implements": [
+          "holy-symbol"
+        ]
+      },
+      "benefit": "You gain training in Religion. Once per day you can use healing word. You can use a holy symbol with cleric powers.",
+      "source": {
+        "file": "05_feats_and_rituals/04_feats_multiclass_and_combat_styles.md",
+        "heading": "Initiate of the Faith [Multiclass Cleric] (PHB p. 208)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "pact-initiate",
+      "name": "Pact Initiate",
+      "type": "Multiclass Warlock",
+      "prerequisites": {
+        "abilities": {
+          "Charisma": 13
+        }
+      },
+      "choice": "Multiclass",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "multiclass": {
+        "class": "warlock",
+        "powerUsage": "Encounter",
+        "implements": [
+          "rod",
+          "wand"
+        ],
+        "option": "Pact"
+      },
+      "benefit": "You gain training in a warlock skill. Choose a pact: you can use its at-will power once per encounter and take its paragon path. You can use rods and wands.",
+      "note": "Pact blades are not in the game.",
+      "source": {
+        "file": "05_feats_and_rituals/04_feats_multiclass_and_combat_styles.md",
+        "heading": "Pact Initiate [Multiclass Warlock] (PHB p. 208)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "sneak-of-shadows",
+      "name": "Sneak of Shadows",
+      "type": "Multiclass Rogue",
+      "prerequisites": {
+        "abilities": {
+          "Dexterity": 13
+        }
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "multiclass": {
+        "class": "rogue",
+        "skill": "thievery",
+        "feature": "MulticlassSneakAttack",
+        "countsAs": [
+          "SneakAttack"
+        ]
+      },
+      "benefit": "You gain training in Thievery. Once per encounter you can use Sneak Attack.",
+      "source": {
+        "file": "05_feats_and_rituals/04_feats_multiclass_and_combat_styles.md",
+        "heading": "Sneak of Shadows [Multiclass Rogue] (PHB p. 208)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "soldier-of-the-faith",
+      "name": "Soldier of the Faith",
+      "type": "Multiclass Paladin",
+      "prerequisites": {
+        "abilities": {
+          "Strength": 13,
+          "Charisma": 13
+        }
+      },
+      "choice": "Multiclass",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "multiclass": {
+        "class": "paladin",
+        "power": "paladin-divine-challenge",
+        "powerUsage": "Encounter",
+        "implements": [
+          "holy-symbol"
+        ]
+      },
+      "benefit": "You gain training in a paladin skill. Once per encounter you can use divine challenge. You can use a holy symbol with paladin powers.",
+      "source": {
+        "file": "05_feats_and_rituals/04_feats_multiclass_and_combat_styles.md",
+        "heading": "Soldier of the Faith [Multiclass Paladin] (PHB p. 208)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "student-of-battle",
+      "name": "Student of Battle",
+      "type": "Multiclass Warlord",
+      "prerequisites": {
+        "abilities": {
+          "Strength": 13
+        }
+      },
+      "choice": "Multiclass",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "multiclass": {
+        "class": "warlord",
+        "power": "warlord-inspiring-word",
+        "powerUsage": "Daily"
+      },
+      "benefit": "You gain training in a warlord skill. Once per day you can use inspiring word.",
+      "source": {
+        "file": "05_feats_and_rituals/04_feats_multiclass_and_combat_styles.md",
+        "heading": "Student of Battle [Multiclass Warlord] (PHB p. 208)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "student-of-the-sword",
+      "name": "Student of the Sword",
+      "type": "Multiclass Fighter",
+      "prerequisites": {
+        "abilities": {
+          "Strength": 13
+        }
+      },
+      "choice": "Multiclass",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "multiclass": {
+        "class": "fighter",
+        "feature": "MulticlassSword",
+        "option": "WeaponCategory"
+      },
+      "benefit": "You gain training in a fighter skill. Choose one-handed or two-handed melee weapons: once per encounter you add +1 to an attack with such a weapon and mark the target until the end of your next turn.",
+      "source": {
+        "file": "05_feats_and_rituals/04_feats_multiclass_and_combat_styles.md",
+        "heading": "Student of the Sword [Multiclass Fighter] (PHB p. 208)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "warrior-of-the-wild",
+      "name": "Warrior of the Wild",
+      "type": "Multiclass Ranger",
+      "prerequisites": {
+        "anyAbility": {
+          "Strength": 13,
+          "Dexterity": 13
+        }
+      },
+      "choice": "Multiclass",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "multiclass": {
+        "class": "ranger",
+        "feature": "MulticlassQuarry",
+        "countsAs": [
+          "HuntersQuarry"
+        ]
+      },
+      "benefit": "You gain training in a ranger skill. Once per encounter you can use Hunter's Quarry; the quarry lasts until the end of your next turn.",
+      "source": {
+        "file": "05_feats_and_rituals/04_feats_multiclass_and_combat_styles.md",
+        "heading": "Warrior of the Wild [Multiclass Ranger] (PHB p. 208)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "novice-power",
+      "name": "Novice Power",
+      "type": "Multiclass Encounter",
+      "prerequisites": {
+        "anyMulticlass": true,
+        "minLevel": 4
+      },
+      "choice": "PowerSwap",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "swap": "Encounter",
+      "benefit": "Swap one encounter attack power you know for one of the same level or lower from the class you multiclassed into.",
+      "source": {
+        "file": "05_feats_and_rituals/04_feats_multiclass_and_combat_styles.md",
+        "heading": "Novice Power [Multiclass Encounter] (PHB p. 209)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "acolyte-power",
+      "name": "Acolyte Power",
+      "type": "Multiclass Utility",
+      "prerequisites": {
+        "anyMulticlass": true,
+        "minLevel": 8
+      },
+      "choice": "PowerSwap",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "swap": "Utility",
+      "benefit": "Swap one utility power you know for one of the same level or lower from the class you multiclassed into.",
+      "source": {
+        "file": "05_feats_and_rituals/04_feats_multiclass_and_combat_styles.md",
+        "heading": "Acolyte Power [Multiclass Utility] (PHB p. 209)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "adept-power",
+      "name": "Adept Power",
+      "type": "Multiclass Daily",
+      "prerequisites": {
+        "anyMulticlass": true,
+        "minLevel": 10
+      },
+      "choice": "PowerSwap",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "swap": "Daily",
+      "benefit": "Swap one daily attack power you know for one of the same level or lower from the class you multiclassed into.",
+      "source": {
+        "file": "05_feats_and_rituals/04_feats_multiclass_and_combat_styles.md",
+        "heading": "Adept Power [Multiclass Daily] (PHB p. 209)",
+        "book": "PHB"
+      }
+    }
+  ]
+}

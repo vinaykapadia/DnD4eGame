@@ -148,6 +148,7 @@ namespace DnD4e.Core.Grid
                 if (!mover.Phasing)
                 {
                     if (entered.Any(p => grid[p].Blocking)) return MoveResult.Fail($"step {i + 1} enters blocking terrain");
+                    if (mover.FlySpeed == 0 && !jump && entered.Any(p => grid[p].DropFeet > 0)) return MoveResult.Fail($"step {i + 1} walks into a drop");
                     if (!jump && CutsCorner(grid, mover, current, dx, dy))
                         return MoveResult.Fail($"step {i + 1} cuts the corner of an obstacle");
                 }

@@ -162,6 +162,11 @@ namespace DnD4e.Core.Combat
             if (effect.SaveSecondDie != null) natural = Math.Min(natural, effect.SaveSecondDie());
             if (effect.IsFear && target.Has(Content.ClassFeature.CourageFromOnHigh)) effect.NextSaveModifier += 2;
             if (effect.IsIllusion && RacesInCombat.Has(target, Content.RaceTrait.TrickstersCunning)) effect.NextSaveModifier += 5;
+            // Cast-Iron Stomach, Eladrin Will and Bold: +5 racial bonus to saves against poison, charm and fear (01a_races.md).
+            if (RacesInCombat.Has(target, Content.RaceTrait.CastIronStomach)
+                && (effect.IsPoison || effect.Ongoing.Any(o => (o.Types & DamageTypes.Poison) != 0))) effect.NextSaveModifier += 5;
+            if (effect.IsCharm && RacesInCombat.Has(target, Content.RaceTrait.EladrinWill)) effect.NextSaveModifier += 5;
+            if (effect.IsFear && RacesInCombat.Has(target, Content.RaceTrait.Bold)) effect.NextSaveModifier += 5;
             natural = RacesInCombat.FirstSave(target, natural, log);
             int total = natural + target.SaveBonus - target.DeathPenalty + effect.NextSaveModifier + target.UseNextRollBonus() + target.SaveModifierFromEffects - effect.OwnSavePenalty;
             effect.NextSaveModifier = 0;

@@ -135,6 +135,15 @@ namespace DnD4e.Core.Content
                 foreach (var x in f.Prerequisites.Races.Where(x => !_races.ContainsKey(x))) _errors.Add($"{w}: unknown race '{x}'");
                 foreach (var x in f.Prerequisites.Classes.Where(x => !_classes.ContainsKey(x))) _errors.Add($"{w}: unknown class '{x}'");
                 if (f.GrantsPower != null && !_powers.ContainsKey(f.GrantsPower)) _errors.Add($"{w}: unknown granted power '{f.GrantsPower}'");
+                if ((f.Choice == FeatChoiceKind.Multiclass) && f.Multiclass == null) _errors.Add($"{w}: a multiclass choice needs a multiclass grant");
+                if ((f.Choice == FeatChoiceKind.PowerSwap) != (f.Swap != null)) _errors.Add($"{w}: a power-swap feat needs its slot and choice");
+                if (f.Multiclass is MulticlassGrant grant)
+                {
+                    if (!_classes.ContainsKey(grant.Class ?? "")) _errors.Add($"{w}: unknown class '{grant.Class}'");
+                    if (grant.Skill != null && !_skills.ContainsKey(grant.Skill)) _errors.Add($"{w}: unknown skill '{grant.Skill}'");
+                    if (grant.Power != null && !_powers.ContainsKey(grant.Power)) _errors.Add($"{w}: unknown power '{grant.Power}'");
+                    foreach (var i in grant.Implements.Where(i => !_implements.ContainsKey(i))) _errors.Add($"{w}: unknown implement '{i}'");
+                }
                 if (FeatRules.Supported(f) && f.Effects.Count == 0) _errors.Add($"{w}: a supported feat needs effects");
             }
             // The two shifter lineages are two races whose powers the corpus files under "Shifter".

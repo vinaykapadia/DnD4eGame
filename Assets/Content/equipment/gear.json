@@ -6,9 +6,404 @@
       "notes": "Picks and pries, skeleton keys, clamps. +2 to Thievery checks to open a lock or disable a trap.",
       "priceGp": 20,
       "weightLb": 1,
-      "skillUseBonuses": { "thievery": { "open-lock": 2, "disable-trap": 2 } },
-      "priceSource": { "file": "06_equipment_and_magic_items/01_mundane_equipment.md", "heading": "Adventuring Gear (PHB p. 221–222)", "book": "PHB" },
-      "source": { "file": "06_equipment_and_magic_items/01_mundane_equipment.md", "heading": "Gear Descriptions (PHB p. 221)", "book": "PHB" }
+      "skillUseBonuses": {
+        "thievery": {
+          "open-lock": 2,
+          "disable-trap": 2
+        }
+      },
+      "priceSource": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      },
+      "source": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Gear Descriptions (PHB p. 221)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "adventurers-kit",
+      "name": "Standard adventurer's kit",
+      "notes": "Backpack, bedroll, flint and steel, belt pouch, two sunrods, 10 days of trail rations, 50 feet of hempen rope and a waterskin.",
+      "priceGp": 15,
+      "weightLb": 33,
+      "lightRadius": 20,
+      "priceSource": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      },
+      "source": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Gear Descriptions (PHB p. 221)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "backpack",
+      "name": "Backpack",
+      "notes": "Empty backpack.",
+      "priceGp": 2,
+      "weightLb": 2,
+      "priceSource": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      },
+      "source": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "bedroll",
+      "name": "Bedroll",
+      "notes": "A bedroll.",
+      "priceGp": 0.1,
+      "weightLb": 5,
+      "priceSource": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      },
+      "source": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "flint-and-steel",
+      "name": "Flint and steel",
+      "notes": "Starts fires.",
+      "priceGp": 1,
+      "priceSource": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      },
+      "source": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "belt-pouch",
+      "name": "Belt pouch",
+      "notes": "Empty belt pouch.",
+      "priceGp": 1,
+      "weightLb": 0.5,
+      "priceSource": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      },
+      "source": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "trail-rations",
+      "name": "Trail rations (10 days)",
+      "notes": "Food for ten days.",
+      "priceGp": 5,
+      "weightLb": 10,
+      "priceSource": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      },
+      "source": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "hempen-rope",
+      "name": "Hempen rope (50 ft.)",
+      "notes": "Fifty feet of rope.",
+      "priceGp": 1,
+      "weightLb": 10,
+      "priceSource": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      },
+      "source": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "sunrods",
+      "name": "Sunrods (2)",
+      "notes": "Each sheds bright light in a 20-square radius for 4 hours.",
+      "priceGp": 4,
+      "weightLb": 2,
+      "lightRadius": 20,
+      "priceSource": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      },
+      "source": {
+        "file": "01_core_mechanics_and_skills.md",
+        "heading": "Vision and Light (RC pp. 166–168)",
+        "book": "RC"
+      }
+    },
+    {
+      "id": "waterskin",
+      "name": "Waterskin",
+      "notes": "Holds water.",
+      "priceGp": 1,
+      "weightLb": 4,
+      "priceSource": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      },
+      "source": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "candle",
+      "name": "Candle",
+      "notes": "Dim light in a 2-square radius for an hour.",
+      "priceGp": 0.01,
+      "priceSource": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      },
+      "source": {
+        "file": "01_core_mechanics_and_skills.md",
+        "heading": "Vision and Light (RC pp. 166–168)",
+        "book": "RC"
+      }
+    },
+    {
+      "id": "chain",
+      "name": "Chain (10 ft.)",
+      "notes": "Ten feet of chain.",
+      "priceGp": 30,
+      "weightLb": 2,
+      "priceSource": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      },
+      "source": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "chest",
+      "name": "Chest",
+      "notes": "Empty chest.",
+      "priceGp": 2,
+      "weightLb": 25,
+      "priceSource": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      },
+      "source": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "climbers-kit",
+      "name": "Climber's kit",
+      "notes": "Grappling hook, small hammer and 10 pitons. +2 to Athletics checks to climb.",
+      "priceGp": 2,
+      "weightLb": 11,
+      "skillUseBonuses": {
+        "athletics": {
+          "climb": 2
+        }
+      },
+      "priceSource": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      },
+      "source": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Gear Descriptions (PHB p. 221)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "everburning-torch",
+      "name": "Everburning torch",
+      "notes": "Magical light that never goes out and gives no heat.",
+      "priceGp": 50,
+      "weightLb": 1,
+      "lightRadius": 5,
+      "priceSource": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      },
+      "source": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Gear Descriptions (PHB p. 221)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "fine-clothing",
+      "name": "Fine clothing",
+      "notes": "A fine outfit.",
+      "priceGp": 30,
+      "weightLb": 6,
+      "priceSource": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      },
+      "source": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "flask",
+      "name": "Flask",
+      "notes": "Empty flask.",
+      "priceGp": 0.03,
+      "weightLb": 1,
+      "priceSource": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      },
+      "source": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "journeybread",
+      "name": "Journeybread (10 days)",
+      "notes": "Magic bread: a few bites give all necessary nutrition.",
+      "priceGp": 50,
+      "weightLb": 1,
+      "priceSource": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      },
+      "source": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Gear Descriptions (PHB p. 221)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "lantern",
+      "name": "Lantern",
+      "notes": "Bright light in a 10-square radius for 8 hours per pint of oil.",
+      "priceGp": 7,
+      "weightLb": 2,
+      "lightRadius": 10,
+      "priceSource": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      },
+      "source": {
+        "file": "01_core_mechanics_and_skills.md",
+        "heading": "Vision and Light (RC pp. 166–168)",
+        "book": "RC"
+      }
+    },
+    {
+      "id": "oil",
+      "name": "Oil (1 pint)",
+      "notes": "Lantern fuel.",
+      "priceGp": 0.1,
+      "weightLb": 1,
+      "priceSource": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      },
+      "source": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "silk-rope",
+      "name": "Silk rope (50 ft.)",
+      "notes": "Fifty feet of strong, light rope.",
+      "priceGp": 10,
+      "weightLb": 5,
+      "priceSource": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      },
+      "source": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "tent",
+      "name": "Tent",
+      "notes": "A tent.",
+      "priceGp": 10,
+      "weightLb": 20,
+      "priceSource": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      },
+      "source": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "torch",
+      "name": "Torch",
+      "notes": "Bright light in a 5-square radius for an hour.",
+      "priceGp": 0.1,
+      "weightLb": 1,
+      "lightRadius": 5,
+      "priceSource": {
+        "file": "06_equipment_and_magic_items/01_mundane_equipment.md",
+        "heading": "Adventuring Gear (PHB p. 221–222)",
+        "book": "PHB"
+      },
+      "source": {
+        "file": "01_core_mechanics_and_skills.md",
+        "heading": "Vision and Light (RC pp. 166–168)",
+        "book": "RC"
+      }
     }
   ]
 }

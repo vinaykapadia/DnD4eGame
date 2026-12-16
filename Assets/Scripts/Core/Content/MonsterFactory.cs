@@ -53,6 +53,9 @@ namespace DnD4e.Core.Content
                 c.SurvivePowerId = p.Id;
                 c.SurviveOn = p.Effect.FirstOrDefault(st => st.Kind == StepKind.SurviveOnRoll)?.Amount ?? 21;
             }
+            // Senses (01 "Vision and Light"): darkvision sees in darkness, low-light vision in dim light.
+            if (m.Senses.Any(s => s.IndexOf("darkvision", StringComparison.OrdinalIgnoreCase) >= 0)) c.Vision = Vision.Darkvision;
+            else if (m.Senses.Any(s => s.IndexOf("low-light", StringComparison.OrdinalIgnoreCase) >= 0)) c.Vision = Vision.LowLight;
             foreach (var t in m.Traits)
             {
                 if (t.Kind == MonsterTraitKind.CriticalHitKills) c.CriticalHitKills = true;

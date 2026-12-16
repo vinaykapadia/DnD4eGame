@@ -234,12 +234,13 @@ namespace DnD4e.Core.Play
         private void FearAndCharm(Combatant user, PowerOutcome outcome)
         {
             bool fear = outcome.Power.HasKeyword("Fear"), charm = outcome.Power.HasKeyword("Charm");
-            if (!fear && !charm) return;
+            bool poison = outcome.Power.HasKeyword("Poison");
+            if (!fear && !charm && !poison) return;
             foreach (var target in outcome.Targets.Select(t => t.Target).Distinct().Where(t => !t.IsAllyOf(user)).ToList())
             {
                 var left = target.Effects.Where(e => e.SourceId == user.Id).ToList();
                 if (left.Count == 0 || !Grid.IsPlaced(target)) continue;
-                if (Placed(a => a != target && a.IsAllyOf(target) && IsUp(a) && a.Has(ClassFeature.JustShelter))
+                if ((fear || charm) && Placed(a => a != target && a.IsAllyOf(target) && IsUp(a) && a.Has(ClassFeature.JustShelter))
                     .Any(a => GridGeometry.Adjacent(Grid.SpaceOf(a), Grid.SpaceOf(target))))
                 {
                     foreach (var e in left) target.RemoveEffect(e);
@@ -252,6 +253,7 @@ namespace DnD4e.Core.Play
                 {
                     e.IsFear |= fear;
                     e.IsCharm |= charm;
+                    e.IsPoison |= poison;
                     if (doomed) e.SaveSecondDie = () => Dice.RollD20(_random);
                 }
             }

@@ -146,6 +146,10 @@ namespace DnD4e.Core.Combat
         public int ArchersMobility { get; set; }
         /// <summary>Wild step: difficult terrain costs nothing extra when this creature shifts.</summary>
         public bool WildStep { get; set; }
+        /// <summary>Normal, low-light or darkvision; matters where the light is poor.</summary>
+        public Content.Vision Vision { get; set; }
+        /// <summary>The radius of bright light the creature carries (a torch or sunrod), or 0.</summary>
+        public int LightRadius { get; set; }
         /// <summary>Savage demise: a free standard action on dropping to 0 hit points, once per encounter (MV Battletested Orc).</summary>
         public bool SavageDemise { get; set; }
         public bool SavageDemiseUsed { get; set; }

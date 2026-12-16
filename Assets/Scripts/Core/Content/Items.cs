@@ -235,7 +235,7 @@ namespace DnD4e.Core.Content
             if (item == null) return "unknown item";
             if (!For(item).Contains(slot)) return "it doesn't go there";
             if (item.Category == ItemCategory.Implement)
-                return hero.Class.Implements.Contains(item.Definition.Implement) ? null : $"a {hero.Class.Name} can't use it as an implement";
+                return hero.ImplementIds.Contains(item.Definition.Implement) ? null : $"a {hero.Class.Name} can't use it as an implement";
             if (item.Category == ItemCategory.Armor)
                 return hero.ArmorProficiencies.Contains(item.BaseArmor.Kind) ? null : $"not proficient with {item.BaseArmor.Name}";
             if (item.Category != ItemCategory.Weapon) return null;

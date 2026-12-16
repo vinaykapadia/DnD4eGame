@@ -1163,6 +1163,20 @@ namespace DnD4e.Core.Content
             private TurnLog Log => _outcome.Log;
 
             /// <summary>The lowest natural roll that is a critical hit against <paramref name="target"/> (sunder armor makes it 18).</summary>
+            /// <summary>Student of the Sword: "once per encounter, as a free action, you can add a +1 bonus to the next attack
+            /// roll you make with a weapon of that category" (04_feats_multiclass_and_combat_styles.md "Student of the Sword").</summary>
+            private bool StudentOfTheSword(Combatant target, WeaponDefinition weapon, AttackKind kind)
+            {
+                if (!_user.Has(ClassFeature.MulticlassSword) || _user.Feature.MulticlassSwordUsed || weapon == null
+                    || kind != AttackKind.Melee || target.IsAllyOf(_user) || !(_power.HasKeyword("Weapon") || _power.BasicAttack)) return false;
+                bool twoHanded = weapon.TwoHanded || (_user.WieldingTwoHanded && weapon == _user.MainWeapon);
+                if (!_user.PathChoices.TryGetValue(MulticlassRules.SwordChoice, out var category)
+                    || (category == MulticlassRules.TwoHanded) != twoHanded) return false;
+                if (_choices == null || !_choices.UseFeature(_user, $"Student of the Sword: +1 to the attack roll against {target.Id} and mark it (once per encounter)?")) return false;
+                _user.Feature.MulticlassSwordUsed = true;
+                return true;
+            }
+
             private bool RerollsWithActionPoint(WeaponDefinition weapon) =>
                 _user.Has(ClassFeature.KenseiControlAction)
                 || _user.Has(ClassFeature.DaggermastersAction) && weapon?.Id == "dagger" && _power.HasKeyword("Weapon")
@@ -1229,6 +1243,12 @@ namespace DnD4e.Core.Content
                 var parts = new List<(int Value, string Why)> { (tr.AttackBonus - mods.Total, null) };
                 if (mods.All.Sum(m => m.Value) == mods.Total) parts.AddRange(mods.All.Where(m => m.Value != 0).Select(m => (m.Value, m.Source ?? "situational")));
                 else if (mods.Total != 0) parts.Add((mods.Total, "situational"));
+                bool sword = StudentOfTheSword(target, weapon, kind);
+                if (sword)
+                {
+                    tr.AttackBonus += 1;
+                    parts.Add((1, "Student of the Sword"));
+                }
                 tr.AttackBonus += ParagonFeatures.AttackBonus(_grid, _user, target, weapon, _power, parts);
                 tr.AttackBonus += FeatsInCombat.TargetAttackBonus(_grid, _user, target, weapon, kind == AttackKind.Melee, parts);
                 _attackDefense = attack.Defense;
@@ -1282,6 +1302,12 @@ namespace DnD4e.Core.Content
                     tr.AttackBonus += _user.BloodiedAttackBonus;
                     parts.Add((_user.BloodiedAttackBonus, "bloodied"));
                 }
+                // Bloodhunt: +1 racial bonus against bloodied enemies (01a_races.md "Razorclaw/Longtooth Shifter").
+                if (RacesInCombat.Has(_user, RaceTrait.Bloodhunt) && target.HitPoints.IsBloodied && !target.IsAllyOf(_user))
+                {
+                    tr.AttackBonus += 1;
+                    parts.Add((1, "Bloodhunt"));
+                }
                 var (groundBonus, groundName) = Zones.AttackBonus(_grid, _user);
                 if (groundBonus != 0)
                 {
@@ -1333,6 +1359,9 @@ namespace DnD4e.Core.Content
                 // Artful Dodger: +Charisma modifier to AC against opportunity attacks (rogue.md PHB p. 117).
                 if (_options != null && _options.OpportunityAttack && attack.Defense == DefenseKind.AC && target.Has(ClassFeature.ArtfulDodger))
                     tr.Defense += Math.Max(0, target.AbilityModifier(Ability.Charisma));
+                // Nimble Reaction: +2 racial bonus to AC against opportunity attacks (01a_races.md "Halfling").
+                if (_options != null && _options.OpportunityAttack && attack.Defense == DefenseKind.AC && RacesInCombat.Has(target, RaceTrait.NimbleReaction))
+                    tr.Defense += target.ExtraDefenseModifier(2, BonusType.Racial, "Nimble Reaction", attack.Defense);
                 // Feats: Two-Weapon Defense, Defensive Mobility, Dodge Giants, Lost in the Crowd.
                 foreach (var (amount, type, source) in FeatsInCombat.DefenseBonuses(_grid, target, _user, attack.Defense, _options, kind))
                     tr.Defense += target.ExtraDefenseModifier(amount, type, source, attack.Defense);
@@ -1868,6 +1897,14 @@ namespace DnD4e.Core.Content
                 _hitSteps = previous;
                 _user.AttackMade(target); // "his or her next attack against the target" bonuses are used up
 
+                // Student of the Sword: the target is marked whether the attack hits or misses (PHB p. 208).
+                if (sword && target.HitPoints.State != LifeState.Dead)
+                {
+                    target.AddEffect(new Effect("Student of the Sword (mark)", _user.Id, DurationKind.EndOfNextTurn, _user.Id)
+                        { MarkerId = _user.Id }.With(Condition.Marked), _turnId);
+                    Log.Add($"{_user.Id} marks {target.Id} (Student of the Sword).");
+                }
+
                 // Combat Challenge: every time you attack an enemy, hit or miss, you can mark it (fighter.md PHB p. 76).
                 if (_user.Has(ClassFeature.CombatChallenge) && !target.IsAllyOf(_user) && target.HitPoints.State != LifeState.Dead)
                 {
@@ -2061,7 +2098,7 @@ namespace DnD4e.Core.Content
                         target.SetProne(true);
                         Log.Add($"{target.Id} is knocked prone (Surprise Knockdown).");
                     }
-                    bool quarry = _user.Has(ClassFeature.HuntersQuarry) && _user.Feature.HasQuarry(target.Id);
+                    bool quarry = ClassFeatures.QuarryActive(_user) && _user.Feature.HasQuarry(target.Id);
                     if (quarry && kind == AttackKind.Melee && _user.HasFeat("agile-hunter"))
                     {
                         Shift(new EffectStep { Kind = StepKind.Shift, Applies = StepTarget.User, Distance = 1, Optional = true }, target, _user);
@@ -3208,6 +3245,16 @@ namespace DnD4e.Core.Content
                         // Prone lasts until the creature stands up (02 "Prone"; Brief 04), so it isn't a timed effect.
                         if (step.Conditions.Contains(Condition.Prone))
                         {
+                            // Stand Your Ground: "when an attack would knock you prone, you can make a saving throw to avoid falling prone".
+                            if (!who.Conditions.Has(Condition.Prone) && !who.IsAllyOf(_user) && RacesInCombat.Has(who, RaceTrait.StandYourGround))
+                            {
+                                int natural = Dice.RollD20(_random);
+                                if (natural + who.SaveBonus >= 10)
+                                {
+                                    Log.Add($"{who.Id} stands their ground and stays up (save {natural + who.SaveBonus}).");
+                                    break;
+                                }
+                            }
                             bool standing = !who.Conditions.Has(Condition.Prone);
                             who.SetProne(true);
                             Log.Add($"{who.Id} is knocked prone.");
@@ -4642,6 +4689,8 @@ namespace DnD4e.Core.Content
                 if (kind == ForcedMoveKind.Push && _user.HasFeat("spear-push") && _power.HasKeyword("Weapon") && (InWeaponGroup("Spear") || InWeaponGroup("Polearm")))
                     distance++;
                 if (who.Has(ClassFeature.BodyControl)) distance--; // "reduce the distance you move by 1 square"
+                // Stand Your Ground: "you can move 1 square less than the effect specifies" (01a_races.md "Dwarf"); used against enemies only.
+                if (!who.IsAllyOf(_user) && RacesInCombat.Has(who, RaceTrait.StandYourGround)) distance--;
                 if (distance < 1) return;
                 var path = _choices.ForcedMovePath(_user, who, kind, distance) ?? Array.Empty<GridPos>();
                 var check = ForcedMovement.Validate(_grid, who, kind, _grid.SpaceOf(_user), distance, path);

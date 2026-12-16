@@ -95,9 +95,24 @@ namespace DnD4e.Core.Grid
                     end = result.HinderingStepIndex == 0 ? grid.PositionOf(target) : path[result.HinderingStepIndex - 1];
                     target.SetProne(true);
                 }
+                else Fall(grid, target, end, random);
             }
             grid.Place(target, end);
             return end;
+        }
+
+        /// <summary>Falling into a drop: 1d10 per 10 feet and prone, unless no damage is taken (02 "Falling (RC p. 209)").
+        /// Flying creatures don't fall.</summary>
+        private static void Fall(BattleGrid grid, Combatant target, GridPos end, IRandomProvider random)
+        {
+            if (target.FlySpeed > 0) return;
+            int feet = 0;
+            foreach (var p in BattleGrid.SpaceAt(target, end).Squares())
+                if (grid[p].DropFeet > feet) feet = grid[p].DropFeet;
+            int damage = Falling.Damage(random, feet);
+            if (damage == 0) return;
+            target.TakeDamage(new DamageInstance(damage, DamageTypes.None, DamageSource.Other));
+            target.SetProne(true);
         }
     }
 

@@ -160,6 +160,8 @@ namespace DnD4e.Core.Content
         public string Notes { get; set; }
         public double? PriceGp { get; set; }
         public double? WeightLb { get; set; }
+        /// <summary>For a light source, the radius of its bright light in squares; else 0.</summary>
+        public int LightRadius { get; set; }
         /// <summary>Bonus to a skill use while carrying the item: skill id, then use id ("open-lock", "disable-trap") → bonus.</summary>
         public Dictionary<string, Dictionary<string, int>> SkillUseBonuses { get; set; } = new Dictionary<string, Dictionary<string, int>>();
         public SourceRef Source { get; set; }

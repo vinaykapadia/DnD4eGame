@@ -45,6 +45,9 @@ namespace DnD4e.Core.Content
             int skills = b.Skills.Count(line => a.Skills.Any(x => x.Skill.Id == line.Skill.Id && x.Trained == line.Trained && x.Value.Total != line.Value.Total));
             if (skills > 0) lines.Add($"{skills} other skill modifiers change.");
 
+            if (CharacterHistory.Of(before).ParagonPath == null && CharacterHistory.Of(after).ParagonPath == MulticlassRules.ParagonMulticlass)
+                lines.Add($"{MulticlassRules.ParagonMulticlassName}: powers of the {b.SecondClass} class instead of a paragon path");
+
             if (b.ParagonPath != null)
             {
                 if (a.ParagonPath == null) lines.Add($"Paragon path: {b.ParagonPath.Name}");
@@ -75,6 +78,7 @@ namespace DnD4e.Core.Content
         }
 
         private static string FeatName(FeatPick pick, ContentLibrary lib) =>
-            (lib.TryFeat(pick.Id)?.Name ?? pick.Id) + (pick.Choice != null ? $" ({pick.Choice})" : "");
+            (lib.TryFeat(pick.Id)?.Name ?? pick.Id)
+            + (pick.Choice != null ? $" ({MulticlassRules.Label(lib.TryFeat(pick.Id), pick.Choice, lib)})" : "");
     }
 }
