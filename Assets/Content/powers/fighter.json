@@ -3017,11 +3017,71 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "Regeneration",
+          "applies": "User",
+          "ability": "Constitution",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfEncounter"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 1,
+          "duration": "EndOfEncounter",
+          "defense": "AC",
+          "powerBonus": true
+        },
+        {
+          "kind": "SaveBonus",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 1,
+          "duration": "EndOfEncounter"
+        },
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Encounter",
+            "moveAction": "Move",
+            "startAdjacentDamage": {
+              "kind": "Damage",
+              "applies": "Target",
+              "weaponDice": 1,
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds"
+            },
+            "obscured": "None",
+            "damageEnemiesOnly": true,
+            "anchor": "Owner",
+            "auraCondition": {
+              "kind": "Condition",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "conditions": [
+                "Slowed"
+              ],
+              "duration": "EndOfTurn"
+            }
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Healing, Martial, Stance, Weapon · Minor Action · Personal",
         "Effect: You gain regeneration equal to your Constitution modifier, a +1 power bonus to AC, and a +1 power bonus to saving throws. Any enemy that starts its turn adjacent to you takes 1[W] damage and is slowed until the end of its turn, as long as you are able to make opportunity attacks."
       ],
-      "unsupported": "effect: 'You gain regeneration equal to your Constitution modifier, a +1 power bonus to AC'; effect: 'a +1 power bonus to saving throws'; effect: 'Any enemy that starts its turn adjacent to you takes 1[W] damage and is slowed until the end of its turn, as long as you are able to make opportunity attacks'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Unyielding Avalanche — Fighter Attack 15 (PHB p. 82)",
@@ -3637,6 +3697,25 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "EndOfYourNextTurn",
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "Owner",
+            "margin": 1,
+            "secondaryOnEnter": true,
+            "secondaryOnStart": true
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Close burst 1",
         "Primary Target: Each enemy in burst you can see",
@@ -3648,7 +3727,6 @@
         "Secondary Attack: Strength vs. AC",
         "Hit: 1[W] + Strength modifier damage."
       ],
-      "unsupported": "effect: 'Until the start of your next turn, adjacent enemies are subject to a secondary attack'; secondary target: 'Any enemy that moves adjacent to you or starts its turn adjacent to you'; secondary attack never made",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Devastation's Wake — Fighter Attack 19 (PHB p. 84)",

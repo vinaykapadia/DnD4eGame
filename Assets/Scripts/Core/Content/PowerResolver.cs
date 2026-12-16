@@ -1131,6 +1131,12 @@ namespace DnD4e.Core.Content
                     tr.AttackBonus += _user.BloodiedAttackBonus;
                     parts.Add((_user.BloodiedAttackBonus, "bloodied"));
                 }
+                var (groundBonus, groundName) = Zones.AttackBonus(_grid, _user);
+                if (groundBonus != 0)
+                {
+                    tr.AttackBonus += groundBonus;
+                    parts.Add((groundBonus, groundName));
+                }
                 // Troglodyte stench (aura): living enemies in the aura take a penalty to attack rolls.
                 int auraPenalty = Auras.AttackPenalty(_grid, _user);
                 if (auraPenalty > 0)
@@ -1922,7 +1928,7 @@ namespace DnD4e.Core.Content
                     // Crown of glory follows the paladin; radiant pulse follows its primary target.
                     var anchor = def.Anchor == ZoneAnchor.Owner ? _user : nextTo;
                     if (anchor == null || !_grid.IsPlaced(anchor)) return null;
-                    Created = Zones.Create(_grid, _user, _power, def, _grid.SpaceOf(anchor), ownTurn);
+                    Created = Zones.Create(_grid, _user, _power, def, Zones.Grown(_grid.SpaceOf(anchor), def.Margin), ownTurn);
                     Created.Anchor = anchor;
                     Log.Add($"{_power.Name} lasts while sustained" + (anchor == _user ? "." : $", centred on {anchor.Id}."));
                     _outcome.Zone = Created;
@@ -2749,6 +2755,12 @@ namespace DnD4e.Core.Content
                         who.AddEffect(new Effect(EffectName("follow-up attack"), _user.Id, DurationKind.StartOfNextTurn, _user.Id)
                             { FollowUpBasicAttack = true, Beneficial = true }, _turnId);
                         Log.Add($"{who.Id} can follow its next standard action with a basic attack.");
+                        break;
+                    case StepKind.SaveBonus:
+                        if (who == null) break;
+                        who.AddEffect(new Effect(EffectName($"+{step.Amount} to saving throws"), _user.Id, step.Duration, Holder(step, who))
+                            { SaveModifier = step.Amount, Beneficial = true }, _turnId);
+                        Log.Add($"{who.Id} gains +{step.Amount} to saving throws ({step.Duration}).");
                         break;
                     case StepKind.Untargetable:
                         if (who == null) break;

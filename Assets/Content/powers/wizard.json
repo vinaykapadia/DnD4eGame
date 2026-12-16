@@ -3327,6 +3327,31 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "conjuration": true,
+            "name": "grasping hand",
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "attacksWhenCreated": true,
+            "attackAction": "Move",
+            "moveDistance": 20,
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None",
+            "count": 2,
+            "idleWhileHolding": true,
+            "releaseAsFree": true
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane, Conjuration, Evocation, Force, Implement · Standard Action · Ranged 10",
         "Effect: You conjure two 5-foot-tall hands of force, each in a different unoccupied square within range. The hands occupy their squares, and they last until the end of your next turn. When the hands appear, you make the following attack with each hand. While a hand persists, you can use a move action to move the hand to a square adjacent to a creature within range and command the hand to attack that creature. In addition, if each hand has a creature grabbed during your turn and the creatures are within 5 squares of each other, you can use a standard action to slam the hands together, pulling each of the creatures 2 squares to squares adjacent to each other, and those creatures each take 2d10 + Intelligence modifier force damage. Each hand then returns to its original square, pulling its grabbed creature with it.",
@@ -3335,7 +3360,6 @@
         "Hit: 2d10 + Intelligence modifier force damage, and the hand grabs the target. The hand uses your Fortitude or Reflex if the target attempts to escape.",
         "Sustain Minor: The hands persist until the end of your next turn."
       ],
-      "unsupported": "effect: 'You conjure two 5-foot-tall hands of force, each in a different unoccupied square within range'; effect: 'The hands occupy their squares'; effect: 'they last until the end of your next turn'; effect: 'When the hands appear, you make the following attack with each hand'; effect: 'While a hand persists, you can use a move action to move the hand to a square adjacent to a creature within range and command the hand to attack that creature'; effect: 'if each hand has a creature grabbed during your turn and the creatures are within 5 squares of each other, you can use a standard action to slam the hands together, pulling each of the creatures 2 squares to squares adjacent to each other'; effect: 'those creatures each take 2d10 + Intelligence modifier force damage'; effect: 'Each hand then returns to its original square, pulling its grabbed creature with it'; hit: 'The hand uses your Fortitude or Reflex if the target attempts to escape'; sustain",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Bigby's Grasping Hands — Wizard Attack 15 (PHB p. 164)",
@@ -3569,17 +3593,44 @@
         "attackKind": "Area"
       },
       "target": {
-        "kind": "Creature",
+        "kind": "None",
         "count": 1
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Encounter",
+            "moveAction": "Move",
+            "startAdjacentDamage": {
+              "kind": "Damage",
+              "applies": "Target",
+              "dice": "2d6",
+              "ability": "Intelligence",
+              "hook": "None",
+              "types": "Cold",
+              "duration": "SaveEnds"
+            },
+            "wall": true,
+            "obscured": "None",
+            "blocksSight": true,
+            "anchor": "None",
+            "blocksAll": true
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane, Cold, Conjuration, Implement · Standard Action · Area wall 12 within 10 squares",
         "Effect: You conjure a solid wall of contiguous squares filled with arcane ice. The wall can be up to 12 squares long and up to 6 squares high. Any creature that starts its turn adjacent to the wall takes 2d6 + Intelligence modifier cold damage. The wall blocks line of sight and prevents movement. No creature can enter a square containing the wall.",
         "Special: A creature can attack the wall. Each square has 50 hit points. Any creature that makes a melee attack against the wall takes 2d6 cold damage. The wall has vulnerability 25 to fire. If the wall is not destroyed, it melts away after 1 hour."
       ],
-      "unsupported": "effect: 'You conjure a solid wall of contiguous squares filled with arcane ice'; effect: 'The wall can be up to 12 squares long and up to 6 squares high'; effect: 'Any creature that starts its turn adjacent to the wall takes 2d6 + Intelligence modifier cold damage'; effect: 'The wall blocks line of sight and prevents movement'; effect: 'No creature can enter a square containing the wall'; special: 'A creature can attack the wall'; special: 'Each square has 50 hit points'; special: 'Any creature that makes a melee attack against the wall takes 2d6 cold damage'; special: 'The wall has vulnerability 25 to fire'; special: 'If the wall is not destroyed, it melts away after 1 hour'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Wall of Ice — Wizard Attack 15 (PHB p. 165)",
@@ -4317,6 +4368,37 @@
         "ability": "Intelligence",
         "defense": "Reflex"
       },
+      "secondary": {
+        "target": {
+          "kind": "EachCreature",
+          "count": 1
+        },
+        "attack": {
+          "ability": "Intelligence",
+          "defense": "Reflex"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "dice": "2d10",
+            "ability": "Intelligence",
+            "hook": "None",
+            "types": "Necrotic",
+            "duration": "SaveEnds"
+          },
+          {
+            "kind": "Condition",
+            "applies": "Target",
+            "hook": "None",
+            "types": "None",
+            "conditions": [
+              "Immobilized"
+            ],
+            "duration": "SaveEnds"
+          }
+        ]
+      },
       "hit": [
         {
           "kind": "Damage",
@@ -4346,14 +4428,26 @@
           "zone": {
             "lasts": "Sustained",
             "sustainAction": "Minor",
+            "difficultTerrain": true,
             "moveAction": "Move",
             "obscured": "None",
-            "anchor": "None"
+            "anchor": "None",
+            "secondaryOnEnter": true,
+            "secondaryUsesOpportunity": true,
+            "sustainDamage": {
+              "kind": "Damage",
+              "applies": "Target",
+              "flat": 10,
+              "hook": "None",
+              "types": "Necrotic",
+              "duration": "SaveEnds"
+            }
           },
           "types": "None",
           "duration": "SaveEnds"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane, Implement, Necrotic, Zone · Standard Action · Area burst 3 within 10 squares",
         "Target: Each creature in burst",
@@ -4362,7 +4456,6 @@
         "Effect: The burst creates a zone of difficult terrain that lasts until the end of your next turn. Whenever a creature enters the zone, you can use an opportunity action to make the attack against that creature.",
         "Sustain Minor: The zone persists, and each creature within the zone takes 10 necrotic damage."
       ],
-      "unsupported": "effect: 'Whenever a creature enters the zone, you can use an opportunity action to make the attack against that creature'; sustain: 'The zone persists, and each creature within the zone takes 10 necrotic damage'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Evard's Black Tentacles — Wizard Attack 19 (PHB p. 166)",

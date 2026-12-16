@@ -3160,11 +3160,32 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "conjuration": true,
+            "name": "astral shield",
+            "lasts": "Encounter",
+            "moveDistance": 3,
+            "moveAction": "Move",
+            "obscured": "None",
+            "defenseBonus": 2,
+            "defenseBonusKind": "AC",
+            "anchor": "None",
+            "defenseMargin": 1
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Conjuration, Divine · Standard Action · Ranged 5",
         "Effect: You conjure a shield that appears in 1 square within range. You and any allies adjacent to the shield gain a +2 bonus to AC. Every round, you can move the shield up to 3 squares within range as a move action. It can't be attacked or damaged and lasts until the end of the encounter."
       ],
-      "unsupported": "effect: 'You conjure a shield that appears in 1 square within range'; effect: 'You and any allies adjacent to the shield gain a +2 bonus to AC'; effect: 'Every round, you can move the shield up to 3 squares within range as a move action'; effect: 'It can't be attacked or damaged and lasts until the end of the encounter'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Astral Shield — Cleric Utility 16 (PHB p. 68)",
@@ -3334,20 +3355,23 @@
           "applies": "User",
           "hook": "None",
           "zone": {
-            "lasts": "EndOfYourNextTurn",
+            "lasts": "Encounter",
             "moveAction": "Move",
             "obscured": "None",
-            "anchor": "None"
+            "defenseBonus": 2,
+            "anchor": "None",
+            "allyAttackBonus": 2,
+            "allySaveBonus": 2
           },
           "types": "None",
           "duration": "SaveEnds"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine, Zone · Standard Action · Close burst 5",
         "Effect: The burst creates a zone of hallowed ground. You and any allies gain the following benefits while within the zone: a +2 power bonus to saving throws, a +2 power bonus to all defenses, and a +2 power bonus to attack rolls. The area remains hallowed until the end of the encounter."
       ],
-      "unsupported": "effect: 'You and any allies gain the following benefits while within the zone: a +2 power bonus to saving throws, a +2 power bonus to all defenses, and a +2 power bonus to attack rolls'; effect: 'The area remains hallowed until the end of the encounter'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Hallowed Ground — Cleric Utility 16 (PHB p. 68)",
@@ -3888,6 +3912,28 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "conjuration": true,
+            "name": "ghostly knight",
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "attacksWhenCreated": true,
+            "moveDistance": 5,
+            "moveAction": "Move",
+            "obscured": "None",
+            "sustainRepeatsAttack": true,
+            "anchor": "None"
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Conjuration, Divine, Implement · Standard Action · Ranged 10",
         "Effect: You conjure a ghostly knight that occupies 1 square within range, and the knight makes the following melee attack. It lasts until the end of your next turn. You can move the knight 5 squares as a move action.",
@@ -3896,7 +3942,6 @@
         "Hit: 3d10 + Wisdom modifier damage.",
         "Sustain Minor: The knight persists, and it repeats the attack."
       ],
-      "unsupported": "effect: 'You conjure a ghostly knight that occupies 1 square within range'; effect: 'the knight makes the following melee attack'; effect: 'It lasts until the end of your next turn'; effect: 'You can move the knight 5 squares as a move action'; sustain",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Knight of Glory — Cleric Attack 19 (PHB p. 69)",

@@ -55,6 +55,8 @@ namespace DnD4e.Core.Combat
         public bool MovedThisRound { get; internal set; }
         internal readonly HashSet<Combatant> DamagedThisTurn = new HashSet<Combatant>();
         internal readonly HashSet<Combatant> Inside = new HashSet<Combatant>();
+        /// <summary>Enemies that have just entered and are owed the zone's attack (<see cref="ZoneDefinition.SecondaryOnEnter"/>).</summary>
+        public List<Combatant> Entered { get; } = new List<Combatant>();
 
         /// <summary>Marks it sustained for this turn (the action is the caller's).</summary>
         public void Sustain() => SustainedThisTurn = true;
@@ -102,6 +104,8 @@ namespace DnD4e.Core.Combat
 
         public static void End(BattleGrid grid, PowerZone z) => grid.Zones.Remove(z);
 
+        internal static GridRect Grown(GridRect r, int n) => n == 0 ? r : new GridRect(r.X - n, r.Y - n, r.Width + 2 * n, r.Height + 2 * n);
+
         /// <summary>
         /// Arcane gate: where a creature standing in one rift square can step to "as if it were adjacent" (the other square), or null.
         /// Only creatures taking up one square use it, and neither square may hold another creature.
@@ -129,7 +133,7 @@ namespace DnD4e.Core.Combat
             {
                 if (z.Anchor == null) continue;
                 if (!Alive(z.Anchor) || !grid.IsPlaced(z.Anchor)) { grid.Zones.Remove(z); continue; }
-                z.Area = grid.SpaceOf(z.Anchor);
+                z.Area = Grown(grid.SpaceOf(z.Anchor), z.Def.Margin);
             }
         }
 
@@ -269,6 +273,9 @@ namespace DnD4e.Core.Combat
         {
             int amount = step.Flat;
             if (!string.IsNullOrEmpty(step.Dice)) amount += DiceExpression.Parse(step.Dice).Roll(random).Total;
+            // "1[W] damage" (unyielding avalanche).
+            for (int w = 0; w < step.WeaponDice; w++)
+                amount += DiceExpression.Parse(ClassFeatures.WeaponDamage(z.Owner, z.Owner.MainWeapon)).Roll(random).Total;
             if (step.Ability != null) amount += z.Owner.AbilityModifier(step.Ability.Value);
             amount = Math.Max(z.Def.DamageMinimum, Math.Max(0, amount));
             var r = victim.TakeDamage(new DamageInstance(amount, step.Types, DamageSource.Other));
@@ -339,7 +346,12 @@ namespace DnD4e.Core.Combat
                         .With(timed).FromZone(z), active.Id);
                     log.Add($"{active.Id} starts its turn next to {z.Owner.Id}'s {z.Name} and is {string.Join(", ", timed.Select(c => c.ToString().ToLowerInvariant()))}.");
                 }
-                if (z.Def.StartAdjacentDamage != null && !me.Overlaps(z.Area) && GridGeometry.Adjacent(me, z.Area)) // in the wall: not next to it
+                if (z.Def.SecondaryOnStart && me.Overlaps(z.Area) && !active.IsAllyOf(z.Owner) && Alive(z.Owner) && !z.Entered.Contains(active))
+                    z.Entered.Add(active);
+                if (z.Def.AllySaveBonus != 0 && me.Overlaps(z.Area) && Alive(z.Owner) && (active == z.Owner || active.IsAllyOf(z.Owner)))
+                    active.AddEffect(new Effect(z.Name + " (saving throws)", z.Owner.Id, DurationKind.EndOfTurn, active.Id)
+                        { SaveModifier = z.Def.AllySaveBonus, Beneficial = true }.FromZone(z), active.Id);
+                if (z.Def.StartAdjacentDamage != null && !me.Overlaps(z.Area) && GridGeometry.Adjacent(me, z.Area) && Hurts(z, active)) // in the wall: not next to it
                     log.Add(Damage(z, z.Def.StartAdjacentDamage, active, random));
             }
             return log;
@@ -372,11 +384,37 @@ namespace DnD4e.Core.Combat
                     bool entered = (inside || passed) && !z.Inside.Contains(c);
                     if (inside) z.Inside.Add(c);
                     else z.Inside.Remove(c);
+                    if (entered && z.Def.SecondaryOnEnter && Alive(c) && Alive(z.Owner) && !c.IsAllyOf(z.Owner) && !z.Entered.Contains(c)) z.Entered.Add(c);
                     if (!entered || z.Def.EnterOrStartDamage == null || z.Def.DamageAtStartOnly || z.Def.DamageAtEndOfTurn || !Alive(c) || !CanBeDamagedNow(z, c) || !Hurts(z, c)) continue;
                     z.DamagedThisTurn.Add(c);
                     log.Add(Damage(z, z.Def.EnterOrStartDamage, c, random));
+                    if (z.Def.EnterPush > 0 && z.Anchor != null && c.CanBeForceMoved && Alive(c))
+                    {
+                        var away = PushAway(grid, c, grid.SpaceOf(z.Anchor), z.Def.EnterPush);
+                        if (away != null) log.Add($"{c.Id} is pushed to {away.Value}.");
+                        if (!grid.SpaceOf(c).Overlaps(z.Area)) z.Inside.Remove(c);
+                    }
                 }
             return log;
+        }
+
+        /// <summary>Pushes the creature straight away from <paramref name="from"/>, as far as it can go up to <paramref name="squares"/>.</summary>
+        private static GridPos? PushAway(BattleGrid grid, Combatant c, GridRect from, int squares)
+        {
+            var path = new List<GridPos>();
+            var at = grid.PositionOf(c);
+            for (int i = 0; i < squares; i++)
+            {
+                var me = BattleGrid.SpaceAt(c, at);
+                var next = at.Offset(Math.Sign(2 * me.X + me.Width - 2 * from.X - from.Width), Math.Sign(2 * me.Y + me.Height - 2 * from.Y - from.Height));
+                var longer = path.Concat(new[] { next }).ToList();
+                if (!ForcedMovement.Validate(grid, c, ForcedMoveKind.Push, from, squares, longer).Legal) break;
+                path = longer;
+                at = next;
+            }
+            if (path.Count == 0) return null;
+            grid.Place(c, at);
+            return at;
         }
 
         /// <summary>The guardians whose owners' enemies end their turn next to them: each makes its attack against <paramref name="active"/>.</summary>
@@ -400,6 +438,7 @@ namespace DnD4e.Core.Combat
                 string why = null;
                 if (z.Def.Lasts == ZoneLasts.EndOfYourNextTurn && --z.OwnerTurnEndsLeft <= 0) why = "it runs out";
                 else if (z.Def.Lasts == ZoneLasts.Sustained && !z.CreatedThisTurn && !z.SustainedThisTurn) why = "it wasn't sustained";
+                else if (z.Def.EndsWithoutTemporaryHitPoints && owner.HitPoints.Temporary <= 0) why = "no temporary hit points are left";
                 else if (z.Conjuration && z.Def.MoveDistance > 0 && grid.IsPlaced(owner))
                 {
                     var me = grid.SpaceOf(owner);
@@ -476,6 +515,9 @@ namespace DnD4e.Core.Combat
         public static List<string> SustainDamage(BattleGrid grid, PowerZone z, IRandomProvider random)
         {
             var log = new List<string>();
+            if (z.Def.SustainDamage != null)
+                foreach (var c in InsideZone(grid, z))
+                    if (Alive(c) && Hurts(z, c)) log.Add(Damage(z, z.Def.SustainDamage, c, random));
             if (z.Def.SustainGrabDamage == null) return log;
             foreach (var c in Grabs.HeldBy(grid, z))
                 if (Alive(c)) log.Add(Damage(z, z.Def.SustainGrabDamage, c, random));
@@ -511,7 +553,7 @@ namespace DnD4e.Core.Combat
         {
             if (grid.Zones.Count == 0) return false;
             foreach (var z in grid.Zones)
-                if (z.Def.BlocksEnemies && Alive(z.Owner) && !mover.IsAllyOf(z.Owner) && space.Overlaps(z.Area)) return true;
+                if ((z.Def.BlocksAll || z.Def.BlocksEnemies && Alive(z.Owner) && !mover.IsAllyOf(z.Owner)) && space.Overlaps(z.Area)) return true;
             return false;
         }
 
@@ -583,6 +625,16 @@ namespace DnD4e.Core.Combat
             }
             return null;
         }
+        /// <summary>The power bonus to attack rolls that zones give a creature of the owner's side standing in them.</summary>
+        public static (int Bonus, string Name) AttackBonus(BattleGrid grid, Combatant attacker)
+        {
+            if (grid.Zones.Count == 0 || !grid.IsPlaced(attacker)) return (0, null);
+            var me = grid.SpaceOf(attacker);
+            var z = grid.Zones.Where(x => x.Def.AllyAttackBonus != 0 && Alive(x.Owner) && (x.Owner == attacker || x.Owner.IsAllyOf(attacker)) && me.Overlaps(x.Area))
+                .OrderByDescending(x => x.Def.AllyAttackBonus).FirstOrDefault();
+            return z == null ? (0, null) : (z.Def.AllyAttackBonus, z.Name);
+        }
+
         /// <summary>
         /// The power bonus to <paramref name="kind"/> that zones give a creature standing in them (sacred circle: +1 AC for you and
         /// allies; hallowed circle: +1 to all defenses). Zones of different powers give the largest, not the sum.
@@ -592,7 +644,7 @@ namespace DnD4e.Core.Combat
             if (grid.Zones.Count == 0 || !grid.IsPlaced(target)) return (0, null);
             var me = grid.SpaceOf(target);
             var z = grid.Zones.Where(x => x.Def.DefenseBonus != 0 && (x.Def.DefenseBonusKind == null || x.Def.DefenseBonusKind == kind)
-                                          && Alive(x.Owner) && (x.Owner == target || x.Owner.IsAllyOf(target)) && me.Overlaps(x.Area))
+                                          && Alive(x.Owner) && (x.Owner == target || x.Owner.IsAllyOf(target)) && me.Overlaps(Grown(x.Area, x.Def.DefenseMargin)))
                 .OrderByDescending(x => x.Def.DefenseBonus).FirstOrDefault();
             return z == null ? (0, null) : (z.Def.DefenseBonus, z.Name);
         }

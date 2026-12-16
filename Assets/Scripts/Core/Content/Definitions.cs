@@ -435,6 +435,27 @@ namespace DnD4e.Core.Content
         public bool AttackOnProvoke { get; set; }
         /// <summary>"Enemies can't enter a square occupied by a conjured knight, but allies can move through the knights' spaces."</summary>
         public bool BlocksEnemies { get; set; }
+        /// <summary>No creature can enter the squares (wall of ice).</summary>
+        public bool BlocksAll { get; set; }
+        /// <summary>An anchored zone also covers this many squares around the creature it follows.</summary>
+        public int Margin { get; set; }
+        /// <summary>The <see cref="DefenseBonus"/> also reaches creatures this many squares outside the zone (astral shield's "adjacent").</summary>
+        public int DefenseMargin { get; set; }
+        /// <summary>Power bonuses the owner and allies in the zone get to attack rolls and saving throws (hallowed ground).</summary>
+        public int AllyAttackBonus { get; set; }
+        public int AllySaveBonus { get; set; }
+        /// <summary>The power's secondary attack is made against an enemy that enters the zone (or starts its turn in it, with
+        /// <see cref="SecondaryOnStart"/>).</summary>
+        public bool SecondaryOnEnter { get; set; }
+        public bool SecondaryOnStart { get; set; }
+        /// <summary>That attack takes the owner's opportunity action (Evard's black tentacles).</summary>
+        public bool SecondaryUsesOpportunity { get; set; }
+        /// <summary>Damage to each creature in the zone when it is sustained.</summary>
+        public EffectStep SustainDamage { get; set; }
+        /// <summary>Squares a creature that takes the entering damage is pushed (minions of Malbolge).</summary>
+        public int EnterPush { get; set; }
+        /// <summary>"It ends when you end your turn with no temporary hit points".</summary>
+        public bool EndsWithoutTemporaryHitPoints { get; set; }
         /// <summary>"The conjured knights grant cover to allies but not enemies": ranged attacks against the owner and allies are blocked by it.</summary>
         public bool CoverForAllies { get; set; }
         /// <summary>"Your allies gain combat advantage against the target": against a creature in the conjuration's square, the owner's allies have combat advantage.</summary>
@@ -865,6 +886,8 @@ namespace DnD4e.Core.Content
         FollowUpBasicAttack,
         /// <summary>The target can't be targeted until the effect ends (ice tomb, resilient sphere).</summary>
         Untargetable,
+        /// <summary>A bonus to saving throws.</summary>
+        SaveBonus,
         /// <summary>
         /// "All attacks made with the weapon deal an extra 1d6 radiant damage ... the enemy takes a -2 penalty to AC" (weapon of the gods):
         /// the target's held weapon (<see cref="EffectStep.Dice"/>, <see cref="EffectStep.Types"/>, <see cref="EffectStep.Amount"/> = the AC penalty).

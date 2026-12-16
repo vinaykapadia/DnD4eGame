@@ -162,6 +162,7 @@ namespace DnD4e.Core.Play
                 foreach (var line in EffectHooks.StartOfTurn(Grid, c, _random)) Say(line); // armor of agathys
                 EffectHooks.TurnStarts(Combatants, c); // curse of the dark dream
                 foreach (var line in Zones.TurnStarts(Grid, c, _random)) Say(line); // cloud of daggers, flaming sphere
+                ZoneAttacks();
             }
             Announce();
             if (CheckEnd()) return;
@@ -745,6 +746,7 @@ namespace DnD4e.Core.Play
             Say(result.Stopped ? $"{c.Id}'s move stops at {result.End}." : $"{c.Id} moves to {result.End}.");
             // Cloud of daggers, freezing cloud: entering the zone, even passing through it.
             foreach (var line in Zones.CheckEntered(Grid, _random, c, taken)) Say(line);
+            ZoneAttacks();
             // Web: ending a move in the zone immobilizes the creature.
             foreach (var line in Zones.EndedMove(Grid, c)) Say(line);
             // Dire radiance: moving nearer the warlock on its own turn.
@@ -1233,6 +1235,32 @@ namespace DnD4e.Core.Play
                 new ResolveOptions { ChoicesFor = DecisionsFor, BeforeShift = BeforeShift }));
         }
 
+        /// <summary>
+        /// The attacks zones make against creatures that entered them (Evard's black tentacles, devastation's wake).
+        /// </summary>
+        private void ZoneAttacks()
+        {
+            foreach (var z in Grid.Zones.Where(x => x.Entered.Count > 0).ToList())
+            {
+                var entered = z.Entered.ToList();
+                z.Entered.Clear();
+                var owner = z.Owner;
+                if (z.Power.Secondary?.Attack == null || !CanStillAct(owner)) continue;
+                foreach (var c in entered)
+                {
+                    if (!IsUp(c) || !Grid.IsPlaced(c)) continue;
+                    if (z.Def.SecondaryUsesOpportunity)
+                    {
+                        if (owner == Encounter.Active || !Encounter.CanUseOpportunityAction(owner)) continue;
+                        Encounter.UseOpportunityAction(owner);
+                    }
+                    Say($"{z.Name}: {owner.Id} attacks {c.Id}.");
+                    Report(owner, PowerResolver.Resolve(Grid, owner, Zones.SecondaryPower(z), new[] { c }, _random, DecisionsFor(owner), Encounter.Active?.Id,
+                        new ResolveOptions { Zone = z, ZoneWide = true, BeforeShift = BeforeShift, ChoicesFor = DecisionsFor }));
+                }
+            }
+        }
+
         /// <summary>"Recharge when the dragonborn uses impetuous spirit" (MV Dragonborn Soldier's martial recovery).</summary>
         private void RechargesAfterUse(Combatant user, PowerOutcome outcome)
         {
@@ -1661,6 +1689,7 @@ namespace DnD4e.Core.Play
         private void Announce()
         {
             foreach (var line in Zones.CheckEntered(Grid, _random)) Say(line); // pushed or slid into a zone
+            ZoneAttacks();
             foreach (var line in EffectHooks.CheckDamaged(Combatants, _random)) Say(line); // hellish rebuke
             foreach (var line in Zones.Prune(Grid)) Say(line);
             CheckDefeated();
