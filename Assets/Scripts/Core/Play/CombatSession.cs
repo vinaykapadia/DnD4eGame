@@ -308,6 +308,37 @@ namespace DnD4e.Core.Play
             }
             foreach (var x in Combatants.Where(x => x.SavageDemise && !x.SavageDemiseUsed && x.HitPoints.State != LifeState.Conscious).ToList())
                 SavageDemise(x);
+            foreach (var x in Combatants.Where(x => x.DeathBurstPowerId != null && !x.DeathBurstDone && x.HitPoints.State == LifeState.Dead).ToList())
+                DeathBurst(x);
+            AllyDrops();
+        }
+
+        /// <summary>"Recharge when an ally drops to 0 hit points" (MV Gnoll Pack Lord's demonic frenzy): checked after each command.</summary>
+        private void AllyDrops()
+        {
+            foreach (var c in Combatants.Where(x => x.RechargeWhenAllyDrops != null && IsUp(x)).ToList())
+                foreach (var a in Combatants.Where(a => a != c && a.IsAllyOf(c) && a.HitPoints.State != LifeState.Conscious && c.AlliesCountedDown.Add(a.Id)).ToList())
+                {
+                    c.Powers.Recharge(c.RechargeWhenAllyDrops);
+                    Say($"{a.Id} drops to 0 hit points: {c.Id}'s {c.RechargeWhenAllyDrops} recharges.");
+                }
+        }
+
+        /// <summary>
+        /// "Death Burst (necrotic). Trigger: the ghast drops to 0 hit points. Attack (no action): close burst 2" (MM3 Ghast): the
+        /// power named by the death burst trait, set off once, right after the command that dropped the creature.
+        /// </summary>
+        private void DeathBurst(Combatant c)
+        {
+            c.DeathBurstDone = true;
+            var burst = c.PowerDefinitions.FirstOrDefault(p => p.Id == c.DeathBurstPowerId);
+            if (burst == null || !Grid.IsPlaced(c)) return;
+            var area = PowerResolver.AreaChoices(Grid, c, burst).Cast<GridRect?>().FirstOrDefault();
+            if (area == null) return;
+            var targets = PowerResolver.AreaTargets(Grid, c, burst, area.Value);
+            Say($"{c.Id} bursts: {burst.Name}.");
+            Report(c, PowerResolver.Resolve(Grid, c, burst, targets, _random, DecisionsFor(c), Encounter.Active?.Id,
+                new ResolveOptions { ChoicesFor = DecisionsFor, BeforeShift = BeforeShift, Area = area }));
         }
 
         /// <summary>
@@ -995,6 +1026,68 @@ namespace DnD4e.Core.Play
             }
         }
 
+        private int _followDepth;
+
+        /// <summary>
+        /// What an attack sets off for the attacker and the target: warding curse and demonic challenge (the attacker takes damage),
+        /// martial recovery (a missed melee attack is made again), no mercy (an ally attacks the creature that missed the war fang).
+        /// Ref: 10_heroic_part7of10.md "Shambling Mummy"; 10_heroic_part4of10.md "Gnoll War Fang"; 10_heroic_part3of10.md "Dragonborn Soldier".
+        /// </summary>
+        private void AttackHooks(Combatant user, PowerOutcome outcome)
+        {
+            var attacked = outcome.Targets.Where(t => t.Roll != null).ToList();
+            if (attacked.Count == 0 || !IsUp(user) && user.HitPoints.State == LifeState.Dead) return;
+            foreach (var e in user.Effects.Where(x => x.Hook == EffectHook.DamagedWhenAttacks || x.Hook == EffectHook.DamagedWhenAttacksOthers).ToList())
+            {
+                if (e.Hook == EffectHook.DamagedWhenAttacksOthers && attacked.Any(t => t.Target.Id == e.HookCreatureId)) continue;
+                Say(EffectHooks.Damage(user, e, _random, e.Name));
+            }
+            if (_followDepth > 2) return;
+            _followDepth++;
+            try
+            {
+                bool melee = outcome.Power?.Range?.AttackKind == AttackKind.Melee;
+                foreach (var t in attacked.Where(t => !t.Hit && melee).ToList())
+                {
+                    // Martial recovery: the creature misses an enemy with a melee attack; it attacks again as a free action.
+                    var again = user.PowerDefinitions.FirstOrDefault(p => p.Trigger == TriggerKind.OwnMeleeMiss && user.Powers.IsAvailable(p.Id));
+                    if (again != null && outcome.Power.Id != again.Id && IsUp(user) && IsUp(t.Target) && Grid.IsPlaced(t.Target)
+                        && PowerResolver.CheckUse(Grid, user, again, new[] { t.Target }) == null && user.Powers.TryUse(again.Id))
+                    {
+                        Say($"{user.Id} uses {again.Name}: a free action.");
+                        Report(user, PowerResolver.Resolve(Grid, user, again, new[] { t.Target }, _random, DecisionsFor(user), Encounter.Active?.Id,
+                            new ResolveOptions { ChoicesFor = DecisionsFor, BeforeShift = BeforeShift }));
+                    }
+                    // No mercy: an enemy misses the war fang with a melee attack; one ally next to that enemy attacks it as a free action.
+                    if (t.Target.NoMercy && IsUp(t.Target) && IsUp(user) && Grid.IsPlaced(user))
+                    {
+                        var ally = Combatants.Where(a => a != t.Target && a.IsAllyOf(t.Target) && IsUp(a) && Grid.IsPlaced(a) && a.Conditions.CanTakeActions
+                                                         && a.MeleeBasicAttack != null && PowerResolver.CheckUse(Grid, a, a.MeleeBasicAttack, new[] { user }) == null)
+                            .OrderBy(a => a.Id, StringComparer.Ordinal).FirstOrDefault();
+                        if (ally == null) continue;
+                        Say($"{ally.Id} makes a melee basic attack against {user.Id} (no mercy, free action).");
+                        Report(ally, PowerResolver.Resolve(Grid, ally, ally.MeleeBasicAttack, new[] { user }, _random, DecisionsFor(ally), Encounter.Active?.Id,
+                            new ResolveOptions { ChoicesFor = DecisionsFor, BeforeShift = BeforeShift }));
+                    }
+                }
+            }
+            finally
+            {
+                _followDepth--;
+            }
+        }
+
+        /// <summary>"Recharge when the dragonborn uses impetuous spirit" (MV Dragonborn Soldier's martial recovery).</summary>
+        private void RechargesAfterUse(Combatant user, PowerOutcome outcome)
+        {
+            if (outcome.Power == null) return;
+            foreach (var (used, recharges) in user.RechargeWhenPowerUsed.Where(r => r.Used == outcome.Power.Id).ToList())
+            {
+                user.Powers.Recharge(recharges);
+                Say($"{user.Id}: {recharges} recharges.");
+            }
+        }
+
         private void Report(Combatant user, PowerOutcome outcome)
         {
             foreach (var line in outcome.Log.Lines) Say(line);
@@ -1063,6 +1156,8 @@ namespace DnD4e.Core.Play
             foreach (var f in outcome.FollowUps) Report(f.User, f.Outcome);
             ReactiveSaves();
             WeakenedParalysis(outcome);
+            AttackHooks(user, outcome);
+            RechargesAfterUse(user, outcome);
             // Shadow form: no standard action for the rest of the turn.
             if (user == Encounter.Active && user.NoStandardActions) Encounter.Budget?.ForbidStandard();
         }

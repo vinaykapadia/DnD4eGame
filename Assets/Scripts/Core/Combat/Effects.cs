@@ -49,6 +49,10 @@ namespace DnD4e.Core.Combat
         DamagedWhenAttacksHookCreature,
         /// <summary>Deadly positioning: the holder (the rogue) slides the hook creature 1 square before each melee attack against it while adjacent to it.</summary>
         SlidesTargetBeforeMeleeAttack,
+        /// <summary>Warding curse (MV Shambling Mummy): the holder takes the hook damage whenever it attacks.</summary>
+        DamagedWhenAttacks,
+        /// <summary>Demonic challenge (MM3 Gnoll War Fang): the holder takes the hook damage whenever it makes an attack that doesn't include the hook creature as a target.</summary>
+        DamagedWhenAttacksOthers,
     }
 
     /// <summary>
@@ -145,6 +149,10 @@ namespace DnD4e.Core.Combat
         public int NextAttackDamage { get; set; }
         /// <summary>Divine challenge: radiant damage to the marked creature when it attacks the marker's allies without it.</summary>
         public int ChallengeDamage { get; set; }
+        /// <summary>The holder can't regain hit points while the effect lasts (mummy's rotting grasp).</summary>
+        public bool NoHealing { get; set; }
+        /// <summary>The holder regains half of the normal hit points from healing while the effect lasts (troglodyte mauler's bite).</summary>
+        public bool HalfHealing { get; set; }
         /// <summary>The round in which the divine challenge damage last happened (once per round).</summary>
         public int ChallengeRound { get; set; } = -1;
         /// <summary>The creature grants combat advantage to this creature only ("grants combat advantage to you").</summary>

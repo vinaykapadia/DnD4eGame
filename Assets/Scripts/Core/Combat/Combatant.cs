@@ -129,6 +129,27 @@ namespace DnD4e.Core.Combat
         public bool SavageDemiseUsed { get; set; }
         public bool ReactiveSaveUsed { get; set; }
         public HashSet<int> ReactiveSaveSeen { get; } = new HashSet<int>();
+        /// <summary>Auras (monster traits): radius and amount of the attack penalty living enemies take, and of the AC bonus allies get (0 = none).</summary>
+        public int AttackPenaltyAuraRadius { get; set; }
+        public int AttackPenaltyAura { get; set; }
+        public int AllyAcAuraRadius { get; set; }
+        public int AllyAcAura { get; set; }
+        /// <summary>Radius of an aura that slows living enemies starting their turn in it (0 = none).</summary>
+        public int SlowAuraRadius { get; set; }
+        /// <summary>The power that recharges whenever an ally drops to 0 hit points (null = none), and the allies already counted.</summary>
+        public string RechargeWhenAllyDrops { get; set; }
+        public HashSet<string> AlliesCountedDown { get; } = new HashSet<string>();
+        /// <summary>Powers that recharge when another of the creature's powers is used: (used power, power that recharges).</summary>
+        public List<(string Used, string Recharges)> RechargeWhenPowerUsed { get; } = new List<(string, string)>();
+        /// <summary>Death burst: the power set off on dropping to 0 hit points (null = none), once.</summary>
+        public string DeathBurstPowerId { get; set; }
+        public bool DeathBurstDone { get; set; }
+        /// <summary>Flammable corpus: the ongoing fire damage the creature takes whenever fire hurts it (0 = none).</summary>
+        public int FlammableCorpus { get; set; }
+        /// <summary>No mercy: an ally attacks an enemy that misses this creature in melee.</summary>
+        public bool NoMercy { get; set; }
+        /// <summary>Berserk flailing: damage to an enemy that starts its turn next to the bloodied creature (0 = none).</summary>
+        public int BerserkFlailing { get; set; }
         /// <summary>Phasing: ignore difficult terrain; can enter blocking terrain and enemy spaces.</summary>
         public bool Phasing { get; set; }
 
@@ -200,6 +221,8 @@ namespace DnD4e.Core.Combat
             IsMinion = isMinion;
             CanSecondWind = hitPoints.IsAdventurer;
             ActionPoints = new ActionPointPool(hitPoints.IsAdventurer, hitPoints.IsAdventurer ? 1 : 0);
+            // "Can't regain hit points", "regains half the normal hit points" (mummy's rotting grasp, troglodyte mauler's bite).
+            hitPoints.HealingFilter = amount => _effects.Any(e => e.NoHealing) ? 0 : _effects.Any(e => e.HalfHealing) ? amount / 2 : amount;
         }
 
         public bool IsAllyOf(Combatant other) => other != null && other.Side == Side;
@@ -519,6 +542,10 @@ namespace DnD4e.Core.Combat
                 if (fateEnded != null) DamageNotes.Add(fateEnded);
                 var before = HitPoints.State;
                 if (RegenerationTrait > 0 && (damage.Types & RegenerationStoppedBy) != DamageTypes.None) RegenerationStopped = true;
+                // Flammable corpus (MV Shambling Mummy): "Whenever the mummy takes fire damage, it also takes ongoing 5 fire damage (save ends)."
+                if (FlammableCorpus > 0 && (damage.Types & DamageTypes.Fire) != DamageTypes.None && HitPoints.State != LifeState.Dead
+                    && AddEffect(new Effect("Flammable Corpus", Id, DurationKind.SaveEnds, Id).WithOngoing(FlammableCorpus, DamageTypes.Fire), Id))
+                    DamageNotes.Add($"{Id} catches fire: ongoing {FlammableCorpus} fire damage (flammable corpus).");
                 if (RevivePending)
                 {
                     // Troll healing: lying unconscious, only damage of the blocking types does anything: the creature does not return.

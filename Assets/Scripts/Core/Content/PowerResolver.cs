@@ -82,6 +82,8 @@ namespace DnD4e.Core.Content
     public sealed class PowerOutcome
     {
         public bool Used { get; internal set; }
+        /// <summary>The power that was resolved.</summary>
+        public PowerDefinition Power { get; internal set; }
         public string Reason { get; internal set; }
         public List<TargetResult> Targets { get; } = new List<TargetResult>();
         public TurnLog Log { get; } = new TurnLog();
@@ -209,7 +211,7 @@ namespace DnD4e.Core.Content
                 : CheckUse(grid, user, power, targets, options.Area, options.Ranged);
             if (reason != null) return PowerOutcome.Fail(reason);
 
-            var outcome = new PowerOutcome { Used = true };
+            var outcome = new PowerOutcome { Used = true, Power = power };
             outcome.Log.Add(options.Zone != null
                 ? $"{user.Id}'s {options.Zone.Name} attacks {string.Join(", ", targets.Select(t => t.Id))} ({power.Name})."
                 : $"{user.Id} uses {power.Name}" + (targets.Count > 0 ? $" on {string.Join(", ", targets.Select(t => t.Id))}." : "."));
@@ -859,6 +861,10 @@ namespace DnD4e.Core.Content
                 if (shifted && GridGeometry.Adjacent(startSpace, ownerSpace))
                     foreach (var p in owner.PowerDefinitions.Where(x => x.Trigger == TriggerKind.AdjacentEnemyShifts))
                         if (CanOffer(owner, p)) yield return new TriggerOffer(owner, p, mover);
+                // Impetuous spirit (MV Dragonborn Soldier): "An enemy leaves a square adjacent to the dragonborn" (moving or shifting).
+                if (positions.Any() && GridGeometry.Adjacent(startSpace, ownerSpace))
+                    foreach (var p in owner.PowerDefinitions.Where(x => x.Trigger == TriggerKind.EnemyLeavesAdjacent))
+                        if (CanOffer(owner, p)) yield return new TriggerOffer(owner, p, mover);
                 // Infernal anger (MV Duergar Guard p. 95): "An enemy adjacent to the guard moves".
                 if (positions.Any() && GridGeometry.Adjacent(startSpace, ownerSpace))
                     foreach (var p in owner.PowerDefinitions.Where(x => x.Trigger == TriggerKind.AdjacentEnemyMoves))
@@ -1005,6 +1011,13 @@ namespace DnD4e.Core.Content
                     tr.AttackBonus += _user.BloodiedAttackBonus;
                     parts.Add((_user.BloodiedAttackBonus, "bloodied"));
                 }
+                // Troglodyte stench (aura): living enemies in the aura take a penalty to attack rolls.
+                int auraPenalty = Auras.AttackPenalty(_grid, _user);
+                if (auraPenalty > 0)
+                {
+                    tr.AttackBonus -= auraPenalty;
+                    parts.Add((-auraPenalty, "aura"));
+                }
                 // Tactical Presence: the extra attack bought with an action point (warlord.md PHB p. 144).
                 tr.AttackBonus += _user.Feature.ActionPointAttackBonus;
                 _user.Feature.ActionPointAttackBonus = 0;
@@ -1036,6 +1049,12 @@ namespace DnD4e.Core.Content
                 var (guardBonus, guardName) = EffectHooks.AdjacentAllyDefense(_grid, target, attack.Defense);
                 if (guardBonus != 0)
                     tr.Defense += target.ExtraDefenseModifier(guardBonus, BonusType.Shield, guardName, attack.Defense);
+                // War fang defense (aura): allies within the aura gain a bonus to AC.
+                if (attack.Defense == DefenseKind.AC)
+                {
+                    int acAura = Auras.AllyAcBonus(_grid, target);
+                    if (acAura > 0) tr.Defense += acAura;
+                }
                 // Mob rule (MV Human Goon p. 170): a power bonus to all defenses while enough goons are near.
                 if (MobRuleHolds(_grid, target))
                     tr.Defense += target.ExtraDefenseModifier(target.MobRule.Bonus, BonusType.Power, "Mob Rule", attack.Defense);
@@ -2464,7 +2483,7 @@ namespace DnD4e.Core.Content
                         TeleportTarget(step, who);
                         break;
                     case StepKind.ForcedBasicAttack:
-                        ForcedBasicAttack(who);
+                        ForcedBasicAttack(who, Math.Max(1, step.Amount));
                         break;
                     case StepKind.DamageIfMoves:
                     {
@@ -2511,6 +2530,14 @@ namespace DnD4e.Core.Content
                     case StepKind.Hook:
                         AddHook(step, who, target);
                         break;
+                    case StepKind.HealingModifier:
+                    {
+                        if (who.HitPoints.State == LifeState.Dead) break;
+                        who.AddEffect(new Effect(EffectName(step.Amount == 0 ? "Can't regain hit points" : "Regains half the hit points"), _user.Id, step.Duration, Holder(step, who))
+                            { NoHealing = step.Amount == 0, HalfHealing = step.Amount != 0 }, _turnId);
+                        Log.Add(step.Amount == 0 ? $"{who.Id} can't regain hit points." : $"{who.Id} regains only half the normal hit points from healing.");
+                        break;
+                    }
                     case StepKind.RegainHitPoints:
                     {
                         if (who.HitPoints.State == LifeState.Dead) break;
@@ -2689,6 +2716,8 @@ namespace DnD4e.Core.Content
                     case EffectHook.SlideOnHit: what = $"each time {who.Id} hits {other.Id}, it slides it {Math.Max(1, step.Distance)} square"; break;
                     case EffectHook.MinorActionSlide: what = $"{other.Id} can slide {who.Id} {Math.Max(1, step.Distance)} square as a minor action once per round, from its next turn"; break;
                     case EffectHook.MinorActionPower: what = $"{other.Id} can use a minor action once per round, from its next turn, for the curse's follow-up on {who.Id}"; break;
+                    case EffectHook.DamagedWhenAttacks: what = $"{who.Id} takes damage whenever it attacks"; break;
+                    case EffectHook.DamagedWhenAttacksOthers: what = $"{who.Id} takes damage whenever it makes an attack that doesn't include {other.Id}"; break;
                     case EffectHook.DamagedWhenAttacksHookCreature: what = $"each time {who.Id} attacks {other.Id}, it takes damage and {other.Id} can shift 1 square"; break;
                     case EffectHook.SlidesTargetBeforeMeleeAttack: what = $"while adjacent to {other.Id}, {who.Id} slides it {Math.Max(1, step.Distance)} square before each melee attack against it"; break;
                     default: what = step.Hook.ToString(); break;
@@ -2742,6 +2771,11 @@ namespace DnD4e.Core.Content
                         Effect = { new EffectStep { Kind = StepKind.Shift, Applies = StepTarget.User, Distance = 1, Optional = true } },
                         Source = _power.Source,
                     };
+                // Warding curse, demonic challenge: "until the creature uses this power again" - the earlier curse or mark ends.
+                if (step.Hook == EffectHook.DamagedWhenAttacks || step.Hook == EffectHook.DamagedWhenAttacksOthers)
+                    foreach (var c in _grid.Combatants)
+                        foreach (var old in c.Effects.Where(e => e.Hook == step.Hook && e.SourceId == _user.Id).ToList())
+                            c.RemoveEffect(old);
                 who.AddEffect(effect, _turnId);
                 Log.Add($"{_power.Name}: {what} ({step.Duration}).");
             }
@@ -2895,7 +2929,7 @@ namespace DnD4e.Core.Content
             /// "The target must use a free action to make a melee basic attack against one of its adjacent allies of your choice"
             /// (crown of madness, warlock.md PHB p. 134).
             /// </summary>
-            private void ForcedBasicAttack(Combatant target)
+            private void ForcedBasicAttack(Combatant target, int attacks = 1)
             {
                 if (target == null || target.HitPoints.State != LifeState.Conscious || !_grid.IsPlaced(target)) return;
                 var basic = target.MeleeBasicAttack;
@@ -2909,6 +2943,19 @@ namespace DnD4e.Core.Content
                 if (!sub.Used) return;
                 sub.Log.Insert(0, $"{target.Id} is driven mad and makes a melee basic attack against {victim.Id} (free action).");
                 _outcome.FollowUps.Add(new FollowUpAttack { User = target, Outcome = sub });
+                // Demonic frenzy: "two basic attacks against a target or targets of the gnoll's choice".
+                for (int more = 1; more < attacks; more++)
+                {
+                    victims = _grid.Combatants.Where(c => c != target && c.IsAllyOf(target) && c.HitPoints.State != LifeState.Dead
+                        && CheckUse(_grid, target, basic, new[] { c }) == null && GridGeometry.Adjacent(_grid.SpaceOf(target), _grid.SpaceOf(c))).ToList();
+                    if (victims.Count == 0 || target.HitPoints.State != LifeState.Conscious) break;
+                    victim = victims.Count == 1 ? victims[0] : _choices?.ChooseCreature(_user, victims) ?? victims[0];
+                    sub = Resolve(_grid, target, basic, new[] { victim }, _random, ChoicesOf(target) ?? _choices, _turnId,
+                        new ResolveOptions { ChoicesFor = _options?.ChoicesFor, BeforeShift = _options?.BeforeShift });
+                    if (!sub.Used) break;
+                    sub.Log.Insert(0, $"{target.Id} makes another melee basic attack against {victim.Id} (free action).");
+                    _outcome.FollowUps.Add(new FollowUpAttack { User = target, Outcome = sub });
+                }
             }
 
             /// <summary>"You and your ally trade spaces" (fey switch, warlock.md PHB p. 134): a teleport, for creatures of one size.</summary>

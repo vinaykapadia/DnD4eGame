@@ -750,6 +750,11 @@ namespace DnD4e.Core.Content
         CancelMovement,
         /// <summary>"An ally of your choice within 5 squares of you can charge a target that you charge" (iron dragon charge): <see cref="EffectStep.Within"/>.</summary>
         AlliesMayCharge,
+        /// <summary>
+        /// The target can't regain hit points (<see cref="EffectStep.Amount"/> 0) or regains half of the normal number (1) for the
+        /// step's duration (MV Shambling Mummy's rotting grasp, Troglodyte Mauler's bite).
+        /// </summary>
+        HealingModifier,
     }
 
     /// <summary>What an <see cref="StepKind.AttackInterrupt"/> step does to the triggering attack.</summary>
@@ -1119,6 +1124,12 @@ namespace DnD4e.Core.Content
         AdjacentEnemyMoves,
         /// <summary>"An enemy adjacent to the guardian shifts" (MV Skeletal Tomb Guardian's sudden strike, Minotaur Soldier's goring toss): the enemy was next to the owner when it began to shift.</summary>
         AdjacentEnemyShifts,
+        /// <summary>"An enemy leaves a square adjacent to the dragonborn" (MV Dragonborn Soldier's impetuous spirit): any move, shifts included.</summary>
+        EnemyLeavesAdjacent,
+        /// <summary>"The dragonborn misses an enemy with a melee attack" (MV Dragonborn Soldier's martial recovery); the power repeats the attack as a free action.</summary>
+        OwnMeleeMiss,
+        /// <summary>"An enemy makes an opportunity attack against the pummeler" (MV Orc Pummeler's intercepting swat).</summary>
+        OpportunityAttackedBy,
     }
 
     public static class TriggerInfo
@@ -1401,6 +1412,24 @@ namespace DnD4e.Core.Content
         /// <see cref="MonsterTrait.Amount"/> hit points; damage of those types while it is unconscious means it does not return.
         /// </summary>
         ReviveAfterDeath,
+        /// <summary>Aura (MV Troglodyte Stench, aura 1): living enemies within <see cref="MonsterTrait.Within"/> squares take a -<see cref="MonsterTrait.Amount"/> penalty to attack rolls.</summary>
+        AttackPenaltyAura,
+        /// <summary>Aura (MM3 Gnoll War Fang, War Fang Defense): allies within <see cref="MonsterTrait.Within"/> squares get +<see cref="MonsterTrait.Amount"/> to AC.</summary>
+        AllyAcAura,
+        /// <summary>Aura (MM3 Ghast, Stench of Death): a living enemy that starts its turn within <see cref="MonsterTrait.Within"/> squares is slowed until the end of the monster's next turn.</summary>
+        SlowAura,
+        /// <summary>"Recharge when an ally drops to 0 hit points" (MV Gnoll Pack Lord, Demonic Frenzy): the power <see cref="MonsterTrait.PowerId"/> recharges.</summary>
+        RechargeWhenAllyDrops,
+        /// <summary>"Recharge when the monster uses impetuous spirit" (MV Dragonborn Soldier, Martial Recovery): using <see cref="MonsterTrait.WhenPowerId"/> recharges <see cref="MonsterTrait.PowerId"/>.</summary>
+        RechargeWhenPowerUsed,
+        /// <summary>Death burst (MM3 Ghast): dropping to 0 hit points sets off the power <see cref="MonsterTrait.PowerId"/> (no action, once).</summary>
+        DeathBurst,
+        /// <summary>Flammable corpus (MV Shambling Mummy): whenever the monster takes fire damage it also takes ongoing <see cref="MonsterTrait.Amount"/> fire damage (save ends).</summary>
+        FlammableCorpus,
+        /// <summary>No mercy (MM3 Gnoll War Fang): when an enemy misses it with a melee attack, one ally adjacent to that enemy makes a melee basic attack against it as a free action.</summary>
+        NoMercy,
+        /// <summary>Berserk flailing (MV Orc Rampager): while bloodied, an enemy that starts its turn adjacent takes <see cref="MonsterTrait.Amount"/> damage.</summary>
+        BerserkFlailing,
     }
 
     /// <summary>A monster trait as printed ("Sniper: If the goblin misses with a ranged attack while hidden, it remains hidden").</summary>
@@ -1414,6 +1443,8 @@ namespace DnD4e.Core.Content
         public string Dice { get; set; }
         /// <summary>The power a trait is about (recharge-when-bloodied).</summary>
         public string PowerId { get; set; }
+        /// <summary>The power whose use sets a trait off (martial recovery recharges when impetuous spirit is used).</summary>
+        public string WhenPowerId { get; set; }
         /// <summary>Damage types a trait is about ("Fire, Acid"): the ones that stop a troll's regeneration and healing.</summary>
         public string Types { get; set; }
         public string Name { get; set; }

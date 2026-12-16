@@ -81,6 +81,15 @@ namespace DnD4e.Core.Content
                     c.ReviveHitPoints = t.Amount;
                     c.ReviveBlockedBy = TypesOf(t.Types);
                 }
+                if (t.Kind == MonsterTraitKind.AttackPenaltyAura) { c.AttackPenaltyAura = t.Amount; c.AttackPenaltyAuraRadius = Math.Max(1, t.Within); }
+                if (t.Kind == MonsterTraitKind.AllyAcAura) { c.AllyAcAura = t.Amount; c.AllyAcAuraRadius = Math.Max(1, t.Within); }
+                if (t.Kind == MonsterTraitKind.SlowAura) c.SlowAuraRadius = Math.Max(1, t.Within);
+                if (t.Kind == MonsterTraitKind.RechargeWhenAllyDrops) c.RechargeWhenAllyDrops = t.PowerId;
+                if (t.Kind == MonsterTraitKind.RechargeWhenPowerUsed) c.RechargeWhenPowerUsed.Add((t.WhenPowerId, t.PowerId));
+                if (t.Kind == MonsterTraitKind.DeathBurst) c.DeathBurstPowerId = t.PowerId;
+                if (t.Kind == MonsterTraitKind.FlammableCorpus) c.FlammableCorpus = t.Amount;
+                if (t.Kind == MonsterTraitKind.NoMercy) c.NoMercy = true;
+                if (t.Kind == MonsterTraitKind.BerserkFlailing) c.BerserkFlailing = t.Amount;
                 if (t.Kind == MonsterTraitKind.MobRule) c.MobRule = new MobRule { Within = t.Within, Others = t.Count, Bonus = t.Amount };
             }
             foreach (var p in m.Powers)

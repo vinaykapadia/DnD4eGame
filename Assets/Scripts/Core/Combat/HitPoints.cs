@@ -152,6 +152,7 @@ namespace DnD4e.Core.Combat
         /// </summary>
         public int Heal(int amount)
         {
+            if (HealingFilter != null) amount = HealingFilter(amount);
             if (amount <= 0 || State == LifeState.Dead || CannotRegainHitPoints) return 0;
             if (Current < 0) Current = 0;
             int before = Current;
@@ -167,6 +168,9 @@ namespace DnD4e.Core.Combat
         /// </summary>
         /// <summary>The creature can't regain hit points (filth fever stage 3, MV p. 298).</summary>
         public bool CannotRegainHitPoints { get; set; }
+
+        /// <summary>Changes the hit points a healing effect gives (effects that stop or halve healing); null: none.</summary>
+        public Func<int, int> HealingFilter { get; set; }
 
         /// <summary>Loses healing surges without healing (a disease); -1 loses all. Returns how many were lost.</summary>
         public int LoseSurges(int count)

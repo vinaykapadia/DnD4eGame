@@ -165,6 +165,17 @@ namespace DnD4e.Core.Combat
                     c.Powers.Recharge(c.RechargeWhenFirstBloodied);
                     log.Add($"{c.Id} is bloodied: {c.RechargeWhenFirstBloodied} recharges.");
                 }
+                // Stench of Death (MM3 Ghast): a living creature that starts its turn in the aura is slowed.
+                foreach (var line in Auras.SlowAtTurnStart(Grid, c)) log.Add(line);
+                // Berserk flailing (MV Orc Rampager): while bloodied, an enemy that starts its turn adjacent to the orc takes damage.
+                if (Grid != null && Grid.IsPlaced(c))
+                    foreach (var o in _combatants.Where(x => x.BerserkFlailing > 0 && !x.IsAllyOf(c) && x.HitPoints.State == LifeState.Conscious
+                                                              && x.HitPoints.IsBloodied && x.Conditions.CanTakeImmediateOrOpportunityActions
+                                                              && Grid.IsPlaced(x) && GridGeometry.Adjacent(Grid.SpaceOf(x), Grid.SpaceOf(c))).ToList())
+                    {
+                        var r = c.TakeDamage(new DamageInstance(o.BerserkFlailing, DamageTypes.None, DamageSource.Other));
+                        log.Add($"{c.Id} starts its turn next to {o.Id} and takes {r.Final} damage (berserk flailing).");
+                    }
                 // Devour (MV Bear): "any creature grabbed by the bear at the start of the bear's turn takes 1d8 + 5 damage."
                 if (c.DevourDamage != null && Grid != null)
                     foreach (var held in _combatants.Where(x => x != c && !x.HitPoints.IsDead && Grabs.GrabsOn(x).Any(e => e.SourceId == c.Id)).ToList())
