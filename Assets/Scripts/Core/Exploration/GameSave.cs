@@ -21,6 +21,10 @@ namespace DnD4e.Core.Exploration
         public long ClockSeconds { get; set; }
         public int PartyLevel { get; set; } = 1;
         public int Xp { get; set; }
+        /// <summary>The party's gold; null in saves from before magic items.</summary>
+        public int? Gold { get; set; }
+        /// <summary>Unworn magic items, by item key.</summary>
+        public List<string> Stash { get; set; } = new List<string>();
         public int EncountersSinceExtendedRest { get; set; }
         public long? EncounterOpenUntil { get; set; }
         public long? LastExtendedRestStart { get; set; }

@@ -107,6 +107,18 @@ namespace DnD4e.Core.Combat
             return this;
         }
 
+        /// <summary>Resistances from worn magic items, kept apart so they go when the item does. The higher of item and
+        /// other resistance applies.</summary>
+        private readonly Dictionary<DamageTypes, int> _fromItems = new Dictionary<DamageTypes, int>();
+
+        public void ResistFromItem(DamageTypes type, int amount)
+        {
+            RequireSingle(type);
+            if (!_fromItems.TryGetValue(type, out int cur) || amount > cur) _fromItems[type] = amount;
+        }
+
+        public void ClearItemResistances() => _fromItems.Clear();
+
         public DamageTraits ResistAllDamage(int amount)
         {
             if (amount > ResistAll) ResistAll = amount;
@@ -139,6 +151,7 @@ namespace DnD4e.Core.Combat
             foreach (var t in types.Each())
             {
                 _resist.TryGetValue(t, out int specific);
+                if (_fromItems.TryGetValue(t, out int worn) && worn > specific) specific = worn;
                 lowest = Math.Min(lowest, Math.Max(specific, all));
             }
             return lowest == int.MaxValue ? 0 : lowest;

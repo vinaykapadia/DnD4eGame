@@ -27,20 +27,6 @@ namespace DnD4e.Core.Content
         public PowerGainKind Gain { get; set; }
     }
 
-    /// <summary>
-    /// DSCS fixed enhancement bonuses (Brief 12 §7 L8): a stand-in for magic items. <see cref="Enabled"/> is the one switch:
-    /// turn it off (or delete the block) when magic items exist.
-    /// Ref: 06_equipment_and_magic_items/10_boons_and_alternative_rewards.md "Fixed Enhancement Bonus (DSCS p. 209)".
-    /// </summary>
-    public sealed class FixedEnhancementDefinition
-    {
-        public bool Enabled { get; set; }
-        /// <summary>Attack and damage bonus by level, index 0 = 1st level.</summary>
-        public List<int> Attack { get; set; } = new List<int>();
-        public List<int> Defense { get; set; } = new List<int>();
-        public SourceRef Source { get; set; }
-    }
-
     /// <summary>The feats a class's builds suggest, for the auto-pick (Brief 12 §6 L14).</summary>
     public sealed class SuggestedFeats
     {
@@ -66,20 +52,12 @@ namespace DnD4e.Core.Content
         /// <summary>Levels after 1st that give a feat.</summary>
         public List<int> FeatLevels { get; set; } = new List<int>();
         public List<PowerGain> Powers { get; set; } = new List<PowerGain>();
-        public FixedEnhancementDefinition FixedEnhancement { get; set; }
         public List<SuggestedFeats> SuggestedFeats { get; set; } = new List<SuggestedFeats>();
         public SourceRef Source { get; set; }
 
         /// <summary>The last level in the table.</summary>
         public int TableLevels => Experience.Count;
         public int XpFor(int level) => Experience[Math.Max(1, Math.Min(level, Experience.Count)) - 1];
-        public int EnhancementAttack(int level) => Enhancement(FixedEnhancement?.Attack, level);
-        public int EnhancementDefense(int level) => Enhancement(FixedEnhancement?.Defense, level);
-
-        private int Enhancement(List<int> table, int level) =>
-            FixedEnhancement == null || !FixedEnhancement.Enabled || table == null || table.Count == 0
-                ? 0 : table[Math.Max(1, Math.Min(level, table.Count)) - 1];
-
         /// <summary>How many daily attack powers a hero uses a day: the 1st-level one and one per later daily gain.</summary>
         public int DailySlots(int level) => 1 + Powers.Count(p => p.Gain == PowerGainKind.Daily && p.Level <= level);
         public int UtilitySlots(int level) => Powers.Count(p => p.Gain == PowerGainKind.Utility && p.Level <= level);

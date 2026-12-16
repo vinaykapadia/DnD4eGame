@@ -462,10 +462,18 @@ namespace DnD4e.Core.Content
         public bool WieldTwoHanded { get; set; }
         public Alignment Alignment { get; set; } = Alignment.Unaligned;
         public string Deity { get; set; }
+        /// <summary>Magic items worn and wielded: <see cref="ItemSlots"/> id → item key. They override the mundane gear above,
+        /// which comes back when the item is taken off.</summary>
+        public Dictionary<string, string> Magic { get; set; } = new Dictionary<string, string>();
+        /// <summary>Potions of healing carried.</summary>
+        public int Potions { get; set; }
         /// <summary>For example heroes in content: why the hero looks the way it does.</summary>
         public string Design { get; set; }
 
         public IEnumerable<string> FeatIds => Feats.Select(f => f.Id);
+
+        /// <summary>A copy to change gear on, leaving this one as it was.</summary>
+        public CharacterBuild Copy() => Clone();
 
         /// <summary>This hero as it was at a level it has reached.</summary>
         public CharacterBuild At(int level)
@@ -491,6 +499,7 @@ namespace DnD4e.Core.Content
             var b = (CharacterBuild)MemberwiseClone();
             b.PowerChoices = new Dictionary<string, PowerChoice>(PowerChoices);
             b.Gear = new List<string>(Gear ?? new List<string>());
+            b.Magic = new Dictionary<string, string>(Magic ?? new Dictionary<string, string>());
             return b;
         }
     }

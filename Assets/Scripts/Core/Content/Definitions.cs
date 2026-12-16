@@ -71,6 +71,20 @@ namespace DnD4e.Core.Content
 
         public bool HasProperty(string property) =>
             Properties.Any(p => string.Equals(p, property, StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>The enchantment on this weapon, or null for a mundane one.</summary>
+        public MagicItem Magic { get; private set; }
+
+        /// <summary>A copy of this weapon carrying <paramref name="magic"/>.</summary>
+        public WeaponDefinition Enchanted(MagicItem magic)
+        {
+            var copy = (WeaponDefinition)MemberwiseClone();
+            copy.Magic = magic;
+            return copy;
+        }
+
+        /// <summary>What a save writes: the item for a magic weapon, else the weapon id.</summary>
+        public string SaveKey => Magic?.Key ?? Id;
     }
 
     public sealed class ArmorDefinition
@@ -722,6 +736,11 @@ namespace DnD4e.Core.Content
         /// or her choice" (surprise attack): the recipient ally; the bonus to its attack roll is the step's amount plus ability.
         /// </summary>
         AllyFreeBasicAttack,
+        /// <summary>"Gain resist N to all damage" for the duration (cloak of resistance): <see cref="EffectStep.Amount"/>.</summary>
+        ResistDamage,
+        /// <summary>A potion of healing: the recipient spends a healing surge and regains <see cref="EffectStep.Amount"/> hit points
+        /// instead of its surge value.</summary>
+        DrinkPotion,
         /// <summary>"You slide one ally adjacent to the target up to 5 squares to another square adjacent to the target" (surround foe), through the target's space.</summary>
         SlideAllyAroundTarget,
         /// <summary>"If you are marked, end that condition" (ignoble escape).</summary>
@@ -1578,6 +1597,7 @@ namespace DnD4e.Core.Content
 
     public sealed class ContentFile
     {
+        public List<MagicItemDefinition> Items { get; set; }
         /// <summary>The levelling tables (Brief 12).</summary>
         public AdvancementDefinition Advancement { get; set; }
         public List<DiseaseDefinition> Diseases { get; set; } = new List<DiseaseDefinition>();

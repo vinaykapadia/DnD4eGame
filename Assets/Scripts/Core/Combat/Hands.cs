@@ -186,6 +186,7 @@ namespace DnD4e.Core.Combat
             if (weapon == null) return null;
             if (c.LoadedWeapon == weapon) c.LoadedWeapon = null;
             if (!IsThrown(weapon) || firstTarget == null) return null;
+            if (weapon.Magic != null) return null; // magic thrown weapons return (RC pp. 281–284 "Magic thrown weapons")
             HandSlot? hand = c.MainWeapon == weapon ? HandSlot.Main : c.OffHandWeapon == weapon ? HandSlot.Off : (HandSlot?)null;
             if (hand == null) return null;
             Release(c, hand.Value);

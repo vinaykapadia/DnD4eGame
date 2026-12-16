@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using DnD4e.Core.Content;
+using DnD4e.Core.Exploration;
 using DnD4e.Core.Rules;
 using UnityEngine;
 
@@ -95,6 +96,32 @@ namespace DnD4e.Data
         {
             Directory.CreateDirectory(Application.persistentDataPath);
             File.WriteAllText(ProgressFile, progress.ToSaveText());
+        }
+
+        private static string InventoryFile => Path.Combine(Application.persistentDataPath, "inventory.txt");
+
+        /// <summary>The party's gold and unworn magic items as last saved, or null when none were.</summary>
+        public static PartyInventory LoadInventory()
+        {
+            try
+            {
+                return File.Exists(InventoryFile) ? PartyInventory.FromSaveText(File.ReadAllText(InventoryFile)) : null;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"Couldn't read the saved inventory: {e.Message}");
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Writes the gold and unworn items. <paramref name="alsoInStash"/>: what heroes who aren't saved (the examples) carry,
+        /// so it is back in the stash next time instead of lost.
+        /// </summary>
+        public static void SaveInventory(PartyInventory inventory, IEnumerable<string> alsoInStash)
+        {
+            Directory.CreateDirectory(Application.persistentDataPath);
+            File.WriteAllText(InventoryFile, inventory.ToSaveText(alsoInStash));
         }
 
         /// <summary>A deep copy, so editing never changes the original until it is saved.</summary>

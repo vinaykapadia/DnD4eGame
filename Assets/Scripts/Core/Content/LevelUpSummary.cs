@@ -33,9 +33,8 @@ namespace DnD4e.Core.Content
             Number("Initiative", a.Initiative.Total, b.Initiative.Total);
             Number("Speed", a.Speed.Total, b.Speed.Total);
             Number("Saving throw bonus", a.SaveBonus, b.SaveBonus);
-            // Attack rolls rise with half the level and the fixed enhancement bonus (RC pp. 79–80; DSCS p. 209).
-            Number("Attack rolls from level", before.Level / 2 + a.EnhancementBonus, after.Level / 2 + b.EnhancementBonus);
-            Number("Enhancement bonus to damage", a.EnhancementBonus, b.EnhancementBonus);
+            // Attack rolls rise with half the level (RC pp. 79–80).
+            Number("Attack rolls from level", before.Level / 2, after.Level / 2);
 
             foreach (var line in b.Skills)
             {

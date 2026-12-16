@@ -1,0 +1,121 @@
+{
+  "powers": [
+    {
+      "id": "drink-potion-of-healing",
+      "name": "Drink Potion of Healing",
+      "usage": "AtWill",
+      "keywords": [
+        "Healing"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal"
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "effect": [
+        {
+          "kind": "DrinkPotion",
+          "applies": "User",
+          "amount": 10
+        }
+      ],
+      "text": [
+        "Drink a potion: spend a healing surge and regain 10 hit points."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/08_wondrous_consumables_alchemy_part2of3.md",
+        "heading": "Potion of Healing — Level 5 Common (HOFL p. 352)"
+      }
+    },
+    {
+      "id": "administer-potion-of-healing",
+      "name": "Give Potion of Healing",
+      "usage": "AtWill",
+      "keywords": [
+        "Healing"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeTouch"
+      },
+      "target": {
+        "kind": "Ally",
+        "count": 1
+      },
+      "effect": [
+        {
+          "kind": "DrinkPotion",
+          "amount": 10
+        }
+      ],
+      "text": [
+        "Administer a potion to an adjacent ally: it spends a healing surge and regains 10 hit points."
+      ],
+      "source": {
+        "file": "02_combat_and_conditions.md",
+        "heading": "Actions in Combat (RC pp. 235–250)"
+      }
+    },
+    {
+      "id": "item-dwarven-armor",
+      "name": "Dwarven Armor",
+      "usage": "Daily",
+      "keywords": [
+        "Healing"
+      ],
+      "action": "Free",
+      "range": {
+        "kind": "Personal"
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "effect": [
+        {
+          "kind": "HealAsSurge",
+          "applies": "User"
+        }
+      ],
+      "text": [
+        "Regain hit points as if you had spent a healing surge."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/04_armor_magic_part1of2.md",
+        "heading": "Dwarven Armor — Level 2+ (PHB p. 229)"
+      }
+    },
+    {
+      "id": "item-cloak-of-resistance",
+      "name": "Cloak of Resistance",
+      "usage": "Daily",
+      "keywords": [],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal"
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "effect": [
+        {
+          "kind": "ResistDamage",
+          "applies": "User",
+          "amount": 5,
+          "duration": "StartOfNextTurn"
+        }
+      ],
+      "text": [
+        "Resist 5 to all damage until the start of your next turn."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/07_head_neck_rings_waist_part1of2.md",
+        "heading": "Cloak of Resistance — Level 2+ (PHB p. 250)"
+      }
+    }
+  ]
+}

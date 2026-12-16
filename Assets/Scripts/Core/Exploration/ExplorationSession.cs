@@ -150,7 +150,7 @@ namespace DnD4e.Core.Exploration
         public bool IsMoving => _plans.Count > 0;
 
         public ExplorationSession(ContentLibrary library, string levelId, IReadOnlyList<CharacterBuild> party, IRandomProvider random, GameClock clock = null,
-            PartyProgress progress = null)
+            PartyProgress progress = null, PartyInventory inventory = null)
         {
             _library = library ?? throw new ArgumentNullException(nameof(library));
             _random = random ?? throw new ArgumentNullException(nameof(random));
@@ -183,6 +183,7 @@ namespace DnD4e.Core.Exploration
                 Party.Add(new PartyMember { Build = b, Sheet = CharacterSheet.Compute(b, library), Creature = c, Session = this });
             }
             Progress = progress ?? new PartyProgress(library.Advancement, party.Max(b => b.Level));
+            Inventory = inventory ?? PartyInventory.ForNewParty(party, library);
             var counts = new Dictionary<string, int>();
             foreach (var gd in Level.Groups)
             {
@@ -902,6 +903,7 @@ namespace DnD4e.Core.Exploration
                 }
             }
             foreach (var item in grid.Items) Grid.Items.Add(item);
+            SettleItems(fight, won && !_mergedEncounter);
             if (!won)
             {
                 State = ExplorationState.Defeated;

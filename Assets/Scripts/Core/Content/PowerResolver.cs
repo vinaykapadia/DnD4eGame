@@ -604,6 +604,12 @@ namespace DnD4e.Core.Content
             if (unmet != null) return unmet;
             if (power.Requirement == RequirementKind.Hidden && !Stealth.IsHidden(grid.Combatants, user)) return "you must be hidden";
             if (power.Effect.Any(s => s.Kind == StepKind.SecondWind) && !Encounter.SecondWindAllowed(user)) return "second wind already used";
+            if (power.Effect.Any(s => s.Kind == StepKind.DrinkPotion))
+            {
+                if (user.Potions < 1) return "no potions left";
+                var drinker = targets != null && targets.Count > 0 ? targets[0] : user;
+                if (drinker.HitPoints.SurgesRemaining < 1) return "no healing surge to spend";
+            }
             // One stands alone: "You cannot use this power if any allies are within 5 squares of you."
             if (power.NoAlliesWithin > 0 && grid.IsPlaced(user)
                 && grid.Combatants.Any(c => c != user && c.IsAllyOf(user) && c.HitPoints.State != LifeState.Dead && grid.IsPlaced(c)
@@ -831,8 +837,9 @@ namespace DnD4e.Core.Content
             // Rogue Weapon Talent: +1 to weapon attack rolls with daggers (rogue.md PHB p. 117).
             if (power.HasKeyword("Weapon") && ClassFeatures.WeaponAttackBonus(user, weapon) != 0)
                 others.Add(ClassFeatures.WeaponAttackBonus(user, weapon), BonusType.Untyped, "Rogue Weapon Talent");
-            // Fixed enhancement bonus, as a magic weapon or implement would give (DSCS p. 209).
-            if (user.EnhancementBonus != 0) others.Add(user.EnhancementBonus, BonusType.Enhancement, "enhancement");
+            // A magic weapon's or implement's enhancement bonus (RC pp. 279–284).
+            var magic = user.MagicItemFor(power, weapon);
+            if (magic != null) others.Add(magic.Enhancement, BonusType.Enhancement, magic.Name);
             foreach (var (amount, source) in FeatsInCombat.AttackBonuses(user, power, weapon, options, AttackKindOf(power, ranged) == AttackKind.Melee))
                 others.Add(amount, BonusType.Untyped, source);
             var ability = ranged && a.RangedAbility != null ? a.RangedAbility.Value : AttackAbility(user, power, a).Value;
@@ -1957,9 +1964,13 @@ namespace DnD4e.Core.Content
                 var later = new List<(EffectStep step, Combatant who)>();
                 Collect(steps, target, crit, fromMiss, damage, later);
 
+                var magic = _user.MagicItemFor(_power, _weapon);
+                int enhancement = magic?.Enhancement ?? 0;
                 foreach (var kv in damage)
                 {
                     int amount = kv.Value.amount;
+                    // Magic missile: "add that bonus to the damage" (it has no damage roll of an attack to add it otherwise).
+                    if (_power.AddsImplementEnhancement && result?.Roll == null && kv.Key == target) amount += enhancement;
                     // Bonuses to damage rolls against this creature (villain's menace), for the attack's damage roll.
                     if (result?.Roll != null && kv.Key == target)
                     {
@@ -1968,15 +1979,20 @@ namespace DnD4e.Core.Content
                                      _attackKind == AttackKind.Melee, !fromMiss && result.Roll.Value.IsHit))
                             feats += featAmount;
                         amount = Math.Max(0, amount + _user.DamageRollModifier(target) + (fromMiss ? 0 : _options?.DamageBonus ?? 0)
-                                             + _user.EnhancementBonus + feats + (fromMiss ? 0 : _actionPointDamage));
+                                             + enhancement + feats + (fromMiss ? 0 : _actionPointDamage));
                     }
-                    // On a critical hit, 1d6 more per point of the fixed enhancement bonus (DSCS p. 209).
-                    if (crit && !fromMiss && result?.Roll != null && kv.Key == target && _user.EnhancementBonus > 0)
+                    // A magic item's critical: one die per point of enhancement (RC pp. 279–281 "Critical"), not maximized. Untyped
+                    // dice join the hit; typed ones (flaming, frost...) are a part of their own below.
+                    int critDice = 0;
+                    if (crit && !fromMiss && result?.Roll != null && kv.Key == target && magic != null)
                     {
-                        int dice = 0;
-                        for (int i = 0; i < _user.EnhancementBonus; i++) dice += _random.NextInclusive(1, 6);
-                        amount += dice;
-                        Log.Add($"Enhancement critical +{dice}.");
+                        for (int i = 0; i < enhancement; i++) critDice += _random.NextInclusive(1, magic.Definition.CriticalDie);
+                        Log.Add($"{magic.Name} critical +{critDice}.");
+                        if (magic.Definition.CriticalTypes == DamageTypes.None)
+                        {
+                            amount += critDice;
+                            critDice = 0;
+                        }
                     }
                     // Hunter's Quarry, Warlock's Curse, Sneak Attack: extra damage on a hit that deals damage, with the
                     // attack's types (02 "Extra damage"); maximized on a critical hit (02 "Critical hit"). Brief 08 G1.
@@ -2011,12 +2027,27 @@ namespace DnD4e.Core.Content
                         Critical = crit && !fromMiss && result?.Roll != null,
                     };
                     bool wasBloodied = kv.Key.HitPoints.IsBloodied;
+                    bool wasUp = kv.Key.HitPoints.State == LifeState.Conscious;
                     var dr = kv.Key.TakeDamage(inst);
                     if (kv.Key == target && !wasBloodied && kv.Key.HitPoints.IsBloodied && kv.Key.HitPoints.State == LifeState.Conscious) _bloodiedTarget = true;
                     foreach (var note in kv.Key.DamageNotes) Log.Add(note);
                     kv.Key.DamageNotes.Clear();
                     if (kv.Key == target) result?.Damage.Add(dr);
                     Log.Add($"{kv.Key.Id} takes {dr.Final} damage (rolled {dr.Rolled}).");
+                    if (critDice > 0 && kv.Key.HitPoints.State != LifeState.Dead)
+                    {
+                        var part = kv.Key.TakeDamage(new DamageInstance(critDice, magic.Definition.CriticalTypes)
+                            { HalfDamage = inst.HalfDamage, AttackerWeakened = inst.AttackerWeakened, Critical = true });
+                        result.Damage.Add(part);
+                        Log.Add($"{kv.Key.Id} takes {part.Final} extra {magic.Definition.CriticalTypes.ToString().ToLowerInvariant()} damage.");
+                    }
+                    // Lifedrinker weapon: temporary hit points on dropping an enemy with a melee attack (PHB p. 235).
+                    if (magic != null && magic.Definition.KillTemporaryHitPoints > 0 && wasUp && !kv.Key.IsAllyOf(_user)
+                        && kv.Key.HitPoints.State != LifeState.Conscious && _attackKind == AttackKind.Melee)
+                    {
+                        _user.HitPoints.GainTemporary(magic.Definition.KillTemporaryHitPoints);
+                        Log.Add($"{_user.Id} gains {magic.Definition.KillTemporaryHitPoints} temporary hit points ({magic.Name}).");
+                    }
                     // Extra damage of its own type (infernal anger's fire): a separate part of the hit, so resistance applies to it alone.
                     if (kv.Key == target && result?.Roll != null && !fromMiss && kv.Key.HitPoints.State != LifeState.Dead)
                         foreach (var (extraAmount, extraTypes) in _user.TypedExtraDamage(target))
@@ -2031,6 +2062,26 @@ namespace DnD4e.Core.Content
                     if (step.IfBloodiesTarget && !_bloodiedTarget) continue;
                     ApplyOther(step, who, target);
                 }
+                if (result?.Roll != null && result.Roll.Value.IsHit && !fromMiss && ReferenceEquals(steps, _hitSteps) && magic?.Definition.OnHit != null)
+                    OfferItemPower(magic, target);
+            }
+
+            /// <summary>"Power (Daily): Free Action. Use this power when you hit with the weapon" (PHB pp. 234–237).</summary>
+            private void OfferItemPower(MagicItem item, Combatant target)
+            {
+                if (target == null || target.HitPoints.State == LifeState.Dead || !_user.Powers.IsRegistered(item.OnHitId)
+                    || !_user.Powers.IsAvailable(item.OnHitId))
+                    return;
+                if (!_choices.UseFeature(_user, $"Use {item.Name}'s daily power on {target.Id}?")) return;
+                _user.Powers.TryUse(item.OnHitId);
+                Log.Add($"{_user.Id} uses the daily power of {item.Name}.");
+                var onHit = item.Definition.OnHit;
+                var targets = new List<Combatant> { target };
+                if (onHit.SplashWithin > 0 && _grid.IsPlaced(target))
+                    targets.AddRange(_grid.Combatants.Where(c => c != target && !c.IsAllyOf(_user) && c.HitPoints.State != LifeState.Dead
+                                                                  && _grid.IsPlaced(c)
+                                                                  && Targeting.Range(_grid, _grid.SpaceOf(target), _grid.SpaceOf(c)) <= onHit.SplashWithin).ToList());
+                foreach (var t in targets) Apply(onHit.Steps, t, crit: false, fromMiss: false);
             }
 
             /// <summary>This attack's damage took its target from not bloodied to bloodied (MV Troll's claw).</summary>
@@ -2468,6 +2519,26 @@ namespace DnD4e.Core.Content
                         int before = who.HitPoints.Current;
                         who.HitPoints.HealWithSurge(extra);
                         Log.Add($"{who.Id} spends a healing surge and regains {who.HitPoints.Current - Math.Max(0, before)} hit points.");
+                        break;
+                    }
+                    case StepKind.ResistDamage:
+                        who.AddEffect(new Effect(EffectName($"resist {step.Amount} to all damage"), _user.Id, step.Duration, Holder(step, who))
+                            { ResistTypes = (DamageTypes)(~0), ResistAmount = step.Amount, Beneficial = true }, _turnId);
+                        Log.Add($"{who.Id} gains resist {step.Amount} to all damage ({step.Duration}).");
+                        break;
+                    case StepKind.DrinkPotion:
+                    {
+                        // Potion of Healing (HOFL p. 352): spend a surge and regain 10 hit points instead of the surge value.
+                        if (_user.Potions < 1 || who.HitPoints.State == LifeState.Dead) break;
+                        _user.Potions--;
+                        if (!who.HitPoints.SpendSurgeOnly())
+                        {
+                            Log.Add($"{who.Id} has no healing surge left: the potion does nothing.");
+                            break;
+                        }
+                        int was = Math.Max(0, who.HitPoints.Current);
+                        who.Heal(step.Amount);
+                        Log.Add($"{who.Id} regains {who.HitPoints.Current - was} hit points from a potion of healing.");
                         break;
                     }
                     case StepKind.HealAsSurge:

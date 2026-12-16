@@ -25,8 +25,25 @@ namespace DnD4e.Core.Combat
         public int Skill(string name) => SkillModifiers.TryGetValue(name, out var v) ? v : 0;
         /// <summary>Passive Perception: 10 + the Perception modifier (01 §3 "Opposed Checks, Taking 10, Passive Checks").</summary>
         public int PassivePerception => 10 + Skill("Perception");
-        /// <summary>A hero's fixed enhancement bonus to attack and damage rolls (DSCS p. 209; Brief 12 §7 L8).</summary>
-        public int EnhancementBonus { get; set; }
+        /// <summary>The magic items the creature has on (heroes only).</summary>
+        public List<Content.MagicItem> MagicItems { get; } = new List<Content.MagicItem>();
+        /// <summary>Potions of healing carried.</summary>
+        public int Potions { get; set; }
+
+        /// <summary>
+        /// The enhancement item a use of <paramref name="power"/> goes through: the weapon for weapon powers, the implement for
+        /// implement powers. "Weapon and implement bonuses apply only to powers used through (or from) that item" (02_magic_item_rules.md
+        /// "Reading a Magic Item (RC pp. 279–281)").
+        /// </summary>
+        public Content.MagicItem MagicItemFor(Content.PowerDefinition power, Content.WeaponDefinition weapon)
+        {
+            if (power.HasKeyword("Weapon")) return weapon?.Magic;
+            return power.HasKeyword("Implement") ? MagicItems.FirstOrDefault(i => i.Category == Content.ItemCategory.Implement) : null;
+        }
+
+        /// <summary>Defensive weapon: its enhancement bonus as an item bonus to defenses on second wind or total defense.</summary>
+        public int DefensiveStanceBonus => new[] { MainWeapon, OffHandWeapon }
+            .Where(w => w?.Magic != null && w.Magic.Definition.DefensiveStance).Select(w => w.Magic.Enhancement).DefaultIfEmpty(0).Max();
         /// <summary>Zombie weakness (MV Grasping Zombie): a critical hit reduces the creature to 0 hit points.</summary>
         public bool CriticalHitKills { get; set; }
         /// <summary>Beast master's exhortation (MV p. 156): temporary hit points an adjacent allied beast gains when it hits (0: none).</summary>

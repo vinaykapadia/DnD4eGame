@@ -50,7 +50,8 @@ namespace DnD4e.Tests.EditMode
             Assert.AreEqual(2, Library.Shields.Count());
             Assert.AreEqual(6, Library.Implements.Count());
             Assert.AreEqual(53, Library.Monsters.Count());
-            Assert.AreEqual(339, Library.Powers.Count(), "318 PHB class powers of levels 1-10, 8 racial powers, 11 Channel Divinity feat powers and 2 basic attacks");
+            Assert.AreEqual(4, Library.Powers.Count(p => p.Id.StartsWith("item-") || p.Id.EndsWith("-potion-of-healing")), "item and potion powers");
+            Assert.AreEqual(339, Library.Powers.Count(p => !p.Id.StartsWith("item-") && !p.Id.EndsWith("-potion-of-healing")), "318 PHB class powers of levels 1-10, 8 racial powers, 11 Channel Divinity feat powers and 2 basic attacks");
             Assert.AreEqual(8, Library.Races.Count());
             Assert.AreEqual(8, Library.Classes.Count());
             Assert.AreEqual(17, Library.Skills.Count());

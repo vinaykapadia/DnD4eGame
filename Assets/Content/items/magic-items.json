@@ -1,0 +1,557 @@
+{
+  "items": [
+    {
+      "id": "magic-weapon",
+      "name": "Magic Weapon",
+      "category": "Weapon",
+      "rarity": "Common",
+      "level": 1,
+      "text": [
+        "Critical: +1d6 damage per plus."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/03_weapons_magic_part1of2.md",
+        "heading": "Magic Weapon — Level 1+ Common (HOFL p. 346)"
+      }
+    },
+    {
+      "id": "defensive-weapon",
+      "name": "Defensive Weapon",
+      "category": "Weapon",
+      "rarity": "Common",
+      "level": 2,
+      "defensiveStance": true,
+      "text": [
+        "On second wind or total defense, add its enhancement bonus to all your defenses until your next turn."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/03_weapons_magic_part1of2.md",
+        "heading": "Defensive Weapon — Level 2+ Common (HOFL p. 346)"
+      }
+    },
+    {
+      "id": "vicious-weapon",
+      "name": "Vicious Weapon",
+      "category": "Weapon",
+      "rarity": "Common",
+      "level": 2,
+      "criticalDie": 12,
+      "text": [
+        "Critical: +1d12 damage per plus."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/03_weapons_magic_part2of2.md",
+        "heading": "Vicious Weapon — Level 2+ Common (HOFL p. 346)"
+      }
+    },
+    {
+      "id": "resounding-weapon",
+      "name": "Resounding Weapon",
+      "category": "Weapon",
+      "rarity": "Uncommon",
+      "level": 2,
+      "weaponGroups": [
+        "Hammer",
+        "Flail",
+        "Mace",
+        "Sling",
+        "Staff"
+      ],
+      "criticalTypes": "Thunder",
+      "onHit": {
+        "steps": [
+          {
+            "kind": "Condition",
+            "conditions": [
+              "Dazed"
+            ],
+            "duration": "EndOfNextTurn"
+          }
+        ]
+      },
+      "text": [
+        "Daily, on a hit: the target is dazed until the end of your next turn."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/03_weapons_magic_part1of2.md",
+        "heading": "Resounding Weapon — Level 2+ (PHB p. 236)"
+      }
+    },
+    {
+      "id": "frost-weapon",
+      "name": "Frost Weapon",
+      "category": "Weapon",
+      "rarity": "Uncommon",
+      "level": 3,
+      "criticalTypes": "Cold",
+      "onHit": {
+        "steps": [
+          {
+            "kind": "Damage",
+            "dice": "1d8",
+            "types": "Cold"
+          },
+          {
+            "kind": "Condition",
+            "conditions": [
+              "Slowed"
+            ],
+            "duration": "EndOfNextTurn"
+          }
+        ]
+      },
+      "note": "The free-action switch of all its damage to cold is not offered.",
+      "text": [
+        "Daily, on a hit: 1d8 extra cold damage and slowed until the end of your next turn."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/03_weapons_magic_part1of2.md",
+        "heading": "Frost Weapon — Level 3+ (PHB p. 234)"
+      }
+    },
+    {
+      "id": "thundering-weapon",
+      "name": "Thundering Weapon",
+      "category": "Weapon",
+      "rarity": "Uncommon",
+      "level": 3,
+      "criticalTypes": "Thunder",
+      "onHit": {
+        "steps": [
+          {
+            "kind": "Damage",
+            "dice": "1d8",
+            "types": "Thunder"
+          },
+          {
+            "kind": "Push",
+            "distance": 1
+          }
+        ]
+      },
+      "text": [
+        "Daily, on a hit: 1d8 extra thunder damage and push the target 1 square."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/03_weapons_magic_part2of2.md",
+        "heading": "Thundering Weapon — Level 3+ (PHB p. 236)"
+      }
+    },
+    {
+      "id": "terror-weapon",
+      "name": "Terror Weapon",
+      "category": "Weapon",
+      "rarity": "Uncommon",
+      "level": 4,
+      "weaponGroups": [
+        "Axe",
+        "Hammer",
+        "Heavy Blade"
+      ],
+      "criticalDie": 8,
+      "onHit": {
+        "steps": [
+          {
+            "kind": "DefenseModifier",
+            "amount": -2,
+            "duration": "SaveEnds"
+          }
+        ]
+      },
+      "text": [
+        "Daily, on a hit: the target takes -2 to all defenses (save ends)."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/03_weapons_magic_part2of2.md",
+        "heading": "Terror Weapon — Level 4+ (PHB p. 236)"
+      }
+    },
+    {
+      "id": "flaming-weapon",
+      "name": "Flaming Weapon",
+      "category": "Weapon",
+      "rarity": "Uncommon",
+      "level": 5,
+      "criticalTypes": "Fire",
+      "onHit": {
+        "steps": [
+          {
+            "kind": "Damage",
+            "dice": "1d6",
+            "types": "Fire"
+          },
+          {
+            "kind": "OngoingDamage",
+            "amount": 5,
+            "types": "Fire",
+            "duration": "SaveEnds"
+          }
+        ]
+      },
+      "note": "The free-action switch of all its damage to fire is not offered.",
+      "text": [
+        "Daily, on a hit: 1d6 extra fire damage and ongoing 5 fire damage (save ends)."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/03_weapons_magic_part1of2.md",
+        "heading": "Flaming Weapon — Level 5+ (PHB p. 234)"
+      }
+    },
+    {
+      "id": "lightning-weapon",
+      "name": "Lightning Weapon",
+      "category": "Weapon",
+      "rarity": "Uncommon",
+      "level": 5,
+      "criticalTypes": "Lightning",
+      "onHit": {
+        "splashWithin": 2,
+        "steps": [
+          {
+            "kind": "Damage",
+            "dice": "1d6",
+            "types": "Lightning"
+          }
+        ]
+      },
+      "note": "The free-action switch of all its damage to lightning is not offered.",
+      "text": [
+        "Daily, on a hit: the target and each enemy within 2 squares of it take 1d6 lightning damage."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/03_weapons_magic_part1of2.md",
+        "heading": "Lightning Weapon — Level 5+ (PHB p. 235)"
+      }
+    },
+    {
+      "id": "lifedrinker-weapon",
+      "name": "Lifedrinker Weapon",
+      "category": "Weapon",
+      "rarity": "Uncommon",
+      "level": 5,
+      "weapons": "Melee",
+      "criticalTypes": "Necrotic",
+      "killTemporaryHitPoints": 5,
+      "text": [
+        "When you drop an enemy with a melee attack, gain 5 temporary hit points."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/03_weapons_magic_part1of2.md",
+        "heading": "Lifedrinker Weapon — Level 5+ (PHB p. 235)"
+      }
+    },
+    {
+      "id": "magic-armor",
+      "name": "Magic Armor",
+      "category": "Armor",
+      "rarity": "Common",
+      "level": 1,
+      "text": [
+        "Enhancement bonus to AC."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/04_armor_magic_part1of2.md",
+        "heading": "Magic Armor — Level 1+ Common (HOFL p. 345)"
+      }
+    },
+    {
+      "id": "veterans-armor",
+      "name": "Veteran's Armor",
+      "category": "Armor",
+      "rarity": "Common",
+      "level": 2,
+      "actionPointBonus": 1,
+      "text": [
+        "When you spend an action point, +1 to attack rolls and all defenses until the end of your next turn."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/04_armor_magic_part2of2.md",
+        "heading": "Veteran's Armor — Level 2+ Common (HOFL p. 345)"
+      }
+    },
+    {
+      "id": "dwarven-armor",
+      "name": "Dwarven Armor",
+      "category": "Armor",
+      "rarity": "Uncommon",
+      "level": 2,
+      "armorKinds": [
+        "chain",
+        "scale",
+        "plate"
+      ],
+      "skills": [
+        "endurance"
+      ],
+      "power": "item-dwarven-armor",
+      "text": [
+        "Item bonus to Endurance equal to its enhancement bonus.",
+        "Daily free action: regain hit points as if you had spent a healing surge."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/04_armor_magic_part1of2.md",
+        "heading": "Dwarven Armor — Level 2+ (PHB p. 229)"
+      }
+    },
+    {
+      "id": "sylvan-armor",
+      "name": "Sylvan Armor",
+      "category": "Armor",
+      "rarity": "Common",
+      "level": 3,
+      "armorKinds": [
+        "cloth",
+        "leather",
+        "hide"
+      ],
+      "skills": [
+        "athletics",
+        "stealth"
+      ],
+      "text": [
+        "Item bonus to Athletics and Stealth equal to its enhancement bonus."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/04_armor_magic_part2of2.md",
+        "heading": "Sylvan Armor — Level 3+ Common (HOFL p. 345)"
+      }
+    },
+    {
+      "id": "black-iron-armor",
+      "name": "Black Iron Armor",
+      "category": "Armor",
+      "rarity": "Common",
+      "level": 4,
+      "armorKinds": [
+        "scale",
+        "plate"
+      ],
+      "resists": [
+        {
+          "type": "Fire",
+          "amount": 5
+        },
+        {
+          "type": "Necrotic",
+          "amount": 5
+        }
+      ],
+      "text": [
+        "Resist 5 fire and 5 necrotic."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/04_armor_magic_part1of2.md",
+        "heading": "Black Iron Armor — Level 4+ Common (HOFL p. 344)"
+      }
+    },
+    {
+      "id": "magic-holy-symbol",
+      "name": "Magic Holy Symbol",
+      "category": "Implement",
+      "rarity": "Uncommon",
+      "level": 1,
+      "implement": "holy-symbol",
+      "text": [
+        "Critical: +1d6 damage per plus."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/05_implements_magic_part1of3.md",
+        "heading": "Magic Holy Symbol — Level 1+ (PHB p. 236)"
+      }
+    },
+    {
+      "id": "magic-orb",
+      "name": "Magic Orb",
+      "category": "Implement",
+      "rarity": "Common",
+      "level": 1,
+      "implement": "orb",
+      "text": [
+        "Critical: +1d6 damage per plus."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/05_implements_magic_part1of3.md",
+        "heading": "Magic Orb — Level 1+ Common (HOFL p. 347)"
+      }
+    },
+    {
+      "id": "magic-rod",
+      "name": "Magic Rod",
+      "category": "Implement",
+      "rarity": "Common",
+      "level": 1,
+      "implement": "rod",
+      "text": [
+        "Critical: +1d6 damage per plus."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/05_implements_magic_part2of3.md",
+        "heading": "Magic Rod (HOFK p. 348)"
+      }
+    },
+    {
+      "id": "magic-staff",
+      "name": "Magic Staff",
+      "category": "Implement",
+      "rarity": "Common",
+      "level": 1,
+      "implement": "staff",
+      "text": [
+        "Critical: +1d6 damage per plus."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/05_implements_magic_part2of3.md",
+        "heading": "Magic Staff — Level 1+ Common (HOFL p. 348)"
+      }
+    },
+    {
+      "id": "magic-wand",
+      "name": "Magic Wand",
+      "category": "Implement",
+      "rarity": "Common",
+      "level": 1,
+      "implement": "wand",
+      "text": [
+        "Critical: +1d6 damage per plus."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/05_implements_magic_part3of3.md",
+        "heading": "Magic Wand — Level 1+ Common (HOFL p. 348)"
+      }
+    },
+    {
+      "id": "symbol-of-battle",
+      "name": "Symbol of Battle",
+      "category": "Implement",
+      "rarity": "Uncommon",
+      "level": 5,
+      "implement": "holy-symbol",
+      "criticalDie": 8,
+      "onHit": {
+        "steps": [
+          {
+            "kind": "Damage",
+            "dice": "1d10"
+          }
+        ]
+      },
+      "text": [
+        "Daily, on a hit: 1d10 extra damage."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/05_implements_magic_part1of3.md",
+        "heading": "Symbol of Battle — Level 5+ (PHB p. 237)"
+      }
+    },
+    {
+      "id": "amulet-of-protection",
+      "name": "Amulet of Protection",
+      "category": "Neck",
+      "rarity": "Common",
+      "level": 1,
+      "text": [
+        "Enhancement bonus to Fortitude, Reflex and Will."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/07_head_neck_rings_waist_part1of2.md",
+        "heading": "Amulet of Protection — Level 1+ Common (HOFL p. 351)"
+      }
+    },
+    {
+      "id": "cloak-of-resistance",
+      "name": "Cloak of Resistance",
+      "category": "Neck",
+      "rarity": "Uncommon",
+      "level": 2,
+      "power": "item-cloak-of-resistance",
+      "text": [
+        "Daily minor action: resist 5 to all damage until the start of your next turn."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/07_head_neck_rings_waist_part1of2.md",
+        "heading": "Cloak of Resistance — Level 2+ (PHB p. 250)"
+      }
+    },
+    {
+      "id": "amulet-of-health",
+      "name": "Amulet of Health",
+      "category": "Neck",
+      "rarity": "Common",
+      "level": 3,
+      "resists": [
+        {
+          "type": "Poison",
+          "perEnhancement": 2
+        }
+      ],
+      "text": [
+        "Poison resistance equal to twice its enhancement bonus."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/07_head_neck_rings_waist_part1of2.md",
+        "heading": "Amulet of Health (HOFK p. 351)"
+      }
+    },
+    {
+      "id": "elven-cloak",
+      "name": "Elven Cloak",
+      "category": "Neck",
+      "rarity": "Common",
+      "level": 7,
+      "skills": [
+        "stealth"
+      ],
+      "text": [
+        "Item bonus to Stealth equal to its enhancement bonus."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/07_head_neck_rings_waist_part1of2.md",
+        "heading": "Elven Cloak — Level 7+ Common (HOFL p. 351)"
+      }
+    },
+    {
+      "id": "cloak-of-survival",
+      "name": "Cloak of Survival",
+      "category": "Neck",
+      "rarity": "Uncommon",
+      "level": 9,
+      "skills": [
+        "endurance"
+      ],
+      "resists": [
+        {
+          "type": "Cold",
+          "amount": 5
+        },
+        {
+          "type": "Fire",
+          "amount": 5
+        }
+      ],
+      "text": [
+        "Item bonus to Endurance equal to its enhancement bonus.",
+        "Resist 5 cold and 5 fire."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/07_head_neck_rings_waist_part1of2.md",
+        "heading": "Cloak of Survival — Level 9+ (PHB p. 250)"
+      }
+    },
+    {
+      "id": "potion-of-healing",
+      "name": "Potion of Healing",
+      "category": "Potion",
+      "rarity": "Common",
+      "level": 5,
+      "maxLevel": 5,
+      "priceGp": 50,
+      "text": [
+        "Minor action: drink it and spend a healing surge to regain 10 hit points."
+      ],
+      "source": {
+        "file": "06_equipment_and_magic_items/08_wondrous_consumables_alchemy_part2of3.md",
+        "heading": "Potion of Healing — Level 5 Common (HOFL p. 352)"
+      }
+    }
+  ]
+}

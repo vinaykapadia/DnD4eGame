@@ -307,6 +307,11 @@ namespace DnD4e.Core.Combat
             if (!Budget.CanAct || Budget.SingleActionLimit || Budget.OnlyFreeActions) return false;
             if (!Active.ActionPoints.TrySpend(Round, InSurpriseRound)) return false;
             Budget.AddExtraAction(extra);
+            // Veteran's armor (HOFL p. 345): +1 item bonus to attack rolls and all defenses until the end of your next turn.
+            int veteran = Active.MagicItems.Select(i => i.Definition.ActionPointBonus).DefaultIfEmpty(0).Max();
+            if (veteran > 0)
+                Active.AddEffect(new Effect("veteran's armor", Active.Id, DurationKind.EndOfNextTurn)
+                    { DefenseModifier = veteran, AttackModifier = veteran, ModifierType = BonusType.Item, Beneficial = true }, Active.Id);
             return true;
         }
 
@@ -335,6 +340,15 @@ namespace DnD4e.Core.Combat
             // Granted by first aid, second wind gives no defense bonus (01 §3 Heal, Brief 09).
             if (defenseBonus) c.AddEffect(new Effect(SecondWindEffectName, c.Id, DurationKind.StartOfNextTurn)
                 { DefenseModifier = 2, Beneficial = true }, c.Id);
+            DefensiveStance(c);
+        }
+
+        /// <summary>Defensive weapon (HOFL p. 346): its enhancement bonus as an item bonus to all defenses.</summary>
+        private static void DefensiveStance(Combatant c)
+        {
+            if (c.DefensiveStanceBonus > 0)
+                c.AddEffect(new Effect("defensive weapon", c.Id, DurationKind.StartOfNextTurn)
+                    { DefenseModifier = c.DefensiveStanceBonus, ModifierType = BonusType.Item, Beneficial = true }, c.Id);
         }
 
         /// <summary>Total defense: standard action; +2 to all defenses until the start of your next turn (02 §9).</summary>
@@ -345,6 +359,7 @@ namespace DnD4e.Core.Combat
             if (!Budget.TryTake(ActionType.Standard)) return false;
             c.AddEffect(new Effect(TotalDefenseEffectName, c.Id, DurationKind.StartOfNextTurn)
                 { DefenseModifier = 2, Beneficial = true }, c.Id);
+            DefensiveStance(c);
             return true;
         }
 

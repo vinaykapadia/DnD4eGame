@@ -118,32 +118,14 @@ namespace DnD4e.Tests.EditMode
         }
 
         [Test]
-        public void Levels_AddHitPointsHalfLevelAndEnhancement()
+        public void Levels_AddHitPointsAndHalfLevel()
         {
             var one = CharacterSheet.Compute(Lib.Hero("example-fighter"), Lib);
             var two = CharacterSheet.Compute(At("example-fighter", 2), Lib);
             // A fighter gains 6 hit points a level (fighter.md, PHB p. 75).
             Assert.That(two.HitPoints.Total - one.HitPoints.Total, Is.EqualTo(6));
-            // Half level, plus the DSCS +1 to attacks at 2nd level and to defenses from 4th.
+            // Half level only: enhancement bonuses come from magic items.
             Assert.That(two.Defenses[DefenseKind.Will].Total - one.Defenses[DefenseKind.Will].Total, Is.EqualTo(1));
-            Assert.That(one.EnhancementBonus, Is.EqualTo(0));
-            Assert.That(two.EnhancementBonus, Is.EqualTo(1));
-        }
-
-        [Test]
-        public void Enhancement_CanBeSwitchedOff()
-        {
-            var table = Lib.Advancement.FixedEnhancement;
-            var build = At("example-fighter", 6);
-            int with = CharacterSheet.Compute(build, Lib).Defenses[DefenseKind.AC].Total;
-            table.Enabled = false;
-            try
-            {
-                var sheet = CharacterSheet.Compute(build, Lib);
-                Assert.That(sheet.EnhancementBonus, Is.EqualTo(0));
-                Assert.That(sheet.Defenses[DefenseKind.AC].Total, Is.EqualTo(with - 1));
-            }
-            finally { table.Enabled = true; }
         }
 
         // ---- Choices ----

@@ -31,6 +31,7 @@ namespace DnD4e.Core.Content
         private readonly Dictionary<string, MapDefinition> _maps = new Dictionary<string, MapDefinition>();
         private readonly Dictionary<string, EncounterDefinition> _encounters = new Dictionary<string, EncounterDefinition>();
         private readonly Dictionary<string, Exploration.LevelDefinition> _levels = new Dictionary<string, Exploration.LevelDefinition>();
+        private readonly Dictionary<string, MagicItemDefinition> _items = new Dictionary<string, MagicItemDefinition>();
         private readonly List<string> _errors = new List<string>();
 
         public IReadOnlyList<string> Errors => _errors;
@@ -41,6 +42,8 @@ namespace DnD4e.Core.Content
         public IEnumerable<ShieldDefinition> Shields => _shields.Values;
         public IEnumerable<ImplementDefinition> Implements => _implements.Values;
         public IEnumerable<GearDefinition> Gear => _gear.Values;
+        public IEnumerable<MagicItemDefinition> Items => _items.Values;
+        public MagicItemDefinition TryItem(string id) => Find(_items, id);
         /// <summary>Stand-alone powers (class powers). Monster powers live on their monster.</summary>
         public IEnumerable<PowerDefinition> Powers => _powers.Values;
         public IEnumerable<MonsterDefinition> Monsters => _monsters.Values;
@@ -152,6 +155,14 @@ namespace DnD4e.Core.Content
                 }
                 if (string.IsNullOrWhiteSpace(e.Design)) _errors.Add($"{w}: needs a design note");
             }
+            foreach (var i in Items)
+            {
+                string w = $"item {i.Id}";
+                if (i.Power != null && !_powers.ContainsKey(i.Power)) _errors.Add($"{w}: unknown power '{i.Power}'");
+                if (i.Category == ItemCategory.Implement && !_implements.ContainsKey(i.Implement ?? "")) _errors.Add($"{w}: unknown implement '{i.Implement}'");
+                foreach (var k in i.Skills.Where(k => !_skills.ContainsKey(k))) _errors.Add($"{w}: unknown skill '{k}'");
+                if (i.Level < 1 || i.Level > 10 || i.MaxLevel > 10) _errors.Add($"{w}: levels must be 1 to 10");
+            }
             foreach (var l in Levels) _errors.AddRange(Exploration.LevelChecks.Problems(l, this));
             // Monster attacks that expose their target to a disease name one in the content.
             foreach (var m in Monsters)
@@ -179,7 +190,6 @@ namespace DnD4e.Core.Content
             if (Advancement != null)
             {
                 yield return ("advancement", Advancement.Source);
-                if (Advancement.FixedEnhancement != null) yield return ("fixed enhancement bonuses", Advancement.FixedEnhancement.Source);
                 foreach (var s in Advancement.SuggestedFeats) yield return ($"suggested feats {s.Class}", s.Source);
             }
             foreach (var w in Weapons) yield return ($"weapon {w.Id}", w.Source);
@@ -193,6 +203,7 @@ namespace DnD4e.Core.Content
             foreach (var f in Feats) yield return ($"feat {f.Id}", f.Source);
             foreach (var k in Skills) yield return ($"skill {k.Id}", k.Source);
             foreach (var d in Deities) yield return ($"deity {d.Id}", d.Source);
+            foreach (var i in Items) yield return ($"item {i.Id}", i.Source);
             foreach (var i in Implements.Where(i => i.PriceSource != null)) yield return ($"implement {i.Id} price", i.PriceSource);
             foreach (var g in Gear.Where(g => g.PriceSource != null)) yield return ($"gear {g.Id} price", g.PriceSource);
             foreach (var d in Diseases) yield return ($"disease {d.Id}", d.Source);
@@ -225,6 +236,8 @@ namespace DnD4e.Core.Content
                 if (Put(_shields, s.Id, s, where, "shield")) RequireSource(s.Source, $"shield {s.Id}", where);
             foreach (var i in file.Implements ?? new List<ImplementDefinition>())
                 if (Put(_implements, i.Id, i, where, "implement")) RequireSource(i.Source, $"implement {i.Id}", where);
+            foreach (var i in file.Items ?? new List<MagicItemDefinition>())
+                if (Put(_items, i.Id, i, where, "item")) RequireSource(i.Source, $"item {i.Id}", where);
             foreach (var g in file.Gear ?? new List<GearDefinition>())
                 if (Put(_gear, g.Id, g, where, "gear")) RequireSource(g.Source, $"gear {g.Id}", where);
             foreach (var p in file.Powers ?? new List<PowerDefinition>())
@@ -291,11 +304,6 @@ namespace DnD4e.Core.Content
             if (a.Experience.Count < a.OpenLevel || a.OpenLevel < 1) _errors.Add($"{where}: the XP table doesn't reach level {a.OpenLevel}");
             for (int i = 1; i < a.Experience.Count; i++)
                 if (a.Experience[i] <= a.Experience[i - 1]) _errors.Add($"{where}: XP for level {i + 1} must be above level {i}");
-            var f = a.FixedEnhancement;
-            if (f == null) return;
-            RequireSource(f.Source, "fixed enhancement bonuses", where);
-            if (f.Attack.Count != a.Experience.Count || f.Defense.Count != a.Experience.Count)
-                _errors.Add($"{where}: fixed enhancement bonuses need one entry per level");
         }
 
         private void CheckWeapon(WeaponDefinition w, string where)

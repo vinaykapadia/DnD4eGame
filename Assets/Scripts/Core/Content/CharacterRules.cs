@@ -126,8 +126,10 @@ namespace DnD4e.Core.Content
         public int SaveBonus { get; private set; }
         public List<SkillLine> Skills { get; } = new List<SkillLine>();
         public Vision Vision { get; private set; }
-        /// <summary>DSCS fixed enhancement bonus to attack and damage rolls (Brief 12 §7 L8).</summary>
-        public int EnhancementBonus { get; private set; }
+        /// <summary>The magic items the hero has on, by slot.</summary>
+        public Dictionary<string, MagicItem> Magic { get; } = new Dictionary<string, MagicItem>();
+        /// <summary>The magic implement's enhancement bonus, or 0.</summary>
+        public MagicItem MagicImplement => Magic.TryGetValue(ItemSlots.Implement, out var i) ? i : null;
         /// <summary>Wizard: the daily and utility spells prepared (PHB p. 158): as many of each as the hero uses a day, with
         /// no spell twice. Empty for other classes.</summary>
         public List<string> PreparedSpells { get; } = new List<string>();
@@ -265,6 +267,24 @@ namespace DnD4e.Core.Content
             GoldSpent = (Armor?.PriceGp ?? 0) + (Shield?.PriceGp ?? 0) + (MainWeapon?.PriceGp ?? 0)
                         + (OffHandWeapon?.PriceGp ?? 0) + (RangedWeapon?.PriceGp ?? 0) + (Implement?.PriceGp ?? 0)
                         + Gear.Sum(g => g.PriceGp ?? 0);
+            ComputeMagic();
+        }
+
+        /// <summary>Magic items override the mundane gear bought at creation (which still counts for its price).</summary>
+        private void ComputeMagic()
+        {
+            foreach (var slot in ItemSlots.All)
+            {
+                if (Build.Magic == null || !Build.Magic.TryGetValue(slot, out var key)) continue;
+                var item = MagicItem.Parse(key, _lib);
+                if (item == null || !ItemSlots.For(item).Contains(slot)) continue;
+                Magic[slot] = item;
+                if (slot == ItemSlots.Main) MainWeapon = item.EnchantedWeapon();
+                else if (slot == ItemSlots.OffHand) OffHandWeapon = item.EnchantedWeapon();
+                else if (slot == ItemSlots.Ranged) RangedWeapon = item.EnchantedWeapon();
+                else if (slot == ItemSlots.Armor) Armor = item.BaseArmor;
+                else if (slot == ItemSlots.Implement) Implement = _lib.TryImplement(item.Definition.Implement);
+            }
         }
 
         /// <summary>Adventuring gear carried (known ids only).</summary>
@@ -321,6 +341,8 @@ namespace DnD4e.Core.Content
                     if ((e.UsesChoice && pick.Choice == skill.Id) || e.Skills.Contains(skill.Id))
                         v.Add(e.AmountAt(Level), BonusType.Feat, def.Name);
                 if (!trained && untrainedFeat > 0) v.Add(untrainedFeat, BonusType.Feat, "untrained skills");
+                foreach (var item in Magic.Values.Where(i => i.Definition.Skills.Contains(skill.Id)))
+                    v.Add(item.Enhancement, BonusType.Item, item.Name);
                 Skills.Add(new SkillLine { Skill = skill, Trained = trained, Value = v });
             }
         }
@@ -374,10 +396,11 @@ namespace DnD4e.Core.Content
             if (Armor != null && Armor.SpeedPenalty != 0 && !(Race?.Has(RaceTrait.EncumberedSpeed) ?? false))
                 Speed.Add(Armor.SpeedPenalty, BonusType.Untyped, Armor.Name);
 
-            // Fixed enhancement bonuses, a stand-in for magic items (DSCS p. 209).
-            EnhancementBonus = _lib.Advancement?.EnhancementAttack(Level) ?? 0;
-            foreach (var kv in Defenses)
-                kv.Value.Add(_lib.Advancement?.EnhancementDefense(Level) ?? 0, BonusType.Enhancement, "fixed enhancement");
+            // Magic armor adds its enhancement bonus to AC, a neck item to Fortitude, Reflex and Will (RC pp. 281–284).
+            if (Magic.TryGetValue(ItemSlots.Armor, out var armor)) Defenses[DefenseKind.AC].Add(armor.Enhancement, BonusType.Enhancement, armor.Name);
+            if (Magic.TryGetValue(ItemSlots.Neck, out var neck))
+                foreach (var d in new[] { DefenseKind.Fortitude, DefenseKind.Reflex, DefenseKind.Will })
+                    Defenses[d].Add(neck.Enhancement, BonusType.Enhancement, neck.Name);
 
             SaveBonus = FeatAmount(FeatEffectKind.SaveBonus);
             if (EffectsOf(FeatEffectKind.LowLightVision).Any() && Vision == Vision.Normal) Vision = Vision.LowLight;
@@ -397,6 +420,8 @@ namespace DnD4e.Core.Content
             var problems = new List<string>();
             if (b == null) throw new ArgumentNullException(nameof(b));
             var full = b;
+            // Magic items are found or bought later; creation is checked on the mundane gear.
+            if (b.Magic != null && b.Magic.Count > 0) { full = b.Copy(); full.Magic.Clear(); b = full; }
             // Creation rules apply to the 1st-level choices; each later level is checked against the hero as it was then.
             if (full.Level != 1) b = full.At(1);
             var sheet = CharacterSheet.Compute(b, lib);

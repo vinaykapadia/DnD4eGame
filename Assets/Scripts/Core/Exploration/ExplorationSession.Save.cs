@@ -91,6 +91,8 @@ namespace DnD4e.Core.Exploration
                 ClockSeconds = Clock.Seconds,
                 PartyLevel = Progress.Level,
                 Xp = Progress.Xp,
+                Gold = Inventory.Gold,
+                Stash = Inventory.Stash.ToList(),
                 EncountersSinceExtendedRest = EncountersSinceExtendedRest,
                 EncounterOpenUntil = _encounterOpenUntil,
                 LastExtendedRestStart = _lastExtendedRestStart,
@@ -104,9 +106,9 @@ namespace DnD4e.Core.Exploration
                 var c = CaptureCreature(p.Creature);
                 c.Build = p.Build;
                 var fresh = HeroFactory.Create(p.Build, _library, Scenario.PartySide);
-                var extra = fresh.Stowed.Select(w => w.Id).ToList();
+                var extra = fresh.Stowed.Select(w => w.SaveKey).ToList();
                 foreach (var w in p.Creature.Stowed)
-                    if (!extra.Remove(w.Id)) c.ExtraWeapons.Add(w.Id);
+                    if (!extra.Remove(w.SaveKey)) c.ExtraWeapons.Add(w.SaveKey);
                 save.Heroes.Add(c);
             }
             foreach (var g in Groups)
@@ -123,7 +125,7 @@ namespace DnD4e.Core.Exploration
             foreach (var d in Doors)
                 save.Doors.Add(new DoorSave { Id = d.Definition.Id, Open = d.Open, Locked = d.Locked, Found = d.Found, ForceAttempts = d.ForceAttempts });
             foreach (var item in Grid.Items)
-                save.Items.Add(new ItemSave { Weapon = item.Weapon.Id, X = item.Position.X, Y = item.Position.Y });
+                save.Items.Add(new ItemSave { Weapon = item.Weapon.SaveKey, X = item.Position.X, Y = item.Position.Y });
             foreach (var kv in _visited) save.Levels[kv.Key] = kv.Value;
             return save;
         }
@@ -171,7 +173,9 @@ namespace DnD4e.Core.Exploration
             if (save.Heroes == null || save.Heroes.Count == 0 || save.Heroes.Any(h => h.Build == null)) throw new InvalidOperationException("The save has no party.");
             var builds = save.Heroes.Select(h => h.Build).ToList();
             var progress = new PartyProgress(library.Advancement, Math.Max(save.PartyLevel, builds.Max(b => b.Level)), save.Xp);
-            var s = new ExplorationSession(library, save.LevelId, builds, random, new GameClock(save.ClockSeconds), progress);
+            // A save from before items existed has no gold: the party gets what its heroes didn't spend.
+            var inventory = save.Gold == null ? null : new PartyInventory { Gold = save.Gold.Value, Stash = (save.Stash ?? new List<string>()).ToList() };
+            var s = new ExplorationSession(library, save.LevelId, builds, random, new GameClock(save.ClockSeconds), progress, inventory);
             s.Apply(save);
             return s;
         }
@@ -192,7 +196,7 @@ namespace DnD4e.Core.Exploration
                 var c = Party[i].Creature;
                 ApplyCreature(c, hs);
                 foreach (var w in hs.ExtraWeapons ?? new List<string>())
-                    if (_library.TryWeapon(w) is WeaponDefinition def) c.Stowed.Add(def);
+                    if (SavedWeapon(w) is WeaponDefinition def) c.Stowed.Add(def);
             }
 
             foreach (var gs in save.Groups ?? new List<GroupSave>())
@@ -235,10 +239,13 @@ namespace DnD4e.Core.Exploration
 
             Grid.Items.Clear();
             foreach (var it in save.Items ?? new List<ItemSave>())
-                if (_library.TryWeapon(it.Weapon) is WeaponDefinition def) Grid.Items.Add(new GroundItem(def, new GridPos(it.X, it.Y)));
+                if (SavedWeapon(it.Weapon) is WeaponDefinition def) Grid.Items.Add(new GroundItem(def, new GridPos(it.X, it.Y)));
 
             foreach (var kv in save.Levels ?? new Dictionary<string, LevelSave>()) _visited[kv.Key] = kv.Value;
         }
+
+        /// <summary>A saved weapon: a weapon id, or a magic weapon's item key.</summary>
+        private WeaponDefinition SavedWeapon(string key) => MagicItem.Parse(key, _library)?.EnchantedWeapon() ?? _library.TryWeapon(key);
 
         private void ApplyCreature(Combatant c, CreatureSave s)
         {

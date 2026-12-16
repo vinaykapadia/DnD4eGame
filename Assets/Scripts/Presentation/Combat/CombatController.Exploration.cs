@@ -36,6 +36,7 @@ namespace DnD4e.Presentation.Combat
         private VisualElement _restPanel;
         private VisualElement _preparePanel;
         private readonly LevelUpScreen _levelUp = new LevelUpScreen();
+        private readonly InventoryScreen _inventory = new InventoryScreen();
         private float _stepTimer;
         private Combatant _alone;
         private Door _doorTarget;
@@ -66,7 +67,10 @@ namespace DnD4e.Presentation.Combat
             else
             {
                 var saved = HeroStore.LoadProgress(_library.Advancement, heroes.Max(h => h.Level));
-                _world = new ExplorationSession(_library, levelId, heroes, random, null, saved);
+                // The example heroes aren't saved: what they carried went back to the stash, so they start without it.
+                heroes = heroes.Select(h => IsExample(h) ? WithoutItems(h) : h).ToList();
+                _worldParty = heroes;
+                _world = new ExplorationSession(_library, levelId, heroes, random, null, saved, HeroStore.LoadInventory());
             }
             if (load != null) // a loaded game brings its own reaction settings
             {
@@ -82,6 +86,8 @@ namespace DnD4e.Presentation.Combat
             var progress = _world.Progress;
             progress.Changed += () => HeroStore.SaveProgress(progress); // the XP bank survives between runs
             if (load != null) HeroStore.SaveProgress(progress);
+            _world.Inventory.Changed += PersistInventory; // gold, items and what heroes wear survive between runs
+            PersistInventory();
             _world.Logged += line => _hud.AppendLog(line);
             foreach (var line in _world.Log) _hud.AppendLog(line);
 
@@ -175,6 +181,7 @@ namespace DnD4e.Presentation.Combat
             _preparePanel?.RemoveFromHierarchy();
             _preparePanel = null;
             _levelUp.Hide();
+            _inventory.Hide();
             _alone = null;
             _doorTarget = null;
             _walkScript.Clear();
@@ -202,7 +209,7 @@ namespace DnD4e.Presentation.Combat
             }
 
             // Choosing a level or spells: the world waits.
-            if (_levelUp.Visible || _preparePanel != null) return true;
+            if (_levelUp.Visible || _inventory.Visible || _preparePanel != null) return true;
 
             if (kb != null && kb.escapeKey.wasPressedThisFrame)
             {
@@ -392,6 +399,8 @@ namespace DnD4e.Presentation.Combat
                 new HudButton { Label = "Extended rest", Detail = "6 h", Enabled = _world.WhyCannotRestLong() == null,
                     Tooltip = _world.WhyCannotRestLong() is string w2 ? "Can't rest: " + w2 : "Everything returns; once a day.",
                     OnClick = () => OfferLevelUp(ExtendedRestNow) },
+                new HudButton { Label = "Gear & shop", Detail = $"{_world.Inventory.Gold} gp", Enabled = _world.WhyCannotTrade() == null && !_world.IsMoving,
+                    Tooltip = "Wear magic items, hand out potions, and buy and sell.", OnClick = OpenInventory },
                 new HudButton { Label = "Save / Load", Detail = "slots", Tooltip = "Save the game in a slot, or load one. Saving works between fights.",
                     OnClick = OpenSaveSlots },
                 new HudButton { Label = "XP (test)", Detail = "next level", Enabled = !_world.Progress.AtOpenLimit && !_world.Progress.LevelUpReady,
@@ -507,7 +516,38 @@ namespace DnD4e.Presentation.Combat
         /// <summary>Saved heroes keep what they gained; the examples are left as they are.</summary>
         private void SaveHero(CharacterBuild build)
         {
-            if (!_library.Heroes.Any(h => h.Id == build.Id)) HeroStore.Save(build);
+            if (!IsExample(build)) HeroStore.Save(build);
+        }
+
+        private bool IsExample(CharacterBuild build) => _library.Heroes.Any(h => h.Id == build.Id);
+
+        private static CharacterBuild WithoutItems(CharacterBuild build)
+        {
+            var copy = build.Copy();
+            copy.Magic.Clear();
+            copy.Potions = 0;
+            return copy;
+        }
+
+        // ---- Gear and the shop ----
+
+        private void OpenInventory()
+        {
+            if (_world == null || _world.WhyCannotTrade() != null) return;
+            _inventory.Show(_uiRoot, _library, _world, () =>
+            {
+                Autosave();
+                _worldBarDirty = true;
+            });
+        }
+
+        private void PersistInventory()
+        {
+            if (_world == null) return;
+            var unsaved = _world.Party.Where(m => IsExample(m.Build)).SelectMany(_world.ItemsOn).ToList();
+            HeroStore.SaveInventory(_world.Inventory, unsaved);
+            foreach (var m in _world.Party) SaveHero(m.Build);
+            _worldParty = _world.Party.Select(p => p.Build).ToList();
         }
 
         private void ExtendedRestNow()
