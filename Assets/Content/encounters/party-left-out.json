@@ -1,0 +1,379 @@
+{
+  "encounters": [
+    {
+      "id": "party-l5-dragonborn-line",
+      "name": "Level 5: four Dragonborn Soldiers and a Hobgoblin Commander (standard for five)",
+      "map": "party-hall",
+      "partyLevel": 5,
+      "heroes": [
+        {
+          "id": "example-fighter",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "example-cleric",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "example-rogue",
+          "x": 4,
+          "y": 8
+        },
+        {
+          "id": "example-wizard",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 9
+        }
+      ],
+      "monsters": [
+        {
+          "id": "dragonborn-soldier",
+          "x": 10,
+          "y": 4
+        },
+        {
+          "id": "dragonborn-soldier",
+          "x": 10,
+          "y": 6
+        },
+        {
+          "id": "dragonborn-soldier",
+          "x": 10,
+          "y": 8
+        },
+        {
+          "id": "dragonborn-soldier",
+          "x": 11,
+          "y": 10
+        },
+        {
+          "id": "hobgoblin-commander",
+          "x": 13,
+          "y": 6
+        }
+      ],
+      "design": "1000 XP (4 × 200 + 200): a shield wall. Walking or shifting away from a soldier draws its impetuous spirit attack, and a miss earns a free martial recovery attack."
+    },
+    {
+      "id": "party-l6-troglodytes",
+      "name": "Level 6: troglodyte raid (two Maulers, an Impaler and three Grunts)",
+      "map": "party-hall",
+      "partyLevel": 6,
+      "heroes": [
+        {
+          "id": "example-fighter",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "example-cleric",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "example-rogue",
+          "x": 4,
+          "y": 8
+        },
+        {
+          "id": "example-wizard",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 9
+        }
+      ],
+      "monsters": [
+        {
+          "id": "troglodyte-mauler",
+          "x": 10,
+          "y": 5
+        },
+        {
+          "id": "troglodyte-mauler",
+          "x": 10,
+          "y": 8
+        },
+        {
+          "id": "troglodyte-impaler",
+          "x": 14,
+          "y": 6
+        },
+        {
+          "id": "troglodyte-grunt",
+          "x": 11,
+          "y": 6
+        },
+        {
+          "id": "troglodyte-grunt",
+          "x": 11,
+          "y": 7
+        },
+        {
+          "id": "troglodyte-grunt",
+          "x": 12,
+          "y": 9
+        }
+      ],
+      "design": "About 990 XP: stench auras take 2 off every attack roll of a hero next to a troglodyte; maulers bite heroes that grant combat advantage and halve their healing."
+    },
+    {
+      "id": "party-l6-orc-storm",
+      "name": "Level 6: two Orc Rampagers, two Storm Shamans and an Orc Pummeler (standard for five)",
+      "map": "party-hall",
+      "partyLevel": 6,
+      "heroes": [
+        {
+          "id": "example-fighter",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "example-cleric",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "example-rogue",
+          "x": 4,
+          "y": 8
+        },
+        {
+          "id": "example-wizard",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 9
+        }
+      ],
+      "monsters": [
+        {
+          "id": "orc-rampager",
+          "x": 10,
+          "y": 4
+        },
+        {
+          "id": "orc-rampager",
+          "x": 10,
+          "y": 9
+        },
+        {
+          "id": "orc-pummeler",
+          "x": 10,
+          "y": 6
+        },
+        {
+          "id": "orc-storm-shaman",
+          "x": 14,
+          "y": 3
+        },
+        {
+          "id": "orc-storm-shaman",
+          "x": 14,
+          "y": 8
+        }
+      ],
+      "design": "1250 XP: bloodied rampagers hurt heroes that start next to them; shamans shoot lightning at long range and leave a burning whirlwind zone when first bloodied; savage demise on every orc."
+    },
+    {
+      "id": "party-l7-ogre-hunters",
+      "name": "Level 7: two Ogre Hunters, two Orc Rampagers and a Gnoll War Fang",
+      "map": "party-hall",
+      "partyLevel": 7,
+      "heroes": [
+        {
+          "id": "example-fighter",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "example-cleric",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "example-rogue",
+          "x": 4,
+          "y": 8
+        },
+        {
+          "id": "example-wizard",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 9
+        }
+      ],
+      "monsters": [
+        {
+          "id": "ogre-hunter",
+          "x": 12,
+          "y": 3
+        },
+        {
+          "id": "ogre-hunter",
+          "x": 12,
+          "y": 8
+        },
+        {
+          "id": "orc-rampager",
+          "x": 9,
+          "y": 5
+        },
+        {
+          "id": "orc-rampager",
+          "x": 9,
+          "y": 9
+        },
+        {
+          "id": "gnoll-war-fang",
+          "x": 10,
+          "y": 7
+        }
+      ],
+      "design": "About 1350 XP: ogres hurl javelins from afar and clear the front line; the war fang marks a hero with fire damage for attacking anyone else."
+    },
+    {
+      "id": "party-l8-gnoll-lords",
+      "name": "Level 8: Gnoll Pack Lord, War Fang, two Blood Callers and two Gorgers",
+      "map": "party-hall",
+      "partyLevel": 8,
+      "heroes": [
+        {
+          "id": "example-fighter",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "example-cleric",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "example-rogue",
+          "x": 4,
+          "y": 8
+        },
+        {
+          "id": "example-wizard",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 9
+        }
+      ],
+      "monsters": [
+        {
+          "id": "gnoll-pack-lord",
+          "x": 13,
+          "y": 6
+        },
+        {
+          "id": "gnoll-war-fang",
+          "x": 10,
+          "y": 6
+        },
+        {
+          "id": "gnoll-blood-caller",
+          "x": 10,
+          "y": 4
+        },
+        {
+          "id": "gnoll-blood-caller",
+          "x": 10,
+          "y": 9
+        },
+        {
+          "id": "gnoll-gorger",
+          "x": 11,
+          "y": 5
+        },
+        {
+          "id": "gnoll-gorger",
+          "x": 11,
+          "y": 8
+        }
+      ],
+      "design": "About 1700 XP: the pack lord turns a hero against its own party, recharging whenever a gnoll drops; the war fang adds +2 AC around it and punishes missed attacks."
+    },
+    {
+      "id": "party-l8-undead-rot",
+      "name": "Level 8: two Shambling Mummies and four Ghasts",
+      "map": "party-hall",
+      "partyLevel": 8,
+      "heroes": [
+        {
+          "id": "example-fighter",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "example-cleric",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "example-rogue",
+          "x": 4,
+          "y": 8
+        },
+        {
+          "id": "example-wizard",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 9
+        }
+      ],
+      "monsters": [
+        {
+          "id": "shambling-mummy",
+          "x": 9,
+          "y": 4
+        },
+        {
+          "id": "shambling-mummy",
+          "x": 9,
+          "y": 7
+        },
+        {
+          "id": "ghast",
+          "x": 11,
+          "y": 3
+        },
+        {
+          "id": "ghast",
+          "x": 12,
+          "y": 5
+        },
+        {
+          "id": "ghast",
+          "x": 11,
+          "y": 9
+        },
+        {
+          "id": "ghast",
+          "x": 13,
+          "y": 7
+        }
+      ],
+      "design": "About 1700 XP: mummies stop healing and curse a hero so that each attack of it costs 5 hp; ghast stench slows heroes at the start of their turns and each ghast bursts when it dies. Fire hurts mummies twice."
+    }
+  ]
+}

@@ -472,7 +472,8 @@ namespace DnD4e.Core.Play
                 {
                     // Warding curse, demonic challenge: put it on an enemy that doesn't carry it yet (the nearest one in range).
                     var hook = p.Effect.First(st => st.Kind == StepKind.Hook).Hook;
-                    var foe = enemies.Where(e => !e.Effects.Any(x => x.Hook == hook && x.SourceId == me.Id) && PowerResolver.CheckUse(grid, me, p, new[] { e }) == null)
+                    var foe = grid.Combatants.Any(c => c.HitPoints.State != LifeState.Dead && c.Effects.Any(x => x.Hook == hook && x.SourceId == me.Id)) ? null // one curse or mark at a time: it lasts to the end of the encounter
+                        : enemies.Where(e => PowerResolver.CheckUse(grid, me, p, new[] { e }) == null)
                         .OrderBy(e => NearestFrom(grid, me, e)).ThenBy(e => e.Id, StringComparer.Ordinal).FirstOrDefault();
                     if (foe != null) return CombatCommand.Power(p.Id, foe);
                 }
