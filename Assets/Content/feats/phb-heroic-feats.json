@@ -720,7 +720,7 @@
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Powerful Charge (PHB p. 199)"
       },
-      "note": "The +2 bonus to bull rush attempts has no effect yet: the game has no bull rush."
+      "note": "The +2 bonus to bull rush attempts applies to the attack roll of a bull rush made on a charge (PowerResolver.AttackBonus)."
     },
     {
       "id": "fast-runner",

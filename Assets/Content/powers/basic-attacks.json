@@ -15,6 +15,21 @@
       "source": { "file": "02_combat_and_conditions.md", "heading": "Basic Attacks (RC pp. 238–239)" }
     },
     {
+      "id": "bull-rush",
+      "name": "Bull Rush",
+      "usage": "AtWill",
+      "keywords": [],
+      "action": "Standard",
+      "range": { "kind": "Melee", "distance": 1, "attackKind": "Melee" },
+      "target": { "kind": "Creature", "count": 1 },
+      "attack": { "ability": "Strength", "defense": "Fortitude" },
+      "hit": [
+        { "kind": "Push", "applies": "Target", "distance": 1 },
+        { "kind": "Shift", "applies": "User", "intoVacatedSquare": true }
+      ],
+      "source": { "file": "02_combat_and_conditions.md", "heading": "Bull Rush (RC p. 239)" }
+    },
+    {
       "id": "ranged-basic-attack",
       "name": "Ranged Basic Attack",
       "usage": "AtWill",

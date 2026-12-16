@@ -104,7 +104,7 @@ namespace DnD4e.Core.Play
         private static bool KeepsDistance(Combatant me)
         {
             if (me.Has(ClassFeature.ArcherFightingStyle)) return true;
-            var atWills = me.PowerDefinitions.Where(p => p.Attack != null && !p.BasicAttack && !p.IsTriggered && p.Usage == PowerUsage.AtWill).ToList();
+            var atWills = me.PowerDefinitions.Where(p => p.Attack != null && !p.IsBullRush && !p.BasicAttack && !p.IsTriggered && p.Usage == PowerUsage.AtWill).ToList();
             bool rangedAtWill = atWills.Any(p => p.Range.AttackKind == AttackKind.Ranged && p.Range.Kind != RangeKind.MeleeOrRangedWeapon);
             if (!rangedAtWill) return false;
             if (Has(me.Role, "Controller") || Has(me.Role, "Leader")) return true;
@@ -264,7 +264,7 @@ namespace DnD4e.Core.Play
             CombatCommand best = null;
             bestScore = double.MinValue;
             var values = enemies.ToDictionary(e => e, e => TargetValue(grid, me, e));
-            foreach (var p in me.PowerDefinitions.Where(p => p.Attack != null && !p.IsTriggered && me.Powers.IsAvailable(p.Id)))
+            foreach (var p in me.PowerDefinitions.Where(p => p.Attack != null && !p.IsBullRush && !p.IsTriggered && me.Powers.IsAvailable(p.Id)))
             {
                 var action = Encounter.ToActionType(p.Action);
                 if (!budget.CanTake(action) && !(assumeStandard && action == ActionType.Standard)) continue;
@@ -480,7 +480,7 @@ namespace DnD4e.Core.Play
         }
 
         private static List<PowerDefinition> RangedAttacks(Combatant me) =>
-            me.PowerDefinitions.Where(p => p.Attack != null && !p.IsTriggered && me.Powers.IsAvailable(p.Id)
+            me.PowerDefinitions.Where(p => p.Attack != null && !p.IsBullRush && !p.IsTriggered && me.Powers.IsAvailable(p.Id)
                                            && (p.Range.AttackKind == AttackKind.Ranged || p.Range.Kind == RangeKind.MeleeOrRangedWeapon)
                                            && (p.Range.Kind != RangeKind.RangedWeapon && p.Range.Kind != RangeKind.MeleeOrRangedWeapon || PowerResolver.RangedWeaponOf(me) != null))
                 .ToList();

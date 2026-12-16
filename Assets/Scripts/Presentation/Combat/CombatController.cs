@@ -33,7 +33,7 @@ namespace DnD4e.Presentation.Combat
         private static readonly Color PathColor = new Color(1f, 0.9f, 0.3f);
         private static readonly Color TargetColor = new Color(1f, 0.2f, 0.2f);
 
-        private enum Mode { Walk, Shift, Run, DoubleMove, Charge, Power, ZoneMove, ZoneAttack, FirstAid }
+        private enum Mode { Walk, Shift, Run, DoubleMove, Charge, ChargeRush, Power, ZoneMove, ZoneAttack, FirstAid }
 
         private ContentLibrary _library;
         private CombatHud _hud;
@@ -716,7 +716,8 @@ namespace DnD4e.Presentation.Combat
                 case Mode.Run: _reach = Pathfinder.Reachable(Grid, me, MoveMode.Run); break;
                 case Mode.DoubleMove: _reach = Pathfinder.Reachable(Grid, me, MoveMode.Walk, Movement.Allowance(me, MoveMode.Walk)); break;
                 case Mode.Charge:
-                    var mba = me.MeleeBasicAttack;
+                case Mode.ChargeRush:
+                    var mba = _mode == Mode.ChargeRush ? me.PowerDefinitions.FirstOrDefault(p => p.IsBullRush) : me.MeleeBasicAttack;
                     foreach (var e in Grid.Combatants.Where(e => !e.IsAllyOf(me) && CombatSession.IsUp(e)))
                     {
                         var best = Pathfinder.Reachable(Grid, me, MoveMode.Charge, 0, e).Values
@@ -799,6 +800,8 @@ namespace DnD4e.Presentation.Combat
             buttons.Add(ModeButton("Run", Mode.Run, move && !prone, "Move action: speed + 2; −5 to attack rolls and you grant combat advantage until your next turn.", "Move"));
             buttons.Add(ModeButton("Double move", Mode.DoubleMove, move && standard && !prone, "Two move actions: move up to twice your speed.", "Move ×2"));
             buttons.Add(ModeButton("Charge", Mode.Charge, standard && !prone && me.MeleeBasicAttack != null, "Standard action: move and make a melee basic attack with +1.", "Standard"));
+            buttons.Add(ModeButton("Charge (bull rush)", Mode.ChargeRush, standard && !prone && me.PowerDefinitions.Any(p => p.IsBullRush),
+                "Standard action: move, then bull rush the target with +1: push it 1 square and shift into its space.", "Standard"));
             foreach (var p in me.PowerDefinitions.Where(p => !p.IsTriggered))
             {
                 var action = Encounter.ToActionType(p.Action);
@@ -1219,6 +1222,14 @@ namespace DnD4e.Presentation.Combat
                 foreach (var p in _chargePaths[under]) _board.Highlight(p, PathColor, 0.3f, 0.02f);
                 _hud.SetHint($"Charge {under.Id}: melee basic attack +{PowerResolver.AttackBonus(me, me.MeleeBasicAttack) + 1}");
                 if (click) Answer(r, CombatCommand.Charge(_chargePaths[under], under));
+            }
+            else if (_mode == Mode.ChargeRush)
+            {
+                var rush = me.PowerDefinitions.First(p => p.IsBullRush);
+                foreach (var p in _chargePaths[under]) _board.Highlight(p, PathColor, 0.3f, 0.02f);
+                int bonus = 1 + (me.HasFeat("powerful-charge") ? 2 : 0);
+                _hud.SetHint($"Charge {under.Id} with a bull rush: +{PowerResolver.AttackBonus(me, rush) + bonus} vs Fortitude {DefenseShown(under, rush.Attack.Defense)}");
+                if (click) Answer(r, CombatCommand.ChargeWith(rush.Id, _chargePaths[under], under));
             }
             else if (_power != null)
             {

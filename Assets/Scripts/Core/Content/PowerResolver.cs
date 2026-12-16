@@ -806,6 +806,8 @@ namespace DnD4e.Core.Content
         {
             int situational = 0;
             if (options != null && options.Charge) situational += 1;
+            // Powerful Charge: "When you charge, ... a +2 bonus to bull rush attempts" (feats part 2, PHB p. 199).
+            if (options != null && options.Charge && power.Id == HeroFactory.BullRush && user.HasFeat("powerful-charge")) situational += 2;
             if (options != null) situational += options.AttackBonus; // fox's cunning: + Wisdom modifier to the basic attack
             if (options != null && options.OpportunityAttack && user.Has(ClassFeature.CombatSuperiority))
                 situational += user.AbilityModifier(Ability.Wisdom); // Combat Superiority (fighter.md PHB p. 76)

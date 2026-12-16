@@ -130,6 +130,10 @@ namespace DnD4e.Core.Play
         public static CombatCommand Charge(IReadOnlyList<GridPos> path, Combatant target) =>
             new CombatCommand { Kind = CommandKind.Charge, Path = path, Mode = MoveMode.Charge, Targets = new[] { target } };
 
+        /// <summary>A charge that ends with the named attack (bull rush) instead of the melee basic attack (02 "Charge (RC pp. 240–241)").</summary>
+        public static CombatCommand ChargeWith(string powerId, IReadOnlyList<GridPos> path, Combatant target) =>
+            new CombatCommand { Kind = CommandKind.Charge, Path = path, Mode = MoveMode.Charge, Targets = new[] { target }, PowerId = powerId };
+
         public static CombatCommand Power(string powerId, params Combatant[] targets) =>
             new CombatCommand { Kind = CommandKind.UsePower, PowerId = powerId, Targets = targets ?? Array.Empty<Combatant>() };
 

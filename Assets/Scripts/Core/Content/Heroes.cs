@@ -12,6 +12,8 @@ namespace DnD4e.Core.Content
     {
         public const string MeleeBasicAttack = "melee-basic-attack";
         public const string RangedBasicAttack = "ranged-basic-attack";
+        /// <summary>The bull rush default attack power (Ref: 02_combat_and_conditions.md "Bull Rush (RC p. 239)").</summary>
+        public const string BullRush = "bull-rush";
         /// <summary>Drinking a potion of healing, and giving one to an adjacent ally (02 §9: "Administer a potion").</summary>
         public const string DrinkPotion = "drink-potion-of-healing";
         public const string AdministerPotion = "administer-potion-of-healing";
@@ -179,7 +181,7 @@ namespace DnD4e.Core.Content
             // Every creature has the basic attacks (02_combat "Basic Attacks (RC pp. 238–239)"). A wizard brings only the
             // prepared daily and utility spells (PHB p. 158). Dilettante's power is used as an encounter power (half-elf,
             // PHB p. 41).
-            var ids = new[] { MeleeBasicAttack, RangedBasicAttack }
+            var ids = new[] { MeleeBasicAttack, RangedBasicAttack, BullRush }
                 .Concat(sheet.Powers)
                 .Concat(sheet.FeatDefinitions.Where(f => f.GrantsPower != null).Select(f => f.GrantsPower))
                 .Where(id => !IsUnprepared(id, build, sheet, library))

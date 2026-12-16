@@ -1301,6 +1301,8 @@ namespace DnD4e.Core.Content
         public PowerAction Action { get; set; }
         /// <summary>Melee or ranged basic attack.</summary>
         public bool BasicAttack { get; set; }
+        /// <summary>The bull rush default attack: the player may use it; the computer-run creatures never pick it (the AI has no use for pushing).</summary>
+        public bool IsBullRush => Id == "bull-rush";
         public RangeDefinition Range { get; set; } = new RangeDefinition();
         public TargetDefinition Target { get; set; } = new TargetDefinition();
         public RequirementKind Requirement { get; set; }

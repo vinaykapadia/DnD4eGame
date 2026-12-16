@@ -687,8 +687,9 @@ namespace DnD4e.Core.Play
         private string Charge(Combatant c, CombatCommand cmd)
         {
             var target = cmd.Targets.FirstOrDefault();
-            var mba = c.MeleeBasicAttack;
-            if (target == null || mba == null) return "a charge needs a target and a melee basic attack";
+            // "Make a melee basic attack or bull rush against the target, with +1 to the attack roll."
+            var mba = cmd.PowerId == null ? c.MeleeBasicAttack : c.PowerDefinitions.FirstOrDefault(p => p.Id == cmd.PowerId && p.IsBullRush);
+            if (target == null || mba == null) return "a charge needs a target and a melee basic attack or bull rush";
             var start = Grid.PositionOf(c);
             var result = Encounter.MoveAsking(cmd.Path, MoveMode.Charge, target, false, oa => OpportunityAttack(oa, c));
             if (!result.Legal) return result.Reason;

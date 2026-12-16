@@ -280,7 +280,7 @@ namespace DnD4e.Core.Play
         private CombatCommand BestAttack(CombatSession s, Combatant me, List<Combatant> enemies, bool artillery)
         {
             var powers = me.PowerDefinitions
-                .Where(p => p.Attack != null && !p.IsTriggered && me.Powers.IsAvailable(p.Id)
+                .Where(p => p.Attack != null && !p.IsBullRush && !p.IsTriggered && me.Powers.IsAvailable(p.Id)
                             && !(me.Side == Scenario.MonsterSide && p.Maneuver != null && p.Maneuver.Charge) // used by ChargeFor
                             && s.Encounter.Budget.CanTake(Encounter.ToActionType(p.Action)))
                 .OrderBy(p => artillery && p.Range.AttackKind != AttackKind.Ranged ? 1 : 0)
@@ -788,7 +788,7 @@ namespace DnD4e.Core.Play
         private static bool PrefersMelee(Combatant me)
         {
             if (me.Side != Scenario.MonsterSide) return false;
-            var attacks = me.PowerDefinitions.Where(p => p.Attack != null && !p.IsTriggered && me.Powers.IsAvailable(p.Id)).ToList();
+            var attacks = me.PowerDefinitions.Where(p => p.Attack != null && !p.IsBullRush && !p.IsTriggered && me.Powers.IsAvailable(p.Id)).ToList();
             var melee = attacks.Where(p => p.Range.AttackKind == AttackKind.Melee && !p.Range.IsPersonal).Select(AverageDamage).DefaultIfEmpty(-1).Max();
             var ranged = attacks.Where(p => p.Range.AttackKind == AttackKind.Ranged).Select(AverageDamage).DefaultIfEmpty(-1).Max();
             return melee >= 0 && ranged >= 0 && melee > ranged;
