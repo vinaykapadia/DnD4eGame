@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using DnD4e.Core.Combat;
 using DnD4e.Core.Content;
@@ -25,9 +26,15 @@ namespace DnD4e.Tests.EditMode
             public int NextInclusive(int min, int max) => max == 20 ? 19 : Math.Max(min, Math.Min(max, _value));
         }
 
-        /// <summary>A deep copy of an example hero: the library's own builds must stay as they are (their lists are shared).</summary>
-        private static CharacterBuild CopyOf(string id) =>
-            Newtonsoft.Json.JsonConvert.DeserializeObject<CharacterBuild>(Newtonsoft.Json.JsonConvert.SerializeObject(Lib.Hero(id)));
+        /// <summary>A copy of an example hero that feats can be added to: the library's own builds must stay as they are
+        /// (their lists are shared).</summary>
+        private static CharacterBuild CopyOf(string id)
+        {
+            var original = Lib.Hero(id);
+            var copy = original.At(original.Level);
+            copy.Feats = new List<FeatPick>(original.Feats);
+            return copy;
+        }
 
         private static Combatant Hero(BattleGrid g, string build, string id, int x, int y)
         {
