@@ -53,6 +53,9 @@ namespace DnD4e.Core.Combat
             return Slot(type) != SlotKind.None;
         }
 
+        /// <summary>A move can be taken without giving up the standard action for it.</summary>
+        public bool CanMoveAndStillAct => _move > 0 && CanTake(ActionType.Move) && CanTake(ActionType.Standard) && !SingleActionLimit;
+
         /// <summary>"Can't take standard actions" (shadow form): the standard action is gone, and nothing else can stand in for it.</summary>
         public void ForbidStandard() => _standard = 0;
 

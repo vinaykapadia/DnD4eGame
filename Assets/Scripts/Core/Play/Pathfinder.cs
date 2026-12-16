@@ -14,6 +14,8 @@ namespace DnD4e.Core.Play
         public int Cost { get; internal set; }
         /// <summary>Squares left that an enemy threatens (each one may provoke an opportunity attack).</summary>
         public int Risk { get; internal set; }
+        /// <summary>Damage expected on the way, by the caller's measure; 0 when none was given.</summary>
+        public int Harm { get; internal set; }
         public MoveResult Check { get; internal set; }
     }
 
@@ -22,11 +24,12 @@ namespace DnD4e.Core.Play
     /// <see cref="Movement.Validate"/>, so it follows the same rules as a move the player draws by hand (Brief 04).
     /// Among paths to the same square it prefers the one that risks fewer opportunity attacks, then the cheaper one,
     /// then the one that stays closest to a straight line (so equal-cost paths do not zigzag).
+    /// A caller that passes <c>harm</c> (the damage one step does) gets the least harmful path first.
     /// </summary>
     public static class Pathfinder
     {
         public static Dictionary<GridPos, PathOption> Reachable(BattleGrid grid, Combatant mover, MoveMode mode,
-            int extraAllowance = 0, Combatant chargeTarget = null)
+            int extraAllowance = 0, Combatant chargeTarget = null, Func<GridPos, GridPos, int> harm = null)
         {
             if (mode == MoveMode.Shift && (!mover.CanShift || EffectHooks.Pinned(grid, mover))) return new Dictionary<GridPos, PathOption>();
             int allowance = Movement.Allowance(mover, mode) + extraAllowance;
@@ -35,16 +38,17 @@ namespace DnD4e.Core.Play
             var threatened = provokes ? ThreatenedSquares(grid, mover) : new HashSet<GridPos>();
             GridRect? targetSpace = chargeTarget != null ? grid.SpaceOf(chargeTarget) : (GridRect?)null;
 
-            // Best (risk) for each (square, cost) state; layered by cost so every path is found within the allowance.
+            // Best (harm, risk) for each (square, cost) state; layered by cost so every path is found within the allowance.
             // Every predecessor that reaches a state at its best risk is kept, so the straightest one can be picked later.
-            var best = new Dictionary<(GridPos, int), (int risk, List<(GridPos, int)> prevs)>();
-            best[(start, 0)] = (0, new List<(GridPos, int)>());
+            var best = new Dictionary<(GridPos, int), (int harm, int risk, List<(GridPos, int)> prevs)>();
+            best[(start, 0)] = (0, 0, new List<(GridPos, int)>());
             for (int cost = 0; cost <= allowance; cost++)
             {
                 foreach (var key in best.Keys.Where(k => k.Item2 == cost).ToList())
                 {
                     var (pos, _) = key;
                     int risk = best[key].risk;
+                    int hurt = best[key].harm;
                     var steps = new List<(int dx, int dy, bool jump)>();
                     for (int dy = -1; dy <= 1; dy++)
                     for (int dx = -1; dx <= 1; dx++)
@@ -61,17 +65,18 @@ namespace DnD4e.Core.Play
                             >= GridGeometry.PlainDistance(BattleGrid.SpaceAt(mover, pos), targetSpace.Value))
                             continue;
                         int nextRisk = risk + (provokes && BattleGrid.SpaceAt(mover, pos).Squares().Any(threatened.Contains) ? 1 : 0);
+                        int nextHarm = hurt + (harm?.Invoke(pos, next) ?? 0);
                         var nk = (next, cost + step);
-                        if (!best.TryGetValue(nk, out var cur) || nextRisk < cur.risk)
-                            best[nk] = (nextRisk, new List<(GridPos, int)> { key });
-                        else if (nextRisk == cur.risk)
+                        if (!best.TryGetValue(nk, out var cur) || nextHarm < cur.harm || (nextHarm == cur.harm && nextRisk < cur.risk))
+                            best[nk] = (nextHarm, nextRisk, new List<(GridPos, int)> { key });
+                        else if (nextHarm == cur.harm && nextRisk == cur.risk)
                             cur.prevs.Add(key);
                     }
                 }
             }
 
             var result = new Dictionary<GridPos, PathOption>();
-            foreach (var kv in best.OrderBy(k => k.Value.risk).ThenBy(k => k.Key.Item2))
+            foreach (var kv in best.OrderBy(k => k.Value.harm).ThenBy(k => k.Value.risk).ThenBy(k => k.Key.Item2))
             {
                 var (pos, cost) = kv.Key;
                 if (pos == start || result.ContainsKey(pos)) continue;
@@ -89,7 +94,7 @@ namespace DnD4e.Core.Play
                 path.Reverse();
                 var check = Movement.Validate(grid, mover, path, mode, chargeTarget, extraAllowance);
                 if (!check.Legal) continue;
-                result[pos] = new PathOption { Destination = pos, Path = path, Cost = cost, Risk = check.Provoked.Count, Check = check };
+                result[pos] = new PathOption { Destination = pos, Path = path, Cost = cost, Risk = check.Provoked.Count, Harm = kv.Value.harm, Check = check };
             }
             return result;
         }

@@ -118,6 +118,13 @@ namespace DnD4e.Core.Play
                 if (path != null) return UseShift(shift, path);
             }
 
+            // A monster in a damaging zone or wall gets out first if it can still attack from where it lands.
+            if (budget.CanTake(ActionType.Standard))
+            {
+                var out1 = LeaveHazard(s, me, enemies, keepAttack: true);
+                if (out1 != null) return out1;
+            }
+
             if (budget.CanTake(ActionType.Standard))
             {
                 // A skirmisher whose attack grows with each square shifted shifts first (MV Kobold Quickblade).
@@ -176,10 +183,13 @@ namespace DnD4e.Core.Play
             // Sustaining zones needs no standard action.
             var sustain = UseZones(s, me, enemies);
             if (sustain != null) return sustain;
-            // After attacking: artillery that is still in melee moves away when it safely can.
+            // After attacking: a monster still in a damaging zone gets out.
+            var flee = LeaveHazard(s, me, enemies, keepAttack: false);
+            if (flee != null) return flee;
+            // Artillery that is still in melee moves away when it safely can.
             if (artillery && adjacentToEnemy && budget.CanTake(ActionType.Move))
             {
-                var options = Pathfinder.Reachable(grid, me, MoveMode.Walk).Values
+                var options = NoWorse(grid, me, Paths(grid, me, MoveMode.Walk).Values)
                     .Where(o => o.Risk == 0 && !enemies.Any(e => AdjacentAt(grid, me, o.Destination, e)))
                     .OrderByDescending(o => NearestEnemy(grid, me, o.Destination, enemies)).FirstOrDefault();
                 if (options != null) return CombatCommand.Move(options.Path);
@@ -423,8 +433,8 @@ namespace DnD4e.Core.Play
             var start = grid.PositionOf(me);
             foreach (var e in enemies.OrderBy(e => GridGeometry.PlainDistance(grid.SpaceOf(me), grid.SpaceOf(e))).ThenBy(e => e.Id, StringComparer.Ordinal))
             {
-                var option = Pathfinder.Reachable(grid, me, MoveMode.Charge, 0, e).Values
-                    .Where(o => o.Risk == 0 && o.Path.Count >= 2
+                var option = Paths(grid, me, MoveMode.Charge, 0, e).Values
+                    .Where(o => o.Risk == 0 && o.Path.Count >= 2 && (!Wary(grid, me) || TotalHarm(grid, me, o) == 0)
                                 && GridGeometry.PlainDistance(BattleGrid.SpaceAt(me, start), BattleGrid.SpaceAt(me, o.Destination)) >= 2
                                 && CanTargetFrom(grid, me, o.Destination, rush ?? me.MeleeBasicAttack, e))
                     .OrderBy(o => o.Cost).ThenBy(o => o.Destination.Y).ThenBy(o => o.Destination.X).FirstOrDefault();
@@ -458,7 +468,7 @@ namespace DnD4e.Core.Play
             if (distance < 1 || !mover.CanShift || mover.Role.IndexOf("Artillery", StringComparison.OrdinalIgnoreCase) >= 0) return null;
             var enemies = Enemies(grid, mover);
             if (enemies.Count == 0 || enemies.Any(e => Adjacent(grid, mover, e))) return null;
-            return Pathfinder.Reachable(grid, mover, MoveMode.Shift, distance - 1).Values
+            return NoWorse(grid, mover, Paths(grid, mover, MoveMode.Shift, distance - 1).Values)
                 .Where(o => o.Path.Count <= distance && enemies.Any(e => AdjacentAt(grid, mover, o.Destination, e)))
                 .OrderByDescending(o => enemies.Max(e => AdjacentAt(grid, mover, o.Destination, e) ? FlankScore(grid, mover, o.Destination, e) : 0))
                 .ThenBy(o => o.Path.Count).ThenBy(o => o.Destination.Y).ThenBy(o => o.Destination.X)
@@ -521,6 +531,8 @@ namespace DnD4e.Core.Play
                     if (path != null) return UseShift(fleet, path);
                 }
             }
+
+            if (Wary(grid, me)) return ApproachWarily(s, me, enemies, artillery);
 
             var reach = Pathfinder.Reachable(grid, me, MoveMode.Walk);
             if (reach.Count == 0) return null;
@@ -627,7 +639,7 @@ namespace DnD4e.Core.Play
             var enemies = Enemies(grid, mover);
             var adjacent = enemies.Where(e => Adjacent(grid, mover, e)).ToList();
             if (adjacent.Count == 0) return null;
-            var options = Pathfinder.Reachable(grid, mover, MoveMode.Shift, distance - 1).Values.Where(o => o.Path.Count <= distance);
+            var options = NoWorse(grid, mover, Paths(grid, mover, MoveMode.Shift, distance - 1).Values).Where(o => o.Path.Count <= distance);
             if (mover.Role.IndexOf("Artillery", StringComparison.OrdinalIgnoreCase) >= 0)
                 return options.Where(o => !enemies.Any(e => AdjacentAt(grid, mover, o.Destination, e)))
                     .OrderByDescending(o => NearestEnemy(grid, mover, o.Destination, enemies)).ThenBy(o => o.Path.Count)
@@ -769,7 +781,7 @@ namespace DnD4e.Core.Play
             if (!ranged && !(mover.Role.IndexOf("Artillery", StringComparison.OrdinalIgnoreCase) >= 0)) return Array.Empty<GridPos>();
             var mode = power.Maneuver.Shift ? MoveMode.Shift : MoveMode.Walk;
             var start = grid.PositionOf(mover);
-            var best = Pathfinder.Reachable(grid, mover, mode, distance - Movement.Allowance(mover, mode)).Values
+            var best = NoWorse(grid, mover, Paths(grid, mover, mode, distance - Movement.Allowance(mover, mode)).Values)
                 .Where(o => o.Path.Count <= distance && o.Risk == 0 && !enemies.Any(e => AdjacentAt(grid, mover, o.Destination, e)))
                 .Where(o =>
                 {
@@ -833,7 +845,7 @@ namespace DnD4e.Core.Play
             Func<GridPos, bool> acceptable, Func<GridPos, int> score)
         {
             int distance = power.Effect.First(st => st.Kind == StepKind.Shift).Distance;
-            var options = Pathfinder.Reachable(grid, me, MoveMode.Shift, distance - 1).Values
+            var options = NoWorse(grid, me, Paths(grid, me, MoveMode.Shift, distance - 1).Values)
                 .Where(o => o.Path.Count <= distance && acceptable(o.Destination))
                 .OrderByDescending(o => score(o.Destination)).ThenByDescending(o => o.Path.Count)
                 .ThenBy(o => o.Destination.Y).ThenBy(o => o.Destination.X)
