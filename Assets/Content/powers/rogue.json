@@ -2520,8 +2520,24 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "PreventShift",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "OpportunityPunish",
+          "applies": "Target",
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "StartOfNextTurn"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Requirement: You must be wielding a light blade.",
@@ -2529,7 +2545,6 @@
         "Attack: Dexterity vs. AC",
         "Hit: 3[W] + Dexterity modifier damage, and the target cannot shift until the end of your next turn. If the target provokes an opportunity attack from you before the start of your next turn, you gain a bonus to the attack roll and damage roll with the opportunity attack equal to your Strength modifier, and you knock the target prone on a hit."
       ],
-      "unsupported": "hit: 'the target cannot shift until the end of your next turn'; hit: 'If the target provokes an opportunity attack from you before the start of your next turn, you gain a bonus to the attack roll and damage roll with the opportunity attack equal to your Strength modifier'; hit: 'you knock the target prone on a hit'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Unbalancing Attack — Rogue Attack 13 (PHB p. 123)",
@@ -2558,11 +2573,24 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "maneuver": {
+        "after": true,
+        "speed": true
+      },
+      "effect": [
+        {
+          "kind": "OpportunityBackfire",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial · Standard Action · Personal",
         "Effect: You can move your speed. Every enemy that can make an opportunity attack against you as a result of this movement attacks itself with its opportunity attack, rather than you. Any enemy that can make an opportunity attack against you during this movement must do so. It cannot refrain from making the attack to avoid harming itself."
       ],
-      "unsupported": "effect: 'You can move your speed'; effect: 'Every enemy that can make an opportunity attack against you as a result of this movement attacks itself with its opportunity attack, rather than you'; effect: 'Any enemy that can make an opportunity attack against you during this movement must do so'; effect: 'It cannot refrain from making the attack to avoid harming itself'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Bloody Path — Rogue Attack 15 (PHB p. 123)",
@@ -2606,8 +2634,16 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Garrote",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial, Reliable, Weapon · Standard Action · (Special) Melee weapon",
         "Special: You can use this power as a minor action if you have already grabbed a creature. Doing so requires no attack roll.",
@@ -2617,7 +2653,6 @@
         "Hit: 2[W] + Dexterity modifier damage, and you grab the target. Until the target escapes, you have cover, and any melee attack or ranged attack that misses you hits the target instead.",
         "Sustain Minor: Sustain the grab for another round. The third time you sustain the grab after using this power, the target falls unconscious. If an unconscious target takes any damage, it is no longer unconscious."
       ],
-      "unsupported": "range: '(Special) Melee weapon'; special: 'You can use this power as a minor action if you have already grabbed a creature'; special: 'Doing so requires no attack roll'; hit: 'you grab the target'; hit: 'Until the target escapes, you have cover'; hit: 'any melee attack or ranged attack that misses you hits the target instead'; sustain; special usage limits",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Garrote Grip — Rogue Attack 15 (PHB p. 123)",

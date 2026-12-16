@@ -2373,8 +2373,8 @@
         "defense": "AC"
       },
       "maneuver": {
+        "distanceAbility": "Wisdom",
         "before": true,
-        "speed": true,
         "charge": true
       },
       "hit": [
@@ -2395,6 +2395,7 @@
           "duration": "EndOfNextTurn"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Divine, Radiant, Weapon · Standard Action · Melee weapon",
         "Effect: You can fly a number of squares equal to your Wisdom modifier and make an attack.",
@@ -2403,7 +2404,6 @@
         "Special: You must charge as part of this attack.",
         "Hit: 3[W] + Strength modifier radiant damage, and the target is marked until the end of your next turn."
       ],
-      "unsupported": "effect: 'You can fly a number of squares equal to your Wisdom modifier and make an attack'; target: 'One creature within your melee reach'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Radiant Charge — Paladin Attack 13 (PHB p. 95)",
@@ -2755,6 +2755,23 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Watch",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfEncounter",
+          "watch": {
+            "attacks": "AgainstUserOrAlly",
+            "within": 5,
+            "reaction": true,
+            "immediate": true,
+            "secondaryAttack": true
+          }
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine, Implement · Standard Action · Ranged 5",
         "Target: One creature",
@@ -2766,7 +2783,6 @@
         "Hit: 2d10 + Charisma modifier damage.",
         "Miss: Half damage."
       ],
-      "unsupported": "effect: 'whenever the target is within 5 squares of you and attacks you or an ally, you can make a secondary attack against the target as an immediate reaction Until the end of the encounter'; secondary attack never made",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "True Nemesis — Paladin Attack 15 (PHB p. 96)",
@@ -2795,13 +2811,24 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "AllyInRangeHit",
+      "effect": [
+        {
+          "kind": "AttackInterrupt",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "interrupt": "TakeHitInstead",
+          "within": 5
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine, Teleportation · Immediate Interrupt · Personal",
         "Trigger: An ally within 5 squares of you is hit by an attack",
         "Effect: You teleport adjacent to the ally and are hit by the attack instead."
       ],
-      "unsupported": "trigger: 'An ally within 5 squares of you is hit by an attack'; effect: 'You teleport adjacent to the ally and are hit by the attack instead'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Angelic Intercession — Paladin Utility 16 (PHB p. 96)",
@@ -3089,15 +3116,23 @@
           "types": "None",
           "duration": "SaveEnds",
           "distanceAbility": "Charisma"
+        },
+        {
+          "kind": "CannotApproach",
+          "applies": "Target",
+          "hook": "None",
+          "targetsTurn": true,
+          "types": "None",
+          "duration": "EndOfNextTurn"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Divine, Fear, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
         "Attack: Strength vs. AC",
         "Hit: 3[W] + Strength modifier damage, and you push the target a number of squares equal to your Charisma modifier. The target can't move nearer to you on its next turn."
       ],
-      "unsupported": "hit: 'The target can't move nearer to you on its next turn'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Terrifying Smite — Paladin Attack 17 (PHB p. 97)",

@@ -3557,15 +3557,26 @@
       "requirement": "None",
       "trigger": "None",
       "attack": {
-        "defense": "AC"
+        "ability": "Intelligence",
+        "defense": "Fortitude"
       },
+      "hit": [
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Poison",
+          "amount": 10,
+          "duration": "SaveEnds"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane, Fire, Implement, Poison · Standard Action · Close blast 5",
         "Target: Each enemy in blast",
         "Attack: Intelligence vs. Fortitude, Reflex, Will Hit (Fortitude): If the attack hits the target's Fortitude defense, Ongoing 10 poison damage (save ends). Hit (Reflex): If the attack hits the target's Reflex defense, the target takes 2d6 + Intelligence modifier fire damage, and ongoing 5 fire damage (save ends). Hit (Will): If the attack hits the target's Will defense, the target is dazed (save ends).",
         "Special: You make only one attack per target, but compare that attack result against all three defenses. A target might be subject to any, all, or none of the effects depending on how many of its defenses were hit. The target must make a saving throw against each ongoing effect separately."
       ],
-      "unsupported": "attack: 'Intelligence vs. Fortitude, Reflex, Will Hit (Fortitude): If the attack hits the target's Fortitude defense, Ongoing 10 poison damage (save ends). Hit (Reflex): If the attack hits the target's Reflex defense, the target takes 2d6 + Intelligence modifier fire damage, and ongoing 5 fire damage (save ends). Hit (Will): If the attack hits the target's Will defense, the target is dazed (save ends).'; special: 'You make only one attack per target, but compare that attack result against all three defenses'; special: 'A target might be subject to any, all, or none of the effects depending on how many of its defenses were hit'; special: 'The target must make a saving throw against each ongoing effect separately'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Prismatic Beams — Wizard Attack 15 (PHB p. 165)",
@@ -3659,13 +3670,23 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "AllyInRangeHit",
+      "effect": [
+        {
+          "kind": "AttackInterrupt",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "interrupt": "Reroll"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Arcane, Illusion · Immediate Interrupt · Ranged 5",
         "Trigger: A ranged or a melee attack hits you or one ally in range",
         "Effect: The attacker must reroll the attack roll."
       ],
-      "unsupported": "trigger: 'A ranged or a melee attack hits you or one ally in range'; effect: 'The attacker must reroll the attack roll'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Displacement — Wizard Utility 16 (PHB p. 165)",

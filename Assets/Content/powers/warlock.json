@@ -2590,8 +2590,20 @@
           "hook": "None",
           "types": "Psychic",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "AttacksEveryone",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "rider": {
+            "feature": "FeyPact",
+            "extraAbility": "Intelligence"
+          }
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Arcane, Charm, Implement · Standard Action · Ranged 10",
         "Target: One creature",
@@ -2599,7 +2611,6 @@
         "Hit: 2d8 + Charisma modifier psychic damage. Until the end of your next turn, the target treats all creatures as enemies for the purpose of making opportunity attacks and must make every opportunity attack possible.",
         "Fey Pact: The target gains a power bonus to the opportunity attack rolls equal to your Intelligence modifier."
       ],
-      "unsupported": "hit: 'the target treats all creatures as enemies for the purpose of making opportunity attacks and must make every opportunity attack possible Until the end of your next turn'; fey pact rider",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Bewitching Whispers — Warlock (Fey) Attack 13 (PHB p. 136)",
@@ -2984,6 +2995,64 @@
         "ability": "Constitution",
         "defense": "Reflex"
       },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "4d10",
+          "ability": "Constitution",
+          "hook": "None",
+          "types": "Fire, Poison",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Hook",
+          "applies": "Target",
+          "ability": "Constitution",
+          "hook": "MinorActionPower",
+          "types": "None",
+          "duration": "EndOfEncounter",
+          "defense": "Fortitude",
+          "standardAction": true,
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "dice": "2d10",
+              "ability": "Constitution",
+              "hook": "None",
+              "types": "Fire, Poison",
+              "duration": "SaveEnds"
+            },
+            {
+              "kind": "Damage",
+              "applies": "EnemiesWithinOfTarget",
+              "dice": "2d10",
+              "ability": "Constitution",
+              "hook": "None",
+              "types": "Fire, Poison",
+              "duration": "SaveEnds",
+              "within": 1
+            }
+          ],
+          "otherwise": [
+            {
+              "kind": "HalfDamage",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds"
+            },
+            {
+              "kind": "EndCurse",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds"
+            }
+          ]
+        }
+      ],
       "miss": [
         {
           "kind": "HalfDamage",
@@ -2993,6 +3062,7 @@
           "duration": "SaveEnds"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane, Fire, Implement, Poison · Standard Action · Ranged 10",
         "Target: One creature",
@@ -3001,7 +3071,6 @@
         "Miss: Half damage.",
         "Effect: Until the end of the encounter, you can take a standard action once per round to make a Constitution vs. Fortitude attack against the target. On a hit, the target and each creature adjacent to it take 2d10 + Constitution modifier fire and poison damage. On a miss, you deal half damage, and the power ends."
       ],
-      "unsupported": "hit: '4d10 + Constitution modifier fire and poison damage'; effect: 'you can take a standard action once per round to make a Constitution vs. Fortitude attack against the target Until the end of the encounter'; effect: 'On a hit, the target and each creature adjacent to it take 2d10 + Constitution modifier fire and poison damage'; effect: 'On a miss, you deal half damage'; effect: 'the power ends'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Fireswarm — Warlock (Infernal) Attack 15 (PHB p. 137)",
@@ -3150,6 +3219,39 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "RegainHitPoints",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "halfDamageDealt": true
+        },
+        {
+          "kind": "Hook",
+          "applies": "Target",
+          "hook": "MinorActionPower",
+          "types": "None",
+          "duration": "SaveEnds",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "flat": 10,
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds"
+            },
+            {
+              "kind": "RegainHitPoints",
+              "applies": "User",
+              "hook": "None",
+              "types": "None",
+              "amount": 5,
+              "duration": "SaveEnds"
+            }
+          ]
         }
       ],
       "miss": [
@@ -3159,8 +3261,17 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "RegainHitPoints",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "halfDamageDealt": true
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane, Healing, Implement · Standard Action · Ranged 5",
         "Target: One creature",
@@ -3169,7 +3280,6 @@
         "Miss: Half damage, and you regain hit points equal to half the amount of damage dealt.",
         "Effect: The target is subjected to the maw (save ends). Until the effect ends, starting on your next turn you can use a minor action once per round to deal 10 damage to the target, and you regain hit points equal to half that damage."
       ],
-      "unsupported": "hit: 'you regain hit points equal to half the amount of damage dealt'; miss: 'you regain hit points equal to half the amount of damage dealt'; effect: 'The target is subjected to the maw (save ends)'; effect: 'Until the effect ends, starting on your next turn you can use a minor action once per round to deal 10 damage to the target'; effect: 'you regain hit points equal to half that damage'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Thirsting Maw — Warlock (Infernal) Attack 15 (PHB p. 137)",
@@ -3263,12 +3373,21 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "RemoteEye",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane · Minor Action · Ranged 10",
         "Target: One creature",
         "Effect: You see through the target's eyes. The target is not aware that you are doing so. You have line of sight and line of effect from the target for your attacks. Your warlock powers can originate in the target's square. Each time you use a power through this link, a mystical third eye briefly appears upon the target's brow (save ends)."
       ],
-      "unsupported": "effect: 'You see through the target's eyes'; effect: 'The target is not aware that you are doing so'; effect: 'You have line of sight and line of effect from the target for your attacks'; effect: 'Your warlock powers can originate in the target's square'; effect: 'Each time you use a power through this link, a mystical third eye briefly appears upon the target's brow (save ends)'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Eye of the Warlock — Warlock (Star) Utility 16 (PHB p. 137)",
@@ -3557,8 +3676,16 @@
           "hook": "None",
           "types": "Psychic",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Delusion",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane, Charm, Implement · Standard Action · Ranged 10",
         "Target: One creature",
@@ -3566,7 +3693,6 @@
         "Hit: 2d10 + Charisma modifier psychic damage, and the target is subjected to delusions (save ends). Until the effect ends, the target's first action on each of its turns must be a standard action used to charge or make a basic attack against the last enemy of yours to attack you since your last turn. If no one attacked you since your last turn or if the target is unable to attack, the target loses its standard action.",
         "Miss: The power is not expended."
       ],
-      "unsupported": "hit: 'the target is subjected to delusions (save ends)'; hit: 'Until the effect ends, the target's first action on each of its turns must be a standard action used to charge or make a basic attack against the last enemy of yours to attack you since your last turn'; hit: 'If no one attacked you since your last turn or if the target is unable to attack, the target loses its standard action'; miss: 'The power is not expended'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Delusions of Loyalty — Warlock (Fey) Attack 19 (PHB p. 138)",

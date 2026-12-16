@@ -2678,6 +2678,28 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "AttackBonusAgainst",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfEncounter"
+        },
+        {
+          "kind": "Watch",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfEncounter",
+          "watch": {
+            "attacks": "AgainstUser",
+            "allyWithin": "Intelligence"
+          }
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -2685,7 +2707,6 @@
         "Hit: 4[W] + Strength modifier damage.",
         "Effect: The target gains a +2 bonus to attack rolls and damage rolls against you until the end of the encounter. When the target attacks you, an ally of your choice within a number of squares equal to your Intelligence modifier can make a basic attack against the target as an immediate interrupt."
       ],
-      "unsupported": "effect: 'The target gains a +2 bonus to attack rolls and damage rolls against you until the end of the encounter'; effect: 'When the target attacks you, an ally of your choice within a number of squares equal to your Intelligence modifier can make a basic attack against the target as an immediate interrupt'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Warlord's Gambit — Warlord Attack 15 (PHB p. 150)",
@@ -3121,6 +3142,7 @@
         "ability": "Strength",
         "defense": "AC"
       },
+      "sustainAction": "Minor",
       "hit": [
         {
           "kind": "Damage",
@@ -3132,6 +3154,22 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Watch",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "watch": {
+            "attacks": "Any",
+            "immediate": true,
+            "move": 4,
+            "penaltyOnDamage": "Intelligence"
+          }
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -3140,7 +3178,6 @@
         "Effect: If the target attacks before the end of your next turn, you can use an immediate interrupt to move 4 squares and make a melee basic attack against the target. If you deal damage, the target takes a penalty to its attack roll equal to your Intelligence modifier.",
         "Sustain Minor: The effect continues until the end of your next turn."
       ],
-      "unsupported": "effect: 'If the target attacks before the end of your next turn, you can use an immediate interrupt to move 4 squares and make a melee basic attack against the target'; effect: 'If you deal damage, the target takes a penalty to its attack roll equal to your Intelligence modifier'; sustain",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Break the Tempo — Warlord Attack 19 (PHB p. 150)",

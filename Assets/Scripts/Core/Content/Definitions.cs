@@ -533,6 +533,9 @@ namespace DnD4e.Core.Content
         public ExtraAttackRule ExtraAttack { get; set; }
         /// <summary>"If the first attack hits, you gain a +N bonus to the attack roll for the second attack" (two-in-one shot).</summary>
         public int BonusIfFirstHit { get; set; }
+        /// <summary>"Shift 1 square and repeat the attack against another target" (storm of blows): the later attacks each follow
+        /// a shift and take a new target, and a last shift ends the power.</summary>
+        public bool ShiftBetween { get; set; }
         /// <summary>"If you target only one creature with this power, you gain a +N power bonus to the attack roll" (force volley).</summary>
         public int SingleTargetBonus { get; set; }
         /// <summary>"Until you miss or until you make five attacks" (blade cascade): a miss ends the attacks.</summary>
@@ -886,6 +889,25 @@ namespace DnD4e.Core.Content
         FollowUpBasicAttack,
         /// <summary>The target can't be targeted until the effect ends (ice tomb, resilient sphere).</summary>
         Untargetable,
+        /// <summary>The creature answers what the target does (<see cref="EffectStep.Watch"/>).</summary>
+        Watch,
+        /// <summary>The target can't move nearer to the user.</summary>
+        CannotApproach,
+        /// <summary>The target's attacks do no damage to one ally the user picks (sentinel strike).</summary>
+        NoDamageToAlly,
+        /// <summary>The user gets +<see cref="EffectStep.Amount"/> to the attack and damage of opportunity attacks against the
+        /// target, which knock it prone (unbalancing attack).</summary>
+        OpportunityPunish,
+        /// <summary>The target attacks every creature that provokes, allies included, with +<see cref="EffectStep.Amount"/>.</summary>
+        AttacksEveryone,
+        /// <summary>The target must attack whoever last attacked the user (delusions of loyalty).</summary>
+        Delusion,
+        /// <summary>Opportunity attacks against the creature hit their own maker (bloody path).</summary>
+        OpportunityBackfire,
+        /// <summary>The user sees and attacks from the target's square (eye of the warlock).</summary>
+        RemoteEye,
+        /// <summary>A grab that knocks the target out on the third sustain; misses against the user hit it instead (garrote grip).</summary>
+        Garrote,
         /// <summary>A bonus to saving throws.</summary>
         SaveBonus,
         /// <summary>
@@ -916,6 +938,8 @@ namespace DnD4e.Core.Content
         AutoHitAndHalveAllies,
         /// <summary>"The target takes a penalty to its attack roll for the triggering attack" (ranger disruptive strike).</summary>
         PenalizeAttack,
+        /// <summary>"The attacker must reroll the attack roll" (wizard displacement).</summary>
+        Reroll,
     }
 
     /// <summary>Who an effect step applies to.</summary>
@@ -1169,6 +1193,20 @@ namespace DnD4e.Core.Content
         public bool EndsAdjacentToTarget { get; set; }
         /// <summary>With <see cref="StepKind.Grab"/>: the grabbed creature is restrained.</summary>
         public bool Restrains { get; set; }
+        /// <summary>With <see cref="StepKind.RegainHitPoints"/>: half the damage this attack did to the target.</summary>
+        public bool HalfDamageDealt { get; set; }
+        public WatchDefinition Watch { get; set; }
+        /// <summary>With <see cref="StepKind.OngoingDamage"/>: while it lasts, the holder's allies that start their turns within
+        /// <see cref="Within"/> squares take this damage (holy spark).</summary>
+        public string AuraDice { get; set; }
+        /// <summary>With <see cref="StepKind.OngoingDamage"/>: while it lasts, the holder's enemies that start their turns next to
+        /// it regain this many hit points plus <see cref="AuraHealAbility"/> modifier of the user (purifying fire).</summary>
+        public int AuraHeals { get; set; }
+        public Ability? AuraHealAbility { get; set; }
+        /// <summary>A teleport that must end next to the creature that set the power off.</summary>
+        public bool AdjacentToSubject { get; set; }
+        /// <summary>With <see cref="StepKind.Hook"/>: the follow-up takes a standard action, not a minor one (fireswarm).</summary>
+        public bool StandardAction { get; set; }
         /// <summary>With <see cref="StepKind.Invisible"/>: it lasts until the creature leaves its square, whatever else it does.</summary>
         public bool UntilItMoves { get; set; }
         /// <summary>With <see cref="StepKind.OngoingDamage"/>: ongoing damage that starts once a save ends this one.</summary>
@@ -1301,6 +1339,8 @@ namespace DnD4e.Core.Content
         TargetedByCloseOrAreaAttack,
         /// <summary>"An enemy targets you with an attack" (leaping dodge).</summary>
         TargetedByAttack,
+        /// <summary>"An adjacent enemy moves away from you" (surprise step).</summary>
+        AdjacentEnemyLeaves,
         /// <summary>"You or an ally is attacked by a creature" (ranger disruptive strike).</summary>
         YouOrAllyAttacked,
         /// <summary>"Use this power after rolling your initiative" (fighter battle awareness): offered once initiative is rolled.</summary>
@@ -1382,6 +1422,37 @@ namespace DnD4e.Core.Content
     }
 
     /// <summary>What happens to a target that was hit at least <see cref="Hits"/> times by one use of a power.</summary>
+    /// <summary>What happens when one attack roll also beats a defense (prismatic beams).</summary>
+    public sealed class DefenseHitDefinition
+    {
+        public DefenseKind Defense { get; set; }
+        public List<EffectStep> Steps { get; set; } = new List<EffectStep>();
+    }
+
+    /// <summary>Which attacks of a watched creature a <see cref="WatchDefinition"/> answers.</summary>
+    public enum WatchedAttacks { None, Any, AgainstUser, AgainstUserOrAlly, AgainstAlly }
+
+    /// <summary>An effect that lets its maker answer what a creature does (watchful guard, true nemesis, warlord's gambit).</summary>
+    public sealed class WatchDefinition
+    {
+        public bool Shift { get; set; }
+        public WatchedAttacks Attacks { get; set; }
+        /// <summary>How near the user the creature must be; 0 for adjacent.</summary>
+        public int Within { get; set; }
+        /// <summary>The answer comes after the attack (immediate reaction) rather than before it.</summary>
+        public bool Reaction { get; set; }
+        /// <summary>The answer takes the user's immediate action; false for a free action.</summary>
+        public bool Immediate { get; set; }
+        /// <summary>The answer is the power's secondary attack rather than a melee basic attack.</summary>
+        public bool SecondaryAttack { get; set; }
+        /// <summary>Squares the user may move first.</summary>
+        public int Move { get; set; }
+        /// <summary>One ally within this ability modifier in squares of the user makes the attack instead.</summary>
+        public Ability? AllyWithin { get; set; }
+        /// <summary>A hit that does damage gives the creature this penalty to its attack roll (break the tempo).</summary>
+        public Ability? PenaltyOnDamage { get; set; }
+    }
+
     public sealed class HitCountDefinition
     {
         public int Hits { get; set; }
@@ -1460,6 +1531,8 @@ namespace DnD4e.Core.Content
         /// <summary>"If one attack hits, ...; if two attacks hit, ...": after all the attacks, each target gets the steps of the
         /// highest entry its number of hits reaches (armor splinter, confounding arrows).</summary>
         public List<HitCountDefinition> ByHits { get; set; } = new List<HitCountDefinition>();
+        /// <summary>Steps for each defense the attack roll meets, besides the attack's own.</summary>
+        public List<DefenseHitDefinition> ByDefense { get; set; } = new List<DefenseHitDefinition>();
         public List<ScalingDefinition> Scaling { get; set; } = new List<ScalingDefinition>();
         /// <summary>
         /// The Hit, Miss and Effect steps were written by hand rather than by the power importer, which then keeps them

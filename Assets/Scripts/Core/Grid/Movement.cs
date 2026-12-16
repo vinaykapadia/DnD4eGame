@@ -159,6 +159,15 @@ namespace DnD4e.Core.Grid
                     if (!CanEnterEnemySpace(mover, other))
                         return MoveResult.Fail($"step {i + 1} enters {other.Id}'s space");
                 }
+                // Terrifying smite: "The target can't move nearer to you on its next turn".
+                foreach (var held in mover.Effects.Where(e => e.CannotApproachId != null))
+                {
+                    var feared = grid.Combatants.FirstOrDefault(c => c.Id == held.CannotApproachId);
+                    if (feared != null && grid.IsPlaced(feared)
+                        && GridGeometry.PlainDistance(newSpace, grid.SpaceOf(feared)) < GridGeometry.PlainDistance(oldSpace, grid.SpaceOf(feared)))
+                        return MoveResult.Fail($"step {i + 1} moves nearer to {feared.Id}");
+                }
+
                 // Knights of unyielding valor: "Enemies can't enter a square occupied by a conjured knight".
                 if (!mover.Phasing && Combat.Zones.BlocksMover(grid, mover, newSpace) && !Combat.Zones.BlocksMover(grid, mover, oldSpace))
                     return MoveResult.Fail($"step {i + 1} enters a conjured knight's square");
@@ -173,7 +182,8 @@ namespace DnD4e.Core.Grid
                     var left = oldSpace.Squares().Where(p => !newSpace.Contains(p)).ToList();
                     foreach (var enemy in grid.Combatants)
                     {
-                        if (enemy == mover || enemy.IsAllyOf(mover) || alreadyProvoked.Contains(enemy)) continue;
+                        if (enemy == mover || alreadyProvoked.Contains(enemy)) continue;
+                        if (enemy.IsAllyOf(mover) && !enemy.Effects.Any(e => e.AttacksEveryone)) continue; // bewitching whispers
                         if (!CanMakeOpportunityAttacks(enemy) || !enemy.CanSeeCreature(mover)) continue; // invisible: 02 §6
                         if (!left.Any(sq => Threatens(grid, enemy, GridRect.Square(sq)))) continue;
                         alreadyProvoked.Add(enemy);
@@ -315,7 +325,7 @@ namespace DnD4e.Core.Grid
         {
             var space = grid.SpaceOf(attacker);
             return grid.Combatants
-                .Where(e => e != attacker && !e.IsAllyOf(attacker) && CanMakeOpportunityAttacks(e) && e.CanSeeCreature(attacker)
+                .Where(e => e != attacker && (!e.IsAllyOf(attacker) || e.Effects.Any(x => x.AttacksEveryone)) && CanMakeOpportunityAttacks(e) && e.CanSeeCreature(attacker)
                             && Threatens(grid, e, space))
                 .ToList();
         }

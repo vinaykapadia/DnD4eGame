@@ -2748,7 +2748,9 @@
       "trigger": "None",
       "attack": {
         "ability": "Strength",
-        "defense": "AC"
+        "defense": "AC",
+        "attacks": 3,
+        "shiftBetween": true
       },
       "hit": [
         {
@@ -2783,6 +2785,7 @@
           ]
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -2791,7 +2794,6 @@
         "Weapon: If you're wielding a heavy blade or a light blade, you gain a bonus to the damage roll equal to your Dexterity modifier.",
         "Effect: After the attack, you can shift 1 square and repeat the attack against another target within reach. You can then shift 1 square and repeat the attack against a third target within reach. After the final attack, you can shift 1 square."
       ],
-      "unsupported": "effect: 'After the attack, you can shift 1 square and repeat the attack against another target within reach'; effect: 'You can then shift 1 square and repeat the attack against a third target within reach'; effect: 'After the final attack, you can shift 1 square'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Storm of Blows — Fighter Attack 13 (PHB p. 82)",
@@ -2965,7 +2967,9 @@
       "trigger": "None",
       "attack": {
         "ability": "Strength",
-        "defense": "AC"
+        "defense": "AC",
+        "attacks": 4,
+        "shiftBetween": true
       },
       "hit": [
         {
@@ -2976,8 +2980,20 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved",
+          "when": "TargetNotLargerThanUser"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -2985,7 +3001,6 @@
         "Hit: 2[W] + Strength modifier damage, and the target is knocked prone if it is your size or smaller.",
         "Effect: After the attack, you can shift 1 square and repeat the attack against another target within reach. You can shift and repeat the attack up to three times against different targets."
       ],
-      "unsupported": "hit: 'the target is knocked prone if it is your size or smaller'; effect: 'After the attack, you can shift 1 square and repeat the attack against another target within reach'; effect: 'You can shift and repeat the attack up to three times against different targets'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Serpent Dance Strike — Fighter Attack 15 (PHB p. 82)",
@@ -3230,13 +3245,23 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "AdjacentEnemyLeaves",
+      "effect": [
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial · Immediate Reaction · Personal",
         "Trigger: An adjacent enemy moves away from you",
         "Effect: Shift into the square that the enemy vacated. You have combat advantage against that enemy until the end of your next turn."
       ],
-      "unsupported": "trigger: 'An adjacent enemy moves away from you'; effect: 'Shift into the square that the enemy vacated'; effect: 'You have combat advantage against that enemy until the end of your next turn'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Surprise Step — Fighter Utility 16 (PHB p. 82)",
@@ -3829,6 +3854,21 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Watch",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfEncounter",
+          "watch": {
+            "shift": true,
+            "attacks": "AgainstAlly",
+            "within": 1
+          }
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -3836,7 +3876,6 @@
         "Hit: 4[W] + Strength modifier damage.",
         "Effect: Until the end of the encounter, you can make a melee basic attack against the target as a free action if you are adjacent to it and it either shifts or attacks one of your allies."
       ],
-      "unsupported": "effect: 'you can make a melee basic attack against the target as a free action if you are adjacent to it and it either shifts or attacks one of your allies Until the end of the encounter'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Strike of the Watchful Guard — Fighter Attack 19 (PHB p. 84)",

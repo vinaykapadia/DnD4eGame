@@ -196,6 +196,33 @@ namespace DnD4e.Core.Combat
                     var taken = c.TakeDamage(new DamageInstance(rolled, e.StartDamageTypes, DamageSource.Other));
                     log.Add($"{c.Id} takes {taken.Final} damage from {e.Name}.");
                 }
+                if (Grid != null && Grid.IsPlaced(c))
+                    foreach (var holder in _combatants.Where(x => x != c && x.HitPoints.State != LifeState.Dead && Grid.IsPlaced(x)).ToList())
+                        foreach (var e in holder.Effects.Where(x => x.StartAuraDice != null || x.StartAuraHeals > 0).ToList())
+                        {
+                            int apart = Targeting.Range(Grid, Grid.SpaceOf(holder), Grid.SpaceOf(c));
+                            if (e.StartAuraDice != null && c.IsAllyOf(holder) && apart <= Math.Max(1, e.StartAuraWithin))
+                            {
+                                var burn = c.TakeDamage(new DamageInstance(DiceExpression.Parse(e.StartAuraDice).Roll(_random).Total, e.StartAuraTypes, DamageSource.Other));
+                                log.Add($"{c.Id} takes {burn.Final} damage near {holder.Id} ({e.Name}).");
+                            }
+                            if (e.StartAuraHeals > 0 && !c.IsAllyOf(holder) && apart <= 1 && c.HitPoints.State != LifeState.Dead)
+                            {
+                                int before = Math.Max(0, c.HitPoints.Current);
+                                c.Heal(e.StartAuraHeals);
+                                if (c.HitPoints.Current > before) log.Add($"{c.Id} regains {c.HitPoints.Current - before} hit points near {holder.Id} ({e.Name}).");
+                            }
+                        }
+                // Garrote grip: keeping it on is a minor action; the third time the held creature falls unconscious.
+                foreach (var held in _combatants.Where(x => x != c && x.HitPoints.State == LifeState.Conscious).ToList())
+                    foreach (var e in held.Effects.Where(x => x.GarroteTurns >= 0 && x.Grab && x.SourceId == c.Id).ToList())
+                    {
+                        if (!Budget.TryTake(ActionType.Minor)) continue;
+                        if (++e.GarroteTurns < 3) continue;
+                        held.AddEffect(new Effect("choked out", c.Id, DurationKind.UntilRemoved) { EndsWhenDamaged = true }.With(Condition.Unconscious), c.Id);
+                        held.SetProne(true);
+                        log.Add($"{held.Id} falls unconscious in {c.Id}'s garrote.");
+                    }
                 foreach (var e in c.Effects.Where(x => x.LosesMinorAction).ToList())
                 {
                     c.RemoveEffect(e);

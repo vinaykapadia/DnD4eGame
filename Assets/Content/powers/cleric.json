@@ -2946,7 +2946,9 @@
           "hook": "None",
           "types": "Lightning",
           "amount": 10,
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "auraDice": "2d10",
+          "within": 3
         }
       ],
       "miss": [
@@ -2958,6 +2960,7 @@
           "duration": "SaveEnds"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine, Lightning, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -2965,7 +2968,6 @@
         "Hit: 2[W] + Strength modifier lightning damage, and ongoing 10 lightning damage (save ends). While this power's ongoing damage is in effect, any ally of the target that starts its turn within 3 squares of the target takes 2d10 lightning damage.",
         "Miss: Half damage, and no ongoing lightning damage."
       ],
-      "unsupported": "hit: 'While this power's ongoing damage is in effect, any ally of the target that starts its turn within 3 squares of the target takes 2d10 lightning damage'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Holy Spark — Cleric Attack 15 (PHB p. 68)",
@@ -3018,7 +3020,9 @@
           "hook": "None",
           "types": "Fire",
           "amount": 10,
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "auraHeals": 5,
+          "auraHealAbility": "Charisma"
         }
       ],
       "miss": [
@@ -3030,6 +3034,7 @@
           "duration": "SaveEnds"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine, Fire, Healing, Implement · Standard Action · Area burst 2 within 10 squares",
         "Target: Each enemy in burst",
@@ -3037,7 +3042,6 @@
         "Hit: 2d10 + Wisdom modifier fire damage, and ongoing 10 fire damage (save ends). While this power's ongoing damage is in effect, you and your allies regain hit points equal to 5 + your Charisma modifier when starting a turn adjacent to one or more targets taking the ongoing damage.",
         "Miss: Half damage, and no ongoing fire damage."
       ],
-      "unsupported": "hit: 'While this power's ongoing damage is in effect, you and your allies regain hit points equal to 5 + your Charisma modifier when starting a turn adjacent to one or more targets taking the ongoing damage'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Purifying Fire — Cleric Attack 15 (PHB p. 68)",
@@ -3545,15 +3549,23 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "NoDamageToAlly",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "within": 5
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Divine, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
         "Attack: Strength vs. AC",
         "Hit: 3[W] + Strength modifier damage. Choose one ally within 5 squares of you; if the target attacks that ally before the end of your next turn, reduce the target's damage against that ally to 0."
       ],
-      "unsupported": "hit: 'if the target attacks that ally before the end of your next turn, reduce the target's damage against that ally to 0'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Sentinel Strike — Cleric Attack 17 (PHB p. 69)",

@@ -235,6 +235,25 @@ namespace DnD4e.Core.Combat
         /// <summary>Sunder armor: attack rolls against the holder score a critical hit on this natural roll or higher (0: no change).</summary>
         /// <summary>The holder's own attacks are critical hits from this natural roll (raise the stakes).</summary>
         public int CritMinOwn { get; set; }
+        /// <summary>What the source answers, and with what (<see cref="HookPower"/>).</summary>
+        public Content.WatchDefinition Watch { get; set; }
+        public string CannotApproachId { get; set; }
+        public string NoDamageToId { get; set; }
+        /// <summary>The source's bonus to opportunity attacks against the holder.</summary>
+        public int OpportunityPunish { get; set; }
+        public bool AttacksEveryone { get; set; }
+        public int EveryoneBonus { get; set; }
+        public bool Delusion { get; set; }
+        public bool OpportunityBackfire { get; set; }
+        public string RemoteEyeId { get; set; }
+        /// <summary>Turns the grabber has kept a garrote on; at the third sustain the holder falls unconscious.</summary>
+        public int GarroteTurns { get; set; } = -1;
+        /// <summary>Any damage ends it (the unconsciousness of a garrote).</summary>
+        public bool EndsWhenDamaged { get; set; }
+        public string StartAuraDice { get; set; }
+        public DamageTypes StartAuraTypes { get; set; }
+        public int StartAuraWithin { get; set; }
+        public int StartAuraHeals { get; set; }
         /// <summary>Damage rolled at the start of each of the holder's turns (wrath of Acamar).</summary>
         public string StartDamageDice { get; set; }
         public DamageTypes StartDamageTypes { get; set; }

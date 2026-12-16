@@ -151,6 +151,7 @@ namespace DnD4e.Core.Play
             if (chosen != null && !Encounter.CandidatesForNextTurn().Contains(chosen)) chosen = null;
             EffectHooks.MarkIgnoredOngoing(Grid, Combatants); // ease suffering
             foreach (var line in Encounter.BeginTurn(chosen).Lines) Say(line);
+            if (Encounter.Active != null && !Encounter.ResumedTurn) Delusions(Encounter.Active);
             OfferReversals();
             var c = Encounter.Active;
             _delayed = false;
@@ -747,6 +748,7 @@ namespace DnD4e.Core.Play
             // Cloud of daggers, freezing cloud: entering the zone, even passing through it.
             foreach (var line in Zones.CheckEntered(Grid, _random, c, taken)) Say(line);
             ZoneAttacks();
+            if (taken.Count > 0) EnemyLeft(c, start);
             // Web: ending a move in the zone immobilizes the creature.
             foreach (var line in Zones.EndedMove(Grid, c)) Say(line);
             // Dire radiance: moving nearer the warlock on its own turn.
@@ -788,6 +790,14 @@ namespace DnD4e.Core.Play
                 Report(mover, PowerResolver.Resolve(Grid, mover, swat, new[] { attacker }, _random, DecisionsFor(mover), Encounter.Active?.Id,
                     new ResolveOptions { ChoicesFor = DecisionsFor, BeforeShift = BeforeShift }));
                 if (!IsUp(attacker)) return !IsUp(mover) || !CanKeepMoving(mover);
+            }
+            // Bloody path: "Every enemy that can make an opportunity attack against you ... attacks itself".
+            if (mover.Effects.Any(e => e.OpportunityBackfire))
+            {
+                Encounter.UseOpportunityAction(attacker);
+                Say($"{attacker.Id}'s opportunity attack turns on itself.");
+                foreach (var line in PowerResolver.HitSelf(Grid, attacker, _random)) Say(line);
+                return !CanKeepMoving(mover);
             }
             Say($"{attacker.Id} makes an opportunity attack against {mover.Id}.");
             var outcome = PowerResolver.Resolve(Grid, attacker, mba, new[] { mover }, _random, DecisionsFor(attacker),
@@ -1010,6 +1020,7 @@ namespace DnD4e.Core.Play
                     }
                     Say($"{attacker.Id} slides {victim.Id} to {ForcedMovement.Apply(Grid, victim, check, path, _random)} ({e.Name}).");
                 }
+            if (!AnswerWatched(attacker, targets, shifting: false, reaction: false)) return false;
             // Riposte strike: "If the target attacks you ..., you make your riposte against the target as an immediate
             // interrupt" (rogue.md PHB p. 118).
             foreach (var e in attacker.Effects.Where(x => x.Hook == EffectHook.Riposte && x.HookPower != null).ToList())
@@ -1035,6 +1046,7 @@ namespace DnD4e.Core.Play
         {
             foreach (var fighter in ChallengersOf(mover).ToList())
                 OfferCombatChallenge(fighter, mover, "shifts");
+            AnswerWatched(mover, Array.Empty<Combatant>(), shifting: true, reaction: false);
             // Viper's strike: the shift provokes an opportunity attack from an ally of the warlord's choice (warlord.md PHB p. 145).
             foreach (var e in mover.Effects.Where(x => x.Hook == EffectHook.ProvokesOnShift).ToList())
             {
@@ -1166,6 +1178,9 @@ namespace DnD4e.Core.Play
         }
 
         private int _followDepth;
+        private int _watchDepth;
+        /// <summary>Who last attacked each creature since its turn started (delusions of loyalty).</summary>
+        private readonly Dictionary<Combatant, Combatant> _lastAttackerOf = new Dictionary<Combatant, Combatant>();
 
         /// <summary>
         /// What an attack sets off for the attacker and the target: warding curse and demonic challenge (the attacker takes damage),
@@ -1175,6 +1190,12 @@ namespace DnD4e.Core.Play
         private void AttackHooks(Combatant user, PowerOutcome outcome)
         {
             FollowUp(user, outcome);
+            if (outcome.Targets.Any(t => t.Roll != null))
+            {
+                var struck = outcome.Targets.Where(t => t.Roll != null).Select(t => t.Target).Distinct().ToList();
+                foreach (var t in struck.Where(t => !t.IsAllyOf(user))) _lastAttackerOf[t] = user;
+                AnswerWatched(user, struck, shifting: false, reaction: true);
+            }
             var attacked = outcome.Targets.Where(t => t.Roll != null).ToList();
             if (attacked.Count == 0 || !IsUp(user) && user.HitPoints.State == LifeState.Dead) return;
             foreach (var e in user.Effects.Where(x => x.Hook == EffectHook.DamagedWhenAttacks || x.Hook == EffectHook.DamagedWhenAttacksOthers).ToList())
@@ -1258,6 +1279,128 @@ namespace DnD4e.Core.Play
                     Report(owner, PowerResolver.Resolve(Grid, owner, Zones.SecondaryPower(z), new[] { c }, _random, DecisionsFor(owner), Encounter.Active?.Id,
                         new ResolveOptions { Zone = z, ZoneWide = true, BeforeShift = BeforeShift, ChoicesFor = DecisionsFor }));
                 }
+            }
+        }
+
+        /// <summary>
+        /// What the makers of watching effects do when a creature shifts or attacks (watchful guard, true nemesis, warlord's
+        /// gambit, break the tempo). Returns false if the creature can no longer go on.
+        /// </summary>
+        private bool AnswerWatched(Combatant mover, IReadOnlyList<Combatant> targets, bool shifting, bool reaction)
+        {
+            if (_watchDepth > 1) return true;
+            _watchDepth++;
+            try
+            {
+                foreach (var e in mover.Effects.Where(x => x.Watch != null).ToList())
+                {
+                    var w = e.Watch;
+                    var owner = Combatants.FirstOrDefault(x => x.Id == e.SourceId);
+                    if (owner == null || !CanStillAct(owner) || !IsUp(mover) || !Grid.IsPlaced(owner) || !Grid.IsPlaced(mover)) continue;
+                    if (shifting ? !w.Shift : w.Reaction != reaction) continue;
+                    if (!shifting)
+                    {
+                        bool wanted = w.Attacks == WatchedAttacks.Any && targets.Count > 0
+                            || (w.Attacks == WatchedAttacks.AgainstUser || w.Attacks == WatchedAttacks.AgainstUserOrAlly) && targets.Contains(owner)
+                            || (w.Attacks == WatchedAttacks.AgainstAlly || w.Attacks == WatchedAttacks.AgainstUserOrAlly) && targets.Any(t => t != owner && t.IsAllyOf(owner));
+                        if (!wanted) continue;
+                    }
+                    if (w.Within > 0 && Targeting.Range(Grid, Grid.SpaceOf(owner), Grid.SpaceOf(mover)) > w.Within) continue;
+                    if (w.Immediate && (owner == Encounter.Active || !owner.ImmediateActionAvailable || !owner.Conditions.CanTakeImmediateOrOpportunityActions)) continue;
+                    var striker = owner;
+                    if (w.AllyWithin != null)
+                    {
+                        int near = Math.Max(1, owner.AbilityModifier(w.AllyWithin.Value));
+                        striker = Combatants.Where(a => a != owner && a.IsAllyOf(owner) && CanStillAct(a) && Grid.IsPlaced(a) && a.MeleeBasicAttack != null
+                                && Targeting.Range(Grid, Grid.SpaceOf(owner), Grid.SpaceOf(a)) <= near
+                                && PowerResolver.CheckUse(Grid, a, a.MeleeBasicAttack, new[] { mover }) == null)
+                            .OrderBy(a => a.Id, StringComparer.Ordinal).FirstOrDefault();
+                        if (striker == null) continue;
+                    }
+                    var power = w.SecondaryAttack ? e.HookPower : striker.MeleeBasicAttack;
+                    if (power == null) continue;
+                    PathOption approach = null;
+                    int extra = w.Move - Movement.Allowance(striker, MoveMode.Walk);
+                    if (w.Move > 0 && PowerResolver.CheckUse(Grid, striker, power, new[] { mover }) != null)
+                    {
+                        approach = Pathfinder.Reachable(Grid, striker, MoveMode.Walk, extra).Values
+                            .Where(o => GridGeometry.Adjacent(BattleGrid.SpaceAt(striker, o.Destination), Grid.SpaceOf(mover)))
+                            .OrderBy(o => o.Risk).ThenBy(o => o.Cost).FirstOrDefault();
+                        if (approach == null) continue;
+                    }
+                    else if (PowerResolver.CheckUse(Grid, striker, power, new[] { mover }) != null) continue;
+                    if (!DecisionsFor(owner).UseTrigger(this, new TriggerOffer(owner, power, mover))) continue;
+                    if (w.Immediate && !Encounter.UseImmediateAction(owner)) continue;
+                    if (approach != null)
+                    {
+                        var from = Grid.PositionOf(striker);
+                        var moved = Encounter.MoveOther(striker, approach.Path, extra, oa => OpportunityAttack(oa, striker));
+                        if (moved.Legal) EmitMove(striker, from, approach.Path, moved);
+                    }
+                    if (!CanStillAct(striker) || PowerResolver.CheckUse(Grid, striker, power, new[] { mover }) != null) continue;
+                    Say($"{striker.Id} answers {mover.Id} ({e.Name}).");
+                    var outcome = PowerResolver.Resolve(Grid, striker, power, new[] { mover }, _random, DecisionsFor(striker),
+                        Encounter.Active?.Id, new ResolveOptions { ChoicesFor = DecisionsFor, BeforeShift = BeforeShift });
+                    Report(striker, outcome);
+                    if (w.PenaltyOnDamage != null && outcome.Targets.Any(t => t.Damage.Any(d => d.Final > 0)) && IsUp(mover))
+                        mover.AddEffect(new Effect(e.Name + " (penalty)", owner.Id, DurationKind.EndOfTurn, mover.Id)
+                            { AttackModifier = -Math.Max(0, owner.AbilityModifier(w.PenaltyOnDamage.Value)) }, Encounter.Active?.Id);
+                }
+                return CanStillAct(mover);
+            }
+            finally
+            {
+                _watchDepth--;
+            }
+        }
+
+        /// <summary>
+        /// Delusions of loyalty: at the start of its turn the creature must attack the last enemy of the warlock to attack the
+        /// warlock; if it can't, it loses its standard action (warlock.md "Delusions of Loyalty").
+        /// </summary>
+        private void Delusions(Combatant c)
+        {
+            foreach (var e in c.Effects.Where(x => x.Delusion).ToList())
+            {
+                var warlock = Combatants.FirstOrDefault(x => x.Id == e.SourceId);
+                if (warlock == null || !CanStillAct(c)) continue;
+                _lastAttackerOf.TryGetValue(warlock, out var foe);
+                var basic = c.MeleeBasicAttack;
+                if (foe != null && foe != c && IsUp(foe) && basic != null && PowerResolver.CheckUse(Grid, c, basic, new[] { foe }) == null
+                    && Encounter.TakeAction(ActionType.Standard))
+                {
+                    Say($"{c.Id} attacks {foe.Id} under {warlock.Id}'s delusions.");
+                    Report(c, PowerResolver.Resolve(Grid, c, basic, new[] { foe }, _random, DecisionsFor(c), c.Id,
+                        new ResolveOptions { ChoicesFor = DecisionsFor, BeforeShift = BeforeShift }));
+                }
+                else
+                {
+                    Say($"{c.Id} loses its standard action to {warlock.Id}'s delusions.");
+                    Encounter.Budget?.ForbidStandard();
+                }
+                break;
+            }
+            _lastAttackerOf.Remove(c);
+        }
+
+        /// <summary>Surprise step: "An adjacent enemy moves away from you": shift into the square it left, with combat advantage.</summary>
+        private void EnemyLeft(Combatant mover, GridPos start)
+        {
+            if (!IsUp(mover) || !Grid.IsPlaced(mover)) return;
+            var size = Grid.SpaceOf(mover);
+            var left = new GridRect(start.X, start.Y, size.Width, size.Height);
+            foreach (var fighter in Combatants.Where(f => !f.IsAllyOf(mover) && f != Encounter.Active && CanStillAct(f) && Grid.IsPlaced(f) && f.CanShift).ToList())
+            {
+                var p = fighter.PowerDefinitions.FirstOrDefault(x => x.Trigger == TriggerKind.AdjacentEnemyLeaves && PowerResolver.CanOffer(fighter, x));
+                if (p == null || !fighter.ImmediateActionAvailable || !fighter.Conditions.CanTakeImmediateOrOpportunityActions) continue;
+                if (!GridGeometry.Adjacent(Grid.SpaceOf(fighter), left) || GridGeometry.Adjacent(Grid.SpaceOf(fighter), Grid.SpaceOf(mover))) continue;
+                var into = BattleGrid.SpaceAt(fighter, start);
+                if (!into.Squares().All(Grid.InBounds) || into.Squares().Any(q => Grid[q].Blocking) || Grid.OccupantsOf(into, fighter).Any()) continue;
+                if (!DecisionsFor(fighter).UseTrigger(this, new TriggerOffer(fighter, p, mover)) || !Encounter.UseImmediateAction(fighter)) continue;
+                fighter.Powers.TryUse(p.Id);
+                Grid.Place(fighter, start);
+                mover.AddEffect(new Effect(p.Name, fighter.Id, DurationKind.EndOfNextTurn, fighter.Id) { GrantsCombatAdvantageTo = fighter.Id }, Encounter.Active?.Id);
+                Say($"{fighter.Id} steps after {mover.Id} ({p.Name}).");
             }
         }
 
@@ -1628,12 +1771,13 @@ namespace DnD4e.Core.Play
                 var spent = target?.Effects.Any(x => x.Hook == EffectHook.MinorActionPower && x.HookCreatureId == c.Id && x.HookPower != null) == true;
                 return spent ? "already used this round" : "no curse of yours lets you do that";
             }
-            if (!Encounter.Budget.CanTake(ActionType.Minor)) return "no minor action left";
+            var cost = curse.HookPower.Action == PowerAction.Standard ? ActionType.Standard : ActionType.Minor;
+            if (!Encounter.Budget.CanTake(cost)) return $"no {cost.ToString().ToLowerInvariant()} action left";
             var why = PowerResolver.CheckUse(Grid, c, curse.HookPower, new[] { target });
             if (why != null) return why;
-            Encounter.TakeAction(ActionType.Minor);
+            Encounter.TakeAction(cost);
             curse.HookCount = 1;
-            Say($"{c.Id} turns {curse.Name} on {target.Id} (minor action).");
+            Say($"{c.Id} turns {curse.Name} on {target.Id} ({cost.ToString().ToLowerInvariant()} action).");
             var outcome = PowerResolver.Resolve(Grid, c, curse.HookPower, new[] { target }, _random, DecisionsFor(c), Encounter.Active?.Id,
                 new ResolveOptions { BeforeShift = BeforeShift, ChoicesFor = DecisionsFor });
             Report(c, outcome);
