@@ -223,6 +223,8 @@ namespace DnD4e.Core.Content
                 : CheckUse(grid, user, power, targets, options.Area, options.Ranged);
             if (reason != null) return PowerOutcome.Fail(reason);
 
+            // Entombed creatures and creatures in a sphere of force: attacks can't reach them.
+            targets = targets.Where(t => t == user || !t.Effects.Any(e => e.Untargetable)).ToList();
             var outcome = new PowerOutcome { Used = true, Power = power };
             outcome.Log.Add(options.Zone != null
                 ? $"{user.Id}'s {options.Zone.Name} attacks {string.Join(", ", targets.Select(t => t.Id))} ({power.Name})."
@@ -305,6 +307,14 @@ namespace DnD4e.Core.Content
                 results[target] = tr;
                 if (a != null && a.StopOnMiss && !tr.Hit) break;
             }
+            // Make them bleed: a hit by the warlord or an ally also deals ongoing damage.
+            foreach (var t in outcome.Targets.Where(t => t.Hit && t.Target.HitPoints.State != LifeState.Dead).Select(t => t.Target).Distinct().ToList())
+                foreach (var bleed in t.Effects.Where(e => e.BleedsWhenHit > 0
+                             && (e.SourceId == user.Id || grid.Combatants.Any(c => c.Id == e.SourceId && c.IsAllyOf(user)))).ToList())
+                {
+                    t.AddEffect(new Effect(bleed.Name + " (ongoing)", bleed.SourceId, DurationKind.SaveEnds).WithOngoing(bleed.BleedsWhenHit, DamageTypes.None), currentTurnId);
+                    outcome.Log.Add($"{t.Id} takes ongoing {bleed.BleedsWhenHit} damage ({bleed.Name}).");
+                }
             if (power.ByHits.Count > 0)
                 foreach (var target in targets)
                 {
@@ -690,6 +700,8 @@ namespace DnD4e.Core.Content
                 return $"the target must be {power.Target.MaxSize.Value.ToString().ToLowerInvariant()} or smaller";
             if (power.Target.NoLargerThanUser && targets.Any(t => t.Size.Category() > user.Size.Category()))
                 return "the target must be your size or smaller";
+            if (power.Target.Kind == TargetKind.Creature && targets.Any(t => t != user && t.Effects.Any(e => e.Untargetable)))
+                return "that creature can't be targeted";
             if (targets.Distinct().Count() != targets.Count) return "the same creature twice";
             if (power.Target.WithinEachOther > 0)
                 foreach (var t1 in targets)
@@ -1032,6 +1044,7 @@ namespace DnD4e.Core.Content
 
             private int _critIfMarked;
             private int _critIfBloodied;
+            private Combatant _currentTarget;
             /// <summary>How many creatures the use of the power was aimed at.</summary>
             public int TargetsChosen;
             private int _actionPointDamage;
@@ -1081,6 +1094,17 @@ namespace DnD4e.Core.Content
                 {
                     tr.AttackBonus += 3;
                     parts.Add((3, "Action Surge"));
+                }
+                // Leaping dodge: "An enemy targets you with an attack" (immediate interrupt); jumping out of reach beats the attack.
+                if (target != _user && !target.IsAllyOf(_user) && target.Id != _turnId)
+                {
+                    var dodge = target.PowerDefinitions.FirstOrDefault(p => p.Trigger == TriggerKind.TargetedByAttack && CanOffer(target, p));
+                    if (dodge != null && UseInterrupt(target, dodge, $"{dodge.Name}: jump as {_user.Id} attacks {target.Id} (immediate interrupt)?", target)
+                        && origin == null && InRange(_grid, _user, _power, target) != null)
+                    {
+                        Log.Add($"{target.Id} is out of reach: the attack misses.");
+                        return;
+                    }
                 }
                 // No opening (fighter.md): "An enemy attacks you and has combat advantage against you" (immediate interrupt).
                 if (_combatAdvantage && target != _user && !target.IsAllyOf(_user) && target.Id != _turnId)
@@ -1770,6 +1794,14 @@ namespace DnD4e.Core.Content
                     case StepTarget.AlliesNearNotUser:
                         list.AddRange(AlliesNear(step));
                         break;
+                    case StepTarget.AlliesAdjacentToTarget:
+                        if (target != null && _grid.IsPlaced(target))
+                        {
+                            var by = _grid.SpaceOf(target);
+                            list.AddRange(_grid.Combatants.Where(c => c != _user && c != target && c.IsAllyOf(_user) && c.HitPoints.State == LifeState.Conscious
+                                && _grid.IsPlaced(c) && GridGeometry.Adjacent(by, _grid.SpaceOf(c))));
+                        }
+                        break;
                     case StepTarget.EnemiesWithinOfTarget:
                         if (target != null && _grid.IsPlaced(target))
                         {
@@ -2257,6 +2289,8 @@ namespace DnD4e.Core.Content
                         return target != null && target.HitPoints.State != LifeState.Conscious;
                     case StepCondition.FirstAttack:
                         return _attackIndex == 0;
+                    case StepCondition.UserHasRiderFeature:
+                        return step.Rider != null && _user.Has(step.Rider.Feature);
                     case StepCondition.ThirdAttack:
                         return _attackIndex == 2;
                     case StepCondition.TargetBloodied:
@@ -2444,6 +2478,8 @@ namespace DnD4e.Core.Content
                         int ongoingAmount = step.Amount + (step.Ability != null ? Math.Max(0, _user.AbilityModifier(step.Ability.Value)) : 0);
                         var ongoing = new Effect(EffectName("ongoing"), _user.Id, step.Duration, Holder(step, who)).WithOngoing(ongoingAmount, step.Types);
                         ongoing.NoSaveIfAttacked = step.NoSaveIfAttacked;
+                        if (step.AfterSaveOngoing > 0)
+                            ongoing.Aftereffect = new Effect(EffectName("lesser ongoing"), _user.Id, DurationKind.SaveEnds).WithOngoing(step.AfterSaveOngoing, step.Types);
                         who.AddEffect(ongoing, _turnId);
                         Log.Add($"{who.Id} takes ongoing {ongoingAmount} damage ({step.Duration}).");
                         OfferOrb(ongoing, who);
@@ -2527,7 +2563,7 @@ namespace DnD4e.Core.Content
                         {
                             DefenseModifier = v,
                             DefenseOnly = step.Defense,
-                            AgainstId = step.AgainstTarget ? target?.Id : null,
+                            AgainstId = step.AgainstTarget ? target?.Id : step.AgainstUser ? _user.Id : null,
                             ModifierType = step.PowerBonus && v > 0 ? BonusType.Power : BonusType.Untyped,
                             EndsAfterAttack = step.EndsOnAttack,
                             Beneficial = v > 0,
@@ -2611,9 +2647,10 @@ namespace DnD4e.Core.Content
                         break;
                     }
                     case StepKind.AttackBonusAgainst:
-                        who.AddEffect(new Effect(EffectName($"+{step.Amount} to attacks against it"), _user.Id, step.Duration, Holder(step, who))
-                            { BonusToAttacksAgainst = step.Amount, BonusToAttacksAgainstRangedOnly = step.RangedOnly }, _turnId);
-                        Log.Add($"Attack rolls against {who.Id}{(step.RangedOnly ? " (ranged)" : "")} gain +{step.Amount} ({step.Duration}).");
+                        int againstBonus = step.Amount + StepAbilityModifier(step);
+                        who.AddEffect(new Effect(EffectName($"+{againstBonus} to attacks against it"), _user.Id, step.Duration, Holder(step, who))
+                            { BonusToAttacksAgainst = againstBonus, BonusToAttacksAgainstRangedOnly = step.RangedOnly }, _turnId);
+                        Log.Add($"Attack rolls against {who.Id}{(step.RangedOnly ? " (ranged)" : "")} gain +{againstBonus} ({step.Duration}).");
                         break;
                     case StepKind.NoCombatEffect:
                         Log.Add($"{_power.Name} has no effect in a fight.");
@@ -2647,6 +2684,77 @@ namespace DnD4e.Core.Content
                         _outcome.AllyMoves.Add(new AllyMoveOrder { Mover = who, Squares = squares, NotAdjacentTo = step.NotAdjacentToTrigger ? _options?.TriggeringCreature : null });
                         break;
                     }
+                    case StepKind.LoseHitPointsByLevel:
+                    {
+                        if (who == null) break;
+                        int lost = Math.Max(0, who.Level - StepAbilityModifier(step));
+                        var self = who.TakeDamage(new DamageInstance(lost, DamageTypes.None, DamageSource.Other));
+                        Log.Add($"{who.Id} takes {self.Final} damage ({_power.Name}).");
+                        break;
+                    }
+                    case StepKind.TargetHitsItself:
+                    {
+                        var basic = who?.MeleeBasicAttack;
+                        if (basic == null || who.HitPoints.State != LifeState.Conscious) break;
+                        Log.Add($"{who.Id} hits itself with its {basic.Name.ToLowerInvariant()}.");
+                        var own = new Context(_grid, who, basic, _random, _choices, _turnId, _outcome, new ResolveOptions(), ranged: false);
+                        own.Apply(basic.Hit, who, crit: false, fromMiss: false);
+                        // "If you have combat advantage against the target and your Sneak Attack isn't expended, you can use Sneak Attack."
+                        if (_user.Has(ClassFeature.SneakAttack) && !_user.Feature.SneakAttackThisTurn && AttackContext.HasCombatAdvantage(_grid, _user, who, AttackKind.Melee))
+                        {
+                            _user.Feature.SneakAttackThisTurn = true;
+                            int extraDice = DiceExpression.Parse(ClassFeatures.SneakAttackDice(_user)).Roll(_random).Total
+                                + (_user.Has(ClassFeature.BrutalScoundrel) ? _user.AbilityModifier(Ability.Strength) : 0);
+                            var cut = who.TakeDamage(new DamageInstance(extraDice, DamageTypes.None, DamageSource.Attack));
+                            Log.Add($"{who.Id} takes {cut.Final} Sneak Attack damage.");
+                        }
+                        break;
+                    }
+                    case StepKind.SlamAdjacent:
+                    {
+                        if (who == null || !_grid.IsPlaced(who) || who.HitPoints.State == LifeState.Dead) break;
+                        var by = _grid.SpaceOf(who);
+                        var near = _grid.Combatants.Where(c => c != who && c != _user && !c.IsAllyOf(_user) && c.HitPoints.State != LifeState.Dead
+                            && _grid.IsPlaced(c) && GridGeometry.Adjacent(by, _grid.SpaceOf(c))).ToList();
+                        var into = near.Count == 0 ? null : near.Count == 1 ? near[0] : _choices?.ChooseCreature(_user, near);
+                        if (into == null) break;
+                        foreach (var hurt in new[] { who, into })
+                        {
+                            var slam = hurt.TakeDamage(new DamageInstance(step.Amount, DamageTypes.None, DamageSource.Attack));
+                            Log.Add($"{hurt.Id} takes {slam.Final} damage ({_power.Name}).");
+                        }
+                        break;
+                    }
+                    case StepKind.Jump:
+                    {
+                        if (who == null || !_grid.IsPlaced(who)) break;
+                        // A standing long jump clears result / 10 squares (01 "Athletics": Long jump).
+                        int check = Dice.RollD20(_random) + who.Skill("athletics") + step.Amount;
+                        Log.Add($"{who.Id} jumps (Athletics {check}).");
+                        if (check / 10 > 0) Apply(new List<EffectStep> { new EffectStep { Kind = StepKind.FreeMove, Applies = StepTarget.User, Distance = check / 10 } }, null, crit: false, fromMiss: false);
+                        break;
+                    }
+                    case StepKind.LoseMinorAction:
+                        if (who == null) break;
+                        who.AddEffect(new Effect(EffectName("disarmed"), _user.Id, DurationKind.UntilRemoved) { LosesMinorAction = true }, _turnId);
+                        Log.Add($"{who.Id} drops an item and must spend a minor action to pick it up.");
+                        break;
+                    case StepKind.BleedsWhenHit:
+                        if (who == null) break;
+                        who.AddEffect(new Effect(EffectName("bleeds when hit"), _user.Id, step.Duration, Holder(step, who)) { BleedsWhenHit = step.Amount }, _turnId);
+                        Log.Add($"Each hit on {who.Id} now also deals ongoing {step.Amount} damage ({step.Duration}).");
+                        break;
+                    case StepKind.FollowUpBasicAttack:
+                        if (who == null || who == _user) break;
+                        who.AddEffect(new Effect(EffectName("follow-up attack"), _user.Id, DurationKind.StartOfNextTurn, _user.Id)
+                            { FollowUpBasicAttack = true, Beneficial = true }, _turnId);
+                        Log.Add($"{who.Id} can follow its next standard action with a basic attack.");
+                        break;
+                    case StepKind.Untargetable:
+                        if (who == null) break;
+                        who.AddEffect(new Effect(EffectName("out of reach"), _user.Id, step.Duration, Holder(step, who)) { Untargetable = true }, _turnId);
+                        Log.Add($"{who.Id} can't be targeted ({step.Duration}).");
+                        break;
                     case StepKind.ForbidStandardActions:
                         if (who == null) break;
                         who.AddEffect(new Effect(EffectName("no standard actions"), _user.Id, step.Duration, Holder(step, who)) { NoStandardActions = true }, _turnId);
@@ -2782,6 +2890,8 @@ namespace DnD4e.Core.Content
                         var hand = step.ByConjuration ? (_options.Zone ?? Created) : null; // Bigby's icy grasp: "the hand grabs the target"
                         if (step.ByConjuration && hand == null) break;
                         Grabs.Grab(_user, who, step.Amount, _turnId, hand);
+                        if (step.Restrains)
+                            foreach (var held in Grabs.GrabsOn(who).Where(e => e.SourceId == _user.Id)) held.Conditions.Add(Condition.Restrained);
                         Log.Add($"{(hand != null ? $"{_user.Id}'s {hand.Name}" : _user.Id)} grabs {who.Id}" + (step.Amount > 0 ? $" (escape DC {step.Amount})." : "."));
                         break;
                     case StepKind.EndMarked:
@@ -2793,7 +2903,8 @@ namespace DnD4e.Core.Content
                         if (who == null || !_grid.IsPlaced(who)) break;
                         foreach (var enemy in _grid.Combatants.Where(c => c != who && !c.IsAllyOf(who) && c.HitPoints.State != LifeState.Dead).ToList())
                             enemy.AddEffect(new Effect(EffectName($"can't see {who.Id}"), _user.Id, step.Duration, _user.Id)
-                                { CannotSeeId = who.Id, EndsWhenSeenAttacking = true, HiddenAttackRolls = who.AttackRollCount }, _turnId);
+                                { CannotSeeId = who.Id, EndsWhenSeenAttacking = !step.UntilItMoves, EndsWhenSubjectMoves = step.UntilItMoves,
+                                  HiddenAttackRolls = who.AttackRollCount }, _turnId);
                         Log.Add($"{who.Id} is invisible ({step.Duration}); it becomes visible if it attacks.");
                         break;
                     }
@@ -2960,6 +3071,7 @@ namespace DnD4e.Core.Content
                         Log.Add($"{_user.Id}: allies that start their turns adjacent to it ignore ongoing damage (until the end of the encounter).");
                         break;
                     case StepKind.AllyFreeBasicAttack:
+                        _currentTarget = target;
                         FreeBasicAttack(step, who);
                         break;
                     case StepKind.SlideAllyAroundTarget:
@@ -3485,7 +3597,9 @@ namespace DnD4e.Core.Content
                 var choices = ChoicesOf(ally) ?? _choices;
                 var basics = new[] { ally.MeleeBasicAttack, ally.PowerDefinitions.FirstOrDefault(p => p.BasicAttack && p.Range?.AttackKind == AttackKind.Ranged) }
                     .Where(p => p != null).ToList();
+                if (step.OnlyTheTarget) basics.RemoveAll(b => b != ally.MeleeBasicAttack);
                 var foes = _grid.Combatants.Where(c => !c.IsAllyOf(ally) && c.HitPoints.State != LifeState.Dead
+                    && (!step.OnlyTheTarget || c == _currentTarget)
                     && basics.Any(b => CheckUse(_grid, ally, b, new[] { c }) == null)).ToList();
                 if (foes.Count == 0) { Log.Add($"{_power.Name}: {ally.Id} has no enemy to attack."); return; }
                 var foe = foes.Count == 1 ? foes[0] : choices?.ChooseCreature(ally, foes) ?? foes[0];

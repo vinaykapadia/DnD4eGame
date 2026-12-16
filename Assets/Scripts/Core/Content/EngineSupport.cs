@@ -77,7 +77,7 @@ namespace DnD4e.Core.Content
             "cleric-holy-lantern", "paladin-astral-speech", "paladin-one-heart-one-mind", "ranger-crucial-advice", "ranger-evade-ambush",
             "ranger-skilled-companion", "rogue-master-of-deceit", "rogue-quick-fingers", "rogue-nimble-climb", "rogue-dangerous-theft",
             "rogue-mob-mentality", "rogue-great-leap", "warlock-beguiling-tongue", "warlock-ambassador-imp", "warlock-spider-climb", "warlock-shadow-veil",
-            "wizard-feather-fall", "wizard-jump", "wizard-disguise-self", "wizard-levitate",
+            "rogue-foil-the-lock", "wizard-feather-fall", "wizard-jump", "wizard-disguise-self", "wizard-levitate",
         };
 
         public static bool TakeFromRaceFile(CorpusPower p) => RacialHeadings.Contains(p.Heading);

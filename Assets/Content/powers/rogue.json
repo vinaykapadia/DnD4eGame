@@ -2325,6 +2325,16 @@
         "ability": "Dexterity",
         "defense": "Will"
       },
+      "hit": [
+        {
+          "kind": "TargetHitsItself",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Requirement: You must be wielding a light blade.",
@@ -2332,7 +2342,6 @@
         "Attack: Dexterity vs. Will",
         "Hit: The target hits itself with its melee basic attack. (If you have combat advantage against the target and your Sneak Attack isn't expended, you can use Sneak Attack against the target.)"
       ],
-      "unsupported": "hit: 'The target hits itself with its melee basic attack. (If you have combat advantage against the target and your Sneak Attack isn't expended, you can use Sneak Attack against the target.)'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Fool's Opportunity — Rogue Attack 13 (PHB p. 122)",
@@ -2722,12 +2731,20 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "text": [
         "Daily ✦ Martial · Minor Action · Personal",
         "Prerequisite: You must be trained in Thievery.",
         "Effect: On your next action, gain a +10 power bonus when you make a Thievery check to open a lock. If the check succeeds, the lock opens at once."
       ],
-      "unsupported": "effect: 'On your next action, gain a +10 power bonus when you make a Thievery check to open a lock'; effect: 'If the check succeeds, the lock opens at once'; no attack or effect read",
       "requiresTrained": "thievery",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
@@ -2757,13 +2774,23 @@
       },
       "requirement": "Hidden",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "Invisible",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfEncounter",
+          "untilItMoves": true
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial · Minor Action · Personal",
         "Prerequisite: You must be trained in Stealth.",
         "Requirement: You must be hidden.",
         "Effect: You are invisible until you leave your current square or until the end of the encounter. No other action that you perform makes you visible."
       ],
-      "unsupported": "effect: 'You are invisible until you leave your current square or until the end of the encounter'; effect: 'No other action that you perform makes you visible'; no attack or effect read",
       "requiresTrained": "stealth",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
@@ -2792,14 +2819,24 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "TargetedByAttack",
+      "effect": [
+        {
+          "kind": "Jump",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 5,
+          "duration": "SaveEnds"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial · Immediate Interrupt · Personal",
         "Trigger: An enemy targets you with an attack",
         "Prerequisite: You must be trained in Athletics.",
         "Effect: Make an Athletics check to jump with a +5 power bonus and move the appropriate distance."
       ],
-      "unsupported": "trigger: 'An enemy targets you with an attack'; effect: 'Make an Athletics check to jump with a +5 power bonus and move the appropriate distance'; no attack or effect read",
       "requiresTrained": "athletics",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
@@ -3033,8 +3070,36 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "when": "TargetGrabbed",
+          "steps": [
+            {
+              "kind": "Grab",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds",
+              "restrains": true
+            }
+          ],
+          "otherwise": [
+            {
+              "kind": "Grab",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds"
+            }
+          ]
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Requirement: You must be wielding a light blade.",
@@ -3042,7 +3107,6 @@
         "Attack: Dexterity vs. Reflex",
         "Hit: 3[W] + Dexterity modifier damage, and you grab the target. If you have already grabbed the target, it is restrained instead of immobilized until it escapes your grab. The target can attempt to escape the grab as normal."
       ],
-      "unsupported": "hit: 'you grab the target'; hit: 'If you have already grabbed the target, it is restrained instead of immobilized until it escapes your grab'; hit: 'The target can attempt to escape the grab as normal'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Stab and Grab — Rogue Attack 17 (PHB p. 124)",
@@ -3075,6 +3139,7 @@
         "ability": "Dexterity",
         "defense": "Will"
       },
+      "sustainAction": "Minor",
       "hit": [
         {
           "kind": "Damage",
@@ -3086,6 +3151,19 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "DefenseModifier",
+          "applies": "Target",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "duration": "Sustain",
+          "againstUser": true,
+          "penalty": true
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
         "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
@@ -3095,7 +3173,6 @@
         "Effect: Until the end of your next turn, all of the target's defenses against your attacks take a penalty equal to your Charisma modifier.",
         "Sustain Minor: Sustain the penalty for another round."
       ],
-      "unsupported": "effect: 'all of the target's defenses against your attacks take a penalty equal to your Charisma modifier Until the end of your next turn'; sustain",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Feinting Flurry — Rogue Attack 19 (PHB p. 124)",
@@ -3137,6 +3214,22 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Slide",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distanceAbility": "Strength"
+        },
+        {
+          "kind": "SlamAdjacent",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 10,
+          "duration": "SaveEnds"
         }
       ],
       "miss": [
@@ -3146,8 +3239,17 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Slide",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distanceAbility": "Strength"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Requirement: You must be wielding a light blade.",
@@ -3156,7 +3258,6 @@
         "Hit: 4[W] + Dexterity modifier damage, and you slide the target a number of squares up to your Strength modifier. If you end the slide with the target adjacent to one or more objects or creatures, you can cause both the target and one of those objects or creatures to take 10 damage.",
         "Miss: Half damage, and you slide the target a number of squares up to your Strength modifier."
       ],
-      "unsupported": "hit: 'you slide the target a number of squares up to your Strength modifier'; hit: 'If you end the slide with the target adjacent to one or more objects or creatures, you can cause both the target and one of those objects or creatures to take 10 damage'; miss: 'you slide the target a number of squares up to your Strength modifier'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Flying Foe — Rogue Attack 19 (PHB p. 124)",
@@ -3200,6 +3301,16 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Hook",
+          "applies": "Target",
+          "hook": "DamagedWhenAttacksHookCreature",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
         "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
@@ -3208,7 +3319,6 @@
         "Hit: 6[W] + Dexterity modifier damage.",
         "Effect: When the target makes a melee attack or a ranged attack against you, you can shift 1 square as an immediate interrupt. The target can make a saving throw to end this effect."
       ],
-      "unsupported": "effect: 'When the target makes a melee attack or a ranged attack against you, you can shift 1 square as an immediate interrupt'; effect: 'The target can make a saving throw to end this effect'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Snake's Retreat — Rogue Attack 19 (PHB p. 124)",

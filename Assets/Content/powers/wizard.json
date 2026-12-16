@@ -3452,6 +3452,33 @@
         "ability": "Intelligence",
         "defense": "Reflex"
       },
+      "sustainAction": "Minor",
+      "hit": [
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "Sustain"
+        },
+        {
+          "kind": "CannotAttack",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "Sustain"
+        },
+        {
+          "kind": "Untargetable",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "Sustain"
+        }
+      ],
       "miss": [
         {
           "kind": "Condition",
@@ -3464,6 +3491,7 @@
           "duration": "SaveEnds"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane, Conjuration, Force, Implement · Standard Action · Ranged 10",
         "Target: One creature",
@@ -3473,7 +3501,6 @@
         "Miss: The target is immobilized (save ends).",
         "Special: Instead of attacking an enemy, you can put the sphere around yourself or a willing ally within range without making an attack roll."
       ],
-      "unsupported": "hit: 'You conjure a sphere of force that fills the target's entire space until the end of your next turn'; hit: 'The target is immobilized and can't attack anything outside its own space'; hit: 'Creatures outside the sphere can't attack the target'; hit: 'the sphere blocks objects and creatures attempting to pass through it'; hit: 'The sphere, though impenetrable, is not impervious to damage'; hit: 'Attacks against the sphere automatically hit'; hit: 'it has 100 hit points'; sustain; special: 'Instead of attacking an enemy, you can put the sphere around yourself or a willing ally within range without making an attack roll'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Otiluke's Resilient Sphere — Wizard Attack 15 (PHB p. 165)",
@@ -3975,6 +4002,23 @@
           "hook": "None",
           "types": "Cold",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Stunned"
+          ],
+          "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "Untargetable",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn"
         }
       ],
       "miss": [
@@ -3989,6 +4033,7 @@
           "duration": "EndOfNextTurn"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Arcane, Cold, Implement · Standard Action · Ranged 20",
         "Target: One creature",
@@ -3996,7 +4041,6 @@
         "Hit: 3d10 + Intelligence modifier cold damage, and the target is entombed in ice. While entombed, the target is stunned, and attacks cannot gain line of effect against it. This effect lasts until the end of your next turn.",
         "Miss: The target is slowed until the end of your next turn."
       ],
-      "unsupported": "hit: 'the target is entombed in ice'; hit: 'While entombed, the target is stunned'; hit: 'attacks cannot gain line of effect against it'; hit: 'This effect lasts until the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Ice Tomb — Wizard Attack 17 (PHB p. 166)",
@@ -4205,7 +4249,8 @@
           "hook": "None",
           "types": "None",
           "amount": 10,
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "afterSaveOngoing": 5
         }
       ],
       "miss": [
@@ -4227,6 +4272,7 @@
           "duration": "SaveEnds"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane, Implement · Standard Action · Ranged 10",
         "Target: One creature or object",
@@ -4235,7 +4281,6 @@
         "Hit: 4d10 + Intelligence modifier damage, and ongoing 10 damage (save ends). If the target saves, it takes ongoing 5 damage (save ends).",
         "Miss: 2d10 + Intelligence modifier damage, and ongoing 5 damage (save ends)."
       ],
-      "unsupported": "special: 'You don't need to make an attack roll to hit an unattended object with this power'; hit: 'If the target saves, it takes ongoing 5 damage (save ends)'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Disintegrate — Wizard Attack 19 (PHB p. 166)",

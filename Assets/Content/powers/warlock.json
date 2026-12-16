@@ -2635,14 +2635,90 @@
       },
       "secondary": {
         "target": {
-          "kind": "Creature",
+          "kind": "EachCreature",
           "count": 1
         },
+        "otherThanPrimary": true,
+        "burstOnPrimary": 1,
         "attack": {
           "ability": "Constitution",
           "defense": "Reflex"
-        }
+        },
+        "hit": [
+          {
+            "kind": "ChooseOne",
+            "applies": "Target",
+            "hook": "None",
+            "options": [
+              {
+                "kind": "Damage",
+                "applies": "Target",
+                "dice": "1d10",
+                "ability": "Constitution",
+                "hook": "None",
+                "types": "Cold",
+                "duration": "SaveEnds",
+                "rider": {
+                  "feature": "StarPact",
+                  "extraAbility": "Intelligence"
+                }
+              },
+              {
+                "kind": "Damage",
+                "applies": "Target",
+                "dice": "1d10",
+                "ability": "Constitution",
+                "hook": "None",
+                "types": "Radiant",
+                "duration": "SaveEnds",
+                "rider": {
+                  "feature": "StarPact",
+                  "extraAbility": "Intelligence"
+                }
+              }
+            ],
+            "types": "None",
+            "duration": "SaveEnds"
+          }
+        ]
       },
+      "hit": [
+        {
+          "kind": "ChooseOne",
+          "applies": "Target",
+          "hook": "None",
+          "options": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "dice": "3d8",
+              "ability": "Constitution",
+              "hook": "None",
+              "types": "Cold",
+              "duration": "SaveEnds",
+              "rider": {
+                "feature": "StarPact",
+                "extraAbility": "Intelligence"
+              }
+            },
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "dice": "3d8",
+              "ability": "Constitution",
+              "hook": "None",
+              "types": "Radiant",
+              "duration": "SaveEnds",
+              "rider": {
+                "feature": "StarPact",
+                "extraAbility": "Intelligence"
+              }
+            }
+          ],
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
       "effect": [
         {
           "kind": "SecondaryAttack",
@@ -2652,6 +2728,7 @@
           "duration": "SaveEnds"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Arcane, Implement; Cold or Radiant · Standard Action · Ranged 10",
         "Primary Target: One creature",
@@ -2663,7 +2740,6 @@
         "Hit: 1d10 + Constitution modifier damage (choose cold or radiant damage).",
         "Star Pact: You gain a bonus to damage rolls against the primary and secondary targets equal to your Intelligence modifier."
       ],
-      "unsupported": "hit: '3d8 + Constitution modifier damage (choose cold or radiant damage)'; secondary target: 'Each creature adjacent to the primary target'; secondary hit: '1d10 + Constitution modifier damage (choose cold or radiant damage)'; star pact rider",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Coldfire Vortex — Warlock (Star) Attack 13 (PHB p. 136)",
@@ -3335,9 +3411,15 @@
           "applies": "User",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "rider": {
+            "feature": "FeyPact",
+            "amount": 2,
+            "extraAbility": "Intelligence"
+          }
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Arcane, Healing, Implement · Standard Action · Ranged 10",
         "Target: One creature",
@@ -3345,7 +3427,6 @@
         "Hit: 3d8 + Charisma modifier damage, and you can spend a healing surge.",
         "Fey Pact: You regain additional hit points equal to twice your Intelligence modifier."
       ],
-      "unsupported": "fey pact rider",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Thirsting Tendrils — Warlock (Fey) Attack 17 (PHB p. 137)",
@@ -3379,6 +3460,30 @@
         "ability": "Constitution",
         "defense": "Fortitude"
       },
+      "hit": [
+        {
+          "kind": "LoseHitPointsByLevel",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "rider": {
+            "feature": "InfernalPact",
+            "ability": "Intelligence"
+          }
+        },
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d10",
+          "ability": "Constitution",
+          "halfLevel": true,
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Arcane, Implement · Standard Action · Ranged 5",
         "Target: One creature",
@@ -3386,7 +3491,6 @@
         "Hit: You take damage equal to your level, and the target takes 3d10 + Constitution modifier damage plus extra damage equal to one-half your level.",
         "Infernal Pact: If you hit, you take damage equal to your level minus your Intelligence modifier."
       ],
-      "unsupported": "hit: 'You take damage equal to your level'; hit: 'the target takes 3d10 + Constitution modifier damage plus extra damage equal to one-half your level'; infernal pact rider",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Warlock's Bargain — Warlock (Infernal) Attack 17 (PHB p. 138)",
@@ -3523,13 +3627,15 @@
       },
       "hit": [
         {
-          "kind": "Damage",
+          "kind": "Condition",
           "applies": "Target",
-          "dice": "4d10",
-          "ability": "Charisma",
           "hook": "None",
-          "types": "Necrotic",
-          "duration": "SaveEnds"
+          "types": "None",
+          "conditions": [
+            "RemovedFromPlay"
+          ],
+          "duration": "SaveEnds",
+          "startDamageDice": "1d10"
         }
       ],
       "miss": [
@@ -3551,6 +3657,7 @@
           "duration": "EndOfNextTurn"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane, Implement, Necrotic, Teleportation · Standard Action · Ranged 10",
         "Target: One creature",
@@ -3558,7 +3665,6 @@
         "Hit: 4d10 + Charisma modifier necrotic damage, and the target disappears into a starry realm (save ends). Until this effect ends, the target cannot take actions, cannot be targeted, and takes 1d10 necrotic damage at the start of its turn. On a save, it returns to the space it was last in. If that space is occupied, the target returns to the nearest unoccupied space of its choice.",
         "Miss: Half damage, and the target is dazed until the end of your next turn."
       ],
-      "unsupported": "hit: 'the target disappears into a starry realm (save ends)'; hit: 'Until this effect ends, the target cannot take actions, cannot be targeted'; hit: 'takes 1d10 necrotic damage at the start of its turn'; hit: 'On a save, it returns to the space it was last in'; hit: 'If that space is occupied, the target returns to the nearest unoccupied space of its choice'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Wrath of Acamar — Warlock (Star) Attack 19 (PHB p. 138)",

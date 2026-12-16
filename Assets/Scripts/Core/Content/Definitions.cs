@@ -849,6 +849,22 @@ namespace DnD4e.Core.Content
         Insubstantial,
         /// <summary>"Your attacks can score a critical hit on a roll of N-20".</summary>
         CriticalRangeOwn,
+        /// <summary>"You take damage equal to your level" (warlock's bargain): <see cref="EffectStep.Ability"/> is subtracted.</summary>
+        LoseHitPointsByLevel,
+        /// <summary>"The target hits itself with its melee basic attack" (fool's opportunity).</summary>
+        TargetHitsItself,
+        /// <summary>"The target and one adjacent creature take N damage" after a slide (flying foe).</summary>
+        SlamAdjacent,
+        /// <summary>An Athletics check to jump with a +<see cref="EffectStep.Amount"/> bonus, then move that far (01 §Athletics).</summary>
+        Jump,
+        /// <summary>The creature spends a minor action on its next turn (picking up what it was disarmed of).</summary>
+        LoseMinorAction,
+        /// <summary>"When you or an ally hits the target, that attack also deals ongoing N damage" (make them bleed).</summary>
+        BleedsWhenHit,
+        /// <summary>"Allies can follow up a standard action with a basic attack as a free action" (victory surge).</summary>
+        FollowUpBasicAttack,
+        /// <summary>The target can't be targeted until the effect ends (ice tomb, resilient sphere).</summary>
+        Untargetable,
         /// <summary>
         /// "All attacks made with the weapon deal an extra 1d6 radiant damage ... the enemy takes a -2 penalty to AC" (weapon of the gods):
         /// the target's held weapon (<see cref="EffectStep.Dice"/>, <see cref="EffectStep.Types"/>, <see cref="EffectStep.Amount"/> = the AC penalty).
@@ -922,6 +938,8 @@ namespace DnD4e.Core.Content
         EnemiesAdjacentToTarget,
         /// <summary>"All of your enemies within N squares of the target".</summary>
         EnemiesWithinOfTarget,
+        /// <summary>Every ally of the user next to the target.</summary>
+        AlliesAdjacentToTarget,
         /// <summary>One ally (other than the user) in the area of the attack (MM3 Gnoll Pack Lord's feed on the weak).</summary>
         OneAllyInArea,
         /// <summary>One enemy of the user within the step's <see cref="EffectStep.Within"/> squares of the target, other than the target (MV Orc Storm Shaman's lightning strike).</summary>
@@ -974,6 +992,8 @@ namespace DnD4e.Core.Content
         ThirdAttack,
         TargetBloodied,
         TargetNotLargerThanUser,
+        /// <summary>The user has the feature named by the step's <see cref="EffectStep.Rider"/> (a class build's extra line).</summary>
+        UserHasRiderFeature,
     }
 
     /// <summary>
@@ -1120,6 +1140,18 @@ namespace DnD4e.Core.Content
         /// <summary>With <see cref="StepKind.CannotAttack"/>: the user picks one ally within <see cref="Within"/> squares; the
         /// recipient can't attack that ally.</summary>
         public bool ProtectOneAlly { get; set; }
+        /// <summary>With <see cref="StepKind.AllyFreeBasicAttack"/>: a melee basic attack against the power's target only.</summary>
+        public bool OnlyTheTarget { get; set; }
+        /// <summary>A user's shift must end next to the target.</summary>
+        public bool EndsAdjacentToTarget { get; set; }
+        /// <summary>With <see cref="StepKind.Grab"/>: the grabbed creature is restrained.</summary>
+        public bool Restrains { get; set; }
+        /// <summary>With <see cref="StepKind.Invisible"/>: it lasts until the creature leaves its square, whatever else it does.</summary>
+        public bool UntilItMoves { get; set; }
+        /// <summary>With <see cref="StepKind.OngoingDamage"/>: ongoing damage that starts once a save ends this one.</summary>
+        public int AfterSaveOngoing { get; set; }
+        /// <summary>With <see cref="StepKind.Condition"/>: damage rolled at the start of each of the creature's turns while it lasts.</summary>
+        public string StartDamageDice { get; set; }
 
         // Bonuses and penalties (attack, defense and damage modifiers)
         /// <summary>A power bonus (bonuses of the same type don't stack); otherwise untyped.</summary>
@@ -1244,6 +1276,8 @@ namespace DnD4e.Core.Content
         AllyInRangeHit,
         /// <summary>"You are targeted by a close attack or an area attack" (paladin noble shield).</summary>
         TargetedByCloseOrAreaAttack,
+        /// <summary>"An enemy targets you with an attack" (leaping dodge).</summary>
+        TargetedByAttack,
         /// <summary>"You or an ally is attacked by a creature" (ranger disruptive strike).</summary>
         YouOrAllyAttacked,
         /// <summary>"Use this power after rolling your initiative" (fighter battle awareness): offered once initiative is rolled.</summary>

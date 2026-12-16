@@ -3149,9 +3149,11 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "YouOrAllyAttacked",
       "attack": {
-        "defense": "AC"
+        "ability": "Dexterity",
+        "defense": "AC",
+        "powerBonusAbility": "Wisdom"
       },
       "hit": [
         {
@@ -3164,6 +3166,7 @@
           "duration": "SaveEnds"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Immediate Reaction · Ranged weapon",
         "Trigger: A creature within range attacks your ally",
@@ -3171,7 +3174,6 @@
         "Attack: Dexterity vs. AC, and gain a power bonus to this attack equal to your Wisdom modifier.",
         "Hit: 2[W] + Dexterity modifier damage."
       ],
-      "unsupported": "trigger: 'A creature within range attacks your ally'; attack: 'Dexterity vs. AC, and gain a power bonus to this attack equal to your Wisdom modifier.'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Arrow of Vengeance — Ranger Attack 17 (PHB p. 110)",

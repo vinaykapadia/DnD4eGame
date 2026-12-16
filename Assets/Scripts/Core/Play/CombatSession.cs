@@ -1172,6 +1172,7 @@ namespace DnD4e.Core.Play
         /// </summary>
         private void AttackHooks(Combatant user, PowerOutcome outcome)
         {
+            FollowUp(user, outcome);
             var attacked = outcome.Targets.Where(t => t.Roll != null).ToList();
             if (attacked.Count == 0 || !IsUp(user) && user.HitPoints.State == LifeState.Dead) return;
             foreach (var e in user.Effects.Where(x => x.Hook == EffectHook.DamagedWhenAttacks || x.Hook == EffectHook.DamagedWhenAttacksOthers).ToList())
@@ -1212,6 +1213,24 @@ namespace DnD4e.Core.Play
             {
                 _followDepth--;
             }
+        }
+
+        /// <summary>
+        /// Victory surge: after a standard action, the ally can make a basic attack as a free action (warlord.md "Victory Surge").
+        /// </summary>
+        private void FollowUp(Combatant user, PowerOutcome outcome)
+        {
+            if (outcome.Power == null || user != Encounter.Active || outcome.Power.Action != PowerAction.Standard || !CanStillAct(user)) return;
+            var owed = user.Effects.FirstOrDefault(e => e.FollowUpBasicAttack);
+            var basic = user.MeleeBasicAttack;
+            if (owed == null || basic == null) return;
+            var foe = Combatants.Where(c => !c.IsAllyOf(user) && IsUp(c) && PowerResolver.CheckUse(Grid, user, basic, new[] { c }) == null)
+                .OrderBy(c => c.HitPoints.Current).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
+            if (foe == null) return;
+            user.RemoveEffect(owed);
+            Say($"{user.Id} follows up with a basic attack ({owed.Name}).");
+            Report(user, PowerResolver.Resolve(Grid, user, basic, new[] { foe }, _random, DecisionsFor(user), Encounter.Active?.Id,
+                new ResolveOptions { ChoicesFor = DecisionsFor, BeforeShift = BeforeShift }));
         }
 
         /// <summary>"Recharge when the dragonborn uses impetuous spirit" (MV Dragonborn Soldier's martial recovery).</summary>

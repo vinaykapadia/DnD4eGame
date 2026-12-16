@@ -188,6 +188,20 @@ namespace DnD4e.Core.Combat
             }
             Budget = new ActionBudget(c.Conditions, InSurpriseRound);
             if (c.NoStandardActions) Budget.ForbidStandard();
+            if (!resuming)
+            {
+                foreach (var e in c.Effects.Where(x => x.StartDamageDice != null).ToList())
+                {
+                    int rolled = DiceExpression.Parse(e.StartDamageDice).Roll(_random).Total;
+                    var taken = c.TakeDamage(new DamageInstance(rolled, e.StartDamageTypes, DamageSource.Other));
+                    log.Add($"{c.Id} takes {taken.Final} damage from {e.Name}.");
+                }
+                foreach (var e in c.Effects.Where(x => x.LosesMinorAction).ToList())
+                {
+                    c.RemoveEffect(e);
+                    if (Budget.TryTake(ActionType.Minor)) log.Add($"{c.Id} spends a minor action picking up what it dropped.");
+                }
+            }
             return log;
         }
 

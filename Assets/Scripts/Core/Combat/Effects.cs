@@ -235,6 +235,18 @@ namespace DnD4e.Core.Combat
         /// <summary>Sunder armor: attack rolls against the holder score a critical hit on this natural roll or higher (0: no change).</summary>
         /// <summary>The holder's own attacks are critical hits from this natural roll (raise the stakes).</summary>
         public int CritMinOwn { get; set; }
+        /// <summary>Damage rolled at the start of each of the holder's turns (wrath of Acamar).</summary>
+        public string StartDamageDice { get; set; }
+        public DamageTypes StartDamageTypes { get; set; }
+        /// <summary>The holder uses up a minor action at the start of its next turn, then the effect ends.</summary>
+        public bool LosesMinorAction { get; set; }
+        public bool Untargetable { get; set; }
+        /// <summary>A hit on the holder by <see cref="SourceId"/> or its side also deals this much ongoing damage.</summary>
+        public int BleedsWhenHit { get; set; }
+        /// <summary>After a standard action the holder makes a basic attack as a free action, once.</summary>
+        public bool FollowUpBasicAttack { get; set; }
+        /// <summary>With <see cref="CannotSeeId"/>: ends when the unseen creature leaves its square.</summary>
+        public bool EndsWhenSubjectMoves { get; set; }
         public int CritMinAgainst { get; set; }
         /// <summary>Hold the line: the holder can't be pulled, pushed or slid.</summary>
         public bool CannotBeForceMoved { get; set; }

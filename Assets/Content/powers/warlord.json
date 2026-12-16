@@ -2546,6 +2546,17 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "BleedsWhenHit",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 5,
+          "duration": "EndOfEncounter"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -2553,7 +2564,6 @@
         "Hit: 3[W] + Strength modifier damage, and ongoing 5 damage (save ends).",
         "Effect: Until the end of the encounter, when you or an ally hits the target, that attack also deals ongoing 5 damage (save ends)."
       ],
-      "unsupported": "effect: 'when you or an ally hits the target, that attack also deals ongoing 5 damage (save ends) Until the end of the encounter'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Make Them Bleed — Warlord Attack 15 (PHB p. 149)",
@@ -2913,22 +2923,22 @@
       },
       "hit": [
         {
-          "kind": "Damage",
-          "applies": "Target",
-          "weaponDice": 2,
-          "ability": "Strength",
+          "kind": "AllyFreeBasicAttack",
+          "applies": "Allies",
+          "noCombatAdvantage": true,
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "within": 5
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
         "Attack: Strength vs. AC",
         "Hit: 2[W] + Strength modifier damage, and every ally within 5 squares of you makes a basic attack against the target."
       ],
-      "unsupported": "hit: 'every ally within 5 squares of you makes a basic attack against the target'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Hail of Steel — Warlord Attack 17 (PHB p. 150)",
@@ -2980,8 +2990,30 @@
             "Dazed"
           ],
           "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "when": "UserHasRiderFeature",
+          "steps": [
+            {
+              "kind": "AttackBonusAgainst",
+              "applies": "Target",
+              "ability": "Intelligence",
+              "hook": "None",
+              "types": "None",
+              "duration": "EndOfNextTurn"
+            }
+          ],
+          "rider": {
+            "feature": "TacticalPresence"
+          }
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -2989,7 +3021,6 @@
         "Hit: 3[W] + Strength modifier damage, and the target is dazed until the end of your next turn.",
         "Tactical Presence: Until the end of your next turn, your allies gain a power bonus to attack rolls against the target equal to your Intelligence modifier."
       ],
-      "unsupported": "tactical presence rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Thunderous Fury — Warlord Attack 17 (PHB p. 150)",
@@ -3151,8 +3182,28 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "FollowUpBasicAttack",
+          "applies": "Allies",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "onceInPower": true,
+          "within": 10
         }
       ],
+      "miss": [
+        {
+          "kind": "FollowUpBasicAttack",
+          "applies": "OneAlly",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "within": 10
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -3161,7 +3212,6 @@
         "Miss: Until the start of your next turn, one ally of your choice within 10 squares of you can follow up a standard action with a basic attack made as a free action.",
         "Sustain Minor: Until the start of your next turn, one ally of your choice within 10 squares of you can follow up a standard action with a basic attack made as a free action."
       ],
-      "unsupported": "hit: 'Until the start of your next turn, every ally within 10 squares of you can follow up a standard action with a basic attack made as a free action'; miss: 'Until the start of your next turn, one ally of your choice within 10 squares of you can follow up a standard action with a basic attack made as a free action'; sustain",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Victory Surge — Warlord Attack 19 (PHB p. 151)",
@@ -3203,8 +3253,29 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "AllyFreeBasicAttack",
+          "applies": "AlliesAdjacentToTarget",
+          "noCombatAdvantage": true,
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "onlyTheTarget": true
         }
       ],
+      "miss": [
+        {
+          "kind": "AllyFreeBasicAttack",
+          "applies": "AllyAdjacentToTarget",
+          "noCombatAdvantage": true,
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "onlyTheTarget": true
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -3212,7 +3283,6 @@
         "Hit: 3[W] + Strength modifier damage. Each ally who is adjacent to the target makes a melee basic attack against it as a free action.",
         "Miss: One ally of your choice adjacent to the target makes a melee basic attack against it as a free action."
       ],
-      "unsupported": "hit: 'Each ally who is adjacent to the target makes a melee basic attack against it as a free action'; miss: 'One ally of your choice adjacent to the target makes a melee basic attack against it as a free action'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Windmill of Doom — Warlord Attack 19 (PHB p. 151)",

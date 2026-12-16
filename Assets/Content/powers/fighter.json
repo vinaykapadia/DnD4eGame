@@ -3269,15 +3269,22 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "LoseMinorAction",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
         "Attack: Strength vs. Reflex",
         "Hit: 2[W] + Strength modifier damage, and the target drops one item it is holding. You can choose to catch the item in a free hand or have it land in your space."
       ],
-      "unsupported": "hit: 'the target drops one item it is holding'; hit: 'You can choose to catch the item in a free hand or have it land in your space'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Exorcism of Steel — Fighter Attack 17 (PHB p. 83)",
@@ -3321,6 +3328,25 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "FreeMove",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distanceAbility": "Dexterity",
+          "optional": true
+        },
+        {
+          "kind": "BasicAttack",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -3328,7 +3354,6 @@
         "Hit: 2[W] + Strength modifier damage.",
         "Effect: After the attack, you can move a number of squares equal to your Dexterity modifier and make a melee basic attack after your move."
       ],
-      "unsupported": "effect: 'After the attack, you can move a number of squares equal to your Dexterity modifier and make a melee basic attack after your move'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Harrying Assault — Fighter Attack 17 (PHB p. 83)",
@@ -3380,6 +3405,19 @@
           "distance": 3
         }
       ],
+      "effect": [
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 3,
+          "optional": true,
+          "endsAdjacentToTarget": true
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -3387,7 +3425,6 @@
         "Hit: 3[W] + Strength modifier damage, and you push the target 3 squares.",
         "Effect: After the attack, you can shift the same distance you pushed the target. You must end your move adjacent to the target."
       ],
-      "unsupported": "effect: 'After the attack, you can shift the same distance you pushed the target'; effect: 'You must end your move adjacent to the target'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Mountain Breaking Blow — Fighter Attack 17 (PHB p. 83)",
