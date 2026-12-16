@@ -58,7 +58,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Deft Strike — Rogue Attack 1 (PHB p. 118)"
+        "heading": "Deft Strike — Rogue Attack 1 (PHB p. 118)",
+        "book": "PHB"
       }
     },
     {
@@ -114,7 +115,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Piercing Strike — Rogue Attack 1 (PHB p. 118)"
+        "heading": "Piercing Strike — Rogue Attack 1 (PHB p. 118)",
+        "book": "PHB"
       }
     },
     {
@@ -180,7 +182,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Riposte Strike — Rogue Attack 1 (PHB p. 118)"
+        "heading": "Riposte Strike — Rogue Attack 1 (PHB p. 118)",
+        "book": "PHB"
       }
     },
     {
@@ -237,7 +240,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Sly Flourish — Rogue Attack 1 (PHB p. 118)"
+        "heading": "Sly Flourish — Rogue Attack 1 (PHB p. 118)",
+        "book": "PHB"
       }
     },
     {
@@ -296,7 +300,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Dazing Strike — Rogue Attack 1 (PHB p. 118)"
+        "heading": "Dazing Strike — Rogue Attack 1 (PHB p. 118)",
+        "book": "PHB"
       }
     },
     {
@@ -355,7 +360,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "King's Castle — Rogue Attack 1 (PHB p. 118)"
+        "heading": "King's Castle — Rogue Attack 1 (PHB p. 118)",
+        "book": "PHB"
       }
     },
     {
@@ -417,7 +423,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Positioning Strike — Rogue Attack 1 (PHB p. 118)"
+        "heading": "Positioning Strike — Rogue Attack 1 (PHB p. 118)",
+        "book": "PHB"
       }
     },
     {
@@ -471,7 +478,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Torturous Strike — Rogue Attack 1 (PHB p. 118)"
+        "heading": "Torturous Strike — Rogue Attack 1 (PHB p. 118)",
+        "book": "PHB"
       }
     },
     {
@@ -541,7 +549,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Blinding Barrage — Rogue Attack 1 (PHB p. 119)"
+        "heading": "Blinding Barrage — Rogue Attack 1 (PHB p. 119)",
+        "book": "PHB"
       }
     },
     {
@@ -619,7 +628,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Easy Target — Rogue Attack 1 (PHB p. 119)"
+        "heading": "Easy Target — Rogue Attack 1 (PHB p. 119)",
+        "book": "PHB"
       }
     },
     {
@@ -687,7 +697,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Trick Strike — Rogue Attack 1 (PHB p. 119)"
+        "heading": "Trick Strike — Rogue Attack 1 (PHB p. 119)",
+        "book": "PHB"
       }
     },
     {
@@ -733,7 +744,8 @@
       "requiresTrained": "stealth",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Fleeting Ghost — Rogue Utility 2 (PHB p. 119)"
+        "heading": "Fleeting Ghost — Rogue Utility 2 (PHB p. 119)",
+        "book": "PHB"
       }
     },
     {
@@ -775,7 +787,8 @@
       "requiresTrained": "athletics",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Great Leap — Rogue Utility 2 (PHB p. 119)"
+        "heading": "Great Leap — Rogue Utility 2 (PHB p. 119)",
+        "book": "PHB"
       }
     },
     {
@@ -818,7 +831,8 @@
       "requiresTrained": "bluff",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Master of Deceit — Rogue Utility 2 (PHB p. 119)"
+        "heading": "Master of Deceit — Rogue Utility 2 (PHB p. 119)",
+        "book": "PHB"
       }
     },
     {
@@ -860,7 +874,8 @@
       "requiresTrained": "thievery",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Quick Fingers — Rogue Utility 2 (PHB p. 119)"
+        "heading": "Quick Fingers — Rogue Utility 2 (PHB p. 119)",
+        "book": "PHB"
       }
     },
     {
@@ -904,7 +919,8 @@
       "requiresTrained": "acrobatics",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Tumble — Rogue Utility 2 (PHB p. 119)"
+        "heading": "Tumble — Rogue Utility 2 (PHB p. 119)",
+        "book": "PHB"
       }
     },
     {
@@ -974,7 +990,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Bait and Switch — Rogue Attack 3 (PHB p. 119)"
+        "heading": "Bait and Switch — Rogue Attack 3 (PHB p. 119)",
+        "book": "PHB"
       }
     },
     {
@@ -1031,7 +1048,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Setup Strike — Rogue Attack 3 (PHB p. 120)"
+        "heading": "Setup Strike — Rogue Attack 3 (PHB p. 120)",
+        "book": "PHB"
       }
     },
     {
@@ -1095,7 +1113,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Topple Over — Rogue Attack 3 (PHB p. 120)"
+        "heading": "Topple Over — Rogue Attack 3 (PHB p. 120)",
+        "book": "PHB"
       }
     },
     {
@@ -1153,7 +1172,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Trickster's Blade — Rogue Attack 3 (PHB p. 120)"
+        "heading": "Trickster's Blade — Rogue Attack 3 (PHB p. 120)",
+        "book": "PHB"
       }
     },
     {
@@ -1213,7 +1233,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Clever Riposte — Rogue Attack 5 (PHB p. 120)"
+        "heading": "Clever Riposte — Rogue Attack 5 (PHB p. 120)",
+        "book": "PHB"
       }
     },
     {
@@ -1281,7 +1302,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Deep Cut — Rogue Attack 5 (PHB p. 120)"
+        "heading": "Deep Cut — Rogue Attack 5 (PHB p. 120)",
+        "book": "PHB"
       }
     },
     {
@@ -1357,7 +1379,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Walking Wounded — Rogue Attack 5 (PHB p. 120)"
+        "heading": "Walking Wounded — Rogue Attack 5 (PHB p. 120)",
+        "book": "PHB"
       }
     },
     {
@@ -1400,7 +1423,8 @@
       "requiresTrained": "stealth",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Chameleon — Rogue Utility 6 (PHB p. 120)"
+        "heading": "Chameleon — Rogue Utility 6 (PHB p. 120)",
+        "book": "PHB"
       },
       "isTriggered": true
     },
@@ -1452,7 +1476,8 @@
       "requiresTrained": "acrobatics",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Ignoble Escape — Rogue Utility 6 (PHB p. 120)"
+        "heading": "Ignoble Escape — Rogue Utility 6 (PHB p. 120)",
+        "book": "PHB"
       }
     },
     {
@@ -1495,7 +1520,8 @@
       "requiresTrained": "intimidate",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Mob Mentality — Rogue Utility 6 (PHB p. 120)"
+        "heading": "Mob Mentality — Rogue Utility 6 (PHB p. 120)",
+        "book": "PHB"
       }
     },
     {
@@ -1537,7 +1563,8 @@
       "requiresTrained": "athletics",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Nimble Climb — Rogue Utility 6 (PHB p. 120)"
+        "heading": "Nimble Climb — Rogue Utility 6 (PHB p. 120)",
+        "book": "PHB"
       }
     },
     {
@@ -1584,7 +1611,8 @@
       "requiresTrained": "bluff",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Slippery Mind — Rogue Utility 6 (PHB p. 121)"
+        "heading": "Slippery Mind — Rogue Utility 6 (PHB p. 121)",
+        "book": "PHB"
       },
       "isTriggered": true
     },
@@ -1635,7 +1663,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Cloud of Steel — Rogue Attack 7 (PHB p. 121)"
+        "heading": "Cloud of Steel — Rogue Attack 7 (PHB p. 121)",
+        "book": "PHB"
       }
     },
     {
@@ -1713,7 +1742,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Imperiling Strike — Rogue Attack 7 (PHB p. 121)"
+        "heading": "Imperiling Strike — Rogue Attack 7 (PHB p. 121)",
+        "book": "PHB"
       }
     },
     {
@@ -1801,7 +1831,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Rogue's Luck — Rogue Attack 7 (PHB p. 121)"
+        "heading": "Rogue's Luck — Rogue Attack 7 (PHB p. 121)",
+        "book": "PHB"
       }
     },
     {
@@ -1860,7 +1891,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Sand in the Eyes — Rogue Attack 7 (PHB p. 121)"
+        "heading": "Sand in the Eyes — Rogue Attack 7 (PHB p. 121)",
+        "book": "PHB"
       }
     },
     {
@@ -1929,7 +1961,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Crimson Edge — Rogue Attack 9 (PHB p. 121)"
+        "heading": "Crimson Edge — Rogue Attack 9 (PHB p. 121)",
+        "book": "PHB"
       }
     },
     {
@@ -2001,7 +2034,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Deadly Positioning — Rogue Attack 9 (PHB p. 121)"
+        "heading": "Deadly Positioning — Rogue Attack 9 (PHB p. 121)",
+        "book": "PHB"
       }
     },
     {
@@ -2081,7 +2115,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Knockout — Rogue Attack 9 (PHB p. 121)"
+        "heading": "Knockout — Rogue Attack 9 (PHB p. 121)",
+        "book": "PHB"
       }
     },
     {
@@ -2123,7 +2158,8 @@
       "requiresTrained": "acrobatics",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Certain Freedom — Rogue Utility 10 (PHB p. 121)"
+        "heading": "Certain Freedom — Rogue Utility 10 (PHB p. 121)",
+        "book": "PHB"
       }
     },
     {
@@ -2166,7 +2202,8 @@
       "requiresTrained": "acrobatics",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Close Quarters — Rogue Utility 10 (PHB p. 122)"
+        "heading": "Close Quarters — Rogue Utility 10 (PHB p. 122)",
+        "book": "PHB"
       }
     },
     {
@@ -2208,7 +2245,8 @@
       "requiresTrained": "thievery",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Dangerous Theft — Rogue Utility 10 (PHB p. 122)"
+        "heading": "Dangerous Theft — Rogue Utility 10 (PHB p. 122)",
+        "book": "PHB"
       }
     },
     {
@@ -2257,7 +2295,8 @@
       "requiresTrained": "stealth",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Shadow Stride — Rogue Utility 10 (PHB p. 122)"
+        "heading": "Shadow Stride — Rogue Utility 10 (PHB p. 122)",
+        "book": "PHB"
       }
     }
   ]

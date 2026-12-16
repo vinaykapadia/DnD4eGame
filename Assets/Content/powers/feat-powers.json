@@ -33,7 +33,8 @@
       "channelDivinity": true,
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
-        "heading": "Channel Divinity: Armor of Bahamut — Feat Power (PHB p. 193)"
+        "heading": "Channel Divinity: Armor of Bahamut — Feat Power (PHB p. 193)",
+        "book": "PHB"
       },
       "isTriggered": true
     },
@@ -70,7 +71,8 @@
       "channelDivinity": true,
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
-        "heading": "Avandra's Rescue — Feat Utility (PHB p. 194)"
+        "heading": "Avandra's Rescue — Feat Utility (PHB p. 194)",
+        "book": "PHB"
       }
     },
     {
@@ -108,7 +110,8 @@
       "channelDivinity": true,
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
-        "heading": "Channel Divinity: Corellon's Grace — Feat Power (PHB p. 194)"
+        "heading": "Channel Divinity: Corellon's Grace — Feat Power (PHB p. 194)",
+        "book": "PHB"
       },
       "isTriggered": true
     },
@@ -160,7 +163,8 @@
       "channelDivinity": true,
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
-        "heading": "Channel Divinity: Harmony of Erathis — Feat Power (PHB p. 195)"
+        "heading": "Channel Divinity: Harmony of Erathis — Feat Power (PHB p. 195)",
+        "book": "PHB"
       }
     },
     {
@@ -200,7 +204,8 @@
       "channelDivinity": true,
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
-        "heading": "Channel Divinity: Ioun's Poise — Feat Power (PHB p. 198)"
+        "heading": "Channel Divinity: Ioun's Poise — Feat Power (PHB p. 198)",
+        "book": "PHB"
       }
     },
     {
@@ -237,7 +242,8 @@
       "channelDivinity": true,
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
-        "heading": "Channel Divinity: Kord's Favor — Feat Power (PHB p. 198)"
+        "heading": "Channel Divinity: Kord's Favor — Feat Power (PHB p. 198)",
+        "book": "PHB"
       },
       "isTriggered": true
     },
@@ -279,7 +285,8 @@
       "channelDivinity": true,
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
-        "heading": "Channel Divinity: Melora's Tide — Feat Power (PHB p. 198)"
+        "heading": "Channel Divinity: Melora's Tide — Feat Power (PHB p. 198)",
+        "book": "PHB"
       }
     },
     {
@@ -317,7 +324,8 @@
       "channelDivinity": true,
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
-        "heading": "Channel Divinity: Moradin's Resolve — Feat Power (PHB p. 199)"
+        "heading": "Channel Divinity: Moradin's Resolve — Feat Power (PHB p. 199)",
+        "book": "PHB"
       }
     },
     {
@@ -372,7 +380,8 @@
       "channelDivinity": true,
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
-        "heading": "Pelor's Radiance — Feat Attack (PHB p. 199)"
+        "heading": "Pelor's Radiance — Feat Attack (PHB p. 199)",
+        "book": "PHB"
       }
     },
     {
@@ -410,7 +419,8 @@
       "channelDivinity": true,
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
-        "heading": "Channel Divinity: Raven Queen's Blessing — Feat Power (PHB p. 200)"
+        "heading": "Channel Divinity: Raven Queen's Blessing — Feat Power (PHB p. 200)",
+        "book": "PHB"
       },
       "isTriggered": true
     },
@@ -447,7 +457,8 @@
       "channelDivinity": true,
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
-        "heading": "Channel Divinity: Sehanine's Reversal — Feat Power (PHB p. 200)"
+        "heading": "Channel Divinity: Sehanine's Reversal — Feat Power (PHB p. 200)",
+        "book": "PHB"
       },
       "isTriggered": true
     }

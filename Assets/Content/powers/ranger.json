@@ -56,7 +56,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Careful Attack — Ranger Attack 1 (PHB p. 105)"
+        "heading": "Careful Attack — Ranger Attack 1 (PHB p. 105)",
+        "book": "PHB"
       }
     },
     {
@@ -121,7 +122,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Hit and Run — Ranger Attack 1 (PHB p. 105)"
+        "heading": "Hit and Run — Ranger Attack 1 (PHB p. 105)",
+        "book": "PHB"
       }
     },
     {
@@ -183,7 +185,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Nimble Strike — Ranger Attack 1 (PHB p. 105)"
+        "heading": "Nimble Strike — Ranger Attack 1 (PHB p. 105)",
+        "book": "PHB"
       }
     },
     {
@@ -240,7 +243,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Twin Strike — Ranger Attack 1 (PHB p. 105)"
+        "heading": "Twin Strike — Ranger Attack 1 (PHB p. 105)",
+        "book": "PHB"
       }
     },
     {
@@ -290,7 +294,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Dire Wolverine Strike — Ranger Attack 1 (PHB p. 105)"
+        "heading": "Dire Wolverine Strike — Ranger Attack 1 (PHB p. 105)",
+        "book": "PHB"
       }
     },
     {
@@ -348,7 +353,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Evasive Strike — Ranger Attack 1 (PHB p. 105)"
+        "heading": "Evasive Strike — Ranger Attack 1 (PHB p. 105)",
+        "book": "PHB"
       }
     },
     {
@@ -400,7 +406,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Fox's Cunning — Ranger Attack 1 (PHB p. 105)"
+        "heading": "Fox's Cunning — Ranger Attack 1 (PHB p. 105)",
+        "book": "PHB"
       },
       "isTriggered": true
     },
@@ -471,7 +478,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Two-Fanged Strike — Ranger Attack 1 (PHB p. 105)"
+        "heading": "Two-Fanged Strike — Ranger Attack 1 (PHB p. 105)",
+        "book": "PHB"
       }
     },
     {
@@ -552,7 +560,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Hunter's Bear Trap — Ranger Attack 1 (PHB p. 106)"
+        "heading": "Hunter's Bear Trap — Ranger Attack 1 (PHB p. 106)",
+        "book": "PHB"
       }
     },
     {
@@ -612,7 +621,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Jaws of the Wolf — Ranger Attack 1 (PHB p. 106)"
+        "heading": "Jaws of the Wolf — Ranger Attack 1 (PHB p. 106)",
+        "book": "PHB"
       }
     },
     {
@@ -663,7 +673,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Split the Tree — Ranger Attack 1 (PHB p. 106)"
+        "heading": "Split the Tree — Ranger Attack 1 (PHB p. 106)",
+        "book": "PHB"
       }
     },
     {
@@ -764,7 +775,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Sudden Strike — Ranger Attack 1 (PHB p. 106)"
+        "heading": "Sudden Strike — Ranger Attack 1 (PHB p. 106)",
+        "book": "PHB"
       }
     },
     {
@@ -805,7 +817,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Crucial Advice — Ranger Utility 2 (PHB p. 106)"
+        "heading": "Crucial Advice — Ranger Utility 2 (PHB p. 106)",
+        "book": "PHB"
       },
       "isTriggered": true
     },
@@ -858,7 +871,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Unbalancing Parry — Ranger Utility 2 (PHB p. 106)"
+        "heading": "Unbalancing Parry — Ranger Utility 2 (PHB p. 106)",
+        "book": "PHB"
       },
       "isTriggered": true
     },
@@ -911,7 +925,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Yield Ground — Ranger Utility 2 (PHB p. 106)"
+        "heading": "Yield Ground — Ranger Utility 2 (PHB p. 106)",
+        "book": "PHB"
       },
       "isTriggered": true
     },
@@ -978,7 +993,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Cut and Run — Ranger Attack 3 (PHB p. 106)"
+        "heading": "Cut and Run — Ranger Attack 3 (PHB p. 106)",
+        "book": "PHB"
       }
     },
     {
@@ -1039,7 +1055,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Disruptive Strike — Ranger Attack 3 (PHB p. 106)"
+        "heading": "Disruptive Strike — Ranger Attack 3 (PHB p. 106)",
+        "book": "PHB"
       },
       "isTriggered": true
     },
@@ -1091,7 +1108,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Shadow Wasp Strike — Ranger Attack 3 (PHB p. 107)"
+        "heading": "Shadow Wasp Strike — Ranger Attack 3 (PHB p. 107)",
+        "book": "PHB"
       }
     },
     {
@@ -1172,7 +1190,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Thundertusk Boar Strike — Ranger Attack 3 (PHB p. 107)"
+        "heading": "Thundertusk Boar Strike — Ranger Attack 3 (PHB p. 107)",
+        "book": "PHB"
       }
     },
     {
@@ -1240,7 +1259,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Excruciating Shot — Ranger Attack 5 (PHB p. 107)"
+        "heading": "Excruciating Shot — Ranger Attack 5 (PHB p. 107)",
+        "book": "PHB"
       }
     },
     {
@@ -1327,7 +1347,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Frenzied Skirmish — Ranger Attack 5 (PHB p. 107)"
+        "heading": "Frenzied Skirmish — Ranger Attack 5 (PHB p. 107)",
+        "book": "PHB"
       }
     },
     {
@@ -1401,7 +1422,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Splintering Shot — Ranger Attack 5 (PHB p. 107)"
+        "heading": "Splintering Shot — Ranger Attack 5 (PHB p. 107)",
+        "book": "PHB"
       }
     },
     {
@@ -1522,7 +1544,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Two-Wolf Pounce — Ranger Attack 5 (PHB p. 107)"
+        "heading": "Two-Wolf Pounce — Ranger Attack 5 (PHB p. 107)",
+        "book": "PHB"
       }
     },
     {
@@ -1561,7 +1584,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Evade Ambush — Ranger Utility 6 (PHB p. 107)"
+        "heading": "Evade Ambush — Ranger Utility 6 (PHB p. 107)",
+        "book": "PHB"
       }
     },
     {
@@ -1602,7 +1626,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Skilled Companion — Ranger Utility 6 (PHB p. 107)"
+        "heading": "Skilled Companion — Ranger Utility 6 (PHB p. 107)",
+        "book": "PHB"
       }
     },
     {
@@ -1645,7 +1670,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Weave through the Fray — Ranger Utility 6 (PHB p. 108)"
+        "heading": "Weave through the Fray — Ranger Utility 6 (PHB p. 108)",
+        "book": "PHB"
       },
       "isTriggered": true
     },
@@ -1717,7 +1743,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Claws of the Griffon — Ranger Attack 7 (PHB p. 108)"
+        "heading": "Claws of the Griffon — Ranger Attack 7 (PHB p. 108)",
+        "book": "PHB"
       }
     },
     {
@@ -1769,7 +1796,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Hawk's Talon — Ranger Attack 7 (PHB p. 108)"
+        "heading": "Hawk's Talon — Ranger Attack 7 (PHB p. 108)",
+        "book": "PHB"
       }
     },
     {
@@ -1838,7 +1866,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Spikes of the Manticore — Ranger Attack 7 (PHB p. 108)"
+        "heading": "Spikes of the Manticore — Ranger Attack 7 (PHB p. 108)",
+        "book": "PHB"
       }
     },
     {
@@ -1906,7 +1935,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Sweeping Whirlwind — Ranger Attack 7 (PHB p. 108)"
+        "heading": "Sweeping Whirlwind — Ranger Attack 7 (PHB p. 108)",
+        "book": "PHB"
       }
     },
     {
@@ -1972,7 +2002,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Attacks on the Run — Ranger Attack 9 (PHB p. 108)"
+        "heading": "Attacks on the Run — Ranger Attack 9 (PHB p. 108)",
+        "book": "PHB"
       }
     },
     {
@@ -2032,7 +2063,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Close Quarters Shot — Ranger Attack 9 (PHB p. 108)"
+        "heading": "Close Quarters Shot — Ranger Attack 9 (PHB p. 108)",
+        "book": "PHB"
       }
     },
     {
@@ -2092,7 +2124,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Spray of Arrows — Ranger Attack 9 (PHB p. 108)"
+        "heading": "Spray of Arrows — Ranger Attack 9 (PHB p. 108)",
+        "book": "PHB"
       }
     },
     {
@@ -2152,7 +2185,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Swirling Leaves of Steel — Ranger Attack 9 (PHB p. 108)"
+        "heading": "Swirling Leaves of Steel — Ranger Attack 9 (PHB p. 108)",
+        "book": "PHB"
       }
     },
     {
@@ -2201,7 +2235,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Expeditious Stride — Ranger Utility 10 (PHB p. 108)"
+        "heading": "Expeditious Stride — Ranger Utility 10 (PHB p. 108)",
+        "book": "PHB"
       }
     },
     {
@@ -2255,7 +2290,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Open the Range — Ranger Utility 10 (PHB p. 109)"
+        "heading": "Open the Range — Ranger Utility 10 (PHB p. 109)",
+        "book": "PHB"
       },
       "isTriggered": true
     },
@@ -2297,7 +2333,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Undaunted Stride — Ranger Utility 10 (PHB p. 109)"
+        "heading": "Undaunted Stride — Ranger Utility 10 (PHB p. 109)",
+        "book": "PHB"
       }
     }
   ]

@@ -92,7 +92,8 @@
       "deityRule": "None",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Wizard Class Traits (PHB p. 156)"
+        "heading": "Wizard Class Traits (PHB p. 156)",
+        "book": "PHB"
       }
     }
   ]

@@ -61,7 +61,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Cleave — Fighter Attack 1 (PHB p. 77)"
+        "heading": "Cleave — Fighter Attack 1 (PHB p. 77)",
+        "book": "PHB"
       }
     },
     {
@@ -149,7 +150,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Reaping Strike — Fighter Attack 1 (PHB p. 77)"
+        "heading": "Reaping Strike — Fighter Attack 1 (PHB p. 77)",
+        "book": "PHB"
       }
     },
     {
@@ -205,7 +207,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Sure Strike — Fighter Attack 1 (PHB p. 77)"
+        "heading": "Sure Strike — Fighter Attack 1 (PHB p. 77)",
+        "book": "PHB"
       }
     },
     {
@@ -289,7 +292,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Tide of Iron — Fighter Attack 1 (PHB p. 77)"
+        "heading": "Tide of Iron — Fighter Attack 1 (PHB p. 77)",
+        "book": "PHB"
       }
     },
     {
@@ -346,7 +350,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Covering Attack — Fighter Attack 1 (PHB p. 78)"
+        "heading": "Covering Attack — Fighter Attack 1 (PHB p. 78)",
+        "book": "PHB"
       }
     },
     {
@@ -436,7 +441,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Passing Attack — Fighter Attack 1 (PHB p. 78)"
+        "heading": "Passing Attack — Fighter Attack 1 (PHB p. 78)",
+        "book": "PHB"
       }
     },
     {
@@ -494,7 +500,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Spinning Sweep — Fighter Attack 1 (PHB p. 78)"
+        "heading": "Spinning Sweep — Fighter Attack 1 (PHB p. 78)",
+        "book": "PHB"
       }
     },
     {
@@ -559,7 +566,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Steel Serpent Strike — Fighter Attack 1 (PHB p. 78)"
+        "heading": "Steel Serpent Strike — Fighter Attack 1 (PHB p. 78)",
+        "book": "PHB"
       }
     },
     {
@@ -608,7 +616,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Brute Strike — Fighter Attack 1 (PHB p. 78)"
+        "heading": "Brute Strike — Fighter Attack 1 (PHB p. 78)",
+        "book": "PHB"
       }
     },
     {
@@ -665,7 +674,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Comeback Strike — Fighter Attack 1 (PHB p. 78)"
+        "heading": "Comeback Strike — Fighter Attack 1 (PHB p. 78)",
+        "book": "PHB"
       }
     },
     {
@@ -756,7 +766,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Villain's Menace — Fighter Attack 1 (PHB p. 78)"
+        "heading": "Villain's Menace — Fighter Attack 1 (PHB p. 78)",
+        "book": "PHB"
       }
     },
     {
@@ -801,7 +812,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Boundless Endurance — Fighter Utility 2 (PHB p. 78)"
+        "heading": "Boundless Endurance — Fighter Utility 2 (PHB p. 78)",
+        "book": "PHB"
       }
     },
     {
@@ -844,7 +856,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Get Over Here — Fighter Utility 2 (PHB p. 78)"
+        "heading": "Get Over Here — Fighter Utility 2 (PHB p. 78)",
+        "book": "PHB"
       }
     },
     {
@@ -886,7 +899,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "No Opening — Fighter Utility 2 (PHB p. 78)"
+        "heading": "No Opening — Fighter Utility 2 (PHB p. 78)",
+        "book": "PHB"
       },
       "isTriggered": true
     },
@@ -930,7 +944,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Unstoppable — Fighter Utility 2 (PHB p. 78)"
+        "heading": "Unstoppable — Fighter Utility 2 (PHB p. 78)",
+        "book": "PHB"
       }
     },
     {
@@ -1009,7 +1024,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Armor-Piercing Thrust — Fighter Attack 3 (PHB p. 79)"
+        "heading": "Armor-Piercing Thrust — Fighter Attack 3 (PHB p. 79)",
+        "book": "PHB"
       }
     },
     {
@@ -1081,7 +1097,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Crushing Blow — Fighter Attack 3 (PHB p. 79)"
+        "heading": "Crushing Blow — Fighter Attack 3 (PHB p. 79)",
+        "book": "PHB"
       }
     },
     {
@@ -1154,7 +1171,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Dance of Steel — Fighter Attack 3 (PHB p. 79)"
+        "heading": "Dance of Steel — Fighter Attack 3 (PHB p. 79)",
+        "book": "PHB"
       }
     },
     {
@@ -1203,7 +1221,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Precise Strike — Fighter Attack 3 (PHB p. 79)"
+        "heading": "Precise Strike — Fighter Attack 3 (PHB p. 79)",
+        "book": "PHB"
       }
     },
     {
@@ -1262,7 +1281,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Rain of Blows — Fighter Attack 3 (PHB p. 79)"
+        "heading": "Rain of Blows — Fighter Attack 3 (PHB p. 79)",
+        "book": "PHB"
       }
     },
     {
@@ -1322,7 +1342,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Sweeping Blow — Fighter Attack 3 (PHB p. 79)"
+        "heading": "Sweeping Blow — Fighter Attack 3 (PHB p. 79)",
+        "book": "PHB"
       }
     },
     {
@@ -1381,7 +1402,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Crack the Shell — Fighter Attack 5 (PHB p. 79)"
+        "heading": "Crack the Shell — Fighter Attack 5 (PHB p. 79)",
+        "book": "PHB"
       }
     },
     {
@@ -1440,7 +1462,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Dizzying Blow — Fighter Attack 5 (PHB p. 79)"
+        "heading": "Dizzying Blow — Fighter Attack 5 (PHB p. 79)",
+        "book": "PHB"
       }
     },
     {
@@ -1484,7 +1507,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Rain of Steel — Fighter Attack 5 (PHB p. 79)"
+        "heading": "Rain of Steel — Fighter Attack 5 (PHB p. 79)",
+        "book": "PHB"
       }
     },
     {
@@ -1525,7 +1549,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Battle Awareness — Fighter Utility 6 (PHB p. 80)"
+        "heading": "Battle Awareness — Fighter Utility 6 (PHB p. 80)",
+        "book": "PHB"
       },
       "isTriggered": true
     },
@@ -1590,7 +1615,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Defensive Training — Fighter Utility 6 (PHB p. 80)"
+        "heading": "Defensive Training — Fighter Utility 6 (PHB p. 80)",
+        "book": "PHB"
       }
     },
     {
@@ -1634,7 +1660,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Unbreakable — Fighter Utility 6 (PHB p. 80)"
+        "heading": "Unbreakable — Fighter Utility 6 (PHB p. 80)",
+        "book": "PHB"
       },
       "isTriggered": true
     },
@@ -1694,7 +1721,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Come and Get It — Fighter Attack 7 (PHB p. 80)"
+        "heading": "Come and Get It — Fighter Attack 7 (PHB p. 80)",
+        "book": "PHB"
       }
     },
     {
@@ -1751,7 +1779,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Griffon's Wrath — Fighter Attack 7 (PHB p. 80)"
+        "heading": "Griffon's Wrath — Fighter Attack 7 (PHB p. 80)",
+        "book": "PHB"
       }
     },
     {
@@ -1834,7 +1863,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Iron Bulwark — Fighter Attack 7 (PHB p. 80)"
+        "heading": "Iron Bulwark — Fighter Attack 7 (PHB p. 80)",
+        "book": "PHB"
       }
     },
     {
@@ -1883,7 +1913,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Reckless Strike — Fighter Attack 7 (PHB p. 80)"
+        "heading": "Reckless Strike — Fighter Attack 7 (PHB p. 80)",
+        "book": "PHB"
       }
     },
     {
@@ -1937,7 +1968,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Sudden Surge — Fighter Attack 7 (PHB p. 80)"
+        "heading": "Sudden Surge — Fighter Attack 7 (PHB p. 80)",
+        "book": "PHB"
       }
     },
     {
@@ -2004,7 +2036,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Shift the Battlefield — Fighter Attack 9 (PHB p. 80)"
+        "heading": "Shift the Battlefield — Fighter Attack 9 (PHB p. 80)",
+        "book": "PHB"
       }
     },
     {
@@ -2064,7 +2097,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Thicket of Blades — Fighter Attack 9 (PHB p. 80)"
+        "heading": "Thicket of Blades — Fighter Attack 9 (PHB p. 80)",
+        "book": "PHB"
       }
     },
     {
@@ -2122,7 +2156,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Victorious Surge — Fighter Attack 9 (PHB p. 81)"
+        "heading": "Victorious Surge — Fighter Attack 9 (PHB p. 81)",
+        "book": "PHB"
       }
     },
     {
@@ -2158,7 +2193,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Into the Fray — Fighter Utility 10 (PHB p. 81)"
+        "heading": "Into the Fray — Fighter Utility 10 (PHB p. 81)",
+        "book": "PHB"
       }
     },
     {
@@ -2218,7 +2254,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Last Ditch Evasion — Fighter Utility 10 (PHB p. 81)"
+        "heading": "Last Ditch Evasion — Fighter Utility 10 (PHB p. 81)",
+        "book": "PHB"
       },
       "isTriggered": true
     },
@@ -2263,7 +2300,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Stalwart Guard — Fighter Utility 10 (PHB p. 81)"
+        "heading": "Stalwart Guard — Fighter Utility 10 (PHB p. 81)",
+        "book": "PHB"
       }
     }
   ]

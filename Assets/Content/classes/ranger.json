@@ -90,7 +90,8 @@
       "deityRule": "None",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-        "heading": "Ranger Class Traits (PHB p. 103)"
+        "heading": "Ranger Class Traits (PHB p. 103)",
+        "book": "PHB"
       }
     }
   ]

@@ -47,7 +47,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part7of10.md",
-        "heading": "Battletested Orc — Level 3 Soldier (MV p. 225) [MM3/MV Updated Math]"
+        "heading": "Battletested Orc — Level 3 Soldier (MV p. 225) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {
@@ -223,7 +224,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part7of10.md",
-        "heading": "Orc Pummeler — Level 6 Controller (MV p. 228) [MM3/MV Updated Math]"
+        "heading": "Orc Pummeler — Level 6 Controller (MV p. 228) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {
@@ -392,7 +394,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part7of10.md",
-        "heading": "Orc Rampager — Level 6 Brute (MV p. 228) [MM3/MV Updated Math]"
+        "heading": "Orc Rampager — Level 6 Brute (MV p. 228) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {
@@ -552,7 +555,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part7of10.md",
-        "heading": "Orc Storm Shaman — Level 6 Artillery (MV p. 229) [MM3/MV Updated Math]"
+        "heading": "Orc Storm Shaman — Level 6 Artillery (MV p. 229) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {

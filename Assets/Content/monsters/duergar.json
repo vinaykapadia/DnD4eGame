@@ -54,7 +54,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part3of10.md",
-        "heading": "Duergar Guard — Level 4 Soldier (MV p. 95) [MM3/MV Updated Math]"
+        "heading": "Duergar Guard — Level 4 Soldier (MV p. 95) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {

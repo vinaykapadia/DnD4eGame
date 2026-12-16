@@ -20,7 +20,8 @@
       ],
       "source": {
         "file": "05_feats_and_rituals/05_rituals_and_martial_practices.md",
-        "heading": "Comprehend Language (PHB p. 302)"
+        "heading": "Comprehend Language (PHB p. 302)",
+        "book": "PHB"
       },
       "note": "The levels have no dialogue or writing yet, so it only marks the language as understood."
     },
@@ -44,7 +45,8 @@
       ],
       "source": {
         "file": "05_feats_and_rituals/05_rituals_and_martial_practices.md",
-        "heading": "Gentle Repose (PHB p. 305)"
+        "heading": "Gentle Repose (PHB p. 305)",
+        "book": "PHB"
       }
     },
     {
@@ -67,7 +69,8 @@
       ],
       "source": {
         "file": "05_feats_and_rituals/05_rituals_and_martial_practices.md",
-        "heading": "Detect Secret Doors (PHB p. 303)"
+        "heading": "Detect Secret Doors (PHB p. 303)",
+        "book": "PHB"
       }
     },
     {
@@ -90,7 +93,8 @@
       ],
       "source": {
         "file": "05_feats_and_rituals/05_rituals_and_martial_practices.md",
-        "heading": "Enchant Magic Item (PHB p. 304)"
+        "heading": "Enchant Magic Item (PHB p. 304)",
+        "book": "PHB"
       }
     },
     {
@@ -113,7 +117,8 @@
       ],
       "source": {
         "file": "05_feats_and_rituals/05_rituals_and_martial_practices.md",
-        "heading": "Knock (PHB p. 307)"
+        "heading": "Knock (PHB p. 307)",
+        "book": "PHB"
       }
     },
     {
@@ -137,7 +142,8 @@
       ],
       "source": {
         "file": "05_feats_and_rituals/05_rituals_and_martial_practices.md",
-        "heading": "Brew Potion (PHB p. 301)"
+        "heading": "Brew Potion (PHB p. 301)",
+        "book": "PHB"
       }
     },
     {
@@ -160,7 +166,8 @@
       ],
       "source": {
         "file": "05_feats_and_rituals/05_rituals_and_martial_practices.md",
-        "heading": "Cure Disease (PHB p. 303)"
+        "heading": "Cure Disease (PHB p. 303)",
+        "book": "PHB"
       }
     },
     {
@@ -183,7 +190,8 @@
       ],
       "source": {
         "file": "05_feats_and_rituals/05_rituals_and_martial_practices.md",
-        "heading": "Disenchant Magic Item (PHB p. 304)"
+        "heading": "Disenchant Magic Item (PHB p. 304)",
+        "book": "PHB"
       }
     },
     {
@@ -206,7 +214,8 @@
       ],
       "source": {
         "file": "05_feats_and_rituals/05_rituals_and_martial_practices.md",
-        "heading": "Raise Dead (PHB p. 311)"
+        "heading": "Raise Dead (PHB p. 311)",
+        "book": "PHB"
       }
     }
   ]

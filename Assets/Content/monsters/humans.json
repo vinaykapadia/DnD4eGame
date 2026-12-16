@@ -55,7 +55,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part5of10.md",
-        "heading": "Common Bandit — Level 2 Skirmisher (MV p. 170) [MM3/MV Updated Math]"
+        "heading": "Common Bandit — Level 2 Skirmisher (MV p. 170) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "powers": [
         {
@@ -277,7 +278,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part5of10.md",
-        "heading": "Human Goon — Level 2 Minion Soldier (MV p. 170) [MM3/MV Updated Math]"
+        "heading": "Human Goon — Level 2 Minion Soldier (MV p. 170) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "powers": [
         {
@@ -357,7 +359,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part5of10.md",
-        "heading": "Town Guard — Level 3 Soldier (MV p. 171) [MM3/MV Updated Math]"
+        "heading": "Town Guard — Level 3 Soldier (MV p. 171) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "powers": [
         {
@@ -538,7 +541,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part5of10.md",
-        "heading": "Human Wasteland Raider — Level 2 Soldier (DSCC p. 64) [MM3/MV Updated Math] — Setting: Dark Sun"
+        "heading": "Human Wasteland Raider — Level 2 Soldier (DSCC p. 64) [MM3/MV Updated Math] — Setting: Dark Sun",
+        "book": "DSCC"
       },
       "traits": [
         {

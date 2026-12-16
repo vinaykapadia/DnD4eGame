@@ -12,7 +12,7 @@
       "attack": { "ability": "Strength", "defense": "AC" },
       "hit": [ { "kind": "Damage", "weaponDice": 1, "ability": "Strength" } ],
       "scaling": [ { "level": 21, "weaponDice": 2 } ],
-      "source": { "file": "02_combat_and_conditions.md", "heading": "Basic Attacks (RC pp. 238–239)" }
+      "source": { "file": "02_combat_and_conditions.md", "heading": "Basic Attacks (RC pp. 238–239)", "book": "RC" }
     },
     {
       "id": "bull-rush",
@@ -27,7 +27,7 @@
         { "kind": "Push", "applies": "Target", "distance": 1 },
         { "kind": "Shift", "applies": "User", "intoVacatedSquare": true }
       ],
-      "source": { "file": "02_combat_and_conditions.md", "heading": "Bull Rush (RC p. 239)" }
+      "source": { "file": "02_combat_and_conditions.md", "heading": "Bull Rush (RC p. 239)", "book": "RC" }
     },
     {
       "id": "ranged-basic-attack",
@@ -41,7 +41,7 @@
       "attack": { "ability": "Dexterity", "defense": "AC" },
       "hit": [ { "kind": "Damage", "weaponDice": 1, "ability": "Dexterity" } ],
       "scaling": [ { "level": 21, "weaponDice": 2 } ],
-      "source": { "file": "02_combat_and_conditions.md", "heading": "Basic Attacks (RC pp. 238–239)" }
+      "source": { "file": "02_combat_and_conditions.md", "heading": "Basic Attacks (RC pp. 238–239)", "book": "RC" }
     }
   ]
 }

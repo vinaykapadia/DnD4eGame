@@ -44,7 +44,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part3of10.md",
-        "heading": "Dragonborn Soldier — Level 5 Soldier (MV p. 81) [MM3/MV Updated Math]"
+        "heading": "Dragonborn Soldier — Level 5 Soldier (MV p. 81) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {

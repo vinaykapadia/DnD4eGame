@@ -83,7 +83,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Cloud of Daggers — Wizard Attack 1 (PHB p. 159)"
+        "heading": "Cloud of Daggers — Wizard Attack 1 (PHB p. 159)",
+        "book": "PHB"
       }
     },
     {
@@ -133,7 +134,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Magic Missile — Wizard Attack 1 (PHB p. 159)"
+        "heading": "Magic Missile — Wizard Attack 1 (PHB p. 159)",
+        "book": "PHB"
       }
     },
     {
@@ -200,7 +202,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Ray of Frost — Wizard Attack 1 (PHB p. 159)"
+        "heading": "Ray of Frost — Wizard Attack 1 (PHB p. 159)",
+        "book": "PHB"
       }
     },
     {
@@ -258,7 +261,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Scorching Burst — Wizard Attack 1 (PHB p. 159)"
+        "heading": "Scorching Burst — Wizard Attack 1 (PHB p. 159)",
+        "book": "PHB"
       }
     },
     {
@@ -323,7 +327,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Thunderwave — Wizard Attack 1 (PHB p. 159)"
+        "heading": "Thunderwave — Wizard Attack 1 (PHB p. 159)",
+        "book": "PHB"
       }
     },
     {
@@ -383,7 +388,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Burning Hands — Wizard Attack 1 (PHB p. 159)"
+        "heading": "Burning Hands — Wizard Attack 1 (PHB p. 159)",
+        "book": "PHB"
       }
     },
     {
@@ -456,7 +462,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Chill Strike — Wizard Attack 1 (PHB p. 159)"
+        "heading": "Chill Strike — Wizard Attack 1 (PHB p. 159)",
+        "book": "PHB"
       }
     },
     {
@@ -539,7 +546,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Force Orb — Wizard Attack 1 (PHB p. 160)"
+        "heading": "Force Orb — Wizard Attack 1 (PHB p. 160)",
+        "book": "PHB"
       }
     },
     {
@@ -619,7 +627,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Icy Terrain — Wizard Attack 1 (PHB p. 160)"
+        "heading": "Icy Terrain — Wizard Attack 1 (PHB p. 160)",
+        "book": "PHB"
       }
     },
     {
@@ -689,7 +698,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Ray of Enfeeblement — Wizard Attack 1 (PHB p. 160)"
+        "heading": "Ray of Enfeeblement — Wizard Attack 1 (PHB p. 160)",
+        "book": "PHB"
       }
     },
     {
@@ -810,7 +820,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Acid Arrow — Wizard Attack 1 (PHB p. 160)"
+        "heading": "Acid Arrow — Wizard Attack 1 (PHB p. 160)",
+        "book": "PHB"
       }
     },
     {
@@ -894,7 +905,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Flaming Sphere — Wizard Attack 1 (PHB p. 160)"
+        "heading": "Flaming Sphere — Wizard Attack 1 (PHB p. 160)",
+        "book": "PHB"
       }
     },
     {
@@ -982,7 +994,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Freezing Cloud — Wizard Attack 1 (PHB p. 160)"
+        "heading": "Freezing Cloud — Wizard Attack 1 (PHB p. 160)",
+        "book": "PHB"
       }
     },
     {
@@ -1050,7 +1063,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Sleep — Wizard Attack 1 (PHB p. 160)"
+        "heading": "Sleep — Wizard Attack 1 (PHB p. 160)",
+        "book": "PHB"
       }
     },
     {
@@ -1091,7 +1105,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Expeditious Retreat — Wizard Utility 2 (PHB p. 160)"
+        "heading": "Expeditious Retreat — Wizard Utility 2 (PHB p. 160)",
+        "book": "PHB"
       }
     },
     {
@@ -1132,7 +1147,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Feather Fall — Wizard Utility 2 (PHB p. 160)"
+        "heading": "Feather Fall — Wizard Utility 2 (PHB p. 160)",
+        "book": "PHB"
       }
     },
     {
@@ -1173,7 +1189,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Jump — Wizard Utility 2 (PHB p. 161)"
+        "heading": "Jump — Wizard Utility 2 (PHB p. 161)",
+        "book": "PHB"
       }
     },
     {
@@ -1228,7 +1245,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Shield — Wizard Utility 2 (PHB p. 161)"
+        "heading": "Shield — Wizard Utility 2 (PHB p. 161)",
+        "book": "PHB"
       },
       "isTriggered": true
     },
@@ -1289,7 +1307,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Color Spray — Wizard Attack 3 (PHB p. 161)"
+        "heading": "Color Spray — Wizard Attack 3 (PHB p. 161)",
+        "book": "PHB"
       }
     },
     {
@@ -1347,7 +1366,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Fire Shroud — Wizard Attack 3 (PHB p. 161)"
+        "heading": "Fire Shroud — Wizard Attack 3 (PHB p. 161)",
+        "book": "PHB"
       }
     },
     {
@@ -1420,7 +1440,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Icy Rays — Wizard Attack 3 (PHB p. 161)"
+        "heading": "Icy Rays — Wizard Attack 3 (PHB p. 161)",
+        "book": "PHB"
       }
     },
     {
@@ -1481,7 +1502,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Shock Sphere — Wizard Attack 3 (PHB p. 161)"
+        "heading": "Shock Sphere — Wizard Attack 3 (PHB p. 161)",
+        "book": "PHB"
       }
     },
     {
@@ -1576,7 +1598,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Bigby's Icy Grasp — Wizard Attack 5 (PHB p. 161)"
+        "heading": "Bigby's Icy Grasp — Wizard Attack 5 (PHB p. 161)",
+        "book": "PHB"
       }
     },
     {
@@ -1637,7 +1660,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Fireball — Wizard Attack 5 (PHB p. 161)"
+        "heading": "Fireball — Wizard Attack 5 (PHB p. 161)",
+        "book": "PHB"
       }
     },
     {
@@ -1718,7 +1742,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Stinking Cloud — Wizard Attack 5 (PHB p. 161)"
+        "heading": "Stinking Cloud — Wizard Attack 5 (PHB p. 161)",
+        "book": "PHB"
       }
     },
     {
@@ -1788,7 +1813,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Web — Wizard Attack 5 (PHB p. 161)"
+        "heading": "Web — Wizard Attack 5 (PHB p. 161)",
+        "book": "PHB"
       }
     },
     {
@@ -1830,7 +1856,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Dimension Door — Wizard Utility 6 (PHB p. 162)"
+        "heading": "Dimension Door — Wizard Utility 6 (PHB p. 162)",
+        "book": "PHB"
       }
     },
     {
@@ -1871,7 +1898,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Disguise Self — Wizard Utility 6 (PHB p. 162)"
+        "heading": "Disguise Self — Wizard Utility 6 (PHB p. 162)",
+        "book": "PHB"
       }
     },
     {
@@ -1918,7 +1946,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Dispel Magic — Wizard Utility 6 (PHB p. 162)"
+        "heading": "Dispel Magic — Wizard Utility 6 (PHB p. 162)",
+        "book": "PHB"
       }
     },
     {
@@ -1962,7 +1991,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Invisibility — Wizard Utility 6 (PHB p. 162)"
+        "heading": "Invisibility — Wizard Utility 6 (PHB p. 162)",
+        "book": "PHB"
       }
     },
     {
@@ -2003,7 +2033,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Levitate — Wizard Utility 6 (PHB p. 162)"
+        "heading": "Levitate — Wizard Utility 6 (PHB p. 162)",
+        "book": "PHB"
       }
     },
     {
@@ -2055,7 +2086,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Wall of Fog — Wizard Utility 6 (PHB p. 162)"
+        "heading": "Wall of Fog — Wizard Utility 6 (PHB p. 162)",
+        "book": "PHB"
       }
     },
     {
@@ -2116,7 +2148,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Fire Burst — Wizard Attack 7 (PHB p. 162)"
+        "heading": "Fire Burst — Wizard Attack 7 (PHB p. 162)",
+        "book": "PHB"
       }
     },
     {
@@ -2177,7 +2210,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Lightning Bolt — Wizard Attack 7 (PHB p. 162)"
+        "heading": "Lightning Bolt — Wizard Attack 7 (PHB p. 162)",
+        "book": "PHB"
       }
     },
     {
@@ -2256,7 +2290,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Spectral Ram — Wizard Attack 7 (PHB p. 163)"
+        "heading": "Spectral Ram — Wizard Attack 7 (PHB p. 163)",
+        "book": "PHB"
       }
     },
     {
@@ -2334,7 +2369,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Winter's Wrath — Wizard Attack 7 (PHB p. 163)"
+        "heading": "Winter's Wrath — Wizard Attack 7 (PHB p. 163)",
+        "book": "PHB"
       }
     },
     {
@@ -2433,7 +2469,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Ice Storm — Wizard Attack 9 (PHB p. 163)"
+        "heading": "Ice Storm — Wizard Attack 9 (PHB p. 163)",
+        "book": "PHB"
       }
     },
     {
@@ -2515,7 +2552,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Lightning Serpent — Wizard Attack 9 (PHB p. 163)"
+        "heading": "Lightning Serpent — Wizard Attack 9 (PHB p. 163)",
+        "book": "PHB"
       }
     },
     {
@@ -2590,7 +2628,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Mordenkainen's Sword — Wizard Attack 9 (PHB p. 163)"
+        "heading": "Mordenkainen's Sword — Wizard Attack 9 (PHB p. 163)",
+        "book": "PHB"
       }
     },
     {
@@ -2664,7 +2703,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Wall of Fire — Wizard Attack 9 (PHB p. 163)"
+        "heading": "Wall of Fire — Wizard Attack 9 (PHB p. 163)",
+        "book": "PHB"
       }
     },
     {
@@ -2718,7 +2758,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Arcane Gate — Wizard Utility 10 (PHB p. 163)"
+        "heading": "Arcane Gate — Wizard Utility 10 (PHB p. 163)",
+        "book": "PHB"
       }
     },
     {
@@ -2769,7 +2810,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Blur — Wizard Utility 10 (PHB p. 163)"
+        "heading": "Blur — Wizard Utility 10 (PHB p. 163)",
+        "book": "PHB"
       }
     },
     {
@@ -2812,7 +2854,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Mirror Image — Wizard Utility 10 (PHB p. 164)"
+        "heading": "Mirror Image — Wizard Utility 10 (PHB p. 164)",
+        "book": "PHB"
       }
     },
     {
@@ -2926,7 +2969,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-        "heading": "Resistance — Wizard Utility 10 (PHB p. 164)"
+        "heading": "Resistance — Wizard Utility 10 (PHB p. 164)",
+        "book": "PHB"
       }
     }
   ]

@@ -54,7 +54,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part8of10.md",
-        "heading": "Decrepit Skeleton — Level 1 Minion Skirmisher (MV p. 255) [MM3/MV Updated Math]"
+        "heading": "Decrepit Skeleton — Level 1 Minion Skirmisher (MV p. 255) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "powers": [
         {
@@ -169,7 +170,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part10of10.md",
-        "heading": "Grasping Zombie — Level 1 Brute (MV p. 293) [MM3/MV Updated Math]"
+        "heading": "Grasping Zombie — Level 1 Brute (MV p. 293) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {
@@ -321,7 +323,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part10of10.md",
-        "heading": "Hulking Zombie — Level 4 Brute (MV p. 294) [MM3/MV Updated Math]"
+        "heading": "Hulking Zombie — Level 4 Brute (MV p. 294) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {
@@ -507,7 +510,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part4of10.md",
-        "heading": "Ghoul — Level 5 Soldier (MV p. 126) [MM3/MV Updated Math]"
+        "heading": "Ghoul — Level 5 Soldier (MV p. 126) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {
@@ -648,7 +652,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part8of10.md",
-        "heading": "Skeletal Tomb Guardian — Level 10 Brute (MV p. 257) [MM3/MV Updated Math]"
+        "heading": "Skeletal Tomb Guardian — Level 10 Brute (MV p. 257) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {
@@ -817,7 +822,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part7of10.md",
-        "heading": "Shambling Mummy — Level 8 Brute (MV p. 212) [MM3/MV Updated Math]"
+        "heading": "Shambling Mummy — Level 8 Brute (MV p. 212) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {
@@ -948,7 +954,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part4of10.md",
-        "heading": "Ghast — Level 6 Brute (MM3 p. 95) [MM3/MV Updated Math]"
+        "heading": "Ghast — Level 6 Brute (MM3 p. 95) [MM3/MV Updated Math]",
+        "book": "MM3"
       },
       "traits": [
         {

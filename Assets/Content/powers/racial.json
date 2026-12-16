@@ -60,7 +60,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/01a_races.md",
-        "heading": "Dragon Breath — Dragonborn Racial Attack (HOFK p. 240)"
+        "heading": "Dragon Breath — Dragonborn Racial Attack (HOFK p. 240)",
+        "book": "HOFK"
       }
     },
     {
@@ -96,7 +97,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/01a_races.md",
-        "heading": "Dwarven Resilience — Dwarf Racial Utility (HOFL p. 248)"
+        "heading": "Dwarven Resilience — Dwarf Racial Utility (HOFL p. 248)",
+        "book": "HOFL"
       }
     },
     {
@@ -136,7 +138,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/01a_races.md",
-        "heading": "Fey Step — Eladrin Racial Utility (HOFL p. 254)"
+        "heading": "Fey Step — Eladrin Racial Utility (HOFL p. 254)",
+        "book": "HOFL"
       }
     },
     {
@@ -173,7 +176,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/01a_races.md",
-        "heading": "Elven Accuracy — Elf Racial Utility (HOFL p. 260)"
+        "heading": "Elven Accuracy — Elf Racial Utility (HOFL p. 260)",
+        "book": "HOFL"
       },
       "isTriggered": true
     },
@@ -239,7 +243,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/01a_races.md",
-        "heading": "Knack for Success — Half-Elf Racial Utility (HOFK p. 252)"
+        "heading": "Knack for Success — Half-Elf Racial Utility (HOFK p. 252)",
+        "book": "HOFK"
       }
     },
     {
@@ -276,7 +281,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/01a_races.md",
-        "heading": "Second Chance — Halfling Racial Utility (HOFL p. 266)"
+        "heading": "Second Chance — Halfling Racial Utility (HOFL p. 266)",
+        "book": "HOFL"
       },
       "isTriggered": true
     },
@@ -315,7 +321,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/01a_races.md",
-        "heading": "Heroic Effort — Human Racial Utility (HOFL p. 272)"
+        "heading": "Heroic Effort — Human Racial Utility (HOFL p. 272)",
+        "book": "HOFL"
       },
       "isTriggered": true
     },
@@ -364,7 +371,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/01a_races.md",
-        "heading": "Infernal Wrath — Tiefling Racial Attack (HOFK p. 270)"
+        "heading": "Infernal Wrath — Tiefling Racial Attack (HOFK p. 270)",
+        "book": "HOFK"
       },
       "isTriggered": true
     }

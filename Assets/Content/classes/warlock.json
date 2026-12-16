@@ -99,7 +99,8 @@
       "deityRule": "None",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Warlock Class Traits (PHB p. 129)"
+        "heading": "Warlock Class Traits (PHB p. 129)",
+        "book": "PHB"
       }
     }
   ]

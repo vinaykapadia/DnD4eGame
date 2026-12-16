@@ -83,7 +83,8 @@
       "deityRule": "None",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-        "heading": "Fighter Class Traits (PHB p. 75)"
+        "heading": "Fighter Class Traits (PHB p. 75)",
+        "book": "PHB"
       }
     }
   ]

@@ -42,7 +42,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part7of10.md",
-        "heading": "Ogre — Level 6 Brute (MV p. 216) [MM3/MV Updated Math]"
+        "heading": "Ogre — Level 6 Brute (MV p. 216) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [],
       "powers": [
@@ -202,7 +203,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part7of10.md",
-        "heading": "Ogre Mercenary — Level 8 Soldier (MV p. 218) [MM3/MV Updated Math]"
+        "heading": "Ogre Mercenary — Level 8 Soldier (MV p. 218) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [],
       "powers": [
@@ -341,7 +343,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part9of10.md",
-        "heading": "Troll — Level 9 Brute (MV p. 272) [MM3/MV Updated Math]"
+        "heading": "Troll — Level 9 Brute (MV p. 272) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {
@@ -441,7 +444,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part7of10.md",
-        "heading": "Ogre Hunter — Level 7 Skirmisher (MV p. 218) [MM3/MV Updated Math]"
+        "heading": "Ogre Hunter — Level 7 Skirmisher (MV p. 218) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {

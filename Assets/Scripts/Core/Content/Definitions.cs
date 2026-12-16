@@ -17,6 +17,15 @@ namespace DnD4e.Core.Content
         /// <summary>The exact heading line text, without the leading #s.</summary>
         public string Heading { get; set; }
 
+        private string _book;
+        /// <summary>Source book code as the corpus writes it (PHB, MV, HOFL...). Stored in content JSON as "book". When
+        /// not set, it is read from the heading's "(BOOK p. N)" cite, so entries that predate the tag still answer.</summary>
+        public string Book
+        {
+            get => _book ?? SourceBooks.CodeFromHeading(Heading);
+            set => _book = value;
+        }
+
         public override string ToString() => $"{File} \"{Heading}\"";
     }
 

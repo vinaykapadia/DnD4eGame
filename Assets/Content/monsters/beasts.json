@@ -45,7 +45,8 @@
       ],
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part2of10.md",
-        "heading": "Dire Rat Filth Fever — Level 1 Disease (MV p. 298) [MM3/MV Updated Math]"
+        "heading": "Dire Rat Filth Fever — Level 1 Disease (MV p. 298) [MM3/MV Updated Math]",
+        "book": "MV"
       }
     }
   ],
@@ -86,7 +87,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part5of10.md",
-        "heading": "Gray Wolf — Level 2 Skirmisher (MV p. 304) [MM3/MV Updated Math]"
+        "heading": "Gray Wolf — Level 2 Skirmisher (MV p. 304) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "powers": [
         {
@@ -189,7 +191,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part2of10.md",
-        "heading": "Dire Rat — Level 1 Brute (MV p. 298) [MM3/MV Updated Math]"
+        "heading": "Dire Rat — Level 1 Brute (MV p. 298) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {
@@ -272,7 +275,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part2of10.md",
-        "heading": "Dire Wolf — Level 5 Skirmisher (MV p. 304) [MM3/MV Updated Math]"
+        "heading": "Dire Wolf — Level 5 Skirmisher (MV p. 304) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {
@@ -377,7 +381,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part1of10.md",
-        "heading": "Bear — Level 5 Brute (MV p. 296) [MM3/MV Updated Math]"
+        "heading": "Bear — Level 5 Brute (MV p. 296) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {
@@ -544,7 +549,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part7of10.md",
-        "heading": "Young Owlbear — Level 8 Brute (MV p. 234) [MM3/MV Updated Math]"
+        "heading": "Young Owlbear — Level 8 Brute (MV p. 234) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {
@@ -742,7 +748,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part9of10.md",
-        "heading": "Sabertooth Tiger — Level 6 Soldier (MVNV p. 103) [MM3/MV Updated Math]"
+        "heading": "Sabertooth Tiger — Level 6 Soldier (MVNV p. 103) [MM3/MV Updated Math]",
+        "book": "MVNV"
       },
       "traits": [
         {

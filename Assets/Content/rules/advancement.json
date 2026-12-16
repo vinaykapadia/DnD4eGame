@@ -145,7 +145,8 @@
         ],
         "source": {
           "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
-          "heading": "Fighter Builds (PHB p. 76)"
+          "heading": "Fighter Builds (PHB p. 76)",
+          "book": "PHB"
         }
       },
       {
@@ -158,7 +159,8 @@
         ],
         "source": {
           "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
-          "heading": "Ranger Builds (PHB p. 104)"
+          "heading": "Ranger Builds (PHB p. 104)",
+          "book": "PHB"
         }
       },
       {
@@ -171,7 +173,8 @@
         ],
         "source": {
           "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-          "heading": "Rogue Builds (PHB p. 117)"
+          "heading": "Rogue Builds (PHB p. 117)",
+          "book": "PHB"
         }
       },
       {
@@ -184,7 +187,8 @@
         ],
         "source": {
           "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-          "heading": "Warlord Builds (PHB p. 144)"
+          "heading": "Warlord Builds (PHB p. 144)",
+          "book": "PHB"
         }
       },
       {
@@ -197,7 +201,8 @@
         ],
         "source": {
           "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-          "heading": "Warlock Builds (PHB p. 130)"
+          "heading": "Warlock Builds (PHB p. 130)",
+          "book": "PHB"
         }
       },
       {
@@ -210,7 +215,8 @@
         ],
         "source": {
           "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
-          "heading": "Wizard Builds (PHB p. 157)"
+          "heading": "Wizard Builds (PHB p. 157)",
+          "book": "PHB"
         }
       },
       {
@@ -222,7 +228,8 @@
         ],
         "source": {
           "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-          "heading": "Cleric Builds (PHB p. 61)"
+          "heading": "Cleric Builds (PHB p. 61)",
+          "book": "PHB"
         }
       },
       {
@@ -235,13 +242,15 @@
         ],
         "source": {
           "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
-          "heading": "Paladin Builds (PHB p. 90)"
+          "heading": "Paladin Builds (PHB p. 90)",
+          "book": "PHB"
         }
       }
     ],
     "source": {
       "file": "01_core_mechanics_and_skills.md",
-      "heading": "Gaining Levels (RC pp. 85–87)"
+      "heading": "Gaining Levels (RC pp. 85–87)",
+      "book": "RC"
     }
   }
 }

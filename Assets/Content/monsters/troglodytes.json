@@ -44,7 +44,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part9of10.md",
-        "heading": "Troglodyte Grunt — Level 6 Minion Skirmisher (MV p. 270) [MM3/MV Updated Math]"
+        "heading": "Troglodyte Grunt — Level 6 Minion Skirmisher (MV p. 270) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {
@@ -147,7 +148,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part9of10.md",
-        "heading": "Troglodyte Mauler — Level 6 Soldier (MV p. 269) [MM3/MV Updated Math]"
+        "heading": "Troglodyte Mauler — Level 6 Soldier (MV p. 269) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {
@@ -331,7 +333,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part9of10.md",
-        "heading": "Troglodyte Impaler — Level 7 Artillery (MV p. 271) [MM3/MV Updated Math]"
+        "heading": "Troglodyte Impaler — Level 7 Artillery (MV p. 271) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {
@@ -484,7 +487,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part9of10.md",
-        "heading": "Troglodyte Thrasher — Level 7 Brute (MV p. 271) [MM3/MV Updated Math]"
+        "heading": "Troglodyte Thrasher — Level 7 Brute (MV p. 271) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {

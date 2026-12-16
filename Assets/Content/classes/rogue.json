@@ -86,7 +86,8 @@
       "deityRule": "None",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
-        "heading": "Rogue Class Traits (PHB p. 116)"
+        "heading": "Rogue Class Traits (PHB p. 116)",
+        "book": "PHB"
       }
     }
   ]

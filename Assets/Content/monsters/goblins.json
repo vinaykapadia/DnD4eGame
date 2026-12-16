@@ -49,7 +49,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part4of10.md",
-        "heading": "Goblin Cutthroat — Level 1 Skirmisher (MV p. 154) [MM3/MV Updated Math]"
+        "heading": "Goblin Cutthroat — Level 1 Skirmisher (MV p. 154) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "powers": [
         {
@@ -220,7 +221,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part4of10.md",
-        "heading": "Goblin Sniper — Level 1 Minion Artillery (MV p. 152) [MM3/MV Updated Math]"
+        "heading": "Goblin Sniper — Level 1 Minion Artillery (MV p. 152) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "powers": [
         {
@@ -348,7 +350,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part4of10.md",
-        "heading": "Goblin Hex Hurler — Level 3 Controller (Leader) (MV p. 155) [MM3/MV Updated Math]"
+        "heading": "Goblin Hex Hurler — Level 3 Controller (Leader) (MV p. 155) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "powers": [
         {

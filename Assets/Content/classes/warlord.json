@@ -82,7 +82,8 @@
       "deityRule": "None",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Warlord Class Traits (PHB p. 143)"
+        "heading": "Warlord Class Traits (PHB p. 143)",
+        "book": "PHB"
       }
     }
   ]

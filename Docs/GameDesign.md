@@ -27,14 +27,29 @@ tactical battles under Dungeons & Dragons 4th Edition rules.
 ### In scope for the first complete game
 - Character creation for the eight PHB classes (cleric, fighter, paladin, ranger, rogue, warlock, warlord, wizard) and
   eight PHB races (dragonborn, dwarf, eladrin, elf, half-elf, halfling, human, tiefling), PHB powers, and every heroic
-  feat a buildable hero could take whose effect the engine supports. Point buy only (Brief 07 D1-D5).
+  feat a buildable hero could take whose effect the engine supports. Point buy only (Brief 07 D1-D5). This is the
+  first slice of the core book scope below; PHB2 and PHB3 follow.
 - Heroic tier levelling, levels 2-10 first (Brief 12).
 - Exploration of levels with monster groups, awareness, stealth, doors, searching and rests (Brief 11).
 - Tactical grid combat for the whole party against computer-run monsters (Briefs 01-06, 09).
 - Magic items as the only source of enhancement bonuses (see §6, "Fixed enhancement bonuses").
 
+### Book scope (user decision 2026-12-16)
+Replaces the earlier "PHB only, other books later".
+
+- **Core:** PHB, PHB2, PHB3 (classes, races, powers, feats), DMG and DMG2 (rules, treasure, encounter and adventure
+  tools), AV (Adventurer's Vault: magic items and gear) and MV (Monster Vault: monsters), plus RC and RU12 for general
+  rules and errata.
+- **Optional, maybe later if the user wants them:** MP and MP2, AP, DP, PrP, PSP, AV2, MME, and more monster books (which
+  ones is undecided).
+- **Everything else:** far later, if the user really wants it.
+- **Printings:** the corpus prints 7 of the 8 PHB races from HOFL/HOFK, so those codes count as Core. MM and MM2 monsters
+  use pre-MM3 math.
+- **Source tags:** every content entry carries `source.book` (the corpus book code), and `SourceBooks` groups the codes
+  into Core, Optional and Later tiers. A "books in use" setting is possible later; it is not built.
+
 ### Not in scope yet
-Other books' classes, races, powers and feats; paragon paths and epic destinies (levels 11+); rolled or array ability
+Other books' classes, races, powers and feats beyond the core scope above; paragon paths and epic destinies (levels 11+); rolled or array ability
 scores; light and darkness; traps and hazards; rituals and non-combat cantrips; overland travel; conversation and skill
 challenges; treasure; hybrid and multiclass heroes; art, models, sound and animation beyond placeholders. Some of these
 are listed as open questions or ideas in §8 and §9.
@@ -180,7 +195,8 @@ Written for the project board. Columns match the board's planned columns. Items 
 - Wandering and patrolling monsters, traps and hazards, light and darkness, camp spots.
 - Rituals, out-of-combat powers, skill challenges, conversation, treasure.
 - Tuned NPC tactics per monster (currently role-based).
-- Other books' classes, races, powers and feats; paragon paths and epic destinies.
+- Optional books (MP, MP2, AP, DP, PrP, PSP, AV2, MME, more monster books); a "books in use" setting that uses the
+  `source.book` tags; paragon paths and epic destinies.
 - Art, models, animation, sound, and a proper UI pass.
 - Full respec at level-up.
 
@@ -206,8 +222,8 @@ Questions the user has not yet answered, or has deliberately postponed.
 8. **Rest strictness.** Rests are refused while any monster knows the party is there; in the Kobold Warren the hall fight
    wakes the den. Too strict? (Brief 11 §7.)
 9. **Higher-level play.** Paragon paths and epic destinies are outside the opened tier. When, and with what content?
-10. **Scope beyond the PHB.** Which book comes after the PHB, and in what order do classes, races, feats and monsters
-    from it enter?
+10. **Order within the core books.** Core is PHB, PHB2, PHB3, DMG, DMG2, AV and MV. In what order do their classes,
+    races, feats, items and monsters enter, and which extra monster books (if any) join the optional list?
 11. **Platform and release.** Windows PC only for now. Controller support, saves location and a build pipeline are
     undecided.
 
@@ -219,7 +235,7 @@ Questions the user has not yet answered, or has deliberately postponed.
 4. Add more levels, save and load, and a real menu flow.
 5. Magic items, replacing fixed bonuses.
 6. Interrupt settings and tuned AI.
-7. Later content: new books, higher tiers, rituals, traps, light, art and sound.
+7. Later content: PHB2/PHB3, DMG, AV and MV content, then optional books, higher tiers, rituals, traps, light, art and sound.
 
 ## 10. Where things live
 

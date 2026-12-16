@@ -44,7 +44,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part4of10.md",
-        "heading": "Hobgoblin Battle Guard — Level 3 Soldier (MV p. 157) [MM3/MV Updated Math]"
+        "heading": "Hobgoblin Battle Guard — Level 3 Soldier (MV p. 157) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "powers": [
         {
@@ -174,7 +175,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part4of10.md",
-        "heading": "Hobgoblin Spear Soldier — Level 3 Skirmisher (MV p. 157) [MM3/MV Updated Math]"
+        "heading": "Hobgoblin Spear Soldier — Level 3 Skirmisher (MV p. 157) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "powers": [
         {
@@ -320,7 +322,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part4of10.md",
-        "heading": "Hobgoblin Beast Master — Level 3 Controller (Leader) (MV p. 156) [MM3/MV Updated Math]"
+        "heading": "Hobgoblin Beast Master — Level 3 Controller (Leader) (MV p. 156) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {
@@ -492,7 +495,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part4of10.md",
-        "heading": "Hobgoblin Commander — Level 5 Soldier (Leader) (MV p. 158) [MM3/MV Updated Math]"
+        "heading": "Hobgoblin Commander — Level 5 Soldier (Leader) (MV p. 158) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {

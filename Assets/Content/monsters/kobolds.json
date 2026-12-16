@@ -24,7 +24,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part6of10.md",
-        "heading": "Kobold Tunneler — Level 1 Minion Skirmisher (MV p. 179) [MM3/MV Updated Math]"
+        "heading": "Kobold Tunneler — Level 1 Minion Skirmisher (MV p. 179) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "powers": [
         {
@@ -96,7 +97,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part6of10.md",
-        "heading": "Kobold Quickblade — Level 1 Skirmisher (MV p. 180) [MM3/MV Updated Math]"
+        "heading": "Kobold Quickblade — Level 1 Skirmisher (MV p. 180) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "powers": [
         {
@@ -155,7 +157,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part6of10.md",
-        "heading": "Kobold Slinger — Level 1 Artillery (MV p. 180) [MM3/MV Updated Math]"
+        "heading": "Kobold Slinger — Level 1 Artillery (MV p. 180) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "powers": [
         {
@@ -239,7 +242,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part6of10.md",
-        "heading": "Kobold Dragonshield — Level 2 Soldier (MV p. 181) [MM3/MV Updated Math]"
+        "heading": "Kobold Dragonshield — Level 2 Soldier (MV p. 181) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "powers": [
         {

@@ -38,7 +38,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Channel Divinity: Divine Fortune — Cleric Feature (PHB p. 62)"
+        "heading": "Channel Divinity: Divine Fortune — Cleric Feature (PHB p. 62)",
+        "book": "PHB"
       }
     },
     {
@@ -124,7 +125,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Channel Divinity: Turn Undead — Cleric Feature (PHB p. 62)"
+        "heading": "Channel Divinity: Turn Undead — Cleric Feature (PHB p. 62)",
+        "book": "PHB"
       }
     },
     {
@@ -192,7 +194,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Healing Word — Cleric Feature (PHB p. 62)"
+        "heading": "Healing Word — Cleric Feature (PHB p. 62)",
+        "book": "PHB"
       }
     },
     {
@@ -260,7 +263,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Lance of Faith — Cleric Attack 1 (PHB p. 63)"
+        "heading": "Lance of Faith — Cleric Attack 1 (PHB p. 63)",
+        "book": "PHB"
       }
     },
     {
@@ -326,7 +330,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Priest's Shield — Cleric Attack 1 (PHB p. 63)"
+        "heading": "Priest's Shield — Cleric Attack 1 (PHB p. 63)",
+        "book": "PHB"
       }
     },
     {
@@ -393,7 +398,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Righteous Brand — Cleric Attack 1 (PHB p. 63)"
+        "heading": "Righteous Brand — Cleric Attack 1 (PHB p. 63)",
+        "book": "PHB"
       }
     },
     {
@@ -477,7 +483,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Sacred Flame — Cleric Attack 1 (PHB p. 63)"
+        "heading": "Sacred Flame — Cleric Attack 1 (PHB p. 63)",
+        "book": "PHB"
       }
     },
     {
@@ -526,7 +533,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Cause Fear — Cleric Attack 1 (PHB p. 63)"
+        "heading": "Cause Fear — Cleric Attack 1 (PHB p. 63)",
+        "book": "PHB"
       }
     },
     {
@@ -588,7 +596,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Divine Glow — Cleric Attack 1 (PHB p. 63)"
+        "heading": "Divine Glow — Cleric Attack 1 (PHB p. 63)",
+        "book": "PHB"
       }
     },
     {
@@ -653,7 +662,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Healing Strike — Cleric Attack 1 (PHB p. 63)"
+        "heading": "Healing Strike — Cleric Attack 1 (PHB p. 63)",
+        "book": "PHB"
       }
     },
     {
@@ -712,7 +722,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Wrathful Thunder — Cleric Attack 1 (PHB p. 63)"
+        "heading": "Wrathful Thunder — Cleric Attack 1 (PHB p. 63)",
+        "book": "PHB"
       }
     },
     {
@@ -781,7 +792,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Avenging Flame — Cleric Attack 1 (PHB p. 64)"
+        "heading": "Avenging Flame — Cleric Attack 1 (PHB p. 64)",
+        "book": "PHB"
       }
     },
     {
@@ -852,7 +864,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Beacon of Hope — Cleric Attack 1 (PHB p. 64)"
+        "heading": "Beacon of Hope — Cleric Attack 1 (PHB p. 64)",
+        "book": "PHB"
       }
     },
     {
@@ -920,7 +933,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Cascade of Light — Cleric Attack 1 (PHB p. 64)"
+        "heading": "Cascade of Light — Cleric Attack 1 (PHB p. 64)",
+        "book": "PHB"
       }
     },
     {
@@ -987,7 +1001,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Guardian of Faith — Cleric Attack 1 (PHB p. 64)"
+        "heading": "Guardian of Faith — Cleric Attack 1 (PHB p. 64)",
+        "book": "PHB"
       }
     },
     {
@@ -1030,7 +1045,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Bless — Cleric Utility 2 (PHB p. 64)"
+        "heading": "Bless — Cleric Utility 2 (PHB p. 64)",
+        "book": "PHB"
       }
     },
     {
@@ -1072,7 +1088,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Cure Light Wounds — Cleric Utility 2 (PHB p. 64)"
+        "heading": "Cure Light Wounds — Cleric Utility 2 (PHB p. 64)",
+        "book": "PHB"
       }
     },
     {
@@ -1114,7 +1131,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Divine Aid — Cleric Utility 2 (PHB p. 64)"
+        "heading": "Divine Aid — Cleric Utility 2 (PHB p. 64)",
+        "book": "PHB"
       }
     },
     {
@@ -1157,7 +1175,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Sanctuary — Cleric Utility 2 (PHB p. 64)"
+        "heading": "Sanctuary — Cleric Utility 2 (PHB p. 64)",
+        "book": "PHB"
       }
     },
     {
@@ -1201,7 +1220,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Shield of Faith — Cleric Utility 2 (PHB p. 64)"
+        "heading": "Shield of Faith — Cleric Utility 2 (PHB p. 64)",
+        "book": "PHB"
       }
     },
     {
@@ -1260,7 +1280,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Blazing Beacon — Cleric Attack 3 (PHB p. 65)"
+        "heading": "Blazing Beacon — Cleric Attack 3 (PHB p. 65)",
+        "book": "PHB"
       }
     },
     {
@@ -1339,7 +1360,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Command — Cleric Attack 3 (PHB p. 65)"
+        "heading": "Command — Cleric Attack 3 (PHB p. 65)",
+        "book": "PHB"
       }
     },
     {
@@ -1399,7 +1421,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Daunting Light — Cleric Attack 3 (PHB p. 65)"
+        "heading": "Daunting Light — Cleric Attack 3 (PHB p. 65)",
+        "book": "PHB"
       }
     },
     {
@@ -1466,7 +1489,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Split the Sky — Cleric Attack 3 (PHB p. 65)"
+        "heading": "Split the Sky — Cleric Attack 3 (PHB p. 65)",
+        "book": "PHB"
       }
     },
     {
@@ -1531,7 +1555,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Consecrated Ground — Cleric Attack 5 (PHB p. 65)"
+        "heading": "Consecrated Ground — Cleric Attack 5 (PHB p. 65)",
+        "book": "PHB"
       }
     },
     {
@@ -1598,7 +1623,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Rune of Peace — Cleric Attack 5 (PHB p. 65)"
+        "heading": "Rune of Peace — Cleric Attack 5 (PHB p. 65)",
+        "book": "PHB"
       }
     },
     {
@@ -1672,7 +1698,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Spiritual Weapon — Cleric Attack 5 (PHB p. 65)"
+        "heading": "Spiritual Weapon — Cleric Attack 5 (PHB p. 65)",
+        "book": "PHB"
       }
     },
     {
@@ -1716,7 +1743,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Weapon of the Gods — Cleric Attack 5 (PHB p. 65)"
+        "heading": "Weapon of the Gods — Cleric Attack 5 (PHB p. 65)",
+        "book": "PHB"
       }
     },
     {
@@ -1759,7 +1787,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Bastion of Health — Cleric Utility 6 (PHB p. 66)"
+        "heading": "Bastion of Health — Cleric Utility 6 (PHB p. 66)",
+        "book": "PHB"
       }
     },
     {
@@ -1801,7 +1830,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Cure Serious Wounds — Cleric Utility 6 (PHB p. 66)"
+        "heading": "Cure Serious Wounds — Cleric Utility 6 (PHB p. 66)",
+        "book": "PHB"
       }
     },
     {
@@ -1843,7 +1873,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Divine Vigor — Cleric Utility 6 (PHB p. 66)"
+        "heading": "Divine Vigor — Cleric Utility 6 (PHB p. 66)",
+        "book": "PHB"
       }
     },
     {
@@ -1884,7 +1915,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Holy Lantern — Cleric Utility 6 (PHB p. 66)"
+        "heading": "Holy Lantern — Cleric Utility 6 (PHB p. 66)",
+        "book": "PHB"
       }
     },
     {
@@ -1943,7 +1975,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Awe Strike — Cleric Attack 7 (PHB p. 66)"
+        "heading": "Awe Strike — Cleric Attack 7 (PHB p. 66)",
+        "book": "PHB"
       }
     },
     {
@@ -2003,7 +2036,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Break the Spirit — Cleric Attack 7 (PHB p. 66)"
+        "heading": "Break the Spirit — Cleric Attack 7 (PHB p. 66)",
+        "book": "PHB"
       }
     },
     {
@@ -2063,7 +2097,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Searing Light — Cleric Attack 7 (PHB p. 66)"
+        "heading": "Searing Light — Cleric Attack 7 (PHB p. 66)",
+        "book": "PHB"
       }
     },
     {
@@ -2120,7 +2155,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Strengthen the Faithful — Cleric Attack 7 (PHB p. 66)"
+        "heading": "Strengthen the Faithful — Cleric Attack 7 (PHB p. 66)",
+        "book": "PHB"
       }
     },
     {
@@ -2189,7 +2225,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Astral Defenders — Cleric Attack 9 (PHB p. 66–67)"
+        "heading": "Astral Defenders — Cleric Attack 9 (PHB p. 66–67)",
+        "book": "PHB"
       }
     },
     {
@@ -2253,7 +2290,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Blade Barrier — Cleric Attack 9 (PHB p. 66–67)"
+        "heading": "Blade Barrier — Cleric Attack 9 (PHB p. 66–67)",
+        "book": "PHB"
       }
     },
     {
@@ -2334,7 +2372,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Divine Power — Cleric Attack 9 (PHB p. 66–67)"
+        "heading": "Divine Power — Cleric Attack 9 (PHB p. 66–67)",
+        "book": "PHB"
       }
     },
     {
@@ -2404,7 +2443,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Flame Strike — Cleric Attack 9 (PHB p. 66–67)"
+        "heading": "Flame Strike — Cleric Attack 9 (PHB p. 66–67)",
+        "book": "PHB"
       }
     },
     {
@@ -2446,7 +2486,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Astral Refuge — Cleric Utility 10 (PHB p. 67)"
+        "heading": "Astral Refuge — Cleric Utility 10 (PHB p. 67)",
+        "book": "PHB"
       }
     },
     {
@@ -2500,7 +2541,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Knights of Unyielding Valor — Cleric Utility 10 (PHB p. 67)"
+        "heading": "Knights of Unyielding Valor — Cleric Utility 10 (PHB p. 67)",
+        "book": "PHB"
       }
     },
     {
@@ -2544,7 +2586,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Mass Cure Light Wounds — Cleric Utility 10 (PHB p. 67)"
+        "heading": "Mass Cure Light Wounds — Cleric Utility 10 (PHB p. 67)",
+        "book": "PHB"
       }
     },
     {
@@ -2588,7 +2631,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Shielding Word — Cleric Utility 10 (PHB p. 67)"
+        "heading": "Shielding Word — Cleric Utility 10 (PHB p. 67)",
+        "book": "PHB"
       },
       "isTriggered": true
     }

@@ -47,7 +47,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part4of10.md",
-        "heading": "Bugbear Thug — Level 4 Brute (MV p. 159) [MM3/MV Updated Math]"
+        "heading": "Bugbear Thug — Level 4 Brute (MV p. 159) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {
@@ -177,7 +178,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part4of10.md",
-        "heading": "Bugbear Backstabber — Level 5 Skirmisher (MV p. 159) [MM3/MV Updated Math]"
+        "heading": "Bugbear Backstabber — Level 5 Skirmisher (MV p. 159) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {

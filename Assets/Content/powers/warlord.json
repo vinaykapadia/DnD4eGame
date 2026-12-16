@@ -64,7 +64,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Inspiring Word — Warlord Feature (PHB p. 145)"
+        "heading": "Inspiring Word — Warlord Feature (PHB p. 145)",
+        "book": "PHB"
       }
     },
     {
@@ -106,7 +107,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Commander's Strike — Warlord Attack 1 (PHB p. 145)"
+        "heading": "Commander's Strike — Warlord Attack 1 (PHB p. 145)",
+        "book": "PHB"
       }
     },
     {
@@ -162,7 +164,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Furious Smash — Warlord Attack 1 (PHB p. 145)"
+        "heading": "Furious Smash — Warlord Attack 1 (PHB p. 145)",
+        "book": "PHB"
       }
     },
     {
@@ -227,7 +230,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Viper's Strike — Warlord Attack 1 (PHB p. 145)"
+        "heading": "Viper's Strike — Warlord Attack 1 (PHB p. 145)",
+        "book": "PHB"
       }
     },
     {
@@ -294,7 +298,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Wolf Pack Tactics — Warlord Attack 1 (PHB p. 145)"
+        "heading": "Wolf Pack Tactics — Warlord Attack 1 (PHB p. 145)",
+        "book": "PHB"
       }
     },
     {
@@ -359,7 +364,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Guarding Attack — Warlord Attack 1 (PHB p. 145)"
+        "heading": "Guarding Attack — Warlord Attack 1 (PHB p. 145)",
+        "book": "PHB"
       }
     },
     {
@@ -415,7 +421,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Hammer and Anvil — Warlord Attack 1 (PHB p. 145)"
+        "heading": "Hammer and Anvil — Warlord Attack 1 (PHB p. 145)",
+        "book": "PHB"
       }
     },
     {
@@ -470,7 +477,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Leaf on the Wind — Warlord Attack 1 (PHB p. 145)"
+        "heading": "Leaf on the Wind — Warlord Attack 1 (PHB p. 145)",
+        "book": "PHB"
       }
     },
     {
@@ -535,7 +543,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Warlord's Favor — Warlord Attack 1 (PHB p. 145)"
+        "heading": "Warlord's Favor — Warlord Attack 1 (PHB p. 145)",
+        "book": "PHB"
       }
     },
     {
@@ -606,7 +615,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Bastion of Defense — Warlord Attack 1 (PHB p. 146)"
+        "heading": "Bastion of Defense — Warlord Attack 1 (PHB p. 146)",
+        "book": "PHB"
       }
     },
     {
@@ -687,7 +697,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Lead the Attack — Warlord Attack 1 (PHB p. 146)"
+        "heading": "Lead the Attack — Warlord Attack 1 (PHB p. 146)",
+        "book": "PHB"
       }
     },
     {
@@ -745,7 +756,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Pin the Foe — Warlord Attack 1 (PHB p. 146)"
+        "heading": "Pin the Foe — Warlord Attack 1 (PHB p. 146)",
+        "book": "PHB"
       }
     },
     {
@@ -823,7 +835,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "White Raven Onslaught — Warlord Attack 1 (PHB p. 146)"
+        "heading": "White Raven Onslaught — Warlord Attack 1 (PHB p. 146)",
+        "book": "PHB"
       }
     },
     {
@@ -864,7 +877,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Aid the Injured — Warlord Utility 2 (PHB p. 146)"
+        "heading": "Aid the Injured — Warlord Utility 2 (PHB p. 146)",
+        "book": "PHB"
       }
     },
     {
@@ -906,7 +920,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Crescendo of Violence — Warlord Utility 2 (PHB p. 146)"
+        "heading": "Crescendo of Violence — Warlord Utility 2 (PHB p. 146)",
+        "book": "PHB"
       },
       "isTriggered": true
     },
@@ -948,7 +963,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Knight's Move — Warlord Utility 2 (PHB p. 146)"
+        "heading": "Knight's Move — Warlord Utility 2 (PHB p. 146)",
+        "book": "PHB"
       }
     },
     {
@@ -990,7 +1006,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Shake It Off — Warlord Utility 2 (PHB p. 146)"
+        "heading": "Shake It Off — Warlord Utility 2 (PHB p. 146)",
+        "book": "PHB"
       }
     },
     {
@@ -1060,7 +1077,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Hold the Line — Warlord Attack 3 (PHB p. 146)"
+        "heading": "Hold the Line — Warlord Attack 3 (PHB p. 146)",
+        "book": "PHB"
       }
     },
     {
@@ -1119,7 +1137,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Inspiring War Cry — Warlord Attack 3 (PHB p. 146)"
+        "heading": "Inspiring War Cry — Warlord Attack 3 (PHB p. 146)",
+        "book": "PHB"
       }
     },
     {
@@ -1182,7 +1201,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Steel Monsoon — Warlord Attack 3 (PHB p. 147)"
+        "heading": "Steel Monsoon — Warlord Attack 3 (PHB p. 147)",
+        "book": "PHB"
       }
     },
     {
@@ -1245,7 +1265,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Warlord's Strike — Warlord Attack 3 (PHB p. 147)"
+        "heading": "Warlord's Strike — Warlord Attack 3 (PHB p. 147)",
+        "book": "PHB"
       }
     },
     {
@@ -1306,7 +1327,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Stand the Fallen — Warlord Attack 5 (PHB p. 147)"
+        "heading": "Stand the Fallen — Warlord Attack 5 (PHB p. 147)",
+        "book": "PHB"
       }
     },
     {
@@ -1374,7 +1396,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Turning Point — Warlord Attack 5 (PHB p. 147)"
+        "heading": "Turning Point — Warlord Attack 5 (PHB p. 147)",
+        "book": "PHB"
       }
     },
     {
@@ -1432,7 +1455,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Villain's Nightmare — Warlord Attack 5 (PHB p. 147)"
+        "heading": "Villain's Nightmare — Warlord Attack 5 (PHB p. 147)",
+        "book": "PHB"
       }
     },
     {
@@ -1476,7 +1500,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Guide the Charge — Warlord Utility 6 (PHB p. 147)"
+        "heading": "Guide the Charge — Warlord Utility 6 (PHB p. 147)",
+        "book": "PHB"
       },
       "isTriggered": true
     },
@@ -1519,7 +1544,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Inspiring Reaction — Warlord Utility 6 (PHB p. 147)"
+        "heading": "Inspiring Reaction — Warlord Utility 6 (PHB p. 147)",
+        "book": "PHB"
       },
       "isTriggered": true
     },
@@ -1562,7 +1588,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Quick Step — Warlord Utility 6 (PHB p. 147)"
+        "heading": "Quick Step — Warlord Utility 6 (PHB p. 147)",
+        "book": "PHB"
       }
     },
     {
@@ -1606,7 +1633,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Stand Tough — Warlord Utility 6 (PHB p. 147)"
+        "heading": "Stand Tough — Warlord Utility 6 (PHB p. 147)",
+        "book": "PHB"
       }
     },
     {
@@ -1672,7 +1700,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Lion's Roar — Warlord Attack 7 (PHB p. 148)"
+        "heading": "Lion's Roar — Warlord Attack 7 (PHB p. 148)",
+        "book": "PHB"
       }
     },
     {
@@ -1728,7 +1757,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Sunder Armor — Warlord Attack 7 (PHB p. 148)"
+        "heading": "Sunder Armor — Warlord Attack 7 (PHB p. 148)",
+        "book": "PHB"
       }
     },
     {
@@ -1789,7 +1819,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Surprise Attack — Warlord Attack 7 (PHB p. 148)"
+        "heading": "Surprise Attack — Warlord Attack 7 (PHB p. 148)",
+        "book": "PHB"
       }
     },
     {
@@ -1848,7 +1879,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Surround Foe — Warlord Attack 7 (PHB p. 148)"
+        "heading": "Surround Foe — Warlord Attack 7 (PHB p. 148)",
+        "book": "PHB"
       }
     },
     {
@@ -1913,7 +1945,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Iron Dragon Charge — Warlord Attack 9 (PHB p. 148)"
+        "heading": "Iron Dragon Charge — Warlord Attack 9 (PHB p. 148)",
+        "book": "PHB"
       }
     },
     {
@@ -2000,7 +2033,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Knock Them Down — Warlord Attack 9 (PHB p. 148)"
+        "heading": "Knock Them Down — Warlord Attack 9 (PHB p. 148)",
+        "book": "PHB"
       }
     },
     {
@@ -2063,7 +2097,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "White Raven Strike — Warlord Attack 9 (PHB p. 149)"
+        "heading": "White Raven Strike — Warlord Attack 9 (PHB p. 149)",
+        "book": "PHB"
       }
     },
     {
@@ -2121,7 +2156,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Defensive Rally — Warlord Utility 10 (PHB p. 149)"
+        "heading": "Defensive Rally — Warlord Utility 10 (PHB p. 149)",
+        "book": "PHB"
       }
     },
     {
@@ -2161,7 +2197,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Ease Suffering — Warlord Utility 10 (PHB p. 149)"
+        "heading": "Ease Suffering — Warlord Utility 10 (PHB p. 149)",
+        "book": "PHB"
       }
     },
     {
@@ -2205,7 +2242,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
-        "heading": "Tactical Shift — Warlord Utility 10 (PHB p. 149)"
+        "heading": "Tactical Shift — Warlord Utility 10 (PHB p. 149)",
+        "book": "PHB"
       },
       "isTriggered": true
     }

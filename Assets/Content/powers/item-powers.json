@@ -27,7 +27,8 @@
       ],
       "source": {
         "file": "06_equipment_and_magic_items/08_wondrous_consumables_alchemy_part2of3.md",
-        "heading": "Potion of Healing — Level 5 Common (HOFL p. 352)"
+        "heading": "Potion of Healing — Level 5 Common (HOFL p. 352)",
+        "book": "HOFL"
       }
     },
     {
@@ -56,7 +57,8 @@
       ],
       "source": {
         "file": "02_combat_and_conditions.md",
-        "heading": "Actions in Combat (RC pp. 235–250)"
+        "heading": "Actions in Combat (RC pp. 235–250)",
+        "book": "RC"
       }
     },
     {
@@ -85,7 +87,8 @@
       ],
       "source": {
         "file": "06_equipment_and_magic_items/04_armor_magic_part1of2.md",
-        "heading": "Dwarven Armor — Level 2+ (PHB p. 229)"
+        "heading": "Dwarven Armor — Level 2+ (PHB p. 229)",
+        "book": "PHB"
       }
     },
     {
@@ -114,7 +117,8 @@
       ],
       "source": {
         "file": "06_equipment_and_magic_items/07_head_neck_rings_waist_part1of2.md",
-        "heading": "Cloak of Resistance — Level 2+ (PHB p. 250)"
+        "heading": "Cloak of Resistance — Level 2+ (PHB p. 250)",
+        "book": "PHB"
       }
     }
   ]

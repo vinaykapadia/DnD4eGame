@@ -74,7 +74,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Dire Radiance — Warlock (Star) Attack 1 (PHB p. 131)"
+        "heading": "Dire Radiance — Warlock (Star) Attack 1 (PHB p. 131)",
+        "book": "PHB"
       }
     },
     {
@@ -139,7 +140,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Eldritch Blast — Warlock (All) Attack 1 (PHB p. 132)"
+        "heading": "Eldritch Blast — Warlock (All) Attack 1 (PHB p. 132)",
+        "book": "PHB"
       }
     },
     {
@@ -205,7 +207,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Eyebite — Warlock (Fey) Attack 1 (PHB p. 132)"
+        "heading": "Eyebite — Warlock (Fey) Attack 1 (PHB p. 132)",
+        "book": "PHB"
       }
     },
     {
@@ -271,7 +274,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Hellish Rebuke — Warlock (Infernal) Attack 1 (PHB p. 132)"
+        "heading": "Hellish Rebuke — Warlock (Infernal) Attack 1 (PHB p. 132)",
+        "book": "PHB"
       }
     },
     {
@@ -335,7 +339,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Diabolic Grasp — Warlock (Infernal) Attack 1 (PHB p. 132)"
+        "heading": "Diabolic Grasp — Warlock (Infernal) Attack 1 (PHB p. 132)",
+        "book": "PHB"
       }
     },
     {
@@ -402,7 +407,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Dreadful Word — Warlock (Star) Attack 1 (PHB p. 132)"
+        "heading": "Dreadful Word — Warlock (Star) Attack 1 (PHB p. 132)",
+        "book": "PHB"
       }
     },
     {
@@ -466,7 +472,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Vampiric Embrace — Warlock (Infernal) Attack 1 (PHB p. 132)"
+        "heading": "Vampiric Embrace — Warlock (Infernal) Attack 1 (PHB p. 132)",
+        "book": "PHB"
       }
     },
     {
@@ -531,7 +538,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Witchfire — Warlock (Fey) Attack 1 (PHB p. 132)"
+        "heading": "Witchfire — Warlock (Fey) Attack 1 (PHB p. 132)",
+        "book": "PHB"
       }
     },
     {
@@ -583,7 +591,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Armor of Agathys — Warlock (Infernal) Attack 1 (PHB p. 132)"
+        "heading": "Armor of Agathys — Warlock (Infernal) Attack 1 (PHB p. 132)",
+        "book": "PHB"
       }
     },
     {
@@ -663,7 +672,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Curse of the Dark Dream — Warlock (Fey) Attack 1 (PHB p. 133)"
+        "heading": "Curse of the Dark Dream — Warlock (Fey) Attack 1 (PHB p. 133)",
+        "book": "PHB"
       }
     },
     {
@@ -756,7 +766,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Dread Star — Warlock (Star) Attack 1 (PHB p. 133)"
+        "heading": "Dread Star — Warlock (Star) Attack 1 (PHB p. 133)",
+        "book": "PHB"
       }
     },
     {
@@ -817,7 +828,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Flames of Phlegethos — Warlock (Infernal) Attack 1 (PHB p. 133)"
+        "heading": "Flames of Phlegethos — Warlock (Infernal) Attack 1 (PHB p. 133)",
+        "book": "PHB"
       }
     },
     {
@@ -857,7 +869,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Beguiling Tongue — Warlock (Fey) Utility 2 (PHB p. 133)"
+        "heading": "Beguiling Tongue — Warlock (Fey) Utility 2 (PHB p. 133)",
+        "book": "PHB"
       }
     },
     {
@@ -908,7 +921,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Ethereal Stride — Warlock (Star) Utility 2 (PHB p. 133)"
+        "heading": "Ethereal Stride — Warlock (Star) Utility 2 (PHB p. 133)",
+        "book": "PHB"
       }
     },
     {
@@ -950,7 +964,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Fiendish Resilience — Warlock (Infernal) Utility 2 (PHB p. 133)"
+        "heading": "Fiendish Resilience — Warlock (Infernal) Utility 2 (PHB p. 133)",
+        "book": "PHB"
       }
     },
     {
@@ -991,7 +1006,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Shadow Veil — Warlock (Star) Utility 2 (PHB p. 133)"
+        "heading": "Shadow Veil — Warlock (Star) Utility 2 (PHB p. 133)",
+        "book": "PHB"
       }
     },
     {
@@ -1046,7 +1062,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Eldritch Rain — Warlock (Fey) Attack 3 (PHB p. 133)"
+        "heading": "Eldritch Rain — Warlock (Fey) Attack 3 (PHB p. 133)",
+        "book": "PHB"
       }
     },
     {
@@ -1110,7 +1127,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Fiery Bolt — Warlock (Infernal) Attack 3 (PHB p. 133)"
+        "heading": "Fiery Bolt — Warlock (Infernal) Attack 3 (PHB p. 133)",
+        "book": "PHB"
       }
     },
     {
@@ -1184,7 +1202,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Frigid Darkness — Warlock (Star) Attack 3 (PHB p. 133)"
+        "heading": "Frigid Darkness — Warlock (Star) Attack 3 (PHB p. 133)",
+        "book": "PHB"
       }
     },
     {
@@ -1261,7 +1280,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Otherwind Stride — Warlock (Fey) Attack 3 (PHB p. 134)"
+        "heading": "Otherwind Stride — Warlock (Fey) Attack 3 (PHB p. 134)",
+        "book": "PHB"
       }
     },
     {
@@ -1323,7 +1343,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Avernian Eruption — Warlock (Infernal) Attack 5 (PHB p. 134)"
+        "heading": "Avernian Eruption — Warlock (Infernal) Attack 5 (PHB p. 134)",
+        "book": "PHB"
       }
     },
     {
@@ -1410,7 +1431,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Crown of Madness — Warlock (Fey) Attack 5 (PHB p. 134)"
+        "heading": "Crown of Madness — Warlock (Fey) Attack 5 (PHB p. 134)",
+        "book": "PHB"
       }
     },
     {
@@ -1497,7 +1519,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Curse of the Bloody Fangs — Warlock (Fey) Attack 5 (PHB p. 134)"
+        "heading": "Curse of the Bloody Fangs — Warlock (Fey) Attack 5 (PHB p. 134)",
+        "book": "PHB"
       }
     },
     {
@@ -1585,7 +1608,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Hunger of Hadar — Warlock (Star) Attack 5 (PHB p. 134)"
+        "heading": "Hunger of Hadar — Warlock (Star) Attack 5 (PHB p. 134)",
+        "book": "PHB"
       }
     },
     {
@@ -1627,7 +1651,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Dark One's Own Luck — Warlock (Star) Utility 6 (PHB p. 134)"
+        "heading": "Dark One's Own Luck — Warlock (Star) Utility 6 (PHB p. 134)",
+        "book": "PHB"
       },
       "isTriggered": true
     },
@@ -1670,7 +1695,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Fey Switch — Warlock (Fey) Utility 6 (PHB p. 134)"
+        "heading": "Fey Switch — Warlock (Fey) Utility 6 (PHB p. 134)",
+        "book": "PHB"
       }
     },
     {
@@ -1731,7 +1757,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Shroud of Black Steel — Warlock (Infernal) Utility 6 (PHB p. 134)"
+        "heading": "Shroud of Black Steel — Warlock (Infernal) Utility 6 (PHB p. 134)",
+        "book": "PHB"
       }
     },
     {
@@ -1771,7 +1798,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Spider Climb — Warlock (Infernal) Utility 6 (PHB p. 134)"
+        "heading": "Spider Climb — Warlock (Infernal) Utility 6 (PHB p. 134)",
+        "book": "PHB"
       }
     },
     {
@@ -1836,7 +1864,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Howl of Doom — Warlock (Infernal) Attack 7 (PHB p. 135)"
+        "heading": "Howl of Doom — Warlock (Infernal) Attack 7 (PHB p. 135)",
+        "book": "PHB"
       }
     },
     {
@@ -1901,7 +1930,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Infernal Moon Curse — Warlock (Infernal) Attack 7 (PHB p. 135)"
+        "heading": "Infernal Moon Curse — Warlock (Infernal) Attack 7 (PHB p. 135)",
+        "book": "PHB"
       }
     },
     {
@@ -1960,7 +1990,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Mire the Mind — Warlock (Fey) Attack 7 (PHB p. 135)"
+        "heading": "Mire the Mind — Warlock (Fey) Attack 7 (PHB p. 135)",
+        "book": "PHB"
       }
     },
     {
@@ -2022,7 +2053,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Sign of Ill Omen — Warlock (Star) Attack 7 (PHB p. 135)"
+        "heading": "Sign of Ill Omen — Warlock (Star) Attack 7 (PHB p. 135)",
+        "book": "PHB"
       }
     },
     {
@@ -2093,7 +2125,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Curse of the Black Frost — Warlock (Fey) Attack 9 (PHB p. 135)"
+        "heading": "Curse of the Black Frost — Warlock (Fey) Attack 9 (PHB p. 135)",
+        "book": "PHB"
       }
     },
     {
@@ -2172,7 +2205,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Iron Spike of Dis — Warlock (Infernal) Attack 9 (PHB p. 135)"
+        "heading": "Iron Spike of Dis — Warlock (Infernal) Attack 9 (PHB p. 135)",
+        "book": "PHB"
       }
     },
     {
@@ -2262,7 +2296,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Summons of Khirad — Warlock (Star) Attack 9 (PHB p. 135)"
+        "heading": "Summons of Khirad — Warlock (Star) Attack 9 (PHB p. 135)",
+        "book": "PHB"
       }
     },
     {
@@ -2341,7 +2376,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Thief of Five Fates — Warlock (Star) Attack 9 (PHB p. 135)"
+        "heading": "Thief of Five Fates — Warlock (Star) Attack 9 (PHB p. 135)",
+        "book": "PHB"
       }
     },
     {
@@ -2382,7 +2418,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Ambassador Imp — Warlock (Infernal) Utility 10 (PHB p. 136)"
+        "heading": "Ambassador Imp — Warlock (Infernal) Utility 10 (PHB p. 136)",
+        "book": "PHB"
       }
     },
     {
@@ -2424,7 +2461,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Shadow Form — Warlock (Star) Utility 10 (PHB p. 136)"
+        "heading": "Shadow Form — Warlock (Star) Utility 10 (PHB p. 136)",
+        "book": "PHB"
       }
     },
     {
@@ -2466,7 +2504,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Shielding Shades — Warlock (Star) Utility 10 (PHB p. 136)"
+        "heading": "Shielding Shades — Warlock (Star) Utility 10 (PHB p. 136)",
+        "book": "PHB"
       },
       "isTriggered": true
     },
@@ -2510,7 +2549,8 @@
       ],
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
-        "heading": "Warlock's Leap — Warlock (Fey) Utility 10 (PHB p. 136)"
+        "heading": "Warlock's Leap — Warlock (Fey) Utility 10 (PHB p. 136)",
+        "book": "PHB"
       }
     }
   ]

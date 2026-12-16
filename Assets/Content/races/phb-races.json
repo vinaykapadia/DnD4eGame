@@ -12,7 +12,7 @@
       "powers": ["dragonborn-dragon-breath"],
       "traits": ["DragonbornFury", "DraconicHeritage"],
       "languages": ["Common", "Draconic"],
-      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Dragonborn (HOFK p. 240)" }
+      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Dragonborn (HOFK p. 240)", "book": "HOFK" }
     },
     {
       "id": "dwarf",
@@ -27,7 +27,7 @@
       "powers": ["dwarf-dwarven-resilience"],
       "traits": ["CastIronStomach", "EncumberedSpeed", "StandYourGround"],
       "languages": ["Common", "Dwarven"],
-      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Dwarf (HOFL p. 248)" }
+      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Dwarf (HOFL p. 248)", "book": "HOFL" }
     },
     {
       "id": "eladrin",
@@ -44,7 +44,7 @@
       "bonusAnySkills": 1,
       "traits": ["EladrinWill", "FeyOrigin"],
       "languages": ["Common", "Elven"],
-      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Eladrin (HOFL p. 254)" }
+      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Eladrin (HOFL p. 254)", "book": "HOFL" }
     },
     {
       "id": "elf",
@@ -59,7 +59,7 @@
       "powers": ["elf-elven-accuracy"],
       "traits": ["FeyOrigin", "GroupAwareness", "WildStep"],
       "languages": ["Common", "Elven"],
-      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Elf (HOFL p. 260)" }
+      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Elf (HOFL p. 260)", "book": "HOFL" }
     },
     {
       "id": "half-elf",
@@ -77,7 +77,7 @@
       "traits": ["DualHeritage", "GroupDiplomacy"],
       "languages": ["Common", "Elven"],
       "languageChoices": 1,
-      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Half-Elf (HOFK p. 252)" }
+      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Half-Elf (HOFK p. 252)", "book": "HOFK" }
     },
     {
       "id": "halfling",
@@ -92,7 +92,7 @@
       "traits": ["Bold", "NimbleReaction", "Small"],
       "languages": ["Common"],
       "languageChoices": 1,
-      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Halfling (HOFL p. 266)" }
+      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Halfling (HOFL p. 266)", "book": "HOFL" }
     },
     {
       "id": "human",
@@ -110,7 +110,7 @@
       "bonusClassSkills": 1,
       "languages": ["Common"],
       "languageChoices": 1,
-      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Human (HOFL p. 272)" }
+      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Human (HOFL p. 272)", "book": "HOFL" }
     },
     {
       "id": "tiefling",
@@ -125,7 +125,7 @@
       "traits": ["Bloodhunt", "FireResistance"],
       "languages": ["Common"],
       "languageChoices": 1,
-      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Tiefling (HOFK p. 270)" }
+      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Tiefling (HOFK p. 270)", "book": "HOFK" }
     }
   ]
 }

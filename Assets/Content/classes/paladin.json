@@ -69,7 +69,8 @@
       "deityRule": "Identical",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
-        "heading": "Paladin Class Traits (PHB p. 89)"
+        "heading": "Paladin Class Traits (PHB p. 89)",
+        "book": "PHB"
       }
     }
   ]

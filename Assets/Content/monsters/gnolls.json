@@ -44,7 +44,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part4of10.md",
-        "heading": "Gnoll Blood Caller — Level 6 Soldier (MV p. 144) [MM3/MV Updated Math]"
+        "heading": "Gnoll Blood Caller — Level 6 Soldier (MV p. 144) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {
@@ -227,7 +228,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part4of10.md",
-        "heading": "Gnoll Gorger — Level 7 Brute (MV p. 145) [MM3/MV Updated Math]"
+        "heading": "Gnoll Gorger — Level 7 Brute (MV p. 145) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {
@@ -366,7 +368,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part4of10.md",
-        "heading": "Gnoll Far Fang — Level 8 Artillery (MV p. 146) [MM3/MV Updated Math]"
+        "heading": "Gnoll Far Fang — Level 8 Artillery (MV p. 146) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {
@@ -581,7 +584,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part4of10.md",
-        "heading": "Gnoll Pack Lord — Level 8 Controller (Leader) (MV p. 147) [MM3/MV Updated Math]"
+        "heading": "Gnoll Pack Lord — Level 8 Controller (Leader) (MV p. 147) [MM3/MV Updated Math]",
+        "book": "MV"
       },
       "traits": [
         {
@@ -793,7 +797,8 @@
       "mathEra": "MM3/MV",
       "source": {
         "file": "07_monsters_and_traps/10_heroic_part4of10.md",
-        "heading": "Gnoll War Fang — Level 6 Soldier (Leader) (MM3 p. 105) [MM3/MV Updated Math]"
+        "heading": "Gnoll War Fang — Level 6 Soldier (Leader) (MM3 p. 105) [MM3/MV Updated Math]",
+        "book": "MM3"
       },
       "traits": [
         {

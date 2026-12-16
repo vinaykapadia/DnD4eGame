@@ -63,7 +63,8 @@
       "deityRule": "Compatible",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
-        "heading": "Cleric Class Traits (PHB p. 60)"
+        "heading": "Cleric Class Traits (PHB p. 60)",
+        "book": "PHB"
       }
     }
   ]

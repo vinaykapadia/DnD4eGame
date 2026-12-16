@@ -7,8 +7,8 @@
       "priceGp": 20,
       "weightLb": 1,
       "skillUseBonuses": { "thievery": { "open-lock": 2, "disable-trap": 2 } },
-      "priceSource": { "file": "06_equipment_and_magic_items/01_mundane_equipment.md", "heading": "Adventuring Gear (PHB p. 221–222)" },
-      "source": { "file": "06_equipment_and_magic_items/01_mundane_equipment.md", "heading": "Gear Descriptions (PHB p. 221)" }
+      "priceSource": { "file": "06_equipment_and_magic_items/01_mundane_equipment.md", "heading": "Adventuring Gear (PHB p. 221–222)", "book": "PHB" },
+      "source": { "file": "06_equipment_and_magic_items/01_mundane_equipment.md", "heading": "Gear Descriptions (PHB p. 221)", "book": "PHB" }
     }
   ]
 }
