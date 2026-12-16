@@ -56,7 +56,8 @@ namespace DnD4e.Core.Combat
                 c.HasActed = false;
             }
             // Combat Leader: +2 power bonus to initiative (warlord.md PHB p. 144), for this roll only.
-            var leader = _combatants.ToDictionary(c => c, c => ClassFeatures.CombatLeaderBonus(Grid, c));
+            // Group Insight (the half-elf feat) adds +1 to nearby allies' initiative the same way.
+            var leader = _combatants.ToDictionary(c => c, c => ClassFeatures.CombatLeaderBonus(Grid, c) + FeatsInCombat.GroupInsightInitiative(Grid, c));
             foreach (var kv in leader) kv.Key.InitiativeModifier += kv.Value;
             Initiative.Roll(_combatants, _random, surprisedList);
             foreach (var kv in leader) kv.Key.InitiativeModifier -= kv.Value;

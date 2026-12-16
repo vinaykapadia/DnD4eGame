@@ -110,8 +110,8 @@ namespace DnD4e.Core.Grid
             switch (mode)
             {
                 case MoveMode.Shift: return 1 + Math.Max(0, mover.ShiftBonus);
-                case MoveMode.Run: return speed + 2;
-                case MoveMode.Charge: return speed > 0 ? speed + mover.ChargeSpeedBonus : 0;
+                case MoveMode.Run: return speed + 2 + Combat.FeatsInCombat.SpeedBonus(mover, mode);
+                case MoveMode.Charge: return speed > 0 ? speed + mover.ChargeSpeedBonus + Combat.FeatsInCombat.SpeedBonus(mover, mode) : 0;
                 case MoveMode.Crawl:
                 case MoveMode.Squeeze: return RulesMathHalf(speed);
                 default: return speed;

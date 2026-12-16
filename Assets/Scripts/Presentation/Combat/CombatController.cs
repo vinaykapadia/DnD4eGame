@@ -972,9 +972,28 @@ namespace DnD4e.Presentation.Combat
                     },
                 });
             }
+            if (me.HasFeat("power-attack"))
+            {
+                int tier = me.Level >= 21 ? 3 : me.Level >= 11 ? 2 : 1;
+                buttons.Add(new HudButton
+                {
+                    Label = "Power attack", Detail = me.PowerAttackOn ? "On" : "Off", Selected = me.PowerAttackOn, Enabled = true, Action = "Free",
+                    Tooltip = $"Power Attack: while on, your melee attacks take -2 to the attack roll and, on a hit, deal +{2 * tier} damage (+{3 * tier} with a two-handed weapon). Opportunity attacks too. Click to switch.",
+                    OnClick = () => { me.PowerAttackOn = !me.PowerAttackOn; BuildActionBar(r); },
+                });
+            }
+            if (me.HasFeat("enlarged-dragon-breath"))
+            {
+                buttons.Add(new HudButton
+                {
+                    Label = "Enlarged breath", Detail = me.EnlargedBreathOn ? "On" : "Off", Selected = me.EnlargedBreathOn, Enabled = true, Action = "Free",
+                    Tooltip = "Enlarged Dragon Breath: while on, your dragon breath is a close blast 5 instead of 3. Click to switch.",
+                    OnClick = () => { me.EnlargedBreathOn = !me.EnlargedBreathOn; BuildActionBar(r); },
+                });
+            }
             if (me.Has(ClassFeature.HuntersQuarry))
                 Add("Hunter's Quarry", "Minor action, once per turn: the nearest enemy you can see becomes your quarry. Once per round your first hit on it deals +"
-                        + ClassFeatures.QuarryDice(me.Level) + " damage.",
+                        + ClassFeatures.QuarryDice(me) + " damage.",
                     ClassFeatures.NearestVisibleEnemies(Grid, me), me.Feature.QuarryDesignatedThisTurn, CombatCommand.Quarry);
             if (me.Has(ClassFeature.WarlocksCurse))
                 Add("Warlock's Curse", "Minor action, once per turn: curse the nearest uncursed enemy you can see. Your first hit on a cursed enemy each turn deals +"

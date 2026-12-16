@@ -876,7 +876,7 @@ namespace DnD4e.Core.Play
             var from = BattleGrid.SpaceAt(me, at);
             var to = grid.SpaceOf(target);
             int max = power.Range.Kind == RangeKind.RangedWeapon || power.Range.Kind == RangeKind.MeleeOrRangedWeapon
-                ? PowerResolver.RangedWeaponOf(me)?.NormalRange ?? 0 : power.Range.Distance;
+                ? FeatsInCombat.NormalRange(me, PowerResolver.RangedWeaponOf(me)) : power.Range.Distance;
             return Targeting.Range(grid, from, to) <= max && GridGeometry.LineOfEffect(grid, from, to);
         }
     }

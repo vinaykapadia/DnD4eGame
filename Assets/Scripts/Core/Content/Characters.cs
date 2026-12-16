@@ -325,6 +325,13 @@ namespace DnD4e.Core.Content
         WeaponDamage,
         /// <summary>Gain a sense (Dragonborn Senses: low-light vision).</summary>
         LowLightVision,
+        /// <summary>
+        /// Feat bonus to attack rolls (<see cref="FeatEffect.AttackAmount"/>) and damage rolls (<see cref="FeatEffect.Amount"/>, by tier) of powers
+        /// that have one of <see cref="FeatEffect.Keywords"/> (Astral Fire, Hellfire Blood...).
+        /// </summary>
+        KeywordBonus,
+        /// <summary>The feat's rule is carried out by the combat engine itself, looked up by the feat's id (Power Attack, Combat Reflexes...).</summary>
+        InCombat,
         /// <summary>The feat changes nothing the game models yet (Ritual Caster, Linguist): it is listed for completeness.</summary>
         NoCombatEffect,
     }
@@ -342,6 +349,10 @@ namespace DnD4e.Core.Content
         public string Proficiency { get; set; }
         public List<string> WeaponGroups { get; set; } = new List<string>();
         public List<string> Weapons { get; set; } = new List<string>();
+        /// <summary>Power keywords a <see cref="FeatEffectKind.KeywordBonus"/> applies to ("fire", "radiant"...); any one is enough.</summary>
+        public List<string> Keywords { get; set; } = new List<string>();
+        /// <summary>The bonus to attack rolls of a <see cref="FeatEffectKind.KeywordBonus"/> (Hellfire Blood); <see cref="Amount"/> is the damage bonus.</summary>
+        public int AttackAmount { get; set; }
         /// <summary>The benefit applies to the choice the player made for the feat.</summary>
         public bool UsesChoice { get; set; }
 
@@ -373,6 +384,8 @@ namespace DnD4e.Core.Content
         public List<FeatEffect> Effects { get; set; } = new List<FeatEffect>();
         /// <summary>The benefit as printed, for the creation screen.</summary>
         public string Benefit { get; set; }
+        /// <summary>The id of the feat power the feat grants (the Channel Divinity feats), or null.</summary>
+        public string GrantsPower { get; set; }
         /// <summary>What the engine can't do yet for this feat, or null. Unsupported feats are listed but can't be chosen (Brief 07 D5).</summary>
         public string Unsupported { get; set; }
         /// <summary>Parts of the benefit that touch things the game doesn't have yet (surprise, jumping, travel, rituals...).</summary>

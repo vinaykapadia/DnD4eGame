@@ -119,6 +119,10 @@ namespace DnD4e.Core.Content
         public bool OpportunityAttack { get; set; }
         /// <summary>The attack at the end of a charge: +1 to the attack roll (02 "Charge (RC pp. 240–241)").</summary>
         public bool Charge { get; set; }
+        /// <summary>Power Attack: the user takes -2 to this melee attack roll for extra damage on a hit (PHB p. 199).</summary>
+        public bool PowerAttack { get; set; }
+        /// <summary>The attack is the interrupt Combat Challenge grants (the fighter feats Distracting Shield, Potent Challenge and Shield Push).</summary>
+        public bool CombatChallenge { get; set; }
         /// <summary>
         /// Called before the user shifts as part of the power, so interrupts (Combat Challenge) can happen first.
         /// Returns false if the shift can no longer happen.
@@ -128,6 +132,8 @@ namespace DnD4e.Core.Content
         public GridRect? Area { get; set; }
         /// <summary>The creature a triggered power is about (<see cref="StepTarget.TriggerSubject"/>).</summary>
         public Combatant TriggerSubject { get; set; }
+        /// <summary>Where the trigger's subject stood when it left the grid (a slain enemy), for steps that measure from it.</summary>
+        public GridRect? SubjectSpace { get; set; }
         /// <summary>The creature whose action set a triggered power off (the enemy that moved adjacent, in open the range).</summary>
         public Combatant TriggeringCreature { get; set; }
         /// <summary>
@@ -296,6 +302,13 @@ namespace DnD4e.Core.Content
             }
             // The Effect line applies once per target, after its attacks.
             foreach (var target in targets) ctx.Apply(power.Effect, target, crit: false, fromMiss: false, result: results[target]);
+            // Ferocious Rebuke feat: infernal wrath "can push the target 1 square in addition to any damage you deal" (PHB p. 195).
+            if (power.Id == "tiefling-infernal-wrath" && user.HasFeat("ferocious-rebuke"))
+                foreach (var target in targets.Where(t => t.HitPoints.State != LifeState.Dead && grid.IsPlaced(t)))
+                {
+                    outcome.Log.Add($"{user.Id} pushes {target.Id} (Ferocious Rebuke).");
+                    ctx.Apply(new List<EffectStep> { new EffectStep { Kind = StepKind.Push, Distance = 1 } }, target, crit: false, fromMiss: false);
+                }
             // "Recharge when the attack misses" (MV Common Bandit's dazing strike): regained when no target was hit.
             // Reliable: not expended if it misses every target (02_combat_and_conditions.md, keyword table).
             if ((power.RechargeOnMiss || power.HasKeyword("Reliable")) && a != null && outcome.Targets.Count > 0 && outcome.Targets.All(t => !t.Hit)
@@ -468,7 +481,7 @@ namespace DnD4e.Core.Content
         public static List<GridRect> AreaChoices(BattleGrid grid, Combatant user, PowerDefinition p)
         {
             var list = new List<GridRect>();
-            int n = p.Range.Size;
+            int n = FeatsInCombat.BlastSize(user, p);
             var s = grid.SpaceOf(user);
             switch (p.Range.Kind)
             {
@@ -744,7 +757,7 @@ namespace DnD4e.Core.Content
                     if (w?.LongRange == null) return "no ranged weapon in hand";
                     var cannot = Hands.CannotShoot(user, w);
                     if (cannot != null) return cannot;
-                    max = w.LongRange.Value;
+                    max = FeatsInCombat.LongRange(user, w);
                     break;
                 }
                 case RangeKind.RangedSight:
@@ -820,6 +833,8 @@ namespace DnD4e.Core.Content
                 others.Add(ClassFeatures.WeaponAttackBonus(user, weapon), BonusType.Untyped, "Rogue Weapon Talent");
             // Fixed enhancement bonus, as a magic weapon or implement would give (DSCS p. 209).
             if (user.EnhancementBonus != 0) others.Add(user.EnhancementBonus, BonusType.Enhancement, "enhancement");
+            foreach (var (amount, source) in FeatsInCombat.AttackBonuses(user, power, weapon, options, AttackKindOf(power, ranged) == AttackKind.Melee))
+                others.Add(amount, BonusType.Untyped, source);
             var ability = ranged && a.RangedAbility != null ? a.RangedAbility.Value : AttackAbility(user, power, a).Value;
             if (HeavyThrownBasic(power, weapon, ranged)) ability = Ability.Strength;
             return AttackRolls.AdventurerAttackModifier(user.Level, user.AbilityModifier(ability), others);
@@ -985,6 +1000,10 @@ namespace DnD4e.Core.Content
             }
 
             private int _critIfMarked;
+            private int _actionPointDamage;
+            private AttackKind _attackKind;
+            /// <summary>Action Surge for this use of the power: null until its first attack, then whether the bonus applies to all of them.</summary>
+            private bool? _actionSurge;
 
             /// <summary>The Hit line that a Miss line's "half damage" refers to (the primary or the secondary attack's).</summary>
             private List<EffectStep> _hitSteps;
@@ -1005,15 +1024,29 @@ namespace DnD4e.Core.Content
                 _critIfMarked = attack.CriticalMinIfMarkedByUser;
                 bool rangedWeaponAttack = kind == AttackKind.Ranged && _power.HasKeyword("Weapon");
                 bool longRange = rangedWeaponAttack && weapon?.NormalRange != null
-                    && Targeting.Range(_grid, _grid.SpaceOf(_user), _grid.SpaceOf(target)) > weapon.NormalRange.Value;
+                    && Targeting.Range(_grid, _grid.SpaceOf(_user), _grid.SpaceOf(target)) > FeatsInCombat.NormalRange(_user, weapon);
+                bool wintertouched = FeatsInCombat.Wintertouched(_user, target, _power);
                 var mods = AttackContext.Build(_grid, _user, target, kind, origin, longRange: longRange,
-                    attackIncludesMarker: _user.MarkedBy != null && _user.MarkedBy == target.Id, ignoreCover: attack.IgnoreCover);
+                    attackIncludesMarker: _user.MarkedBy != null && _user.MarkedBy == target.Id, ignoreCover: attack.IgnoreCover,
+                    extraCombatAdvantage: wintertouched);
                 tr.AttackBonus = AttackBonus(_user, _power, attack, _options, weapon, _ranged) + mods.Total;
                 // The parts of the attack bonus, for the log: the power's own bonus, then each situational modifier.
                 var parts = new List<(int Value, string Why)> { (tr.AttackBonus - mods.Total, null) };
                 if (mods.All.Sum(m => m.Value) == mods.Total) parts.AddRange(mods.All.Where(m => m.Value != 0).Select(m => (m.Value, m.Source ?? "situational")));
                 else if (mods.Total != 0) parts.Add((mods.Total, "situational"));
-                _combatAdvantage = AttackContext.HasCombatAdvantage(_grid, _user, target, kind);
+                _combatAdvantage = AttackContext.HasCombatAdvantage(_grid, _user, target, kind, wintertouched);
+                _attackKind = kind;
+                if (_combatAdvantage && FeatsInCombat.NimbleBlade(_user, weapon, true) != 0)
+                {
+                    tr.AttackBonus += 1;
+                    parts.Add((1, "Nimble Blade"));
+                }
+                if (_actionSurge == null) _actionSurge = FeatsInCombat.TakeActionSurge(_user, _power, _options);
+                if (_actionSurge == true)
+                {
+                    tr.AttackBonus += 3;
+                    parts.Add((3, "Action Surge"));
+                }
                 // No opening (fighter.md): "An enemy attacks you and has combat advantage against you" (immediate interrupt).
                 if (_combatAdvantage && target != _user && !target.IsAllyOf(_user) && target.Id != _turnId)
                 {
@@ -1049,6 +1082,11 @@ namespace DnD4e.Core.Content
                 // Tactical Presence: the extra attack bought with an action point (warlord.md PHB p. 144).
                 tr.AttackBonus += _user.Feature.ActionPointAttackBonus;
                 _user.Feature.ActionPointAttackBonus = 0;
+                if (_user.Feature.ActionPointDamageBonus != 0)
+                {
+                    _actionPointDamage = _user.Feature.ActionPointDamageBonus; // Tactical Assault: the extra attack's damage roll
+                    _user.Feature.ActionPointDamageBonus = 0;
+                }
                 // Divine fortune, Fate of the Void: a bonus to the next attack roll or saving throw.
                 tr.AttackBonus += _user.UseNextRollBonus();
                 // Divine strength: extra damage on the next attack this turn, used up by the attack.
@@ -1069,6 +1107,9 @@ namespace DnD4e.Core.Content
                 // Artful Dodger: +Charisma modifier to AC against opportunity attacks (rogue.md PHB p. 117).
                 if (_options != null && _options.OpportunityAttack && attack.Defense == DefenseKind.AC && target.Has(ClassFeature.ArtfulDodger))
                     tr.Defense += Math.Max(0, target.AbilityModifier(Ability.Charisma));
+                // Feats: Two-Weapon Defense, Defensive Mobility, Dodge Giants, Lost in the Crowd.
+                foreach (var (amount, type, source) in FeatsInCombat.DefenseBonuses(_grid, target, _user, attack.Defense, _options))
+                    tr.Defense += target.ExtraDefenseModifier(amount, type, source, attack.Defense);
                 // Sacred circle, hallowed circle: a power bonus to defenses for the owner and allies in the zone.
                 var (zoneBonus, zoneName) = Zones.DefenseBonus(_grid, target, attack.Defense);
                 if (zoneBonus != 0)
@@ -1170,7 +1211,10 @@ namespace DnD4e.Core.Content
                     if (accuracy != null && _choices.UseFeature(_user, $"{accuracy.Name}: reroll the attack roll against {target.Id} ({roll.Natural} missed; once per encounter, and the second roll stands)?"))
                     {
                         RollReactions.Use(_user, accuracy);
-                        var second = AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense, CritMin(target));
+                        // Elven Precision feat: "+2 bonus to the new attack roll" (PHB p. 194).
+                        int precision = accuracy.Id == "elf-elven-accuracy" && _user.HasFeat("elven-precision") ? 2 : 0;
+                        var second = AttackRolls.Roll(_random, tr.AttackBonus + precision, tr.Defense, CritMin(target));
+                        if (precision > 0) Log.Add($"Elven Precision: +{precision} to the new roll.");
                         // Dark one's own luck: "using the higher of the two results"; elven accuracy: the second roll stands.
                         bool higher = accuracy.Effect.Any(st => st.Kind == StepKind.RollReaction && st.TakeHigher);
                         roll = higher && roll.Total > second.Total ? roll : second;
@@ -1189,6 +1233,22 @@ namespace DnD4e.Core.Content
                     roll = AttackRolls.Resolve(roll.Natural, tr.AttackBonus, tr.Defense, CritMin(target));
                     Log.Add($"{target.Id} uses the staff of defense (+{con}).");
                 }
+                // Armor of Bahamut feat (PHB p. 193): immediate interrupt, ranged 5: "Turn a critical hit against you or an ally within
+                // range into a normal hit." Asked of each hero with the power who could do so; the first to say yes uses it.
+                if (roll.Outcome == AttackOutcome.CriticalHit && !target.IsAllyOf(_user))
+                    foreach (var guardian in _grid.Combatants.Where(g => g.IsAllyOf(target) && g != _user && g.Id != _turnId && g.ImmediateActionAvailable).ToList())
+                    {
+                        var shield = guardian.PowerDefinitions.FirstOrDefault(pd => pd.Trigger == TriggerKind.CriticalHitOnYouOrAlly && CanOffer(guardian, pd));
+                        if (shield == null || !_grid.IsPlaced(guardian) || !_grid.IsPlaced(target)) continue;
+                        if (guardian != target && Targeting.Range(_grid, _grid.SpaceOf(guardian), _grid.SpaceOf(target)) > Math.Max(1, shield.Range.Distance)) continue;
+                        if (!(ChoicesOf(guardian) is IPowerChoices keeper)
+                            || !keeper.UseFeature(guardian, $"{shield.Name}: turn {_user.Id}'s critical hit on {target.Id} into a normal hit (immediate interrupt, once per encounter)?")) continue;
+                        guardian.Powers.TryUse(shield.Id);
+                        guardian.ImmediateActionAvailable = false;
+                        roll = new AttackRollResult(roll.Natural, tr.AttackBonus, tr.Defense, roll.CriticalRangeMin, AttackOutcome.Hit);
+                        Log.Add($"{guardian.Id} uses {shield.Name}: the critical hit on {target.Id} is a normal hit.");
+                        break;
+                    }
                 // Lead from the rear (MV Goblin Hex Hurler p. 155): "An enemy hits the goblin with a ranged attack"; immediate
                 // interrupt: the attack's target becomes an adjacent ally of the goblin's level or lower. The same d20 roll is
                 // checked again with the new target's modifiers and defense.
@@ -1245,8 +1305,10 @@ namespace DnD4e.Core.Content
                     {
                         RollReactions.Use(target, chance);
                         target.ImmediateActionAvailable = false;
-                        roll = AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense, CritMin(target));
-                        Log.Add($"{target.Id} uses {chance.Name}: {_user.Id} rerolls.");
+                        // Halfling Agility feat: "the attacker takes a -2 penalty to the new attack roll" (PHB p. 195).
+                        int agility = chance.Id == "halfling-second-chance" && target.HasFeat("halfling-agility") ? 2 : 0;
+                        roll = AttackRolls.Roll(_random, tr.AttackBonus - agility, tr.Defense, CritMin(target));
+                        Log.Add($"{target.Id} uses {chance.Name}: {_user.Id} rerolls" + (agility > 0 ? " with a -2 penalty (Halfling Agility)." : "."));
                     }
                 }
                 // Shield (wizard utility 2): "You are hit by an attack"; +4 to AC and Reflex until the end of your next turn
@@ -1362,6 +1424,7 @@ namespace DnD4e.Core.Content
                             break;
                         }
                     Apply(hit, target, crit, fromMiss: false, result: tr);
+                    FeatRiders(target, crit, kind);
                     WeaponBlessingOnHit(target, hit, crit, tr, offHand || attack.OffHand);
                 }
                 else Apply(miss, target, crit: false, fromMiss: true, result: tr);
@@ -1478,6 +1541,58 @@ namespace DnD4e.Core.Content
             }
 
             /// <summary>
+            /// What feats add to a hit: on a critical hit Press the Advantage (combat advantage until the end of your next turn),
+            /// Surprise Knockdown (prone; both need combat advantage), Agile Hunter (a free shift and -2 to the quarry's attacks against
+            /// you, for a melee hit on your quarry) and Precise Hunter (+1 to your allies' attacks on your quarry, for a ranged one);
+            /// on a Combat Challenge hit Distracting Shield (-2 to the target's attacks) and Shield Push (a 1-square push), both with a shield.
+            /// Ref: Docs/RulesCorpus/05_feats_and_rituals/02_feats_heroic_part1of3.md, part2of3.md, part3of3.md.
+            /// </summary>
+            private void FeatRiders(Combatant target, bool crit, AttackKind kind)
+            {
+                if (_user.Feats.Count == 0 || target == null || target.IsAllyOf(_user) || target.HitPoints.State == LifeState.Dead) return;
+                if (crit)
+                {
+                    if (_combatAdvantage && _user.HasFeat("press-the-advantage"))
+                    {
+                        target.AddEffect(new Effect("Press the Advantage", _user.Id, DurationKind.EndOfNextTurn, _user.Id) { GrantsCombatAdvantageTo = _user.Id }, _turnId);
+                        Log.Add($"{_user.Id} has combat advantage against {target.Id} until the end of its next turn (Press the Advantage).");
+                    }
+                    if (_combatAdvantage && _user.HasFeat("surprise-knockdown") && target.HitPoints.State != LifeState.Dead)
+                    {
+                        target.SetProne(true);
+                        Log.Add($"{target.Id} is knocked prone (Surprise Knockdown).");
+                    }
+                    bool quarry = _user.Has(ClassFeature.HuntersQuarry) && _user.Feature.QuarryId == target.Id;
+                    if (quarry && kind == AttackKind.Melee && _user.HasFeat("agile-hunter"))
+                    {
+                        Shift(new EffectStep { Kind = StepKind.Shift, Applies = StepTarget.User, Distance = 1, Optional = true }, target, _user);
+                        target.AddEffect(new Effect("Agile Hunter", _user.Id, DurationKind.EndOfNextTurn, _user.Id) { AttackModifier = -2, AgainstId = _user.Id }, _turnId);
+                        Log.Add($"{target.Id} takes -2 to attack rolls against {_user.Id} until the end of {_user.Id}'s next turn (Agile Hunter).");
+                    }
+                    if (quarry && kind == AttackKind.Ranged && _user.HasFeat("precise-hunter"))
+                    {
+                        foreach (var ally in _grid.Combatants.Where(a => a != _user && a.IsAllyOf(_user) && a.HitPoints.State != LifeState.Dead))
+                            ally.AddEffect(new Effect("Precise Hunter", _user.Id, DurationKind.StartOfNextTurn, _user.Id)
+                                { AttackModifier = 1, AgainstId = target.Id, Beneficial = true }, _turnId);
+                        Log.Add($"{_user.Id}'s allies have +1 to attack rolls against {target.Id} until the start of its next turn (Precise Hunter).");
+                    }
+                }
+                if (_options != null && _options.CombatChallenge && _user.Shield != null)
+                {
+                    if (_user.HasFeat("distracting-shield"))
+                    {
+                        target.AddEffect(new Effect("Distracting Shield", _user.Id, DurationKind.StartOfNextTurn, _user.Id) { AttackModifier = -2 }, _turnId);
+                        Log.Add($"{target.Id} takes -2 to attack rolls until the start of {_user.Id}'s next turn (Distracting Shield).");
+                    }
+                    if (_user.HasFeat("shield-push") && target.HitPoints.State != LifeState.Dead)
+                    {
+                        Log.Add($"{_user.Id} pushes {target.Id} (Shield Push).");
+                        Apply(new List<EffectStep> { new EffectStep { Kind = StepKind.Push, Distance = 1 } }, target, crit: false, fromMiss: false);
+                    }
+                }
+            }
+
+            /// <summary>
             /// Triggered powers that answer an attack once it is resolved: damaged by a melee attack (yield ground), an ally hit
             /// (tactical shift), someone taking damage (inspiring reaction), an ally's critical hit (crescendo of violence).
             /// </summary>
@@ -1487,12 +1602,21 @@ namespace DnD4e.Core.Content
                 bool melee = kind == AttackKind.Melee, direct = kind == AttackKind.Melee || kind == AttackKind.Ranged;
                 foreach (var owner in _grid.Combatants.ToList())
                 {
-                    if (owner.HitPoints.State == LifeState.Dead || owner == _user) continue;
+                    if (owner.HitPoints.State == LifeState.Dead) continue;
                     foreach (var p in owner.PowerDefinitions)
                     {
                         bool fire;
+                        // Powers that can answer the owner's own attack (Kord's Favor, Raven Queen's Blessing); the rest are for others' attacks.
+                        if (owner == _user && p.Trigger != TriggerKind.YouOrAllyMeleeCriticalHit && p.Trigger != TriggerKind.YourAttackDropsEnemy) continue;
                         switch (p.Trigger)
                         {
+                            case TriggerKind.YouOrAllyMeleeCriticalHit:
+                                fire = owner.IsAllyOf(_user) && melee && roll.Outcome == AttackOutcome.CriticalHit && InTriggerRange(owner, _user, p);
+                                break;
+                            case TriggerKind.YourAttackDropsEnemy:
+                                fire = owner == _user && !target.IsAllyOf(_user) && target.HitPoints.State == LifeState.Dead && _grid.IsPlaced(target)
+                                       && InTriggerRange(owner, target, p);
+                                break;
                             case TriggerKind.DamagedByMeleeAttack:
                                 fire = owner == target && !owner.IsAllyOf(_user) && melee && dealt > 0;
                                 break;
@@ -1509,7 +1633,7 @@ namespace DnD4e.Core.Content
                             default: fire = false; break;
                         }
                         if (!fire || !CanOffer(owner, p)) continue;
-                        var subject = p.Trigger == TriggerKind.AllyScoresCriticalHit ? _user : target;
+                        var subject = p.Trigger == TriggerKind.AllyScoresCriticalHit || p.Trigger == TriggerKind.YouOrAllyMeleeCriticalHit ? _user : target;
                         _outcome.Triggers.Add(new TriggerOffer(owner, p, _user, subject));
                     }
                 }
@@ -1574,8 +1698,18 @@ namespace DnD4e.Core.Content
                 {
                     case StepTarget.OneAlly:
                     case StepTarget.UserOrOneAlly:
+                    case StepTarget.UserOrOneAllyNearSubject:
                     {
-                        var candidates = (step.Applies == StepTarget.UserOrOneAlly ? new[] { _user } : new Combatant[0]).Concat(AlliesNear(step)).ToList();
+                        var candidates = (step.Applies == StepTarget.OneAlly ? new Combatant[0] : new[] { _user }).Concat(AlliesNear(step)).ToList();
+                        if (step.Applies == StepTarget.UserOrOneAllyNearSubject)
+                        {
+                            // Raven Queen's Blessing: "an ally within 5 squares of the enemy" (the enemy's last square when it has left the grid).
+                            var subj = _options?.TriggerSubject;
+                            var at = subj == null ? null : _grid.IsPlaced(subj) ? _grid.SpaceOf(subj) : _options.SubjectSpace;
+                            candidates = (at == null ? new List<Combatant> { _user } : _grid.Combatants.Where(c => c.IsAllyOf(_user) && c.HitPoints.State != LifeState.Dead
+                                && _grid.IsPlaced(c) && Targeting.Range(_grid, at.Value, _grid.SpaceOf(c)) <= step.Within).ToList());
+                        }
+                        if (step.BloodiedOnly) candidates = candidates.Where(c => c.HitPoints.IsBloodied).ToList();
                         for (int n = Math.Max(1, step.Count); n > 0 && candidates.Count > 0; n--)
                         {
                             var pick = candidates.Count == 1 ? candidates[0] : _choices?.ChooseCreature(_user, candidates);
@@ -1828,8 +1962,14 @@ namespace DnD4e.Core.Content
                     int amount = kv.Value.amount;
                     // Bonuses to damage rolls against this creature (villain's menace), for the attack's damage roll.
                     if (result?.Roll != null && kv.Key == target)
+                    {
+                        int feats = 0;
+                        foreach (var (featAmount, featSource) in FeatsInCombat.DamageBonuses(_user, _power, _weapon, _options,
+                                     _attackKind == AttackKind.Melee, !fromMiss && result.Roll.Value.IsHit))
+                            feats += featAmount;
                         amount = Math.Max(0, amount + _user.DamageRollModifier(target) + (fromMiss ? 0 : _options?.DamageBonus ?? 0)
-                                             + _user.EnhancementBonus);
+                                             + _user.EnhancementBonus + feats + (fromMiss ? 0 : _actionPointDamage));
+                    }
                     // On a critical hit, 1d6 more per point of the fixed enhancement bonus (DSCS p. 209).
                     if (crit && !fromMiss && result?.Roll != null && kv.Key == target && _user.EnhancementBonus > 0)
                     {
@@ -2027,6 +2167,10 @@ namespace DnD4e.Core.Content
                         return _grid.IsPlaced(_user) && _grid.Combatants.Any(c => c != _user && c.IsAllyOf(_user)
                             && c.HitPoints.State != LifeState.Dead && _grid.IsPlaced(c)
                             && Targeting.Range(_grid, _grid.SpaceOf(_user), _grid.SpaceOf(c)) <= step.Within);
+                    case StepCondition.AtLeastThreeAlliesWithin:
+                        return _grid.IsPlaced(_user) && _grid.Combatants.Count(c => c != _user && c.IsAllyOf(_user)
+                            && c.HitPoints.State != LifeState.Dead && _grid.IsPlaced(c)
+                            && Targeting.Range(_grid, _grid.SpaceOf(_user), _grid.SpaceOf(c)) <= step.Within) >= 3;
                     default:
                         return false;
                 }
@@ -2257,6 +2401,7 @@ namespace DnD4e.Core.Content
                             AttackModifier = v,
                             ModifierType = step.PowerBonus && v > 0 ? BonusType.Power : BonusType.Untyped,
                             AgainstId = step.AgainstTarget ? target?.Id : null,
+                            AgainstMinSize = step.MinTargetSize,
                             MeleeOnly = step.MeleeOnly,
                             EndsAfterAttackRoll = step.NextAttackOnly,
                             Beneficial = v > 0,
@@ -2416,7 +2561,7 @@ namespace DnD4e.Core.Content
                         int regen = step.Amount + (step.Ability != null ? _user.AbilityModifier(step.Ability.Value) : 0);
                         if (who == null || regen <= 0) break;
                         who.AddEffect(new Effect(EffectName($"regeneration {regen}"), _user.Id, step.Duration, Holder(step, who))
-                            { Regeneration = regen, RegenerationWhenBloodied = step.When == StepCondition.UserBloodied, Beneficial = true }, _turnId);
+                            { Regeneration = regen, RegenerationWhenBloodied = step.When == StepCondition.UserBloodied, RegenerationUntilHealed = step.UntilNotBloodied, Beneficial = true }, _turnId);
                         Log.Add($"{who.Id} gains regeneration {regen}{(step.When == StepCondition.UserBloodied ? " while bloodied" : "")} ({step.Duration}).");
                         break;
                     }
@@ -2783,7 +2928,8 @@ namespace DnD4e.Core.Content
                             break;
                         }
                         int before = Math.Max(0, who.HitPoints.Current);
-                        who.Heal(who.HitPoints.SurgeValue);
+                        // Healing Hands: "regains additional hit points equal to your Charisma modifier" (paladin.md feats, PHB p. 195).
+                        who.Heal(who.HitPoints.SurgeValue + (_user.HasFeat("healing-hands") ? Math.Max(0, _user.AbilityModifier(Ability.Charisma)) : 0));
                         Log.Add($"{_user.Id} spends a healing surge; {who.Id} regains {who.HitPoints.Current - before} hit points.");
                         break;
                     }

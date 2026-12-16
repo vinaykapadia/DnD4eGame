@@ -835,6 +835,8 @@ namespace DnD4e.Core.Content
         OneAlly,
         /// <summary>"You or one ally within N squares of you" (chosen by the user).</summary>
         UserOrOneAlly,
+        /// <summary>"You or an ally within N squares of the creature the trigger is about" (Raven Queen's Blessing).</summary>
+        UserOrOneAllyNearSubject,
         /// <summary>"You and one adjacent ally".</summary>
         UserAndOneAlly,
         /// <summary>"Allies within N squares of you": each of them.</summary>
@@ -891,6 +893,8 @@ namespace DnD4e.Core.Content
         UserWithinOfAlly,
         /// <summary>"Against a grabbed target" (MV Grasping Zombie).</summary>
         TargetGrabbed,
+        /// <summary>"If you have at least three allies within range" (Harmony of Erathis): the step's <see cref="EffectStep.Within"/> squares.</summary>
+        AtLeastThreeAlliesWithin,
         /// <summary>"If it does not have a creature grabbed" (MV Grasping Zombie).</summary>
         UserHasNoCreatureGrabbed,
         /// <summary>The attack being resolved is the power's first one (main weapon: "(first shot)" damage).</summary>
@@ -1080,6 +1084,12 @@ namespace DnD4e.Core.Content
         public bool NoBonusToUser { get; set; }
         /// <summary>Only the recipient's next attack roll (the effect ends once it is used).</summary>
         public bool NextAttackOnly { get; set; }
+        /// <summary>For an attack modifier: it applies only against targets of this size or larger (Moradin's Resolve: Large or larger).</summary>
+        public Grid.CreatureSize? MinTargetSize { get; set; }
+        /// <summary>For <see cref="StepKind.Regeneration"/>: the regeneration ends when the holder is no longer bloodied (Melora's Tide).</summary>
+        public bool UntilNotBloodied { get; set; }
+        /// <summary>For "you or one ally" steps: only a bloodied creature can be chosen (Melora's Tide).</summary>
+        public bool BloodiedOnly { get; set; }
         /// <summary>For ally recipients: within this many squares of the user (0 = any ally the user can see).</summary>
         public int Within { get; set; }
         /// <summary>A teleport that needs no line of sight to its destination (warlock's leap).</summary>
@@ -1190,6 +1200,16 @@ namespace DnD4e.Core.Content
         OwnMeleeMiss,
         /// <summary>"An enemy makes an opportunity attack against the pummeler" (MV Orc Pummeler's intercepting swat).</summary>
         OpportunityAttackedBy,
+        /// <summary>"An enemy scores a critical hit on you or an ally" (Armor of Bahamut): answered inside the attack, before damage.</summary>
+        CriticalHitOnYouOrAlly,
+        /// <summary>"Another creature within range spends an action point to take an extra action" (Corellon's Grace).</summary>
+        CreatureSpendsActionPoint,
+        /// <summary>"You or an ally within range scores a critical hit with a melee attack" (Kord's Favor): the subject is the attacker.</summary>
+        YouOrAllyMeleeCriticalHit,
+        /// <summary>"Your attack drops an enemy within range to 0 hit points or fewer" (Raven Queen's Blessing): the subject is the enemy.</summary>
+        YourAttackDropsEnemy,
+        /// <summary>"You roll a natural 20 on a saving throw" (Sehanine's Reversal): offered by the session.</summary>
+        NaturalTwentySave,
     }
 
     public static class TriggerInfo
@@ -1198,7 +1218,8 @@ namespace DnD4e.Core.Content
         /// through <see cref="StepTarget.TriggerSubject"/> steps, with no target of its own.</summary>
         public static bool UsesSubject(TriggerKind k) =>
             k == TriggerKind.AllyHitByAttack || k == TriggerKind.YouOrAdjacentAllyTakesDamage || k == TriggerKind.AllyScoresCriticalHit
-            || k == TriggerKind.AllyInRangeHit || k == TriggerKind.AdjacentAllyHitByMeleeOrRanged;
+            || k == TriggerKind.AllyInRangeHit || k == TriggerKind.AdjacentAllyHitByMeleeOrRanged
+            || k == TriggerKind.YouOrAllyMeleeCriticalHit || k == TriggerKind.YourAttackDropsEnemy;
     }
 
     /// <summary>Named requirements a power checks before use.</summary>

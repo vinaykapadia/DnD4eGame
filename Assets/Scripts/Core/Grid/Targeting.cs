@@ -264,10 +264,10 @@ namespace DnD4e.Core.Grid
         /// melee, or rogue First Strike against a creature that hasn't acted yet (rogue.md PHB p. 117); the attacker must
         /// see the target.
         /// </summary>
-        public static bool HasCombatAdvantage(BattleGrid grid, Combatant attacker, Combatant target, AttackKind kind)
+        public static bool HasCombatAdvantage(BattleGrid grid, Combatant attacker, Combatant target, AttackKind kind, bool extra = false)
         {
             bool melee = kind == AttackKind.Melee;
-            bool ca = target.GrantsCombatAdvantage(melee, attacker)
+            bool ca = extra || target.GrantsCombatAdvantage(melee, attacker)
                       || (melee && Targeting.IsFlanking(grid, attacker, target))
                       || (attacker.Has(Content.ClassFeature.FirstStrike) && !target.HasActed)
                       || (attacker.PackHarrier && PackHarried(grid, attacker, target))
@@ -285,13 +285,14 @@ namespace DnD4e.Core.Grid
         }
 
         public static ModifierSet Build(BattleGrid grid, Combatant attacker, Combatant target, AttackKind kind,
-            GridRect? origin = null, bool longRange = false, bool attackIncludesMarker = false, bool ignoreCover = false)
+            GridRect? origin = null, bool longRange = false, bool attackIncludesMarker = false, bool ignoreCover = false,
+            bool extraCombatAdvantage = false)
         {
             var set = new ModifierSet();
             var from = origin ?? grid.SpaceOf(attacker);
 
             bool melee = kind == AttackKind.Melee;
-            if (HasCombatAdvantage(grid, attacker, target, kind))
+            if (HasCombatAdvantage(grid, attacker, target, kind, extraCombatAdvantage))
                 set.Add(AttackRolls.Situational.CombatAdvantage, BonusType.Untyped, "combat advantage");
 
             switch (Targeting.Cover(grid, attacker, from, target, kind))

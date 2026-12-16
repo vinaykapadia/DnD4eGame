@@ -31,6 +31,10 @@ namespace DnD4e.Core.Combat
         public bool ChallengeEngaged { get; set; }
         /// <summary>Warlord Tactical Presence: bonus to the attack roll of the extra attack bought with an action point.</summary>
         public int ActionPointAttackBonus { get; set; }
+        /// <summary>Tactical Assault: bonus to the damage roll of the extra attack bought with an action point.</summary>
+        public int ActionPointDamageBonus { get; set; }
+        /// <summary>Action Surge: an action point bought an extra action of this kind; its first attack gets +3 (null: none waiting).</summary>
+        public ActionType? ActionSurgeFor { get; set; }
 
         internal void Reset()
         {
@@ -41,6 +45,8 @@ namespace DnD4e.Core.Combat
             ChallengeEngaged = false;
             ImplementMasteryUsed = false;
             ActionPointAttackBonus = 0;
+            ActionPointDamageBonus = 0;
+            ActionSurgeFor = null;
             AnyTurnStarts();
         }
 
@@ -50,6 +56,8 @@ namespace DnD4e.Core.Combat
             CurseDesignatedThisTurn = false;
             CurseDamageThisTurn = false;
             SneakAttackThisTurn = false;
+            ActionSurgeFor = null;
+            ActionPointDamageBonus = 0;
         }
     }
 
@@ -67,6 +75,10 @@ namespace DnD4e.Core.Combat
         public static string QuarryDice(int level) => level >= 21 ? "3d6" : level >= 11 ? "2d6" : "1d6";
         public static string CurseDice(int level) => level >= 21 ? "3d6" : level >= 11 ? "2d6" : "1d6";
         public static string SneakAttackDice(int level) => level >= 21 ? "5d6" : level >= 11 ? "3d6" : "2d6";
+        /// <summary>Lethal Hunter: the quarry's extra damage dice are d8s instead of d6s (ranger.md feats, PHB p. 198).</summary>
+        public static string QuarryDice(Combatant c) => c.HasFeat("lethal-hunter") ? QuarryDice(c.Level).Replace("d6", "d8") : QuarryDice(c.Level);
+        /// <summary>Backstabber: Sneak Attack's dice are d8s instead of d6s (rogue feats, PHB p. 194).</summary>
+        public static string SneakAttackDice(Combatant c) => c.HasFeat("backstabber") ? SneakAttackDice(c.Level).Replace("d6", "d8") : SneakAttackDice(c.Level);
 
         /// <summary>The enemies nearest to <paramref name="c"/> that it can see (the choices for a quarry or a curse).</summary>
         public static List<Combatant> NearestVisibleEnemies(BattleGrid grid, Combatant c, Func<Combatant, bool> allowed = null)
@@ -158,7 +170,7 @@ namespace DnD4e.Core.Combat
             }
             if (user.Has(ClassFeature.HuntersQuarry) && user.Feature.QuarryId == target.Id && !user.Feature.QuarryDamageDealt)
             {
-                int n = Roll(QuarryDice(user.Level));
+                int n = Roll(QuarryDice(user));
                 total += n;
                 user.Feature.QuarryDamageDealt = true;
                 notes.Add($"Hunter's Quarry +{n}");
@@ -173,7 +185,7 @@ namespace DnD4e.Core.Combat
             if (user.Has(ClassFeature.SneakAttack) && combatAdvantage && !target.IsAllyOf(user) && SneakAttackWeapon(weapon)
                 && !user.Feature.SneakAttackThisTurn)
             {
-                int n = Roll(SneakAttackDice(user.Level));
+                int n = Roll(SneakAttackDice(user));
                 if (user.Has(ClassFeature.BrutalScoundrel)) n += user.AbilityModifier(Ability.Strength);
                 total += n;
                 user.Feature.SneakAttackThisTurn = true;
@@ -208,22 +220,26 @@ namespace DnD4e.Core.Combat
             if (warlock.Has(ClassFeature.InfernalPact))
             {
                 // Dark One's Blessing: temporary hit points equal to your level.
-                warlock.HitPoints.GainTemporary(warlock.Level);
-                log.Add($"Dark One's Blessing: {warlock.Id} gains {warlock.Level} temporary hit points.");
+                // Improved Dark One's Blessing: 3 additional temporary hit points (warlock.md feats, PHB p. 198).
+                int temp = warlock.Level + (warlock.HasFeat("improved-dark-ones-blessing") ? 3 : 0);
+                warlock.HitPoints.GainTemporary(temp);
+                log.Add($"Dark One's Blessing: {warlock.Id} gains {temp} temporary hit points.");
             }
             else if (warlock.Has(ClassFeature.StarPact))
             {
                 // Fate of the Void: +1 to one d20 roll during your next turn, cumulative (Brief 08 G3: the next attack roll).
-                warlock.Feature.FateOfTheVoid++;
+                // Improved Fate of the Void: an additional +1 to the d20 roll (PHB p. 198).
+                warlock.Feature.FateOfTheVoid += warlock.HasFeat("improved-fate-of-the-void") ? 2 : 1;
                 log.Add($"Fate of the Void: {warlock.Id} gains +{warlock.Feature.FateOfTheVoid} to its next attack roll during its next turn.");
             }
             else if (warlock.Has(ClassFeature.FeyPact))
             {
-                // Misty Step: teleport 3 squares as a free action.
+                // Misty Step: teleport 3 squares as a free action; Improved Misty Step: 2 squares more (PHB p. 198).
+                int steps = warlock.HasFeat("improved-misty-step") ? 5 : 3;
                 if (warlock.HitPoints.State != LifeState.Conscious || grid == null || !grid.IsPlaced(warlock) || choices == null) return;
-                var dest = choices.TeleportDestination(warlock, 3, $"Misty Step ({fallen.Id} fell)");
+                var dest = choices.TeleportDestination(warlock, steps, $"Misty Step ({fallen.Id} fell)");
                 if (dest == null) return;
-                if (Targeting.Range(grid, grid.SpaceOf(warlock), BattleGrid.SpaceAt(warlock, dest.Value)) > 3
+                if (Targeting.Range(grid, grid.SpaceOf(warlock), BattleGrid.SpaceAt(warlock, dest.Value)) > steps
                     || !Teleport.CanTeleport(grid, warlock, warlock, dest.Value, out _)) return;
                 grid.Place(warlock, dest.Value);
                 log.Add($"Misty Step: {warlock.Id} teleports to ({dest.Value.X},{dest.Value.Y}).");
@@ -356,7 +372,7 @@ namespace DnD4e.Core.Combat
         /// hit points. Tactical Presence: its next attack this turn (the extra attack) gets +½ Intelligence modifier. Each
         /// needs a warlord the ally can see (other than the ally itself); the best warlord applies.
         /// </summary>
-        public static List<string> ActionPointSpent(BattleGrid grid, Combatant ally, bool extraStandard)
+        public static List<string> ActionPointSpent(BattleGrid grid, Combatant ally, bool extraStandard, IRandomProvider random = null)
         {
             var log = new List<string>();
             if (grid == null || !grid.IsPlaced(ally)) return log;
@@ -377,6 +393,29 @@ namespace DnD4e.Core.Combat
             {
                 ally.Feature.ActionPointAttackBonus = tactical;
                 log.Add($"Tactical Presence: {ally.Id} gains +{tactical} to the attack roll of its extra attack.");
+            }
+            // Tactical Assault feat: "When an ally who can see you spends an action point to make an attack, the attack's damage roll
+            // gains a bonus equal to your Intelligence modifier" (warlord.md feats, PHB p. 201).
+            int assault = warlords.Where(w => w.HasFeat("tactical-assault") && w.Has(ClassFeature.TacticalPresence) && w.Conditions.CanSee)
+                .Select(w => Math.Max(0, w.AbilityModifier(Ability.Intelligence))).DefaultIfEmpty(0).Max();
+            if (assault > 0 && extraStandard)
+            {
+                ally.Feature.ActionPointDamageBonus = assault;
+                log.Add($"Tactical Assault: {ally.Id} gains +{assault} to the damage roll of its extra attack.");
+            }
+            // Inspired Recovery feat: "When an ally who can see you spends an action point to gain an extra standard action, that ally
+            // can roll a saving throw as a free action, adding your Charisma modifier to the roll" (PHB p. 198).
+            int recovery = warlords.Where(w => w.HasFeat("inspired-recovery") && w.Has(ClassFeature.InspiringPresence) && ally.Conditions.CanSee)
+                .Select(w => w.AbilityModifier(Ability.Charisma)).DefaultIfEmpty(int.MinValue).Max();
+            if (recovery != int.MinValue && extraStandard && random != null)
+            {
+                var effect = WorstSaveEndsEffect(ally, null);
+                if (effect != null)
+                {
+                    effect.NextSaveModifier += recovery;
+                    log.Add($"Inspired Recovery: {ally.Id} rolls a saving throw with {recovery:+0;-0}.");
+                    TurnBoundaries.MakeSavingThrow(ally, effect, Dice.RollD20(random), null, endOfTurn: false);
+                }
             }
             return log;
         }

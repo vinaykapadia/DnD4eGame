@@ -75,6 +75,7 @@ namespace DnD4e.Core.Content
                 Will = sheet.Defenses[DefenseKind.Will].Total,
             };
             foreach (var f in sheet.Features) c.Features.Add(f);
+            SetFeats(c, sheet);
             ApplyRaceTraits(c, sheet);
             c.Implement = sheet.Implement?.Id;
             foreach (var kv in build.PowerChoices) c.PowerChoices[kv.Key] = kv.Value;
@@ -105,9 +106,22 @@ namespace DnD4e.Core.Content
             foreach (var kv in fresh.AbilityScores) c.AbilityScores[kv.Key] = kv.Value;
             foreach (var kv in fresh.SkillModifiers) c.SkillModifiers[kv.Key] = kv.Value;
             foreach (var kv in fresh.PowerChoices) c.PowerChoices[kv.Key] = kv.Value;
+            c.Feats.Clear();
+            SetFeats(c, sheet);
             ApplyRaceTraits(c, sheet); // fire resistance grows with level; same-type resistance keeps the highest
             c.PowerDefinitions.Clear();
             RegisterPowers(c, build, sheet, library);
+        }
+
+        private static void SetFeats(Combatant c, CharacterSheet sheet)
+        {
+            c.Feats.Clear();
+            c.FeatDefinitions.Clear();
+            for (int i = 0; i < sheet.Feats.Count && i < sheet.FeatDefinitions.Count; i++)
+            {
+                c.Feats.Add(sheet.Feats[i]);
+                c.FeatDefinitions.Add(sheet.FeatDefinitions[i]);
+            }
         }
 
         /// <summary>
@@ -127,6 +141,7 @@ namespace DnD4e.Core.Content
             // PHB p. 41).
             var ids = new[] { MeleeBasicAttack, RangedBasicAttack }
                 .Concat(sheet.Powers)
+                .Concat(sheet.FeatDefinitions.Where(f => f.GrantsPower != null).Select(f => f.GrantsPower))
                 .Where(id => !IsUnprepared(id, build, sheet, library))
                 .Distinct();
             foreach (var id in ids)

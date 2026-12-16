@@ -164,6 +164,8 @@ namespace DnD4e.Core.Combat
             var fateEnded = target.CountFateInstance();
             if (fateEnded != null) log?.Add(fateEnded);
             bool saved = total >= 10;
+            // Sehanine's Reversal feat: a natural 20 on a saving throw (the session offers the power once the roll is done).
+            if (natural == 20 && target.HasFeat("sehanines-reversal") && effect.Conditions.Count > 0) target.ReversalPending.Add(effect);
             log?.Add($"{target.Id} saves against {effect.Name}: d20 {natural} = {total}: {(saved ? "success" : "failure")}.");
             // Heroic effort: +4 to a failed saving throw (01a_races.md, HOFL p. 272).
             int effort = saved ? 0 : RollReactions.SaveBonus(target, total, effect.Name, ask);

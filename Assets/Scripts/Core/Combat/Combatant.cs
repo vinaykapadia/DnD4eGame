@@ -187,6 +187,19 @@ namespace DnD4e.Core.Combat
         /// <summary>Choices made at character creation for powers (ability, damage type), by power id (Brief 07).</summary>
         public Dictionary<string, Content.PowerChoice> PowerChoices { get; } = new Dictionary<string, Content.PowerChoice>();
         public bool Has(Content.ClassFeature f) => Features.Contains(f);
+
+        /// <summary>The feats a hero has taken, with what each was taken for (a weapon group, a skill); empty for monsters.</summary>
+        public List<Content.FeatPick> Feats { get; } = new List<Content.FeatPick>();
+        /// <summary>The definition of each entry of <see cref="Feats"/> (same order), for the numbers the content file holds.</summary>
+        public List<Content.FeatDefinition> FeatDefinitions { get; } = new List<Content.FeatDefinition>();
+        /// <summary>Whether the creature has the feat (<see cref="FeatsInCombat"/> applies what each one does in combat).</summary>
+        /// <summary>Power Attack is switched on: the hero's melee attacks take -2 for extra damage on a hit (the player's choice, shown on the action bar).</summary>
+        public bool PowerAttackOn { get; set; }
+        /// <summary>Effects this hero saved against with a natural 20 and hasn't yet answered with Sehanine's Reversal.</summary>
+        public List<Effect> ReversalPending { get; } = new List<Effect>();
+        /// <summary>Enlarged Dragon Breath is switched on: the next dragon breath is a blast 5.</summary>
+        public bool EnlargedBreathOn { get; set; }
+        public bool HasFeat(string id) => Feats.Count > 0 && Feats.Any(f => f.Id == id);
         /// <summary>What the class features remember during a fight (quarry, curses, once-per-turn extras).</summary>
         public FeatureState Feature { get; } = new FeatureState();
         /// <summary>The warlock whose Warlock's Curse is on this creature, or null.</summary>
@@ -325,7 +338,7 @@ namespace DnD4e.Core.Combat
         }
 
         private IEnumerable<Effect> AttackEffects(Combatant target, bool melee) =>
-            _effects.Where(e => e.AttackModifier != 0 && (e.AgainstId == null || e.AgainstId == target?.Id) && (!e.MeleeOnly || melee) && (!e.RangedOnly || !melee));
+            _effects.Where(e => e.AttackModifier != 0 && (e.AgainstId == null || e.AgainstId == target?.Id) && (e.AgainstMinSize == null || (target != null && target.Size >= e.AgainstMinSize)) && (!e.MeleeOnly || melee) && (!e.RangedOnly || !melee));
 
         /// <summary>Ends "next attack roll" effects that applied to an attack roll just made.</summary>
         public void AttackRollMade(Combatant target, bool melee)
@@ -386,8 +399,16 @@ namespace DnD4e.Core.Combat
         public bool IsInsubstantial => InsubstantialTrait || _effects.Any(e => e.Insubstantial);
 
         /// <summary>Only the largest regeneration applies.</summary>
-        public int Regeneration => Math.Max(RegenerationTrait,
-            _effects.Where(e => !e.RegenerationWhenBloodied || HitPoints.IsBloodied).Select(e => e.Regeneration).DefaultIfEmpty(0).Max());
+        public int Regeneration
+        {
+            get
+            {
+                // Melora's Tide: the regeneration ends once the creature is no longer bloodied.
+                if (!HitPoints.IsBloodied) _effects.RemoveAll(e => e.RegenerationUntilHealed);
+                return Math.Max(RegenerationTrait,
+                    _effects.Where(e => !e.RegenerationWhenBloodied || HitPoints.IsBloodied).Select(e => e.Regeneration).DefaultIfEmpty(0).Max());
+            }
+        }
 
         /// <summary>The bonus or penalty to speed the creature's effects give (quick step).</summary>
         public int SpeedModifier => _effects.Sum(e => e.SpeedModifier);

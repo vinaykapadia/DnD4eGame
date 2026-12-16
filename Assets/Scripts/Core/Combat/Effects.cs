@@ -171,6 +171,10 @@ namespace DnD4e.Core.Combat
         public Rules.BonusType ModifierType { get; set; } = Rules.BonusType.Untyped;
         /// <summary>The attack and damage modifiers apply only against this creature ("against the target").</summary>
         public string AgainstId { get; set; }
+        /// <summary>An attack modifier that applies only against targets this size or larger.</summary>
+        public Grid.CreatureSize? AgainstMinSize { get; set; }
+        /// <summary>A regeneration that ends when the holder is no longer bloodied.</summary>
+        public bool RegenerationUntilHealed { get; set; }
         /// <summary>Close quarters: the holder may enter and share the space of this creature (its host).</summary>
         public string ShareSpaceWith { get; set; }
         /// <summary>The attack modifier applies only to melee attack rolls.</summary>

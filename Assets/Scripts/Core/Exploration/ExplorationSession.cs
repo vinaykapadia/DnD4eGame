@@ -28,7 +28,8 @@ namespace DnD4e.Core.Exploration
         internal ExplorationSession Session { get; set; }
         /// <summary>A skill modifier, with the +1 racial bonus to Perception an elf ally nearby grants (Group Awareness).</summary>
         public int Skill(string id) => SkillChecks.HeroSkill(Sheet, id)
-            + (string.Equals(id, "perception", StringComparison.OrdinalIgnoreCase) ? Session?.GroupAwarenessBonus(this) ?? 0 : 0);
+            + (string.Equals(id, "perception", StringComparison.OrdinalIgnoreCase) ? Session?.GroupAwarenessBonus(this) ?? 0 : 0)
+            + (string.Equals(id, "insight", StringComparison.OrdinalIgnoreCase) ? Session?.GroupInsightBonus(this) ?? 0 : 0);
         /// <summary>The modifier for one use of a skill, with the bonus carried gear gives it (thieves' tools: +2 to open a lock).</summary>
         public int SkillFor(string id, string use) => Skill(id) + Sheet.SkillUseBonus(id, use);
         public int PassivePerception => SkillChecks.Passive(Skill("perception"));
@@ -386,6 +387,18 @@ namespace DnD4e.Core.Exploration
             var here = Grid.PositionOf(who.Creature);
             return Party.Any(p => p != who && p.IsUp && p.Sheet.Race != null && p.Sheet.Race.Has(RaceTrait.GroupAwareness)
                                   && Grid.IsPlaced(p.Creature) && Chebyshev(here, Grid.PositionOf(p.Creature)) <= 5) ? 1 : 0;
+        }
+
+        /// <summary>
+        /// Half-elf Group Insight feat: allies within 10 squares of a half-elf who has it get +1 (racial) to Insight checks.
+        /// Ref: 05_feats_and_rituals/02_feats_heroic_part2of3.md "Group Insight".
+        /// </summary>
+        internal int GroupInsightBonus(PartyMember who)
+        {
+            if (!Grid.IsPlaced(who.Creature)) return 0;
+            var here = Grid.PositionOf(who.Creature);
+            return Party.Any(p => p != who && p.IsUp && p.Creature.HasFeat("group-insight")
+                                  && Grid.IsPlaced(p.Creature) && Chebyshev(here, Grid.PositionOf(p.Creature)) <= 10) ? 1 : 0;
         }
 
         private static int Chebyshev(GridPos a, GridPos b) => Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));

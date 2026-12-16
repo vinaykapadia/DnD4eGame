@@ -566,9 +566,16 @@
       "prerequisites": {},
       "choice": "WeaponGroup",
       "repeatable": true,
-      "effects": [],
+      "effects": [
+        {
+          "kind": "WeaponDamage",
+          "usesChoice": true,
+          "amount": 1,
+          "paragonAmount": 2,
+          "epicAmount": 3
+        }
+      ],
       "benefit": "Choose a weapon group, such as spear or heavy blade. You gain a +1 feat bonus to the damage rolls of weapon attacks that you make with a weapon from that group. This bonus increases to +2 at 11th level and +3 at 21st level.",
-      "unsupported": "damage bonus by weapon group",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part3of3.md",
         "heading": "Weapon Focus (HOFL p. 319)"
@@ -583,9 +590,12 @@
         }
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "While wielding a melee weapon in each hand, you gain a +1 bonus to the damage rolls of weapon attacks that you make with a melee weapon.",
-      "unsupported": "damage bonus while wielding two melee weapons",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part3of3.md",
         "heading": "Two-Weapon Fighting (HOFL p. 319)"
@@ -603,9 +613,12 @@
         }
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "While wielding a melee weapon in each hand, you gain a +1 shield bonus to AC and Reflex.",
-      "unsupported": "shield bonus while wielding two melee weapons",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part3of3.md",
         "heading": "Two-Weapon Defense (HOFL p. 319)"
@@ -616,9 +629,12 @@
       "name": "Defensive Mobility",
       "prerequisites": {},
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "You gain a +2 bonus to AC against opportunity attacks.",
-      "unsupported": "AC bonus against opportunity attacks",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
         "heading": "Defensive Mobility (HOFL p. 311)"
@@ -633,9 +649,12 @@
         }
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "You gain a +1 bonus to opportunity attack rolls.",
-      "unsupported": "opportunity attack bonus",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
         "heading": "Combat Reflexes (PHB p. 194)"
@@ -651,9 +670,12 @@
         }
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "You gain a +2 bonus to opportunity attack rolls with a heavy blade or a light blade.",
-      "unsupported": "opportunity attack bonus with blades",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
         "heading": "Blade Opportunist (PHB p. 194)"
@@ -668,9 +690,12 @@
         }
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "When making a melee attack, you can take a –2 penalty to the attack roll. If the attack hits, you gain a +2 bonus to the damage roll (or a +3 bonus to the damage roll with a two-handed weapon). This extra damage increases by level, as shown on the table below, but the attack penalty remains the same.",
-      "unsupported": "trading attack for damage when attacking",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Power Attack (PHB p. 199)"
@@ -685,13 +710,17 @@
         }
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "When you charge, you gain a +2 bonus to damage and a +2 bonus to bull rush attempts.",
-      "unsupported": "charge damage and bull rush",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Powerful Charge (PHB p. 199)"
-      }
+      },
+      "note": "The +2 bonus to bull rush attempts has no effect yet: the game has no bull rush."
     },
     {
       "id": "fast-runner",
@@ -702,9 +731,12 @@
         }
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "You gain a +2 bonus to speed when you charge or run.",
-      "unsupported": "speed bonus when charging or running",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
         "heading": "Fast Runner (PHB p. 195)"
@@ -719,9 +751,12 @@
         }
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "When you use a projectile weapon such as a bow or a crossbow, increase both the normal range and the long range by 5 squares.",
-      "unsupported": "longer projectile ranges",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
         "heading": "Far Shot (PHB p. 195)"
@@ -736,9 +771,12 @@
         }
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "When you use a thrown weapon such as a dagger or a javelin, increase both the normal range and the long range by 2 squares.",
-      "unsupported": "longer thrown ranges",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
         "heading": "Far Throw (PHB p. 195)"
@@ -753,9 +791,12 @@
         }
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "When you attack with a light blade and you have combat advantage, you gain a +1 bonus to attack rolls.",
-      "unsupported": "attack bonus with light blades and combat advantage",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Nimble Blade (PHB p. 199)"
@@ -771,9 +812,19 @@
         }
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "KeywordBonus",
+          "keywords": [
+            "Fire",
+            "Radiant"
+          ],
+          "amount": 1,
+          "paragonAmount": 2,
+          "epicAmount": 3
+        }
+      ],
       "benefit": "You gain a +1 feat bonus to damage rolls when you use a power that has the fire or radiant keyword. At 11th level, this bonus increases to +2. At 21st level, it increases to +3.",
-      "unsupported": "damage bonus by power keyword",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
         "heading": "Astral Fire (PHB p. 193)"
@@ -789,9 +840,19 @@
         }
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "KeywordBonus",
+          "keywords": [
+            "Acid",
+            "Cold"
+          ],
+          "amount": 1,
+          "paragonAmount": 2,
+          "epicAmount": 3
+        }
+      ],
       "benefit": "You gain a +1 feat bonus to damage rolls when you use a power that has the acid or cold keyword. At 11th level, this bonus increases to +2. At 21st level, it increases to +3.",
-      "unsupported": "damage bonus by power keyword",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
         "heading": "Burning Blizzard (PHB p. 194)"
@@ -807,9 +868,19 @@
         }
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "KeywordBonus",
+          "keywords": [
+            "Necrotic",
+            "Psychic"
+          ],
+          "amount": 1,
+          "paragonAmount": 2,
+          "epicAmount": 3
+        }
+      ],
       "benefit": "You gain a +1 feat bonus to damage rolls when you use a power that has the necrotic or psychic keyword. At 11th level, this bonus increases to +2. At 21st level, it increases to +3.",
-      "unsupported": "damage bonus by power keyword",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
         "heading": "Dark Fury (PHB p. 194)"
@@ -825,9 +896,19 @@
         }
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "KeywordBonus",
+          "keywords": [
+            "Lightning",
+            "Thunder"
+          ],
+          "amount": 1,
+          "paragonAmount": 2,
+          "epicAmount": 3
+        }
+      ],
       "benefit": "You gain a +1 feat bonus to damage rolls when you use a power that has the lightning or thunder keyword. At 11th level, this bonus increases to +2. At 21st level, it increases to +3.",
-      "unsupported": "damage bonus by power keyword",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Raging Storm (PHB p. 200)"
@@ -838,13 +919,17 @@
       "name": "Wintertouched",
       "prerequisites": {},
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "When attacking a creature that is vulnerable to cold, you gain combat advantage when you use a power that has the cold keyword.",
-      "unsupported": "cold vulnerability",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part3of3.md",
         "heading": "Wintertouched (PHB p. 201)"
-      }
+      },
+      "note": "Counts creatures with cold vulnerability, which only some monsters have."
     },
     {
       "id": "mounted-combat",
@@ -869,9 +954,12 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "You gain a +3 bonus to attack rolls you make during any action you gained by spending an action point.",
-      "unsupported": "attack bonus on action point actions",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
         "heading": "Action Surge [Human] (PHB p. 193)"
@@ -893,9 +981,12 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "When you score a critical hit with a melee attack against the target of your Hunter's Quarry, you can shift as a free action, and the enemy takes a –2 penalty on attack rolls against you until the end of your next turn.",
-      "unsupported": "Hunter's Quarry",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
         "heading": "Agile Hunter [Ranger] (PHB p. 193)"
@@ -914,9 +1005,12 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "The extra damage dice from your Hunter's Quarry class feature increase from d6s to d8s.",
-      "unsupported": "Hunter's Quarry",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Lethal Hunter [Ranger] (PHB p. 198)"
@@ -938,9 +1032,12 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "When you score a critical hit against the target of your Hunter's Quarry with a ranged attack, your allies gain a +1 bonus to attack rolls against that target until the start of your next turn.",
-      "unsupported": "Hunter's Quarry",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Precise Hunter [Ranger] (PHB p. 199)"
@@ -959,9 +1056,12 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "The extra damage dice from your Sneak Attack class feature increase from d6s to d8s.",
-      "unsupported": "Sneak Attack",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
         "heading": "Backstabber [Rogue] (PHB p. 194)"
@@ -980,9 +1080,12 @@
         }
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "If you score a critical hit while you have combat advantage, you gain combat advantage against the target until the end of your next turn.",
-      "unsupported": "critical hit with combat advantage",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Press the Advantage [Rogue] (PHB p. 199)"
@@ -1001,9 +1104,12 @@
         }
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "If you score a critical hit while you have combat advantage, you knock the target prone.",
-      "unsupported": "critical hit with combat advantage",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part3of3.md",
         "heading": "Surprise Knockdown [Rogue] (PHB p. 201)"
@@ -1025,9 +1131,12 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "If you hit a foe with an attack granted by your Combat Challenge class feature, the target takes a –2 penalty to attack rolls until the start of your next turn.",
-      "unsupported": "Combat Challenge attack riders",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
         "heading": "Distracting Shield [Fighter] (PHB p. 194)"
@@ -1049,9 +1158,12 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "If you hit a foe with an attack granted by your Combat Challenge class feature, add your Constitution modifier to the damage roll.",
-      "unsupported": "Combat Challenge attack riders",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Potent Challenge [Fighter] (PHB p. 199)"
@@ -1070,9 +1182,12 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "If you hit a foe with an attack granted by your Combat Challenge class feature, you push the target 1 square after dealing damage.",
-      "unsupported": "Combat Challenge attack riders",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part3of3.md",
         "heading": "Shield Push [Fighter] (PHB p. 200)"
@@ -1091,9 +1206,12 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "When you use the lay on hands power, the affected ally regains additional hit points equal to your Charisma modifier.",
-      "unsupported": "lay on hands",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Healing Hands [Paladin] (PHB p. 195)"
@@ -1112,9 +1230,12 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "When an ally who can see you spends an action point to gain an extra standard action, that ally can roll a saving throw as a free action, adding your Charisma modifier to the roll.",
-      "unsupported": "party and action points",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Inspired Recovery [Warlord] (PHB p. 198)"
@@ -1133,9 +1254,12 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "When an ally who can see you spends an action point to make an attack, the attack's damage roll gains a bonus equal to your Intelligence modifier.",
-      "unsupported": "party and action points",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part3of3.md",
         "heading": "Tactical Assault [Warlord] (PHB p. 201)"
@@ -1157,9 +1281,12 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "Your Dark One's Blessing now gives you 3 additional temporary hit points.",
-      "unsupported": "pact boons",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Improved Dark One's Blessing [Warlock] (PHB p. 198)"
@@ -1182,9 +1309,12 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "Your Fate of the Void grants an additional +1 bonus to the d20 roll.",
-      "unsupported": "pact boons",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Improved Fate of the Void [Warlock] (PHB p. 198)"
@@ -1206,9 +1336,12 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "Your Misty Step now allows you to teleport an additional 2 squares.",
-      "unsupported": "pact boons",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Improved Misty Step [Warlock] (PHB p. 198)"
@@ -1224,9 +1357,12 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "You gain a +1 bonus to AC and Reflex defense against the attacks of Large or larger foes.",
-      "unsupported": "defense bonus against Large foes",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
         "heading": "Dodge Giants [Dwarf] (PHB p. 194)"
@@ -1242,9 +1378,24 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "WeaponProficiency",
+          "weaponGroups": [
+            "Axe",
+            "Hammer"
+          ]
+        },
+        {
+          "kind": "WeaponDamage",
+          "weaponGroups": [
+            "Axe",
+            "Hammer"
+          ],
+          "amount": 2
+        }
+      ],
       "benefit": "You gain proficiency and a +2 feat bonus to damage rolls with axes and hammers.",
-      "unsupported": "damage bonus by weapon group",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
         "heading": "Dwarven Weapon Training [Dwarf] (PHB p. 194)"
@@ -1260,9 +1411,25 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "WeaponProficiency",
+          "weaponGroups": [
+            "Spear"
+          ]
+        },
+        {
+          "kind": "WeaponDamage",
+          "weaponGroups": [
+            "Spear"
+          ],
+          "weapons": [
+            "longsword"
+          ],
+          "amount": 2
+        }
+      ],
       "benefit": "You gain proficiency with all spears and a +2 feat bonus to damage rolls with longswords and all spears.",
-      "unsupported": "damage bonus by weapon",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
         "heading": "Eladrin Soldier [Eladrin] (PHB p. 194)"
@@ -1281,9 +1448,12 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "When you use the elven accuracy power, you gain a +2 bonus to the new attack roll.",
-      "unsupported": "elven accuracy",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
         "heading": "Elven Precision [Elf] (PHB p. 194)"
@@ -1299,9 +1469,12 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "While you are bloodied, you gain a +2 bonus to damage rolls.",
-      "unsupported": "damage bonus while bloodied",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
         "heading": "Dragonborn Frenzy [Dragonborn] (PHB p. 194)"
@@ -1320,13 +1493,17 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "When you use your dragon breath power, you can choose to make it blast 5 instead of blast 3.",
-      "unsupported": "close blasts",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
         "heading": "Enlarged Dragon Breath [Dragonborn] (PHB p. 195)"
-      }
+      },
+      "note": "Turn on the Enlarged breath toggle on the action bar before using dragon breath."
     },
     {
       "id": "group-insight",
@@ -1338,9 +1515,12 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "You grant allies within 10 squares of you a +1 racial bonus to Insight checks and initiative checks.",
-      "unsupported": "party",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Group Insight [Half-Elf] (PHB p. 195)"
@@ -1359,9 +1539,12 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "When you use your halfling second chance ability, the attacker takes a –2 penalty to the new attack roll.",
-      "unsupported": "second chance",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Halfling Agility [Halfling] (PHB p. 195)"
@@ -1377,9 +1560,12 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "You gain a +2 bonus to AC when you are adjacent to at least two enemies larger than you.",
-      "unsupported": "AC bonus among larger enemies",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Lost in the Crowd [Halfling] (PHB p. 198)"
@@ -1398,9 +1584,12 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "When you use the infernal wrath power, you can push the target 1 square in addition to any damage you deal.",
-      "unsupported": "infernal wrath",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
         "heading": "Ferocious Rebuke [Tiefling] (PHB p. 195)"
@@ -1416,9 +1605,18 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "KeywordBonus",
+          "keywords": [
+            "Fire",
+            "Fear"
+          ],
+          "amount": 1,
+          "attackAmount": 1
+        }
+      ],
       "benefit": "You gain a +1 bonus to attack rolls and damage rolls when you use a power that has the fire or fear keyword.",
-      "unsupported": "attack and damage bonus by power keyword",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Hellfire Blood [Tiefling] (PHB p. 195)"
@@ -1435,13 +1633,17 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "You can invoke the power of your deity to use armor of Bahamut.",
-      "unsupported": "Channel Divinity feat powers",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
         "heading": "Armor of Bahamut [Divinity] (PHB p. 193)"
-      }
+      },
+      "grantsPower": "feat-armor-of-bahamut"
     },
     {
       "id": "avandras-rescue",
@@ -1454,13 +1656,17 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "You can invoke the power of your deity to use Avandra's rescue.",
-      "unsupported": "Channel Divinity feat powers",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
         "heading": "Avandra's Rescue [Divinity] (PHB p. 194)"
-      }
+      },
+      "grantsPower": "feat-avandras-rescue"
     },
     {
       "id": "corellons-grace",
@@ -1473,13 +1679,17 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "You can invoke the power of your deity to use Corellon's grace.",
-      "unsupported": "Channel Divinity feat powers",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
         "heading": "Corellon's Grace [Divinity] (PHB p. 194)"
-      }
+      },
+      "grantsPower": "feat-corellons-grace"
     },
     {
       "id": "harmony-of-erathis",
@@ -1492,13 +1702,17 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "You can invoke the power of your deity to use harmony of Erathis.",
-      "unsupported": "Channel Divinity feat powers",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Harmony of Erathis [Divinity] (PHB p. 195)"
-      }
+      },
+      "grantsPower": "feat-harmony-of-erathis"
     },
     {
       "id": "iouns-poise",
@@ -1511,13 +1725,17 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "You can invoke the power of your deity to use Ioun's poise.",
-      "unsupported": "Channel Divinity feat powers",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Ioun's Poise [Divinity] (PHB p. 198)"
-      }
+      },
+      "grantsPower": "feat-iouns-poise"
     },
     {
       "id": "kords-favor",
@@ -1530,13 +1748,17 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "You can invoke the power of your deity to use Kord's favor.",
-      "unsupported": "Channel Divinity feat powers",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Kord's Favor [Divinity] (PHB p. 198)"
-      }
+      },
+      "grantsPower": "feat-kords-favor"
     },
     {
       "id": "meloras-tide",
@@ -1549,13 +1771,17 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "You can invoke the power of your deity to use Melora's tide.",
-      "unsupported": "Channel Divinity feat powers",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Melora's Tide [Divinity] (PHB p. 198)"
-      }
+      },
+      "grantsPower": "feat-meloras-tide"
     },
     {
       "id": "moradins-resolve",
@@ -1568,13 +1794,17 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "You can invoke the power of your deity to use Moradin's resolve.",
-      "unsupported": "Channel Divinity feat powers",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Moradin's Resolve [Divinity] (PHB p. 199)"
-      }
+      },
+      "grantsPower": "feat-moradins-resolve"
     },
     {
       "id": "pelors-radiance",
@@ -1587,13 +1817,17 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "You can invoke the power of your deity to use Pelor's radiance.",
-      "unsupported": "Channel Divinity feat powers",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Pelor's Radiance [Divinity] (PHB p. 199)"
-      }
+      },
+      "grantsPower": "feat-pelors-radiance"
     },
     {
       "id": "raven-queens-blessing",
@@ -1606,13 +1840,17 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "You can invoke the power of your deity to use Raven Queen's blessing.",
-      "unsupported": "Channel Divinity feat powers",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Raven Queen's Blessing [Divinity] (PHB p. 200)"
-      }
+      },
+      "grantsPower": "feat-raven-queens-blessing"
     },
     {
       "id": "sehanines-reversal",
@@ -1625,13 +1863,17 @@
         ]
       },
       "choice": "None",
-      "effects": [],
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
       "benefit": "You can invoke the power of your deity to use Sehanine's reversal.",
-      "unsupported": "Channel Divinity feat powers",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Sehanine's Reversal [Divinity] (PHB p. 200)"
-      }
+      },
+      "grantsPower": "feat-sehanines-reversal"
     }
   ]
 }

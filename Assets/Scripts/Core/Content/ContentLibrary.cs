@@ -119,6 +119,7 @@ namespace DnD4e.Core.Content
                 foreach (var x in f.Prerequisites.Feats.Where(x => !_feats.ContainsKey(x))) _errors.Add($"{w}: unknown feat '{x}'");
                 foreach (var x in f.Prerequisites.Races.Where(x => !_races.ContainsKey(x))) _errors.Add($"{w}: unknown race '{x}'");
                 foreach (var x in f.Prerequisites.Classes.Where(x => !_classes.ContainsKey(x))) _errors.Add($"{w}: unknown class '{x}'");
+                if (f.GrantsPower != null && !_powers.ContainsKey(f.GrantsPower)) _errors.Add($"{w}: unknown granted power '{f.GrantsPower}'");
                 if (FeatRules.Supported(f) && f.Effects.Count == 0) _errors.Add($"{w}: a supported feat needs effects");
             }
             foreach (var p in Powers.Where(p => !string.IsNullOrEmpty(p.Owner)))

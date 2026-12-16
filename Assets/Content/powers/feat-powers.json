@@ -1,0 +1,455 @@
+{
+  "powers": [
+    {
+      "id": "feat-armor-of-bahamut",
+      "name": "Channel Divinity: Armor of Bahamut",
+      "owner": "",
+      "kind": "Feat",
+      "usage": "Encounter",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "CriticalHitOnYouOrAlly",
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "channelDivinity": true,
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
+        "heading": "Channel Divinity: Armor of Bahamut — Feat Power (PHB p. 193)"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "feat-avandras-rescue",
+      "name": "Avandra's Rescue",
+      "owner": "",
+      "kind": "Feat",
+      "usage": "Encounter",
+      "keywords": [
+        "Channel Divinity",
+        "Divine"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "MeleeTouch",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "SwitchPlaces",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "channelDivinity": true,
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
+        "heading": "Avandra's Rescue — Feat Utility (PHB p. 194)"
+      }
+    },
+    {
+      "id": "feat-corellons-grace",
+      "name": "Channel Divinity: Corellon's Grace",
+      "owner": "",
+      "kind": "Feat",
+      "usage": "Encounter",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "CreatureSpendsActionPoint",
+      "effect": [
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "speedTimes": 1,
+          "optional": true,
+          "duration": "SaveEnds"
+        }
+      ],
+      "channelDivinity": true,
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
+        "heading": "Channel Divinity: Corellon's Grace — Feat Power (PHB p. 194)"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "feat-harmony-of-erathis",
+      "name": "Channel Divinity: Harmony of Erathis",
+      "owner": "",
+      "kind": "Feat",
+      "usage": "Encounter",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Conditional",
+          "applies": "User",
+          "when": "AtLeastThreeAlliesWithin",
+          "within": 10,
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "steps": [
+            {
+              "kind": "AttackModifier",
+              "applies": "OneAlly",
+              "hook": "None",
+              "types": "None",
+              "amount": 2,
+              "powerBonus": true,
+              "nextAttackOnly": true,
+              "within": 10,
+              "duration": "StartOfNextTurn"
+            }
+          ]
+        }
+      ],
+      "channelDivinity": true,
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Channel Divinity: Harmony of Erathis — Feat Power (PHB p. 195)"
+      }
+    },
+    {
+      "id": "feat-iouns-poise",
+      "name": "Channel Divinity: Ioun's Poise",
+      "owner": "",
+      "kind": "Feat",
+      "usage": "Encounter",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "DefenseModifier",
+          "applies": "UserOrOneAlly",
+          "hook": "None",
+          "types": "None",
+          "amount": 5,
+          "defense": "Will",
+          "powerBonus": true,
+          "within": 5,
+          "duration": "StartOfNextTurn"
+        }
+      ],
+      "channelDivinity": true,
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Channel Divinity: Ioun's Poise — Feat Power (PHB p. 198)"
+      }
+    },
+    {
+      "id": "feat-kords-favor",
+      "name": "Channel Divinity: Kord's Favor",
+      "owner": "",
+      "kind": "Feat",
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Healing"
+      ],
+      "action": "Free",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "YouOrAllyMeleeCriticalHit",
+      "effect": [
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "TriggerSubject",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "channelDivinity": true,
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Channel Divinity: Kord's Favor — Feat Power (PHB p. 198)"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "feat-meloras-tide",
+      "name": "Channel Divinity: Melora's Tide",
+      "owner": "",
+      "kind": "Feat",
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Healing"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Regeneration",
+          "applies": "UserOrOneAlly",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "within": 5,
+          "bloodiedOnly": true,
+          "untilNotBloodied": true,
+          "duration": "EndOfEncounter"
+        }
+      ],
+      "channelDivinity": true,
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Channel Divinity: Melora's Tide — Feat Power (PHB p. 198)"
+      }
+    },
+    {
+      "id": "feat-moradins-resolve",
+      "name": "Channel Divinity: Moradin's Resolve",
+      "owner": "",
+      "kind": "Feat",
+      "usage": "Encounter",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "AttackModifier",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "minTargetSize": "Large",
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "channelDivinity": true,
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Channel Divinity: Moradin's Resolve — Feat Power (PHB p. 199)"
+      }
+    },
+    {
+      "id": "feat-pelors-radiance",
+      "name": "Pelor's Radiance",
+      "owner": "",
+      "kind": "Feat",
+      "usage": "Encounter",
+      "keywords": [
+        "Channel Divinity",
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachUndead",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Radiant",
+          "dice": "1d10",
+          "ability": "Wisdom",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "channelDivinity": true,
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Pelor's Radiance — Feat Attack (PHB p. 199)"
+      }
+    },
+    {
+      "id": "feat-raven-queens-blessing",
+      "name": "Channel Divinity: Raven Queen's Blessing",
+      "owner": "",
+      "kind": "Feat",
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Healing"
+      ],
+      "action": "Free",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "YourAttackDropsEnemy",
+      "effect": [
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "UserOrOneAllyNearSubject",
+          "hook": "None",
+          "types": "None",
+          "within": 5,
+          "duration": "SaveEnds"
+        }
+      ],
+      "channelDivinity": true,
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Channel Divinity: Raven Queen's Blessing — Feat Power (PHB p. 200)"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "feat-sehanines-reversal",
+      "name": "Channel Divinity: Sehanine's Reversal",
+      "owner": "",
+      "kind": "Feat",
+      "usage": "Encounter",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "NoAction",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "NaturalTwentySave",
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "channelDivinity": true,
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Channel Divinity: Sehanine's Reversal — Feat Power (PHB p. 200)"
+      },
+      "isTriggered": true
+    }
+  ]
+}

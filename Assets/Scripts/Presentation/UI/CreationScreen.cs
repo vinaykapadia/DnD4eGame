@@ -536,7 +536,7 @@ namespace DnD4e.Presentation.UI
                 case FeatChoiceKind.Weapon:
                     return _lib.Weapons.Where(w => w.PriceGp != null).Select(w => (w.Id, w.Name));
                 case FeatChoiceKind.WeaponGroup:
-                    return _lib.Weapons.SelectMany(w => w.Groups).Distinct().OrderBy(g => g).Select(g => (g, g));
+                    return _lib.Weapons.SelectMany(w => w.Groups).GroupBy(g => g, StringComparer.OrdinalIgnoreCase).Select(g => g.OrderBy(x => x, StringComparer.Ordinal).First()).OrderBy(g => g, StringComparer.OrdinalIgnoreCase).Select(g => (g, g)); // the corpus prints "polearm" and "Polearm"; one group
                 default:
                     return Enumerable.Empty<(string, string)>();
             }

@@ -151,6 +151,7 @@ namespace DnD4e.Core.Play
             if (chosen != null && !Encounter.CandidatesForNextTurn().Contains(chosen)) chosen = null;
             EffectHooks.MarkIgnoredOngoing(Grid, Combatants); // ease suffering
             foreach (var line in Encounter.BeginTurn(chosen).Lines) Say(line);
+            OfferReversals();
             var c = Encounter.Active;
             _delayed = false;
             _paused = false;
@@ -197,6 +198,7 @@ namespace DnD4e.Core.Play
                 foreach (var line in Stealth.ChameleonEndOfTurn(Grid, Combatants, c)) Say(line);
                 ZonesAtEndOfTurn(c);
                 foreach (var line in Encounter.EndTurn().Lines) Say(line);
+                OfferReversals();
                 Announce();
             }
             if (CheckEnd()) return;
@@ -364,7 +366,9 @@ namespace DnD4e.Core.Play
                     if (!Encounter.SpendActionPoint(cmd.ExtraAction)) return "can't spend an action point now";
                     Say($"{c.Id} spends an action point for an extra {cmd.ExtraAction.ToString().ToLowerInvariant()} action.");
                     // Inspiring Presence heals; Tactical Presence helps an extra attack (an extra standard action).
-                    foreach (var line in ClassFeatures.ActionPointSpent(Grid, c, cmd.ExtraAction == ActionType.Standard)) Say(line);
+                    foreach (var line in ClassFeatures.ActionPointSpent(Grid, c, cmd.ExtraAction == ActionType.Standard, _random)) Say(line);
+                    if (c.HasFeat("action-surge")) c.Feature.ActionSurgeFor = cmd.ExtraAction; // +3 to the attack rolls of the extra action
+                    OfferActionPointInterrupts(c);
                     return null;
                 case CommandKind.HuntersQuarry:
                 case CommandKind.WarlocksCurse:
@@ -401,6 +405,37 @@ namespace DnD4e.Core.Play
             foreach (var x in Combatants.Where(x => x.DeathBurstPowerId != null && !x.DeathBurstDone && x.HitPoints.State == LifeState.Dead).ToList())
                 DeathBurst(x);
             AllyDrops();
+            OfferReversals();
+        }
+
+        /// <summary>
+        /// Sehanine's Reversal feat (PHB p. 200): no action, ranged 5, "You roll a natural 20 on a saving throw. Choose an enemy
+        /// within range; that creature gains the condition you just saved against." Every condition of the effect is applied.
+        /// </summary>
+        public void OfferReversals()
+        {
+            foreach (var hero in Combatants.Where(x => x.ReversalPending.Count > 0).ToList())
+            {
+                var pending = hero.ReversalPending.ToList();
+                hero.ReversalPending.Clear();
+                var power = hero.PowerDefinitions.FirstOrDefault(p => p.Trigger == TriggerKind.NaturalTwentySave);
+                if (power == null || !IsUp(hero) || !Grid.IsPlaced(hero)) continue;
+                foreach (var effect in pending)
+                {
+                    if (!PowerResolver.CanOffer(hero, power)) break;
+                    var foes = Combatants.Where(e => !e.IsAllyOf(hero) && IsUp(e) && Grid.IsPlaced(e)
+                        && Targeting.Range(Grid, Grid.SpaceOf(hero), Grid.SpaceOf(e)) <= Math.Max(1, power.Range.Distance)
+                        && GridGeometry.LineOfSight(Grid, Grid.SpaceOf(hero), Grid.SpaceOf(e))).ToList();
+                    if (foes.Count == 0 || !DecisionsFor(hero).UseTrigger(this, new TriggerOffer(hero, power, null))) continue;
+                    var foe = foes.Count == 1 ? foes[0] : DecisionsFor(hero).ChooseCreature(hero, foes) ?? foes[0];
+                    hero.Powers.TryUse(power.Id);
+                    var copy = new Effect($"{power.Name} ({effect.Name})", hero.Id, DurationKind.SaveEnds, foe.Id);
+                    foreach (var cond in effect.Conditions) copy.Conditions.Add(cond);
+                    foe.AddEffect(copy, hero.Id);
+                    Say($"{hero.Id} rolled a natural 20 on a saving throw and uses {power.Name}: {foe.Id} gains {string.Join(", ", effect.Conditions)} (save ends).");
+                    break; // one use per encounter
+                }
+            }
         }
 
         /// <summary>"Recharge when an ally drops to 0 hit points" (MV Gnoll Pack Lord's demonic frenzy): checked after each command.</summary>
@@ -1039,7 +1074,8 @@ namespace DnD4e.Core.Play
             var offer = new TriggerOffer(fighter, mba, enemy);
             if (!DecisionsFor(fighter).UseTrigger(this, offer)) return;
             Say($"Combat Challenge: {fighter.Id} interrupts as {enemy.Id} {what}.");
-            var outcome = Encounter.UseTriggeredPower(offer, new[] { enemy }, DecisionsFor(fighter));
+            var outcome = Encounter.UseTriggeredPower(offer, new[] { enemy }, DecisionsFor(fighter),
+                new ResolveOptions { ChoicesFor = DecisionsFor, CombatChallenge = true });
             if (outcome.Used) Report(fighter, outcome);
         }
 
@@ -1052,12 +1088,13 @@ namespace DnD4e.Core.Play
                 foreach (var offer in offers.ToList())
                 {
                     if (!PowerResolver.CanOffer(offer.Owner, offer.Power) || !IsUp(offer.Owner)) continue;
-                    if (offer.Owner == Encounter.Active) continue; // immediate actions are never on your own turn (02 §2)
+                    if (offer.Owner == Encounter.Active && offer.Power.Action != PowerAction.Free) continue; // immediate actions are never on your own turn (02 §2)
                     if (!DecisionsFor(offer.Owner).UseTrigger(this, offer)) continue;
                     bool self = offer.Power.Range.IsPersonal || offer.Power.Target.Kind == TargetKind.Self || TriggerInfo.UsesSubject(offer.Power.Trigger);
                     var targets = self ? Array.Empty<Combatant>() : new[] { offer.TriggeringCreature };
                     var outcome = Encounter.UseTriggeredPower(offer, targets, DecisionsFor(offer.Owner),
-                        new ResolveOptions { BeforeShift = BeforeShift, ChoicesFor = DecisionsFor, TriggerSubject = offer.Subject, TriggeringCreature = offer.TriggeringCreature });
+                        new ResolveOptions { BeforeShift = BeforeShift, ChoicesFor = DecisionsFor, TriggerSubject = offer.Subject, TriggeringCreature = offer.TriggeringCreature,
+                            SubjectSpace = offer.Subject != null && Grid.IsPlaced(offer.Subject) ? Grid.SpaceOf(offer.Subject) : (GridRect?)null });
                     if (!outcome.Used) continue;
                     Report(offer.Owner, outcome);
                     HandleTriggers(outcome.Triggers);
@@ -1343,6 +1380,21 @@ namespace DnD4e.Core.Play
                 Report(ally, PowerResolver.Resolve(Grid, ally, mba, new[] { target }, _random, dec, Encounter.Active?.Id,
                     new ResolveOptions { Charge = true, BeforeShift = BeforeShift, ChoicesFor = DecisionsFor }));
             }
+        }
+
+        /// <summary>
+        /// Corellon's Grace feat (PHB p. 194): another creature within range spends an action point to take an extra action;
+        /// the owner may take a move action as an immediate interrupt.
+        /// </summary>
+        private void OfferActionPointInterrupts(Combatant spender)
+        {
+            if (!Grid.IsPlaced(spender)) return;
+            var offers = new List<TriggerOffer>();
+            foreach (var owner in Combatants.Where(o => o != spender && IsUp(o) && Grid.IsPlaced(o)).ToList())
+                foreach (var p in owner.PowerDefinitions.Where(p => p.Trigger == TriggerKind.CreatureSpendsActionPoint))
+                    if (PowerResolver.CanOffer(owner, p) && Targeting.Range(Grid, Grid.SpaceOf(owner), Grid.SpaceOf(spender)) <= Math.Max(1, p.Range.Distance))
+                        offers.Add(new TriggerOffer(owner, p, spender));
+            if (offers.Count > 0) HandleTriggers(offers);
         }
 
         /// <summary>Guide the charge: warlords within range may interrupt an ally's charge.</summary>
