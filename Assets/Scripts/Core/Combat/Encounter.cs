@@ -219,7 +219,7 @@ namespace DnD4e.Core.Combat
                     {
                         if (!Budget.TryTake(ActionType.Minor)) continue;
                         if (++e.GarroteTurns < 3) continue;
-                        held.AddEffect(new Effect("choked out", c.Id, DurationKind.UntilRemoved) { EndsWhenDamaged = true }.With(Condition.Unconscious), c.Id);
+                        held.AddEffect(new Effect("choked out", c.Id, DurationKind.UntilRemoved) { EndsOnDamage = true }.With(Condition.Unconscious), c.Id);
                         held.SetProne(true);
                         log.Add($"{held.Id} falls unconscious in {c.Id}'s garrote.");
                     }

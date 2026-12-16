@@ -47,7 +47,13 @@ namespace DnD4e.Core.Combat
         public static List<string> Moved(BattleGrid grid, Combatant mover, GridRect startSpace, bool ownTurn, IRandomProvider random)
         {
             var log = new List<string>();
-            if (!ownTurn || !grid.IsPlaced(mover)) return log;
+            if (!grid.IsPlaced(mover)) return log;
+            // "You are invisible to that creature until it moves" (hide in plain sight).
+            if (grid.SpaceOf(mover).X != startSpace.X || grid.SpaceOf(mover).Y != startSpace.Y)
+                foreach (var watcher in grid.Combatants)
+                    foreach (var e in watcher.Effects.Where(x => x.EndsWhenSubjectMoves && x.CannotSeeId == mover.Id).ToList())
+                        watcher.RemoveEffect(e);
+            if (!ownTurn) return log;
             // Stinging hex: "The target takes 3d6 + 1 damage if it moves during its turn (save ends)" (MV p. 155): once a turn.
             if (grid.SpaceOf(mover).X != startSpace.X || grid.SpaceOf(mover).Y != startSpace.Y)
                 foreach (var e in mover.Effects.Where(x => x.Hook == EffectHook.DamageIfMoves && x.HookCount == 0).ToList())

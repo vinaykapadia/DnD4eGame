@@ -2612,6 +2612,9 @@ namespace DnD4e.Core.Content
                         if (step.GrantsCombatAdvantage) effect.GrantsCombatAdvantage = true;
                         effect.NoSaveIfAttacked = step.NoSaveIfAttacked;
                         effect.EndsOnDamage = step.EndsOnDamage;
+                        // "The target takes 1d10 necrotic damage at the start of each of its turns" while it lasts (wrath of Acamar).
+                        effect.StartDamageDice = step.StartDamageDice;
+                        if (step.StartDamageDice != null) effect.StartDamageTypes = DamageTypes.Necrotic;
                         if (step.InvisibleToTarget) effect.CannotSeeId = _user.Id;
                         effect.AttackVulnerability = step.AttackVulnerability;
                         effect.HealingPowerBonus = step.HealingPowerBonus;
@@ -4004,6 +4007,12 @@ namespace DnD4e.Core.Content
                 if (!check.Legal)
                 {
                     Log.Add($"{_power.Name}: shift not made ({check.Reason}).");
+                    return;
+                }
+                if (step.EndsAdjacentToTarget && target != null && _grid.IsPlaced(target)
+                    && !GridGeometry.Adjacent(BattleGrid.SpaceAt(_user, check.End), _grid.SpaceOf(target)))
+                {
+                    Log.Add($"{_power.Name}: the shift must end next to {target.Id}.");
                     return;
                 }
                 if (step.OnceInPower) _onceDone.Add(step);

@@ -248,8 +248,6 @@ namespace DnD4e.Core.Combat
         public string RemoteEyeId { get; set; }
         /// <summary>Turns the grabber has kept a garrote on; at the third sustain the holder falls unconscious.</summary>
         public int GarroteTurns { get; set; } = -1;
-        /// <summary>Any damage ends it (the unconsciousness of a garrote).</summary>
-        public bool EndsWhenDamaged { get; set; }
         public string StartAuraDice { get; set; }
         public DamageTypes StartAuraTypes { get; set; }
         public int StartAuraWithin { get; set; }
