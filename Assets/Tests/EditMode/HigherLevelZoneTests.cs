@@ -105,7 +105,7 @@ namespace DnD4e.Tests.EditMode
             Assert.IsTrue(hadar.BlocksSight && hadar.SustainSecondaryAttack);
             Assert.AreEqual("2d10", hadar.EnterOrStartDamage.Dice);
             Assert.IsTrue(Lib.Power("warlock-hunger-of-hadar").Secondary.InZone, "secondary in zone");
-            Assert.AreEqual((1, DefenseKind.AC), (Zone("paladin-sacred-circle").DefenseBonus, Zone("paladin-sacred-circle").DefenseBonusKind));
+            Assert.AreEqual((1, DefenseKind.AC), (Zone("paladin-sacred-circle").DefenseBonus, Zone("paladin-sacred-circle").DefenseBonusKind.Value));
             Assert.IsNull(Zone("paladin-hallowed-circle").DefenseBonusKind);
             var fire = Zone("wizard-wall-of-fire");
             Assert.IsTrue(fire.Wall && fire.BlocksSight);

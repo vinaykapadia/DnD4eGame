@@ -88,7 +88,7 @@ namespace DnD4e.Tests.EditMode
             var soldiers = Zone("cleric-astral-defenders");
             Assert.AreEqual((2, 3, true, true), (soldiers.Count, soldiers.MoveDistance, soldiers.MoveGroupTotal, soldiers.AttackOnProvoke));
             Assert.AreEqual(ZoneLasts.Encounter, soldiers.Lasts);
-            Assert.AreEqual((Ability.Wisdom, DefenseKind.Reflex), (soldiers.EndAdjacentAttack.Ability, soldiers.EndAdjacentAttack.Defense));
+            Assert.AreEqual((Ability.Wisdom, DefenseKind.Reflex), (soldiers.EndAdjacentAttack.Ability.Value, soldiers.EndAdjacentAttack.Defense));
             Assert.AreEqual("1d10", soldiers.EndAdjacentHit.Dice);
             Assert.AreEqual(TargetKind.None, Lib.Power("cleric-astral-defenders").Target.Kind);
             var knights = Zone("cleric-knights-of-unyielding-valor");
@@ -96,7 +96,7 @@ namespace DnD4e.Tests.EditMode
             Assert.AreEqual(ZoneLasts.Encounter, knights.Lasts);
             var dispel = Lib.Power("wizard-dispel-magic");
             Assert.AreEqual(TargetKind.ConjurationOrZone, dispel.Target.Kind);
-            Assert.AreEqual((Ability.Intelligence, DefenseKind.Will), (dispel.Attack.Ability, dispel.Attack.Defense));
+            Assert.AreEqual((Ability.Intelligence, DefenseKind.Will), (dispel.Attack.Ability.Value, dispel.Attack.Defense));
         }
 
         // ---- Bigby's icy grasp ----
