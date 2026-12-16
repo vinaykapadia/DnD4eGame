@@ -170,7 +170,7 @@ namespace DnD4e.Core.Content
             // Monster attacks that expose their target to a disease name one in the content.
             foreach (var m in Monsters)
             foreach (var p in m.Powers)
-            foreach (var step in AllSteps(p.BeforeAttack.Concat(p.Hit).Concat(p.Miss).Concat(p.Effect)))
+            foreach (var step in AllSteps(p.BeforeAttack.Concat(p.Hit).Concat(p.Miss).Concat(p.Effect).Concat(p.ByHits.SelectMany(b => b.Steps))))
             {
                 if (step.Kind != StepKind.Disease) continue;
                 if (step.Disease != null && _diseases.TryGetValue(step.Disease, out var d)) step.DiseaseDefinition = d;
@@ -384,6 +384,7 @@ namespace DnD4e.Core.Content
                 _errors.Add($"{where}: {what} attack needs a bonus or an ability");
             if (p.Attack == null && (p.Hit.Count > 0 || p.Miss.Count > 0))
                 _errors.Add($"{where}: {what} has Hit or Miss lines but no attack");
+            foreach (var s in p.ByHits.SelectMany(b => b.Steps)) CheckStep(s, what + " by hits", where, inMiss: false);
             if (p.Attack == null && p.Effect.Count == 0 && p.Maneuver == null && p.Unsupported == null)
                 _errors.Add($"{where}: {what} does nothing");
             foreach (var s in p.Hit) CheckStep(s, what + " hit", where, inMiss: false);

@@ -2449,6 +2449,18 @@
           }
         }
       ],
+      "effect": [
+        {
+          "kind": "FreeMove",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 3,
+          "onceInPower": true
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
         "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
@@ -2458,7 +2470,6 @@
         "Artful Dodger: You slide the target a number of squares equal to 1 + your Charisma modifier.",
         "Effect: You can move 3 squares after making the attack."
       ],
-      "unsupported": "effect: 'You can move 3 squares after making the attack'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Tornado Strike — Rogue Attack 13 (PHB p. 123)",
@@ -2896,8 +2907,31 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "combatAdvantageToUser": true,
+          "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 1,
+          "duration": "EndOfNextTurn",
+          "powerBonus": true,
+          "againstTarget": true,
+          "rider": {
+            "feature": "ArtfulDodger",
+            "ability": "Charisma"
+          }
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
         "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
@@ -2906,7 +2940,6 @@
         "Hit: 3[W] + Dexterity modifier damage. Until the end of your next turn, you gain combat advantage against the target and a +1 power bonus to all defenses against its attacks.",
         "Artful Dodger: The power bonus is equal to your Charisma modifier."
       ],
-      "unsupported": "hit: 'you gain combat advantage against the target and a +1 power bonus to all defenses against its attacks Until the end of your next turn'; artful dodger rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Hounding Strike — Rogue Attack 17 (PHB p. 124)",

@@ -2771,7 +2771,11 @@
           "ability": "Constitution",
           "hook": "None",
           "types": "Necrotic",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "rider": {
+            "feature": "InfernalPact",
+            "extraAbility": "Intelligence"
+          }
         },
         {
           "kind": "Condition",
@@ -2784,6 +2788,7 @@
           "duration": "EndOfNextTurn"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Arcane, Implement, Necrotic · Standard Action · Ranged 10",
         "Target: One creature",
@@ -2791,7 +2796,6 @@
         "Hit: 2d8 + Constitution modifier necrotic damage, and the target is weakened until the end of your next turn.",
         "Infernal Pact: The attack deals extra damage equal to your Intelligence modifier."
       ],
-      "unsupported": "infernal pact rider",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Soul Flaying — Warlock (Infernal) Attack 13 (PHB p. 136)",
@@ -3149,11 +3153,28 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "Invisible",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "StartOfNextTurn"
+        },
+        {
+          "kind": "Teleport",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 4
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Arcane, Illusion, Teleportation · Move Action · Personal",
         "Effect: You become invisible and then teleport 4 squares. The invisibility lasts until the start of your next turn."
       ],
-      "unsupported": "effect: 'You become invisible and then teleport 4 squares'; effect: 'The invisibility lasts until the start of your next turn'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Infuriating Elusiveness — Warlock (Fey) Utility 16 (PHB p. 137)",

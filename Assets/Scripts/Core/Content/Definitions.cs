@@ -1292,6 +1292,13 @@ namespace DnD4e.Core.Content
         Feat,
     }
 
+    /// <summary>What happens to a target that was hit at least <see cref="Hits"/> times by one use of a power.</summary>
+    public sealed class HitCountDefinition
+    {
+        public int Hits { get; set; }
+        public List<EffectStep> Steps { get; set; } = new List<EffectStep>();
+    }
+
     public sealed class PowerDefinition
     {
         public string Id { get; set; }
@@ -1361,6 +1368,9 @@ namespace DnD4e.Core.Content
         public List<EffectStep> Hit { get; set; } = new List<EffectStep>();
         public List<EffectStep> Miss { get; set; } = new List<EffectStep>();
         public List<EffectStep> Effect { get; set; } = new List<EffectStep>();
+        /// <summary>"If one attack hits, ...; if two attacks hit, ...": after all the attacks, each target gets the steps of the
+        /// highest entry its number of hits reaches (armor splinter, confounding arrows).</summary>
+        public List<HitCountDefinition> ByHits { get; set; } = new List<HitCountDefinition>();
         public List<ScalingDefinition> Scaling { get; set; } = new List<ScalingDefinition>();
         /// <summary>
         /// The Hit, Miss and Effect steps were written by hand rather than by the power importer, which then keeps them

@@ -30,6 +30,8 @@ public static class Program
                     p.BasicAttack = old.BasicAttack; p.UsesPerEncounter = old.UsesPerEncounter; p.Hit = old.Hit; p.Miss = old.Miss;
                     p.Effect = old.Effect; p.Scaling = old.Scaling; p.Secondary = old.Secondary; p.OncePerRound = old.OncePerRound;
                     p.Unsupported = old.Unsupported;
+                    p.Attack = old.Attack; p.Range = old.Range; p.SustainAction = old.SustainAction; p.Maneuver = old.Maneuver;
+                    p.BeforeAttack = old.BeforeAttack; p.AfterEachAttack = old.AfterEachAttack; p.ByHits = old.ByHits;
                 }
                 powers.Add(p);
             }

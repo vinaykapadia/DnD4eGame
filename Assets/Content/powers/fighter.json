@@ -2341,16 +2341,43 @@
           "duration": "SaveEnds"
         },
         {
-          "kind": "Condition",
+          "kind": "Conditional",
           "applies": "Target",
           "hook": "None",
-          "types": "None",
-          "conditions": [
-            "Dazed"
+          "groups": [
+            "Hammer",
+            "Mace"
           ],
-          "duration": "EndOfNextTurn"
+          "types": "None",
+          "duration": "SaveEnds",
+          "when": "WieldingWeaponGroup",
+          "steps": [
+            {
+              "kind": "Condition",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "conditions": [
+                "Stunned"
+              ],
+              "duration": "EndOfNextTurn"
+            }
+          ],
+          "otherwise": [
+            {
+              "kind": "Condition",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "conditions": [
+                "Dazed"
+              ],
+              "duration": "EndOfNextTurn"
+            }
+          ]
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -2358,7 +2385,6 @@
         "Hit: 2[W] + Strength modifier damage, and the target is dazed until the end of your next turn.",
         "Weapon: If you're wielding a hammer or a mace, the target is stunned rather than dazed."
       ],
-      "unsupported": "weapon rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Anvil of Doom — Fighter Attack 13 (PHB p. 81)",
@@ -2400,8 +2426,41 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "groups": [
+            "Flail"
+          ],
+          "types": "None",
+          "duration": "SaveEnds",
+          "when": "WieldingWeaponGroup",
+          "steps": [
+            {
+              "kind": "DefenseModifier",
+              "applies": "Target",
+              "ability": "Dexterity",
+              "hook": "None",
+              "types": "None",
+              "duration": "EndOfNextTurn",
+              "penalty": true
+            }
+          ],
+          "otherwise": [
+            {
+              "kind": "DefenseModifier",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "amount": -2,
+              "duration": "EndOfNextTurn"
+            }
+          ]
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -2409,7 +2468,6 @@
         "Hit: 3[W] + Strength modifier damage, and the target takes a –2 penalty to all defenses until the end of your next turn.",
         "Weapon: If you're wielding a flail, the target's takes a penalty to all defenses equal to your Dexterity modifier."
       ],
-      "unsupported": "hit: 'the target takes a –2 penalty to all defenses until the end of your next turn'; weapon rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Chains of Sorrow — Fighter Attack 13 (PHB p. 81)",
@@ -2444,9 +2502,11 @@
       },
       "secondary": {
         "target": {
-          "kind": "Creature",
+          "kind": "EachEnemy",
           "count": 1
         },
+        "otherThanPrimary": true,
+        "burstOnPrimary": 1,
         "attack": {
           "ability": "Strength",
           "defense": "AC"
@@ -2460,6 +2520,27 @@
             "hook": "None",
             "types": "None",
             "duration": "SaveEnds"
+          },
+          {
+            "kind": "Conditional",
+            "applies": "Target",
+            "hook": "None",
+            "groups": [
+              "Axe"
+            ],
+            "types": "None",
+            "duration": "SaveEnds",
+            "when": "WieldingWeaponGroup",
+            "steps": [
+              {
+                "kind": "Damage",
+                "applies": "Target",
+                "ability": "Constitution",
+                "hook": "None",
+                "types": "None",
+                "duration": "SaveEnds"
+              }
+            ]
           }
         ]
       },
@@ -2474,55 +2555,35 @@
           "duration": "SaveEnds"
         },
         {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "groups": [
+            "Axe"
+          ],
+          "types": "None",
+          "duration": "SaveEnds",
+          "when": "WieldingWeaponGroup",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "ability": "Constitution",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds"
+            }
+          ]
+        },
+        {
           "kind": "SecondaryAttack",
           "applies": "Target",
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
-        },
-        {
-          "kind": "Conditional",
-          "applies": "Target",
-          "hook": "None",
-          "groups": [
-            "Axe"
-          ],
-          "types": "None",
-          "duration": "SaveEnds",
-          "when": "WieldingWeaponGroup",
-          "steps": [
-            {
-              "kind": "Damage",
-              "applies": "Target",
-              "ability": "Constitution",
-              "hook": "None",
-              "types": "None",
-              "duration": "SaveEnds"
-            }
-          ]
-        },
-        {
-          "kind": "Conditional",
-          "applies": "Target",
-          "hook": "None",
-          "groups": [
-            "Axe"
-          ],
-          "types": "None",
-          "duration": "SaveEnds",
-          "when": "WieldingWeaponGroup",
-          "steps": [
-            {
-              "kind": "Damage",
-              "applies": "Target",
-              "ability": "Constitution",
-              "hook": "None",
-              "types": "None",
-              "duration": "SaveEnds"
-            }
-          ]
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Primary Target: One creature",
@@ -2534,7 +2595,6 @@
         "Hit: 1[W] + Strength modifier damage.",
         "Weapon: If you're wielding an axe, you gain a bonus to the damage roll equal to your Constitution modifier."
       ],
-      "unsupported": "secondary target: 'Each enemy adjacent to the primary target and within your melee reach'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Giant's Wake — Fighter Attack 13 (PHB p. 81)",
@@ -2578,14 +2638,6 @@
           "duration": "SaveEnds"
         },
         {
-          "kind": "Push",
-          "applies": "Target",
-          "hook": "None",
-          "types": "None",
-          "duration": "SaveEnds",
-          "distance": 1
-        },
-        {
           "kind": "Conditional",
           "applies": "Target",
           "hook": "None",
@@ -2605,9 +2657,58 @@
               "duration": "SaveEnds",
               "distanceAbility": "Dexterity"
             }
+          ],
+          "otherwise": [
+            {
+              "kind": "Push",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds",
+              "distance": 1
+            }
           ]
         }
       ],
+      "effect": [
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "groups": [
+            "Spear",
+            "Polearm"
+          ],
+          "types": "None",
+          "duration": "SaveEnds",
+          "when": "WieldingWeaponGroup",
+          "steps": [
+            {
+              "kind": "Shift",
+              "applies": "User",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds",
+              "distanceAbility": "Dexterity",
+              "optional": true,
+              "onceInPower": true
+            }
+          ],
+          "otherwise": [
+            {
+              "kind": "Shift",
+              "applies": "User",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds",
+              "distance": 1,
+              "optional": true,
+              "onceInPower": true
+            }
+          ]
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Targets: One or two creatures",
@@ -2617,7 +2718,6 @@
         "Effect: You shift 1 square.",
         "Weapon: If you're wielding a spear or a polearm, you can shift a number of squares equal to your Dexterity modifier."
       ],
-      "unsupported": "effect: 'You shift 1 square'; weapon rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Silverstep — Fighter Attack 13 (PHB p. 81)",
@@ -2743,8 +2843,30 @@
             "Slowed"
           ],
           "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "groups": [
+            "Pick",
+            "Spear"
+          ],
+          "types": "None",
+          "duration": "SaveEnds",
+          "when": "WieldingWeaponGroup",
+          "steps": [
+            {
+              "kind": "PreventShift",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "duration": "EndOfNextTurn"
+            }
+          ]
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -2752,7 +2874,6 @@
         "Hit: 3[W] + Strength modifier damage, and the target is slowed until the end of your next turn.",
         "Weapon: If you're wielding a pick or a spear, the target also cannot shift until the end of your next turn."
       ],
-      "unsupported": "weapon rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Talon of the Roc — Fighter Attack 13 (PHB p. 82)",
@@ -2782,7 +2903,9 @@
       "requirement": "None",
       "trigger": "None",
       "attack": {
-        "defense": "AC"
+        "ability": "Strength",
+        "defense": "AC",
+        "attacks": 2
       },
       "hit": [
         {
@@ -2804,6 +2927,7 @@
           "duration": "SaveEnds"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Targets: One or two creatures",
@@ -2811,7 +2935,6 @@
         "Hit: 3[W] + Strength modifier damage.",
         "Miss: Half damage."
       ],
-      "unsupported": "attack: 'Strength vs. AC, two attacks against one target or one attack against each target'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Dragon's Fangs — Fighter Attack 15 (PHB p. 82)",
@@ -2926,13 +3049,47 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "AdjacentAllyHitVsAcOrReflex",
+      "effect": [
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "when": "UserUsingShield",
+          "steps": [
+            {
+              "kind": "DefenseModifier",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "amount": 4,
+              "duration": "EndOfTurn",
+              "thisAttackOnly": true,
+              "powerBonus": true
+            }
+          ],
+          "otherwise": [
+            {
+              "kind": "DefenseModifier",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "amount": 2,
+              "duration": "EndOfTurn",
+              "thisAttackOnly": true,
+              "powerBonus": true
+            }
+          ]
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial · Immediate Interrupt · Melee 1",
         "Trigger: An adjacent ally is hit by an attack",
         "Effect: The ally gains a +2 power bonus to AC and Reflex defense against the triggering attack. If you are using a shield, increase the bonus to +4."
       ],
-      "unsupported": "trigger: 'An adjacent ally is hit by an attack'; effect: 'The ally gains a +2 power bonus to AC and Reflex defense against the triggering attack'; effect: 'If you are using a shield, increase the bonus to +4'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Interposing Shield — Fighter Utility 16 (PHB p. 82)",
@@ -2963,11 +3120,29 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "User",
+          "dice": "2d6",
+          "ability": "Constitution",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "SavingThrow",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Healing, Martial · Minor Action · Personal",
         "Effect: You spend a healing surge, regain additional hit points equal to 2d6 + your Constitution modifier, and make a saving throw against one effect that a save can end."
       ],
-      "unsupported": "effect: 'You spend a healing surge, regain additional hit points equal to 2d6 + your Constitution modifier'; effect: 'make a saving throw against one effect that a save can end'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Iron Warrior — Fighter Utility 16 (PHB p. 82)",
@@ -3263,15 +3438,25 @@
           "types": "None",
           "duration": "SaveEnds",
           "distance": 1
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Close burst 1",
         "Target: Each enemy in burst you can see",
         "Attack: Strength vs. AC",
         "Hit: 1[W] + Strength modifier damage. You push the target 1 square, and it is knocked prone."
       ],
-      "unsupported": "hit: 'it is knocked prone'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Vorpal Tornado — Fighter Attack 17 (PHB p. 83)",
@@ -3452,6 +3637,15 @@
       },
       "hit": [
         {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 5,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
           "kind": "Push",
           "applies": "Target",
           "hook": "None",
@@ -3460,13 +3654,13 @@
           "distance": 1
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial, Reliable, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
         "Attack: Strength vs. AC",
         "Hit: 5[W] + Strength damage, and you push the target 1 square."
       ],
-      "unsupported": "hit: '5[W] + Strength damage'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Reaving Strike — Fighter Attack 19 (PHB p. 84)",

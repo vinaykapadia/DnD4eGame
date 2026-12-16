@@ -2446,15 +2446,25 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "RegainHitPoints",
+          "applies": "OneAlly",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "amount": 10,
+          "duration": "SaveEnds",
+          "within": 5
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Divine, Healing, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
         "Attack: Charisma vs. AC",
         "Hit: 2[W] + Charisma modifier damage, and one ally within 5 squares of you regains hit points equal to 10 + your Wisdom modifier."
       ],
-      "unsupported": "hit: 'one ally within 5 squares of you regains hit points equal to 10 + your Wisdom modifier'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Renewing Smite — Paladin Attack 13 (PHB p. 95)",
@@ -2539,7 +2549,7 @@
         "kind": "Creature",
         "count": 1
       },
-      "requirement": "None",
+      "requirement": "UserBloodied",
       "trigger": "None",
       "attack": {
         "ability": "Strength",
@@ -2574,6 +2584,7 @@
           "duration": "SaveEnds"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine, Healing, Weapon · Standard Action · Melee weapon",
         "Special: You can use this power only when you are bloodied.",
@@ -2583,7 +2594,6 @@
         "Miss: Half damage.",
         "Effect: You can spend a healing surge."
       ],
-      "unsupported": "special: 'You can use this power only when you are bloodied'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Bloodied Retribution — Paladin Attack 15 (PHB p. 95)",
@@ -2617,6 +2627,25 @@
         "ability": "Charisma",
         "defense": "Fortitude"
       },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d10",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": -2,
+          "duration": "SaveEnds"
+        }
+      ],
       "miss": [
         {
           "kind": "HalfDamage",
@@ -2624,8 +2653,17 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": -1,
+          "duration": "SaveEnds"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine, Implement · Standard Action · Ranged 5",
         "Target: One creature",
@@ -2633,7 +2671,6 @@
         "Hit: 3d10 + Charisma damage, and the target takes a –2 penalty to all defenses (save ends).",
         "Miss: Half damage, and the target takes a –1 penalty to all defenses (save ends)."
       ],
-      "unsupported": "hit: '3d10 + Charisma damage'; hit: 'the target takes a –2 penalty to all defenses (save ends)'; miss: 'the target takes a –1 penalty to all defenses (save ends)'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Break the Wall — Paladin Attack 15 (PHB p. 96)",
@@ -2790,16 +2827,30 @@
       },
       "target": {
         "kind": "Creature",
-        "count": 1
+        "count": 1,
+        "requiresAnyCondition": [
+          "Dying"
+        ]
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "TransferSurge",
+          "applies": "Target",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "count": 2
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine, Healing · Standard Action · Melee touch",
         "Target: One dying creature",
         "Effect: You spend a healing surge but regain no hit points from it. Instead, the target regains hit points as if it had spent two healing surges. Add your Charisma modifier to the hit points regained."
       ],
-      "unsupported": "target: 'One dying creature'; effect: 'You spend a healing surge but regain no hit points from it'; effect: 'Instead, the target regains hit points as if it had spent two healing surges'; effect: 'Add your Charisma modifier to the hit points regained'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Death Ward — Paladin Utility 16 (PHB p. 96)",
@@ -3180,6 +3231,20 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "AttackModifier",
+          "applies": "UserAndAllies",
+          "hook": "None",
+          "types": "None",
+          "amount": 1,
+          "duration": "EndOfEncounter",
+          "onceInPower": true,
+          "powerBonus": true,
+          "within": 1
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -3188,7 +3253,6 @@
         "Miss: Half damage.",
         "Effect: You and allies adjacent to you gain a +1 power bonus to attack rolls until the end of the encounter."
       ],
-      "unsupported": "effect: 'You and allies adjacent to you gain a +1 power bonus to attack rolls until the end of the encounter'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Crusader's Boon — Paladin Attack 19 (PHB p. 97)",

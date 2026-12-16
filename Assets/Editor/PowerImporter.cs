@@ -67,6 +67,13 @@ namespace DnD4e.EditorTools
             fresh.Effect = old.Effect;
             fresh.Scaling = old.Scaling;
             fresh.Secondary = old.Secondary;
+            fresh.Attack = old.Attack;
+            fresh.Range = old.Range;
+            fresh.SustainAction = old.SustainAction;
+            fresh.Maneuver = old.Maneuver;
+            fresh.BeforeAttack = old.BeforeAttack;
+            fresh.AfterEachAttack = old.AfterEachAttack;
+            fresh.ByHits = old.ByHits;
             fresh.OncePerRound = old.OncePerRound;
             fresh.Unsupported = old.Unsupported;
         }

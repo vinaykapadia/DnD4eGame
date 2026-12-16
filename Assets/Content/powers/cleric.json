@@ -2754,15 +2754,25 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "RegainHitPoints",
+          "applies": "UserOrOneAlly",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "amount": 15,
+          "duration": "SaveEnds",
+          "within": 5
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Divine, Healing, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
         "Attack: Strength vs. AC",
         "Hit: 2[W] + Strength modifier damage, and you or an ally within 5 squares regains hit points equal to 15 + your Charisma modifier."
       ],
-      "unsupported": "hit: 'you or an ally within 5 squares regains hit points equal to 15 + your Charisma modifier'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Inspiring Strike — Cleric Attack 13 (PHB p. 67–68)",
@@ -2867,15 +2877,24 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "Target",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "penalty": true
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Divine, Implement · Standard Action · Ranged 10",
         "Target: One creature",
         "Attack: Wisdom vs. Fortitude",
         "Hit: 3d8 + Wisdom modifier damage, and the target takes a penalty to all defenses equal to your Charisma modifier until the end of your next turn."
       ],
-      "unsupported": "hit: 'the target takes a penalty to all defenses equal to your Charisma modifier until the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Plague of Doom — Cleric Attack 13 (PHB p. 67–68)",
@@ -3170,12 +3189,58 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "DefenseModifier",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 5,
+          "duration": "EndOfEncounter",
+          "defense": "AC",
+          "powerBonus": true,
+          "endsOnAttack": true
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 10,
+          "duration": "EndOfEncounter",
+          "defense": "Fortitude",
+          "powerBonus": true,
+          "endsOnAttack": true
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 10,
+          "duration": "EndOfEncounter",
+          "defense": "Reflex",
+          "powerBonus": true,
+          "endsOnAttack": true
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 10,
+          "duration": "EndOfEncounter",
+          "defense": "Will",
+          "powerBonus": true,
+          "endsOnAttack": true
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine · Standard Action · Ranged 10",
         "Target: You or one ally",
         "Effect: The target gains a +5 power bonus to AC and a +10 power bonus to all other defenses until the end of the encounter. This effect ends if the target makes an attack."
       ],
-      "unsupported": "effect: 'The target gains a +5 power bonus to AC and a +10 power bonus to all other defenses until the end of the encounter'; effect: 'This effect ends if the target makes an attack'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Cloak of Peace — Cleric Utility 16 (PHB p. 68)",
@@ -3204,12 +3269,32 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "DefenseModifier",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfEncounter",
+          "defense": "AC",
+          "powerBonus": true
+        },
+        {
+          "kind": "ResistDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 5,
+          "duration": "EndOfEncounter"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine · Standard Action · Close burst 3",
         "Targets: You and each ally in burst",
         "Effect: All targets gain a +2 power bonus to AC and resist 5 to all damage until the end of the encounter."
       ],
-      "unsupported": "effect: 'All targets gain a +2 power bonus to AC and resist 5 to all damage until the end of the encounter'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Divine Armor — Cleric Utility 16 (PHB p. 68)",
@@ -3364,15 +3449,33 @@
           "hook": "None",
           "types": "Psychic",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "CannotAttack",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "againstUser": true
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Charm, Divine, Implement, Psychic · Standard Action · Area burst 1 within 10 squares",
         "Target: Each enemy in burst",
         "Attack: Wisdom vs. Will",
         "Hit: 2d10 + Wisdom modifier psychic damage, and the target is immobilized and unable to make attacks against you until the end of your next turn."
       ],
-      "unsupported": "hit: 'the target is immobilized and unable to make attacks against you until the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Enthrall — Cleric Attack 17 (PHB p. 69)",
@@ -3477,6 +3580,18 @@
           "distanceAbility": "Charisma"
         }
       ],
+      "effect": [
+        {
+          "kind": "Shift",
+          "applies": "AlliesInArea",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "optional": true
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Divine, Implement, Thunder · Standard Action · Close blast 5",
         "Target: Each enemy in blast",
@@ -3484,7 +3599,6 @@
         "Hit: 3d6 + Wisdom modifier thunder damage, and you push the target a number of squares equal to 3 + your Charisma modifier.",
         "Effect: Allies in the blast can shift 1 square as a free action."
       ],
-      "unsupported": "effect: 'Allies in the blast can shift 1 square as a free action'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Thunderous Word — Cleric Attack 17 (PHB p. 69)",
@@ -3613,6 +3727,27 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "Regeneration",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 10,
+          "duration": "EndOfEncounter",
+          "when": "UserBloodied"
+        },
+        {
+          "kind": "AttackModifier",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfEncounter",
+          "powerBonus": true
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine, Healing, Radiant, Weapon · Standard Action · Close burst 3",
         "Target: Each enemy in burst",
@@ -3620,7 +3755,6 @@
         "Hit: 2[W] + Strength modifier radiant damage.",
         "Effect: You gain regeneration 10 while you are bloodied, and a +2 power bonus to attack rolls until the end of the encounter."
       ],
-      "unsupported": "effect: 'You gain regeneration 10 while you are bloodied'; effect: 'a +2 power bonus to attack rolls until the end of the encounter'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Holy Wrath — Cleric Attack 19 (PHB p. 69)",
@@ -3674,6 +3808,17 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "HealAsSurge",
+          "applies": "UserAndAllies",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "within": 5
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine, Healing, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -3682,7 +3827,6 @@
         "Miss: Half damage.",
         "Effect: You and each ally within 5 squares of you regain hit points as if you had each spent a healing surge."
       ],
-      "unsupported": "effect: 'You and each ally within 5 squares of you regain hit points as if you had each spent a healing surge'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Indomitable Spirit — Cleric Attack 19 (PHB p. 69)",

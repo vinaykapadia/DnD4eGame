@@ -3171,6 +3171,18 @@
           "duration": "EndOfNextTurn"
         }
       ],
+      "miss": [
+        {
+          "kind": "AttackModifier",
+          "applies": "Target",
+          "hook": "None",
+          "targetsTurn": true,
+          "types": "None",
+          "amount": -2,
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Arcane, Implement, Radiant · Standard Action · Area burst 2 within 20 squares",
         "Target: Each creature in burst",
@@ -3178,7 +3190,6 @@
         "Hit: 3d6 + Intelligence modifier radiant damage, and the target is blinded until the end of your next turn.",
         "Miss: Creatures have partial concealment against the target until the end of the target's next turn."
       ],
-      "unsupported": "miss: 'Creatures have partial concealment against the target until the end of the target's next turn'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Prismatic Burst — Wizard Attack 13 (PHB p. 164)",
@@ -3674,12 +3685,22 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "ResistDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 10,
+          "duration": "EndOfEncounter"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane · Standard Action · Melee touch",
         "Target: You or one ally",
         "Effect: The target gains resist 10 to all damage until the end of the encounter or for 5 minutes."
       ],
-      "unsupported": "effect: 'The target gains resist 10 to all damage until the end of the encounter or for 5 minutes'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Stoneskin — Wizard Utility 16 (PHB p. 166)",

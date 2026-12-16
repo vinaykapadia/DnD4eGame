@@ -300,6 +300,13 @@ namespace DnD4e.Core.Content
                 }
                 results[target] = tr;
             }
+            if (power.ByHits.Count > 0)
+                foreach (var target in targets)
+                {
+                    int hits = outcome.Targets.Count(t => t.Target == target && t.Hit);
+                    var entry = power.ByHits.Where(e => e.Hits <= hits).OrderByDescending(e => e.Hits).FirstOrDefault();
+                    if (entry != null) ctx.Apply(entry.Steps, target, crit: false, fromMiss: false, result: results[target]);
+                }
             // The Effect line applies once per target, after its attacks.
             foreach (var target in targets) ctx.Apply(power.Effect, target, crit: false, fromMiss: false, result: results[target]);
             // Ferocious Rebuke feat: infernal wrath "can push the target 1 square in addition to any damage you deal" (PHB p. 195).

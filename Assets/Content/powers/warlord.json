@@ -2292,8 +2292,17 @@
             "Prone"
           ],
           "duration": "UntilRemoved"
+        },
+        {
+          "kind": "AllyMoveAndAttack",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "within": 5
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -2301,7 +2310,6 @@
         "Hit: 2[W] + Strength modifier damage, and the target is knocked prone. Every ally within 5 squares of you makes a basic attack on one target of his or her choice as a free action. These attacks deal no damage but knock a target prone on a hit.",
         "Tactical Presence: Your allies gain a bonus to the attack rolls granted by this power equal to your Intelligence modifier."
       ],
-      "unsupported": "hit: 'Every ally within 5 squares of you makes a basic attack on one target of his or her choice as a free action'; hit: 'These attacks deal no damage but knock a target prone on a hit'; tactical presence rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Beat Them into the Ground — Warlord Attack 13 (PHB p. 149)",
@@ -2343,8 +2351,23 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "TemporaryHitPoints",
+          "applies": "OneAlly",
+          "hook": "None",
+          "types": "None",
+          "amount": 10,
+          "duration": "SaveEnds",
+          "within": 5,
+          "rider": {
+            "feature": "InspiringPresence",
+            "amount": 10,
+            "ability": "Charisma"
+          }
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -2352,7 +2375,6 @@
         "Hit: 3[W] + Strength modifier damage, and you grant 10 temporary hit points to an ally within 5 squares of you.",
         "Inspiring Presence: You grant your ally temporary hit points equal to 10 + your Charisma modifier."
       ],
-      "unsupported": "hit: 'you grant 10 temporary hit points to an ally within 5 squares of you'; inspiring presence rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Bolstering Blow — Warlord Attack 13 (PHB p. 149)",
@@ -2563,8 +2585,28 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "HealAsSurge",
+          "applies": "Allies",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
         }
       ],
+      "miss": [
+        {
+          "kind": "RegainHitPoints",
+          "applies": "Allies",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "amount": 10,
+          "duration": "SaveEnds"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Healing, Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -2572,7 +2614,6 @@
         "Hit: 3[W] + Strength modifier damage. Each ally who has line of sight to you regains hit points as if he or she had spent a healing surge. Add your Charisma modifier to the hit points regained.",
         "Miss: Each ally who has line of sight to you regains hit points equal to 10 + your Charisma modifier."
       ],
-      "unsupported": "hit: 'Each ally who has line of sight to you regains hit points as if he or she had spent a healing surge'; hit: 'Add your Charisma modifier to the hit points regained'; miss: 'Each ally who has line of sight to you regains hit points equal to 10 + your Charisma modifier'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Renew the Troops — Warlord Attack 15 (PHB p. 149)",
@@ -2652,12 +2693,22 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "SavingThrow",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 100,
+          "duration": "SaveEnds"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial · Standard Action · Ranged 10",
         "Target: You or one ally",
         "Effect: The target succeeds on a saving throw."
       ],
-      "unsupported": "effect: 'The target succeeds on a saving throw'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Hero's Defiance — Warlord Utility 16 (PHB p. 150)",
@@ -2687,12 +2738,30 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "AttackModifier",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfNextTurn",
+          "powerBonus": true
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Healing, Martial · Standard Action · Close burst 5",
         "Target: Each ally in burst",
         "Effect: Each target can spend a healing surge. Until the end of your next turn, each target gains a +2 power bonus to attack rolls."
       ],
-      "unsupported": "effect: 'Each target can spend a healing surge'; effect: 'each target gains a +2 power bonus to attack rolls Until the end of your next turn'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Warlord's Banner — Warlord Utility 16 (PHB p. 150)",
@@ -2721,12 +2790,21 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "AllyMove",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial · Standard Action · Close burst 5",
         "Target: Each ally in burst",
         "Effect: Each target can take a move action."
       ],
-      "unsupported": "effect: 'Each target can take a move action'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "White Raven Formation — Warlord Utility 16 (PHB p. 150)",
@@ -2768,8 +2846,21 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "SavingThrow",
+          "applies": "Allies",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "within": 5,
+          "rider": {
+            "feature": "InspiringPresence",
+            "ability": "Charisma"
+          }
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -2777,7 +2868,6 @@
         "Hit: 3[W] + Strength modifier damage, and every ally within 5 squares of you makes a saving throw.",
         "Inspiring Presence: Your allies gain a bonus to the saving throw equal to your Charisma modifier."
       ],
-      "unsupported": "hit: 'every ally within 5 squares of you makes a saving throw'; inspiring presence rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Battle On — Warlord Attack 17 (PHB p. 150)",
@@ -2930,8 +3020,26 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "AllyMove",
+          "applies": "Allies",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "onceInPower": true
         }
       ],
+      "miss": [
+        {
+          "kind": "AllyMove",
+          "applies": "OneAlly",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -2939,7 +3047,6 @@
         "Hit: 3[W] + Strength modifier damage. Allies who have line of sight to you can move their speed as a free action.",
         "Miss: One ally who has line of sight to you (your choice) can move his or her speed as a free action."
       ],
-      "unsupported": "hit: 'Allies who have line of sight to you can move their speed as a free action'; miss: 'One ally who has line of sight to you (your choice) can move his or her speed as a free action'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Warlord's Rush — Warlord Attack 17 (PHB p. 150)",

@@ -2826,13 +2826,24 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "DamagedByMeleeAttack",
+      "effect": [
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "optional": true
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial · Immediate Interrupt · Personal",
         "Trigger: An enemy hits you with a melee attack",
         "Effect: Shift 1 square away from the enemy."
       ],
-      "unsupported": "trigger: 'An enemy hits you with a melee attack'; effect: 'Shift 1 square away from the enemy'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Evade the Blow — Ranger Utility 16 (PHB p. 110)",
@@ -2863,11 +2874,21 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "SpeedModifier",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfEncounter"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial, Stance · Minor Action · Personal",
         "Effect: Your speed increases by 2."
       ],
-      "unsupported": "effect: 'Your speed increases by 2'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Longstrider — Ranger Utility 16 (PHB p. 110)",
@@ -2896,11 +2917,36 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distanceAbility": "Wisdom",
+          "optional": true
+        },
+        {
+          "kind": "SavingThrow",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "EndMarked",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial · Standard Action · Personal",
         "Effect: Shift a number of squares equal to your Wisdom modifier and make a saving throw. You are no longer marked by any enemy."
       ],
-      "unsupported": "effect: 'Shift a number of squares equal to your Wisdom modifier and make a saving throw'; effect: 'You are no longer marked by any enemy'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Momentary Respite — Ranger Utility 16 (PHB p. 110)",
@@ -3052,7 +3098,9 @@
       "requirement": "None",
       "trigger": "None",
       "attack": {
-        "defense": "AC"
+        "ability": "Dexterity",
+        "defense": "AC",
+        "attacks": 3
       },
       "hit": [
         {
@@ -3065,13 +3113,13 @@
           "duration": "SaveEnds"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Ranged weapon",
         "Targets: One, two, or three creatures",
         "Attack: Dexterity vs. AC, three attacks",
         "Hit: 1[W] + Dexterity modifier damage per attack."
       ],
-      "unsupported": "attack: 'Dexterity vs. AC, three attacks'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Triple Shot — Ranger Attack 17 (PHB p. 111)",
@@ -3223,6 +3271,16 @@
           "types": "None",
           "duration": "SaveEnds",
           "distanceAbility": "Strength"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved"
         }
       ],
       "miss": [
@@ -3252,6 +3310,7 @@
           "duration": "UntilRemoved"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Ranged weapon",
         "Target: One creature",
@@ -3259,7 +3318,6 @@
         "Hit: 3[W] + Dexterity modifier damage. In addition, you push the target a number of squares equal to your Strength modifier, and it is knocked prone.",
         "Miss: Half damage, and you push the target 1 square and it is knocked prone."
       ],
-      "unsupported": "hit: 'it is knocked prone'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Great Ram Arrow — Ranger Attack 19 (PHB p. 111)",
