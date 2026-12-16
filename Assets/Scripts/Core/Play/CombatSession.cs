@@ -1094,6 +1094,32 @@ namespace DnD4e.Core.Play
             if (outcome.Used) Report(fighter, outcome);
         }
 
+        /// <summary>
+        /// Triggers that answer a whole attack: an ally's ranged or area attack (combined fire), a miss against you (miss me
+        /// once) and becoming immobilized, restrained or slowed (instant escape).
+        /// </summary>
+        private void OfferAfterAttack(Combatant user, PowerOutcome outcome, List<TargetResult> attacked)
+        {
+            var offers = new List<TriggerOffer>();
+            var kind = outcome.Power?.Range?.AttackKind;
+            if ((kind == AttackKind.Ranged || kind == AttackKind.Area) && Grid.IsPlaced(user))
+                foreach (var ally in Combatants.Where(a => a != user && a.IsAllyOf(user) && IsUp(a) && Grid.IsPlaced(a)))
+                    foreach (var p in ally.PowerDefinitions.Where(p => p.Trigger == TriggerKind.AllyMakesRangedAttack && PowerResolver.CanOffer(ally, p)))
+                    {
+                        var mark = attacked.Select(t => t.Target).FirstOrDefault(t => IsUp(t) && PowerResolver.CheckUse(Grid, ally, p, new[] { t }) == null);
+                        if (mark != null) offers.Add(new TriggerOffer(ally, p, mark));
+                    }
+            foreach (var t in attacked.Where(t => !t.Hit && !t.Target.IsAllyOf(user) && IsUp(t.Target)))
+                foreach (var p in t.Target.PowerDefinitions.Where(p => p.Trigger == TriggerKind.EnemyMissesYou && PowerResolver.CanOffer(t.Target, p)))
+                    if (Targeting.Range(Grid, Grid.SpaceOf(t.Target), Grid.SpaceOf(user)) <= Math.Max(1, p.Range.Distance))
+                        offers.Add(new TriggerOffer(t.Target, p, user));
+            foreach (var t in attacked.Select(t => t.Target).Distinct().Where(t => IsUp(t)
+                         && t.Effects.Any(e => e.Conditions.Contains(Condition.Immobilized) || e.Conditions.Contains(Condition.Restrained) || e.Conditions.Contains(Condition.Slowed))))
+                foreach (var p in t.PowerDefinitions.Where(p => p.Trigger == TriggerKind.BecomesHindered && PowerResolver.CanOffer(t, p)))
+                    offers.Add(new TriggerOffer(t, p, t));
+            if (offers.Count > 0) HandleTriggers(offers);
+        }
+
         private void HandleTriggers(IEnumerable<TriggerOffer> offers)
         {
             if (_triggerDepth > 4) return;
@@ -1198,6 +1224,7 @@ namespace DnD4e.Core.Play
             }
             var attacked = outcome.Targets.Where(t => t.Roll != null).ToList();
             if (attacked.Count == 0 || !IsUp(user) && user.HitPoints.State == LifeState.Dead) return;
+            OfferAfterAttack(user, outcome, attacked);
             foreach (var e in user.Effects.Where(x => x.Hook == EffectHook.DamagedWhenAttacks || x.Hook == EffectHook.DamagedWhenAttacksOthers).ToList())
             {
                 if (e.Hook == EffectHook.DamagedWhenAttacksOthers && attacked.Any(t => t.Target.Id == e.HookCreatureId)) continue;
@@ -1583,7 +1610,8 @@ namespace DnD4e.Core.Play
             var offers = new List<TriggerOffer>();
             foreach (var owner in Combatants.Where(o => o != spender && IsUp(o) && Grid.IsPlaced(o)).ToList())
                 foreach (var p in owner.PowerDefinitions.Where(p => p.Trigger == TriggerKind.CreatureSpendsActionPoint))
-                    if (PowerResolver.CanOffer(owner, p) && Targeting.Range(Grid, Grid.SpaceOf(owner), Grid.SpaceOf(spender)) <= Math.Max(1, p.Range.Distance))
+                    if (PowerResolver.CanOffer(owner, p) && (p.Range.IsPersonal && owner.IsAllyOf(spender)
+                            || Targeting.Range(Grid, Grid.SpaceOf(owner), Grid.SpaceOf(spender)) <= Math.Max(1, p.Range.Distance)))
                         offers.Add(new TriggerOffer(owner, p, spender));
             if (offers.Count > 0) HandleTriggers(offers);
         }

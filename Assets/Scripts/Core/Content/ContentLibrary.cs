@@ -129,7 +129,7 @@ namespace DnD4e.Core.Content
                 if (FeatRules.Supported(f) && f.Effects.Count == 0) _errors.Add($"{w}: a supported feat needs effects");
             }
             foreach (var p in Powers.Where(p => !string.IsNullOrEmpty(p.Owner)))
-                if (!_classes.ContainsKey(p.Owner) && !_races.ContainsKey(p.Owner))
+                if (!_classes.ContainsKey(p.Owner) && !_races.ContainsKey(p.Owner) && !PowerSelection.PhbPaths.Any(n => PowerImport.Slug(n) == p.Owner))
                     _errors.Add($"power {p.Id}: unknown owner '{p.Owner}'");
             foreach (var h in Heroes)
             {

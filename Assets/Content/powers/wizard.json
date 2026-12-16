@@ -38,7 +38,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Force",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -56,7 +57,8 @@
               "ability": "Wisdom",
               "hook": "None",
               "types": "Force",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             "oncePerTurn": true,
             "damageMinimum": 1,
@@ -64,7 +66,8 @@
             "anchor": "None"
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "scaling": [
@@ -120,7 +123,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Force",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "scaling": [
@@ -184,7 +188,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Cold",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -194,7 +199,8 @@
           "conditions": [
             "Slowed"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "scaling": [
@@ -253,7 +259,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Fire",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "scaling": [
@@ -311,7 +318,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Thunder",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Push",
@@ -319,7 +327,8 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
-          "distanceAbility": "Wisdom"
+          "distanceAbility": "Wisdom",
+          "regain": "AtWill"
         }
       ],
       "scaling": [
@@ -377,7 +386,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Fire",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -386,7 +396,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -438,7 +449,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Cold",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -448,7 +460,8 @@
           "conditions": [
             "Dazed"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -460,7 +473,8 @@
           "conditions": [
             "Slowed"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -523,7 +537,8 @@
             "ability": "Intelligence",
             "hook": "None",
             "types": "Force",
-            "duration": "SaveEnds"
+            "duration": "SaveEnds",
+            "regain": "AtWill"
           }
         ]
       },
@@ -535,14 +550,16 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Force",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "SecondaryAttack",
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -598,7 +615,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Cold",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -608,7 +626,8 @@
           "conditions": [
             "Prone"
           ],
-          "duration": "UntilRemoved"
+          "duration": "UntilRemoved",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -625,7 +644,8 @@
             "anchor": "None"
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -677,7 +697,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Necrotic",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -687,7 +708,8 @@
           "conditions": [
             "Weakened"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -696,7 +718,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -759,7 +782,8 @@
             "ability": "Intelligence",
             "hook": "None",
             "types": "Acid",
-            "duration": "SaveEnds"
+            "duration": "SaveEnds",
+            "regain": "AtWill"
           },
           {
             "kind": "OngoingDamage",
@@ -767,7 +791,8 @@
             "hook": "None",
             "types": "Acid",
             "amount": 5,
-            "duration": "SaveEnds"
+            "duration": "SaveEnds",
+            "regain": "AtWill"
           }
         ]
       },
@@ -779,7 +804,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Acid",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "OngoingDamage",
@@ -787,7 +813,8 @@
           "hook": "None",
           "types": "Acid",
           "amount": 5,
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -796,7 +823,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "OngoingDamage",
@@ -804,7 +832,8 @@
           "hook": "None",
           "types": "Acid",
           "amount": 2,
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -813,7 +842,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -872,7 +902,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Fire",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -896,13 +927,15 @@
               "ability": "Intelligence",
               "hook": "None",
               "types": "Fire",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             "obscured": "None",
             "anchor": "None"
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -957,7 +990,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Cold",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -966,7 +1000,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -984,14 +1019,16 @@
               "flat": 5,
               "hook": "None",
               "types": "Cold",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             "oncePerTurn": true,
             "obscured": "None",
             "anchor": "None"
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1047,6 +1084,7 @@
             "Slowed"
           ],
           "duration": "SaveEnds",
+          "regain": "AtWill",
           "onFirstFailedSave": [
             "Unconscious"
           ]
@@ -1061,7 +1099,8 @@
           "conditions": [
             "Slowed"
           ],
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1106,7 +1145,8 @@
           "speedTimes": 2,
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1147,7 +1187,8 @@
           "applies": "User",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1189,7 +1230,8 @@
           "applies": "User",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1235,6 +1277,7 @@
           "amount": 4,
           "duration": "EndOfNextTurn",
           "defense": "AC",
+          "regain": "AtWill",
           "powerBonus": true
         },
         {
@@ -1245,6 +1288,7 @@
           "amount": 4,
           "duration": "EndOfNextTurn",
           "defense": "Reflex",
+          "regain": "AtWill",
           "powerBonus": true
         }
       ],
@@ -1296,7 +1340,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Radiant",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -1306,7 +1351,8 @@
           "conditions": [
             "Dazed"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1357,7 +1403,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Fire",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "OngoingDamage",
@@ -1365,7 +1412,8 @@
           "hook": "None",
           "types": "Fire",
           "amount": 5,
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1416,7 +1464,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Cold",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -1426,7 +1475,8 @@
           "conditions": [
             "Immobilized"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -1438,7 +1488,8 @@
           "conditions": [
             "Slowed"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1491,7 +1542,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Lightning",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -1500,7 +1552,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1555,7 +1608,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Cold",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Grab",
@@ -1563,7 +1617,8 @@
           "hook": "None",
           "byConjuration": true,
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -1591,11 +1646,13 @@
               "ability": "Intelligence",
               "hook": "None",
               "types": "Cold",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             }
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1649,7 +1706,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Fire",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -1658,7 +1716,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1712,7 +1771,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Poison",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -1732,14 +1792,16 @@
               "ability": "Intelligence",
               "hook": "None",
               "types": "Poison",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             "oncePerTurn": true,
             "obscured": "Heavy",
             "anchor": "None"
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1794,7 +1856,8 @@
           "conditions": [
             "Immobilized"
           ],
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -1811,7 +1874,8 @@
             "anchor": "None"
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1857,7 +1921,8 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
-          "distance": 10
+          "distance": 10,
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1899,7 +1964,8 @@
           "applies": "User",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1945,7 +2011,8 @@
           "applies": "User",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1990,7 +2057,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "Sustain"
+          "duration": "Sustain",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2033,7 +2101,8 @@
           "applies": "User",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2086,7 +2155,8 @@
             "anchor": "None"
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2137,7 +2207,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Fire",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -2146,7 +2217,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2199,7 +2271,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Lightning",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -2208,7 +2281,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2260,7 +2334,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Force",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Push",
@@ -2268,7 +2343,8 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
-          "distance": 3
+          "distance": 3,
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -2278,7 +2354,8 @@
           "conditions": [
             "Prone"
           ],
-          "duration": "UntilRemoved"
+          "duration": "UntilRemoved",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -2288,7 +2365,8 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
-          "distance": 3
+          "distance": 3,
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2342,7 +2420,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Cold",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -2360,14 +2439,16 @@
               "ability": "Intelligence",
               "hook": "None",
               "types": "Cold",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             "obscured": "Light",
             "damageAtStartOnly": true,
             "anchor": "None"
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2421,7 +2502,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Cold",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -2431,7 +2513,8 @@
           "conditions": [
             "Immobilized"
           ],
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -2440,7 +2523,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -2450,7 +2534,8 @@
           "conditions": [
             "Slowed"
           ],
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -2466,7 +2551,8 @@
             "anchor": "None"
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2520,7 +2606,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Lightning",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -2531,7 +2618,8 @@
           "conditions": [
             "Slowed"
           ],
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -2540,7 +2628,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -2550,7 +2639,8 @@
           "conditions": [
             "Slowed"
           ],
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2604,7 +2694,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Force",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -2625,7 +2716,8 @@
             "anchor": "None"
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2684,7 +2776,8 @@
               "ability": "Intelligence",
               "hook": "None",
               "types": "Fire",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             "oncePerTurn": true,
             "startAdjacentDamage": {
@@ -2694,7 +2787,8 @@
               "ability": "Intelligence",
               "hook": "None",
               "types": "Fire",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             "wall": true,
             "obscured": "None",
@@ -2703,7 +2797,8 @@
             "anchor": "None"
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2757,7 +2852,8 @@
             "portal": true
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2803,6 +2899,7 @@
           "types": "None",
           "amount": 2,
           "duration": "EndOfEncounter",
+          "regain": "AtWill",
           "powerBonus": true
         },
         {
@@ -2811,7 +2908,8 @@
           "hook": "None",
           "types": "None",
           "duration": "EndOfEncounter",
-          "distance": 5
+          "distance": 5,
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2855,6 +2953,7 @@
           "types": "None",
           "amount": 6,
           "duration": "EndOfEncounter",
+          "regain": "AtWill",
           "count": 3
         }
       ],
@@ -2902,74 +3001,85 @@
               "applies": "Target",
               "hook": "None",
               "types": "Acid",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             {
               "kind": "GainResistance",
               "applies": "Target",
               "hook": "None",
               "types": "Cold",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             {
               "kind": "GainResistance",
               "applies": "Target",
               "hook": "None",
               "types": "Fire",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             {
               "kind": "GainResistance",
               "applies": "Target",
               "hook": "None",
               "types": "Force",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             {
               "kind": "GainResistance",
               "applies": "Target",
               "hook": "None",
               "types": "Lightning",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             {
               "kind": "GainResistance",
               "applies": "Target",
               "hook": "None",
               "types": "Necrotic",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             {
               "kind": "GainResistance",
               "applies": "Target",
               "hook": "None",
               "types": "Poison",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             {
               "kind": "GainResistance",
               "applies": "Target",
               "hook": "None",
               "types": "Psychic",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             {
               "kind": "GainResistance",
               "applies": "Target",
               "hook": "None",
               "types": "Radiant",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             {
               "kind": "GainResistance",
               "applies": "Target",
               "hook": "None",
               "types": "Thunder",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             }
           ],
           "types": "None",
-          "duration": "EndOfEncounter"
+          "duration": "EndOfEncounter",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -3030,14 +3140,16 @@
               "flat": 5,
               "hook": "None",
               "types": "Cold, Fire",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             "obscured": "None",
             "damageAtStartOnly": true,
             "anchor": "None"
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3092,7 +3204,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Psychic",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -3102,7 +3215,8 @@
           "conditions": [
             "Immobilized"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -3114,7 +3228,8 @@
           "conditions": [
             "Slowed"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3169,7 +3284,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Radiant",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -3179,7 +3295,8 @@
           "conditions": [
             "Blinded"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -3190,7 +3307,8 @@
           "targetsTurn": true,
           "types": "None",
           "amount": -2,
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3243,7 +3361,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Thunder",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Push",
@@ -3251,7 +3370,8 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
-          "distance": 4
+          "distance": 4,
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -3261,7 +3381,8 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
-          "distance": 4
+          "distance": 4,
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -3316,7 +3437,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Force",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Grab",
@@ -3324,7 +3446,8 @@
           "hook": "None",
           "byConjuration": true,
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -3348,7 +3471,8 @@
             "releaseAsFree": true
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3402,7 +3526,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Cold",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -3412,7 +3537,8 @@
           "conditions": [
             "Immobilized"
           ],
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -3421,7 +3547,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -3431,7 +3558,8 @@
           "conditions": [
             "Slowed"
           ],
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -3486,21 +3614,24 @@
           "conditions": [
             "Immobilized"
           ],
-          "duration": "Sustain"
+          "duration": "Sustain",
+          "regain": "AtWill"
         },
         {
           "kind": "CannotAttack",
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "Sustain"
+          "duration": "Sustain",
+          "regain": "AtWill"
         },
         {
           "kind": "Untargetable",
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "Sustain"
+          "duration": "Sustain",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -3512,7 +3643,8 @@
           "conditions": [
             "Immobilized"
           ],
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3567,7 +3699,8 @@
           "hook": "None",
           "types": "Poison",
           "amount": 10,
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "byDefense": [
@@ -3581,7 +3714,8 @@
               "ability": "Intelligence",
               "hook": "None",
               "types": "Fire",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             {
               "kind": "OngoingDamage",
@@ -3589,7 +3723,8 @@
               "hook": "None",
               "types": "Fire",
               "amount": 5,
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             }
           ]
         },
@@ -3604,7 +3739,8 @@
               "conditions": [
                 "Dazed"
               ],
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             }
           ]
         }
@@ -3663,7 +3799,8 @@
               "ability": "Intelligence",
               "hook": "None",
               "types": "Cold",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             "wall": true,
             "obscured": "None",
@@ -3672,7 +3809,8 @@
             "blocksAll": true
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3717,7 +3855,8 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
-          "interrupt": "Reroll"
+          "interrupt": "Reroll",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3763,7 +3902,8 @@
           "hook": "None",
           "types": "None",
           "amount": 8,
-          "duration": "Sustain"
+          "duration": "Sustain",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3808,7 +3948,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "Sustain"
+          "duration": "Sustain",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3852,7 +3993,8 @@
           "hook": "None",
           "types": "None",
           "amount": 10,
-          "duration": "EndOfEncounter"
+          "duration": "EndOfEncounter",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3904,7 +4046,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Fire",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -3913,7 +4056,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -3967,7 +4111,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Force",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -3977,7 +4122,8 @@
           "conditions": [
             "Immobilized"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -3995,7 +4141,8 @@
             "anchor": "None"
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -4049,7 +4196,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Force",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -4059,7 +4207,8 @@
           "conditions": [
             "Dazed"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -4112,7 +4261,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Cold",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -4122,14 +4272,16 @@
           "conditions": [
             "Stunned"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         },
         {
           "kind": "Untargetable",
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -4141,7 +4293,8 @@
           "conditions": [
             "Slowed"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -4194,7 +4347,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Acid",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "OngoingDamage",
@@ -4202,7 +4356,8 @@
           "hook": "None",
           "types": "Acid",
           "amount": 10,
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -4211,7 +4366,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "OngoingDamage",
@@ -4219,7 +4375,8 @@
           "hook": "None",
           "types": "Acid",
           "amount": 5,
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -4273,7 +4430,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Poison",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -4293,14 +4451,16 @@
               "ability": "Intelligence",
               "hook": "None",
               "types": "Poison",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             "oncePerTurn": true,
             "obscured": "Heavy",
             "anchor": "None"
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -4352,7 +4512,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "OngoingDamage",
@@ -4361,6 +4522,7 @@
           "types": "None",
           "amount": 10,
           "duration": "SaveEnds",
+          "regain": "AtWill",
           "afterSaveOngoing": 5
         }
       ],
@@ -4372,7 +4534,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "OngoingDamage",
@@ -4380,7 +4543,8 @@
           "hook": "None",
           "types": "None",
           "amount": 5,
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -4445,7 +4609,8 @@
             "ability": "Intelligence",
             "hook": "None",
             "types": "Necrotic",
-            "duration": "SaveEnds"
+            "duration": "SaveEnds",
+            "regain": "AtWill"
           },
           {
             "kind": "Condition",
@@ -4455,7 +4620,8 @@
             "conditions": [
               "Immobilized"
             ],
-            "duration": "SaveEnds"
+            "duration": "SaveEnds",
+            "regain": "AtWill"
           }
         ]
       },
@@ -4467,7 +4633,8 @@
           "ability": "Intelligence",
           "hook": "None",
           "types": "Necrotic",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -4477,7 +4644,8 @@
           "conditions": [
             "Immobilized"
           ],
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -4500,11 +4668,13 @@
               "flat": 10,
               "hook": "None",
               "types": "Necrotic",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             }
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,

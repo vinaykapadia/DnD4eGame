@@ -46,6 +46,25 @@ namespace DnD4e.Core.Content
 
         public const string RaceFile = "01a_races.md";
 
+        public static readonly string[] PathFiles =
+        {
+            "06_paragon_paths_and_epic_destinies/01_paths_martial.md", "06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+            "06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        };
+
+        /// <summary>The 31 paragon paths of the PHB (paths from other books are out of scope).</summary>
+        public static readonly string[] PhbPaths =
+        {
+            "Iron Vanguard", "Kensei", "Pit Fighter", "Swordmaster", "Battlefield Archer", "Beast Stalker", "Pathfinder", "Stormwarden",
+            "Cat Burglar", "Daggermaster", "Master Infiltrator", "Shadow Assassin", "Battle Captain", "Combat Veteran", "Knight Commander",
+            "Sword Marshal", "Doomsayer", "Feytouched", "Life-Stealer", "Battle Mage", "Blood Mage", "Spellstorm Mage",
+            "Wizard of the Spiral Tower", "Angelic Avenger", "Divine Oracle", "Radiant Servant", "Tactical Warpriest", "Astral Weapon",
+            "Champion of Order", "Hospitaler", "Justiciar",
+        };
+
+        public static bool TakeFromPathFile(CorpusPower p) =>
+            p.Heading.Contains("(PHB p.") && (p.KindLabel == "Attack" || p.KindLabel == "Utility") && PhbPaths.Contains(p.Owner);
+
         /// <summary>The highest power level imported: heroic and paragon tiers (Brief 12 §6 L5).</summary>
         public const int MaxLevel = 20;
 
@@ -105,16 +124,21 @@ namespace DnD4e.Core.Content
                     }
                     gaps.AddRange(EngineSupport.Gaps(def));
                     def.Unsupported = gaps.Count == 0 ? null : string.Join("; ", gaps.Distinct());
+                    // Precision cut's header says "Personal", but it is a weapon attack on an adjacent creature.
+                    if (def.Id == "swordmaster-precision-cut") def.Range = new RangeDefinition { Kind = RangeKind.MeleeWeapon };
                     result.Add(def);
                 }
             }
             foreach (var f in ClassFiles) Take(ClassRoot + f, TakeFromClassFile);
             Take(ClassRoot + RaceFile, TakeFromRaceFile);
+            foreach (var f in PathFiles) Take(ClassRoot + f, TakeFromPathFile);
             return result;
         }
 
         /// <summary>The content file a power is written to.</summary>
         public static string OutputFile(PowerDefinition p) =>
-            p.Kind == PowerKind.Racial ? "powers/racial.json" : $"powers/{p.Owner}.json";
+            p.Kind == PowerKind.Racial ? "powers/racial.json"
+            : PhbPaths.Any(n => PowerImport.Slug(n) == p.Owner) ? "powers/paragon-paths.json"
+            : $"powers/{p.Owner}.json";
     }
 }

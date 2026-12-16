@@ -261,6 +261,8 @@ namespace DnD4e.Core.Content
     /// <summary>The second attack of a power with a Secondary Attack (passing attack, force orb, acid arrow).</summary>
     public sealed class SecondaryAttackDefinition
     {
+        /// <summary>Made only when the attack dropped the primary target.</summary>
+        public bool OnlyIfPrimaryDropped { get; set; }
         public TargetDefinition Target { get; set; } = new TargetDefinition();
         /// <summary>"Other than the primary target".</summary>
         public bool OtherThanPrimary { get; set; }
@@ -536,6 +538,13 @@ namespace DnD4e.Core.Content
         /// <summary>"Shift 1 square and repeat the attack against another target" (storm of blows): the later attacks each follow
         /// a shift and take a new target, and a last shift ends the power.</summary>
         public bool ShiftBetween { get; set; }
+        /// <summary>The squares of each of those shifts; 0 means 1.</summary>
+        public int ShiftDistance { get; set; }
+        public bool NoShiftAfterLast { get; set; }
+        /// <summary>Ignores concealment, total concealment included (pinpointing arrow).</summary>
+        public bool IgnoreConcealment { get; set; }
+        /// <summary>A bonus for the first, second and third attack ("Strength + 2 vs. AC" for a tertiary attack).</summary>
+        public List<int> BonusByAttack { get; set; } = new List<int>();
         /// <summary>"If you target only one creature with this power, you gain a +N power bonus to the attack roll" (force volley).</summary>
         public int SingleTargetBonus { get; set; }
         /// <summary>"Until you miss or until you make five attacks" (blade cascade): a miss ends the attacks.</summary>
@@ -889,6 +898,20 @@ namespace DnD4e.Core.Content
         FollowUpBasicAttack,
         /// <summary>The target can't be targeted until the effect ends (ice tomb, resilient sphere).</summary>
         Untargetable,
+        /// <summary>The user gets +<see cref="EffectStep.Amount"/> to attack rolls (and to damage with <see cref="EffectStep.AlsoDamage"/>)
+        /// against the target; against everyone when the step applies to the user.</summary>
+        BonusVersus,
+        /// <summary>Regain the use of an expended attack power of <see cref="EffectStep.Regain"/> usage.</summary>
+        RegainPower,
+        GainActionPoint,
+        /// <summary>The target is also the user's quarry until the end of the encounter.</summary>
+        DesignateQuarry,
+        /// <summary>Use a Stealth check in place of the initiative check.</summary>
+        StealthInitiative,
+        /// <summary>Ends the effects that immobilize, restrain or slow.</summary>
+        EndHindrance,
+        /// <summary>The user's weapon damage die is one size larger.</summary>
+        LargerWeaponDie,
         /// <summary>The creature answers what the target does (<see cref="EffectStep.Watch"/>).</summary>
         Watch,
         /// <summary>The target can't move nearer to the user.</summary>
@@ -940,6 +963,8 @@ namespace DnD4e.Core.Content
         PenalizeAttack,
         /// <summary>"The attacker must reroll the attack roll" (wizard displacement).</summary>
         Reroll,
+        /// <summary>The attack, on a hit of the user's own attack, strikes another enemy instead (redirected death).</summary>
+        Redirect,
     }
 
     /// <summary>Who an effect step applies to.</summary>
@@ -1037,6 +1062,10 @@ namespace DnD4e.Core.Content
         TargetAdjacentToTwoUserAllies,
         /// <summary>The third of a power's attacks (cruel cage of steel).</summary>
         ThirdAttack,
+        SecondAttack,
+        AnyTargetHit,
+        NoTargetHit,
+        TargetNotActed,
         TargetBloodied,
         TargetNotLargerThanUser,
         /// <summary>The user has the feature named by the step's <see cref="EffectStep.Rider"/> (a class build's extra line).</summary>
@@ -1193,6 +1222,19 @@ namespace DnD4e.Core.Content
         public bool EndsAdjacentToTarget { get; set; }
         /// <summary>With <see cref="StepKind.Grab"/>: the grabbed creature is restrained.</summary>
         public bool Restrains { get; set; }
+        public bool AlsoDamage { get; set; }
+        public Combat.PowerUsage Regain { get; set; }
+        /// <summary>A reduction by the user's level ("equal to your level").</summary>
+        public bool PlusLevel { get; set; }
+        /// <summary>A shift into the vacated square that is an ordinary shift when nothing was vacated.</summary>
+        public bool OrAnywhere { get; set; }
+        /// <summary>The ongoing damage on a critical hit, when different.</summary>
+        public int CritAmount { get; set; }
+        /// <summary>Extra [W] for each ally within this many squares of the user, up to <see cref="MaxWeaponDice"/> in all.</summary>
+        public int PerAllyWithin { get; set; }
+        public int MaxWeaponDice { get; set; }
+        /// <summary>While the holder is next to the user, its saving throws against this effect take this penalty plus the modifier.</summary>
+        public Ability? AdjacentSavePenalty { get; set; }
         /// <summary>With <see cref="StepKind.RegainHitPoints"/>: half the damage this attack did to the target.</summary>
         public bool HalfDamageDealt { get; set; }
         public WatchDefinition Watch { get; set; }
@@ -1341,6 +1383,11 @@ namespace DnD4e.Core.Content
         TargetedByAttack,
         /// <summary>"An adjacent enemy moves away from you" (surprise step).</summary>
         AdjacentEnemyLeaves,
+        /// <summary>"An ally makes a ranged attack or an area attack".</summary>
+        AllyMakesRangedAttack,
+        /// <summary>"You become immobilized, restrained, or slowed".</summary>
+        BecomesHindered,
+        EnemyMissesYou,
         /// <summary>"You or an ally is attacked by a creature" (ranger disruptive strike).</summary>
         YouOrAllyAttacked,
         /// <summary>"Use this power after rolling your initiative" (fighter battle awareness): offered once initiative is rolled.</summary>

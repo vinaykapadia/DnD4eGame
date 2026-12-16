@@ -43,7 +43,8 @@
           ],
           "hook": "None",
           "types": "Radiant",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Hook",
@@ -56,7 +57,8 @@
           "hook": "MovesCloserDamage",
           "targetsTurn": true,
           "types": "None",
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "scaling": [
@@ -121,7 +123,8 @@
           ],
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "scaling": [
@@ -181,7 +184,8 @@
           "ability": "Charisma",
           "hook": "None",
           "types": "Psychic",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -189,7 +193,8 @@
           "hook": "None",
           "invisibleToTarget": true,
           "types": "None",
-          "duration": "StartOfNextTurn"
+          "duration": "StartOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "scaling": [
@@ -247,7 +252,8 @@
           "ability": "Constitution",
           "hook": "None",
           "types": "Fire",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Hook",
@@ -256,7 +262,8 @@
           "ability": "Constitution",
           "hook": "DamagedRetaliation",
           "types": "Fire",
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "scaling": [
@@ -314,7 +321,8 @@
           "ability": "Constitution",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Slide",
@@ -323,6 +331,7 @@
           "types": "None",
           "duration": "SaveEnds",
           "distance": 2,
+          "regain": "AtWill",
           "rider": {
             "feature": "InfernalPact",
             "amount": 1,
@@ -380,7 +389,8 @@
           "ability": "Charisma",
           "hook": "None",
           "types": "Psychic",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "DefenseModifier",
@@ -390,6 +400,7 @@
           "amount": -1,
           "duration": "EndOfNextTurn",
           "defense": "Will",
+          "regain": "AtWill",
           "rider": {
             "feature": "StarPact",
             "amount": -1,
@@ -447,7 +458,8 @@
           "ability": "Constitution",
           "hook": "None",
           "types": "Necrotic",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "TemporaryHitPoints",
@@ -456,6 +468,7 @@
           "types": "None",
           "amount": 5,
           "duration": "SaveEnds",
+          "regain": "AtWill",
           "rider": {
             "feature": "InfernalPact",
             "amount": 5,
@@ -512,7 +525,8 @@
           "ability": "Charisma",
           "hook": "None",
           "types": "Fire",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "AttackModifier",
@@ -521,6 +535,7 @@
           "types": "None",
           "amount": -2,
           "duration": "EndOfNextTurn",
+          "regain": "AtWill",
           "rider": {
             "feature": "FeyPact",
             "amount": -2,
@@ -573,7 +588,8 @@
           "hook": "None",
           "types": "None",
           "amount": 10,
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Hook",
@@ -582,7 +598,8 @@
           "ability": "Constitution",
           "hook": "StartsTurnAdjacentDamage",
           "types": "Cold",
-          "duration": "EndOfEncounter"
+          "duration": "EndOfEncounter",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -632,7 +649,8 @@
           "ability": "Charisma",
           "hook": "None",
           "types": "Psychic",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Slide",
@@ -640,7 +658,8 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
-          "distance": 3
+          "distance": 3,
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -649,7 +668,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -659,7 +679,8 @@
           "hook": "MinorActionSlide",
           "types": "None",
           "duration": "SaveEnds",
-          "distance": 1
+          "distance": 1,
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -713,7 +734,8 @@
           "ability": "Charisma",
           "hook": "None",
           "types": "Radiant",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -723,7 +745,8 @@
           "conditions": [
             "Immobilized"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -732,7 +755,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -742,7 +766,8 @@
           "conditions": [
             "Slowed"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -753,7 +778,8 @@
           "types": "None",
           "amount": -2,
           "duration": "SaveEnds",
-          "defense": "Will"
+          "defense": "Will",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -806,7 +832,8 @@
           "ability": "Constitution",
           "hook": "None",
           "types": "Fire",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -816,7 +843,8 @@
           "hook": "None",
           "types": "Fire",
           "amount": 5,
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -860,7 +888,8 @@
           "applies": "User",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -903,7 +932,8 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
-          "distance": 3
+          "distance": 3,
+          "regain": "AtWill"
         },
         {
           "kind": "DefenseModifier",
@@ -912,6 +942,7 @@
           "types": "None",
           "amount": 2,
           "duration": "EndOfNextTurn",
+          "regain": "AtWill",
           "powerBonus": true
         }
       ],
@@ -955,7 +986,8 @@
           "hook": "None",
           "types": "None",
           "amount": 5,
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -997,7 +1029,8 @@
           "applies": "User",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1047,6 +1080,7 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
+          "regain": "AtWill",
           "rider": {
             "feature": "FeyPact",
             "extraAbility": "Intelligence"
@@ -1102,7 +1136,8 @@
           "ability": "Constitution",
           "hook": "None",
           "types": "Fire",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Damage",
@@ -1112,6 +1147,7 @@
           "hook": "None",
           "types": "Fire",
           "duration": "SaveEnds",
+          "regain": "AtWill",
           "rider": {
             "feature": "InfernalPact",
             "extraAbility": "Intelligence"
@@ -1168,7 +1204,8 @@
           "ability": "Constitution",
           "hook": "None",
           "types": "Cold",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -1177,6 +1214,7 @@
           "types": "None",
           "combatAdvantageToUser": true,
           "duration": "EndOfNextTurn",
+          "regain": "AtWill",
           "combatAdvantageToSide": true
         },
         {
@@ -1186,6 +1224,7 @@
           "types": "None",
           "duration": "EndOfNextTurn",
           "defense": "AC",
+          "regain": "AtWill",
           "rider": {
             "feature": "StarPact",
             "ability": "Intelligence",
@@ -1242,7 +1281,8 @@
           "ability": "Charisma",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -1252,7 +1292,8 @@
           "conditions": [
             "Immobilized"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -1263,6 +1304,7 @@
           "types": "None",
           "duration": "SaveEnds",
           "distance": 5,
+          "regain": "AtWill",
           "rider": {
             "feature": "FeyPact",
             "amount": 5,
@@ -1321,7 +1363,8 @@
           "ability": "Constitution",
           "hook": "None",
           "types": "Fire",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -1331,7 +1374,8 @@
           "hook": "None",
           "types": "Fire",
           "amount": 5,
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1384,14 +1428,16 @@
           "ability": "Charisma",
           "hook": "None",
           "types": "Psychic",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "ForcedBasicAttack",
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -1400,7 +1446,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -1410,13 +1457,15 @@
           "hook": "MinorActionPower",
           "types": "None",
           "duration": "SaveEnds",
+          "regain": "AtWill",
           "steps": [
             {
               "kind": "ForcedBasicAttack",
               "applies": "Target",
               "hook": "None",
               "types": "None",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             }
           ]
         }
@@ -1470,7 +1519,8 @@
           "ability": "Charisma",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -1479,7 +1529,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -1489,6 +1540,7 @@
           "hook": "MinorActionPower",
           "types": "None",
           "duration": "SaveEnds",
+          "regain": "AtWill",
           "steps": [
             {
               "kind": "Damage",
@@ -1496,7 +1548,8 @@
               "dice": "1d10",
               "hook": "None",
               "types": "None",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             {
               "kind": "Damage",
@@ -1504,7 +1557,8 @@
               "dice": "1d10",
               "hook": "None",
               "types": "None",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             }
           ]
         }
@@ -1567,7 +1621,8 @@
             "ability": "Constitution",
             "hook": "None",
             "types": "Necrotic",
-            "duration": "SaveEnds"
+            "duration": "SaveEnds",
+            "regain": "AtWill"
           }
         ]
       },
@@ -1586,7 +1641,8 @@
               "dice": "2d10",
               "hook": "None",
               "types": "Necrotic",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             "oncePerTurn": true,
             "obscured": "None",
@@ -1595,7 +1651,8 @@
             "anchor": "None"
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1641,7 +1698,8 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
-          "takeHigher": true
+          "takeHigher": true,
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1685,7 +1743,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1730,6 +1789,7 @@
           "amount": 2,
           "duration": "EndOfEncounter",
           "defense": "AC",
+          "regain": "AtWill",
           "powerBonus": true
         },
         {
@@ -1740,6 +1800,7 @@
           "amount": 2,
           "duration": "EndOfEncounter",
           "defense": "Fortitude",
+          "regain": "AtWill",
           "powerBonus": true
         },
         {
@@ -1748,7 +1809,8 @@
           "hook": "None",
           "types": "None",
           "amount": -2,
-          "duration": "EndOfEncounter"
+          "duration": "EndOfEncounter",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1789,7 +1851,8 @@
           "applies": "User",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1839,7 +1902,8 @@
           "ability": "Constitution",
           "hook": "None",
           "types": "Thunder",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Push",
@@ -1848,6 +1912,7 @@
           "types": "None",
           "duration": "SaveEnds",
           "distance": 2,
+          "regain": "AtWill",
           "rider": {
             "feature": "InfernalPact",
             "amount": 1,
@@ -1905,6 +1970,7 @@
           "hook": "None",
           "types": "Poison",
           "duration": "SaveEnds",
+          "regain": "AtWill",
           "rider": {
             "feature": "InfernalPact",
             "extraAbility": "Intelligence"
@@ -1918,7 +1984,8 @@
           "conditions": [
             "Immobilized"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1971,14 +2038,16 @@
           "ability": "Charisma",
           "hook": "None",
           "types": "Psychic",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "InvisibleAlliesToTarget",
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2029,7 +2098,8 @@
           "ability": "Charisma",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "RollTwiceLower",
@@ -2037,6 +2107,7 @@
           "hook": "None",
           "types": "None",
           "duration": "EndOfEncounter",
+          "regain": "AtWill",
           "rider": {
             "feature": "StarPact",
             "ability": "Intelligence",
@@ -2093,7 +2164,8 @@
           "ability": "Charisma",
           "hook": "None",
           "types": "Cold",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -2104,6 +2176,7 @@
           "hook": "MinorActionPower",
           "types": "Cold",
           "duration": "SaveEnds",
+          "regain": "AtWill",
           "steps": [
             {
               "kind": "Damage",
@@ -2111,7 +2184,8 @@
               "flat": 10,
               "hook": "None",
               "types": "Cold",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             }
           ]
         }
@@ -2164,7 +2238,8 @@
           "ability": "Constitution",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -2174,7 +2249,8 @@
           "conditions": [
             "Immobilized"
           ],
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -2183,7 +2259,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -2193,7 +2270,8 @@
           "conditions": [
             "Slowed"
           ],
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2246,7 +2324,8 @@
           "ability": "Constitution",
           "hook": "None",
           "types": "Psychic",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "TeleportTarget",
@@ -2254,7 +2333,8 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
-          "distance": 3
+          "distance": 3,
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -2266,6 +2346,7 @@
           "types": "None",
           "duration": "EndOfEncounter",
           "defense": "Will",
+          "regain": "AtWill",
           "steps": [
             {
               "kind": "TeleportTarget",
@@ -2273,7 +2354,8 @@
               "hook": "None",
               "types": "None",
               "duration": "SaveEnds",
-              "distance": 3
+              "distance": 3,
+              "regain": "AtWill"
             }
           ],
           "otherwise": [
@@ -2282,7 +2364,8 @@
               "applies": "Target",
               "hook": "None",
               "types": "None",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             }
           ]
         }
@@ -2335,7 +2418,8 @@
           "ability": "Charisma",
           "hook": "None",
           "types": "Psychic",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "FateCurse",
@@ -2345,6 +2429,7 @@
           "types": "None",
           "amount": 4,
           "duration": "UntilRemoved",
+          "regain": "AtWill",
           "count": 5
         }
       ],
@@ -2354,7 +2439,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "FateCurse",
@@ -2364,6 +2450,7 @@
           "types": "None",
           "amount": 4,
           "duration": "UntilRemoved",
+          "regain": "AtWill",
           "count": 2
         }
       ],
@@ -2409,7 +2496,8 @@
           "applies": "User",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2452,7 +2540,8 @@
           "hook": "None",
           "types": "None",
           "amount": 6,
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2494,7 +2583,8 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
-          "interrupt": "NoDamage"
+          "interrupt": "NoDamage",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2540,6 +2630,7 @@
           "types": "None",
           "duration": "SaveEnds",
           "distance": 6,
+          "regain": "AtWill",
           "noSight": true
         }
       ],
@@ -2589,7 +2680,8 @@
           "ability": "Charisma",
           "hook": "None",
           "types": "Psychic",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "AttacksEveryone",
@@ -2597,6 +2689,7 @@
           "hook": "None",
           "types": "None",
           "duration": "EndOfNextTurn",
+          "regain": "AtWill",
           "rider": {
             "feature": "FeyPact",
             "extraAbility": "Intelligence"
@@ -2669,6 +2762,7 @@
                 "hook": "None",
                 "types": "Cold",
                 "duration": "SaveEnds",
+                "regain": "AtWill",
                 "rider": {
                   "feature": "StarPact",
                   "extraAbility": "Intelligence"
@@ -2682,6 +2776,7 @@
                 "hook": "None",
                 "types": "Radiant",
                 "duration": "SaveEnds",
+                "regain": "AtWill",
                 "rider": {
                   "feature": "StarPact",
                   "extraAbility": "Intelligence"
@@ -2689,7 +2784,8 @@
               }
             ],
             "types": "None",
-            "duration": "SaveEnds"
+            "duration": "SaveEnds",
+            "regain": "AtWill"
           }
         ]
       },
@@ -2707,6 +2803,7 @@
               "hook": "None",
               "types": "Cold",
               "duration": "SaveEnds",
+              "regain": "AtWill",
               "rider": {
                 "feature": "StarPact",
                 "extraAbility": "Intelligence"
@@ -2720,6 +2817,7 @@
               "hook": "None",
               "types": "Radiant",
               "duration": "SaveEnds",
+              "regain": "AtWill",
               "rider": {
                 "feature": "StarPact",
                 "extraAbility": "Intelligence"
@@ -2727,7 +2825,8 @@
             }
           ],
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -2736,7 +2835,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -2793,7 +2893,8 @@
           "ability": "Constitution",
           "hook": "None",
           "types": "Thunder",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Slide",
@@ -2802,6 +2903,7 @@
           "types": "None",
           "duration": "SaveEnds",
           "distance": 5,
+          "regain": "AtWill",
           "rider": {
             "feature": "InfernalPact",
             "amount": 5,
@@ -2859,6 +2961,7 @@
           "hook": "None",
           "types": "Necrotic",
           "duration": "SaveEnds",
+          "regain": "AtWill",
           "rider": {
             "feature": "InfernalPact",
             "extraAbility": "Intelligence"
@@ -2872,7 +2975,8 @@
           "conditions": [
             "Weakened"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -2925,14 +3029,16 @@
           "ability": "Charisma",
           "hook": "None",
           "types": "Psychic",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "ForbidStandardActions",
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -2941,7 +3047,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "ForbidStandardActions",
@@ -2949,7 +3056,8 @@
           "hook": "None",
           "targetsTurn": true,
           "types": "None",
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3003,7 +3111,8 @@
           "ability": "Constitution",
           "hook": "None",
           "types": "Fire, Poison",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Hook",
@@ -3013,6 +3122,7 @@
           "types": "None",
           "duration": "EndOfEncounter",
           "defense": "Fortitude",
+          "regain": "AtWill",
           "standardAction": true,
           "steps": [
             {
@@ -3022,7 +3132,8 @@
               "ability": "Constitution",
               "hook": "None",
               "types": "Fire, Poison",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             {
               "kind": "Damage",
@@ -3032,6 +3143,7 @@
               "hook": "None",
               "types": "Fire, Poison",
               "duration": "SaveEnds",
+              "regain": "AtWill",
               "within": 1
             }
           ],
@@ -3041,14 +3153,16 @@
               "applies": "Target",
               "hook": "None",
               "types": "None",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             {
               "kind": "EndCurse",
               "applies": "Target",
               "hook": "None",
               "types": "None",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             }
           ]
         }
@@ -3059,7 +3173,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3125,7 +3240,8 @@
             "ability": "Constitution",
             "hook": "None",
             "types": "Cold",
-            "duration": "SaveEnds"
+            "duration": "SaveEnds",
+            "regain": "AtWill"
           }
         ]
       },
@@ -3137,7 +3253,8 @@
           "ability": "Constitution",
           "hook": "None",
           "types": "Cold",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -3147,7 +3264,8 @@
           "conditions": [
             "Immobilized"
           ],
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -3164,7 +3282,8 @@
             "anchor": "None"
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3218,7 +3337,8 @@
           "ability": "Constitution",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "RegainHitPoints",
@@ -3226,6 +3346,7 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
+          "regain": "AtWill",
           "halfDamageDealt": true
         },
         {
@@ -3234,6 +3355,7 @@
           "hook": "MinorActionPower",
           "types": "None",
           "duration": "SaveEnds",
+          "regain": "AtWill",
           "steps": [
             {
               "kind": "Damage",
@@ -3241,7 +3363,8 @@
               "flat": 10,
               "hook": "None",
               "types": "None",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             {
               "kind": "RegainHitPoints",
@@ -3249,7 +3372,8 @@
               "hook": "None",
               "types": "None",
               "amount": 5,
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             }
           ]
         }
@@ -3260,7 +3384,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "RegainHitPoints",
@@ -3268,6 +3393,7 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
+          "regain": "AtWill",
           "halfDamageDealt": true
         }
       ],
@@ -3315,21 +3441,24 @@
           "flat": 2,
           "hook": "None",
           "types": "None",
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         },
         {
           "kind": "Insubstantial",
           "applies": "User",
           "hook": "None",
           "types": "None",
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         },
         {
           "kind": "CannotAttack",
           "applies": "User",
           "hook": "None",
           "types": "None",
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         },
         {
           "kind": "FreeMove",
@@ -3337,7 +3466,8 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
-          "distance": 8
+          "distance": 8,
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3379,7 +3509,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3424,7 +3555,8 @@
           "applies": "User",
           "hook": "None",
           "types": "None",
-          "duration": "StartOfNextTurn"
+          "duration": "StartOfNextTurn",
+          "regain": "AtWill"
         },
         {
           "kind": "Teleport",
@@ -3432,7 +3564,8 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
-          "distance": 4
+          "distance": 4,
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3481,7 +3614,8 @@
           "ability": "Charisma",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "AllVulnerability",
@@ -3490,6 +3624,7 @@
           "types": "None",
           "amount": 10,
           "duration": "EndOfNextTurn",
+          "regain": "AtWill",
           "rider": {
             "feature": "StarPact",
             "extraAbility": "Intelligence"
@@ -3546,7 +3681,8 @@
           "ability": "Charisma",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "SpendHealingSurge",
@@ -3554,6 +3690,7 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
+          "regain": "AtWill",
           "rider": {
             "feature": "FeyPact",
             "amount": 2,
@@ -3609,6 +3746,7 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
+          "regain": "AtWill",
           "rider": {
             "feature": "InfernalPact",
             "ability": "Intelligence"
@@ -3622,7 +3760,8 @@
           "halfLevel": true,
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3676,14 +3815,16 @@
           "ability": "Charisma",
           "hook": "None",
           "types": "Psychic",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Delusion",
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3732,7 +3873,8 @@
           "hook": "None",
           "types": "None",
           "amount": 25,
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Zone",
@@ -3747,7 +3889,8 @@
               "dice": "2d10",
               "hook": "None",
               "types": "Fire",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             "oncePerTurn": true,
             "obscured": "None",
@@ -3758,7 +3901,8 @@
             "endsWithoutTemporaryHitPoints": true
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3811,6 +3955,7 @@
             "RemovedFromPlay"
           ],
           "duration": "SaveEnds",
+          "regain": "AtWill",
           "startDamageDice": "1d10"
         }
       ],
@@ -3820,7 +3965,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -3830,7 +3976,8 @@
           "conditions": [
             "Dazed"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,

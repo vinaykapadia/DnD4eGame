@@ -685,6 +685,13 @@ namespace DnD4e.Core.Combat
                 log.Add($"{me.Id} has concealment (Shadow Walk).");
             }
             foreach (var line in ClassFeatures.EndOfChallengerTurn(Grid, me)) log.Add(line);
+            if (Grid != null && Grid.IsPlaced(Active))
+                foreach (var e in Active.Effects.Where(x => x.AdjacentSavePenalty != 0).ToList())
+                {
+                    var source = _combatants.FirstOrDefault(x => x.Id == e.SourceId);
+                    e.NextSaveModifier = source != null && Grid.IsPlaced(source) && GridGeometry.Adjacent(Grid.SpaceOf(source), Grid.SpaceOf(Active))
+                        ? -e.AdjacentSavePenalty : 0;
+                }
             foreach (var line in TurnBoundaries.EndOfTurn(Active, _combatants, _random, AskFeature).Lines) log.Add(line);
             Budget = null;
             Initiative.EndTurn();

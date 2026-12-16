@@ -44,7 +44,8 @@
           "chosenType": true,
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "scaling": [
@@ -106,7 +107,8 @@
           "applies": "User",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -147,7 +149,8 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
-          "distance": 5
+          "distance": 5,
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -184,7 +187,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -228,7 +232,8 @@
               "applies": "Target",
               "hook": "None",
               "types": "None",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             {
               "kind": "Shift",
@@ -236,7 +241,8 @@
               "hook": "None",
               "types": "None",
               "duration": "SaveEnds",
-              "distance": 2
+              "distance": 2,
+              "regain": "AtWill"
             },
             {
               "kind": "AttackModifier",
@@ -246,12 +252,14 @@
               "types": "None",
               "amount": 2,
               "duration": "EndOfNextTurn",
+              "regain": "AtWill",
               "powerBonus": true,
               "nextAttackOnly": true
             }
           ],
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -289,7 +297,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -329,7 +338,8 @@
           "hook": "None",
           "types": "None",
           "amount": 4,
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -376,7 +386,8 @@
           ],
           "hook": "None",
           "types": "Fire",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "scaling": [

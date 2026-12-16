@@ -235,6 +235,13 @@ namespace DnD4e.Core.Combat
         /// <summary>Sunder armor: attack rolls against the holder score a critical hit on this natural roll or higher (0: no change).</summary>
         /// <summary>The holder's own attacks are critical hits from this natural roll (raise the stakes).</summary>
         public int CritMinOwn { get; set; }
+        /// <summary>The holder's bonus against one creature (or all, when null).</summary>
+        public string VersusId { get; set; }
+        public int VersusAttack { get; set; }
+        public int VersusDamage { get; set; }
+        public int WeaponDieSteps { get; set; }
+        /// <summary>A penalty to saving throws against this effect while the holder is next to the source.</summary>
+        public int AdjacentSavePenalty { get; set; }
         /// <summary>What the source answers, and with what (<see cref="HookPower"/>).</summary>
         public Content.WatchDefinition Watch { get; set; }
         public string CannotApproachId { get; set; }

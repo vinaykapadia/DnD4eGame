@@ -1,0 +1,5530 @@
+{
+  "powers": [
+    {
+      "id": "iron-vanguard-frontline-surge",
+      "name": "Frontline Surge",
+      "owner": "iron-vanguard",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "optional": true,
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "optional": true,
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Shift",
+          "applies": "AlliesNearNotUser",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "regain": "AtWill",
+          "within": 2
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and you can push the target 1 square. You can then shift 1 square towards the target. If you do so, each ally within 2 squares of you can shift 1 square as a free action."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Frontline Surge — Iron Vanguard Attack 11 (PHB p. 86)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "iron-vanguard-inexorable-shift",
+      "name": "Inexorable Shift",
+      "owner": "iron-vanguard",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Push",
+          "applies": "AdjacentEnemyOtherThanTarget",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "optional": true,
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "intoVacatedSquare": true,
+          "regain": "AtWill",
+          "orAnywhere": true
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Martial · Move Action · Personal",
+        "Effect: Shift into any adjacent square. If a creature occupies the square into which you shift, you push that creature 1 square."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Inexorable Shift — Iron Vanguard Utility 12 (PHB p. 86)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "iron-vanguard-indomitable-strength",
+      "name": "Indomitable Strength",
+      "owner": "iron-vanguard",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Healing",
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Healing, Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 4[W] + Strength modifier damage, and you push the target 1 square and it is knocked prone. In addition, the target is dazed until the end of your next turn.",
+        "Miss: Half damage.",
+        "Effect: You can spend a healing surge."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Indomitable Strength — Iron Vanguard Attack 20 (PHB p. 87)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "kensei-masterstroke",
+      "name": "Masterstroke",
+      "owner": "kensei",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "powerBonus": 2,
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength + 2 vs. AC",
+        "Hit: 2[W] + Strength modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Masterstroke — Kensei Attack 11 (PHB p. 87)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "kensei-ultimate-parry",
+      "name": "Ultimate Parry",
+      "owner": "kensei",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "HitByAttack",
+      "effect": [
+        {
+          "kind": "AttackInterrupt",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "interrupt": "ReduceDamage",
+          "regain": "AtWill",
+          "plusLevel": true
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Daily ✦ Martial · Immediate Reaction · Personal",
+        "Trigger: You take damage from an attack",
+        "Effect: Reduce the damage by an amount equal to your level."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Ultimate Parry — Kensei Utility 12 (PHB p. 87)",
+        "book": "PHB"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "kensei-weaponsoul-dance",
+      "name": "Weaponsoul Dance",
+      "owner": "kensei",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC",
+        "attacks": 3,
+        "shiftBetween": true,
+        "shiftDistance": 5,
+        "noShiftAfterLast": true,
+        "bonusByAttack": [
+          0,
+          2,
+          3
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "when": "FirstAttack"
+        },
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "when": "SecondAttack"
+        },
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "when": "ThirdAttack"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 5,
+          "optional": true,
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Primary Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and the target is knocked prone and immobilized until the end of your next turn.",
+        "Effect: You can shift 5 squares, and then make a secondary attack.",
+        "Secondary Target: One creature other than the primary target",
+        "Secondary Attack: Strength + 2 vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and the target is knocked prone and immobilized until the end of your next turn.",
+        "Effect: You can shift 5 squares, and then make a tertiary attack.",
+        "Tertiary Target: One creature other than the primary and secondary targets",
+        "Tertiary Attack: Strength + 3 vs. AC",
+        "Hit: 1[W] + Strength modifier damage, and the target is knocked prone and immobilized until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Weaponsoul Dance — Kensei Attack 20 (PHB p. 87)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "pit-fighter-all-bets-are-off",
+      "name": "All Bets Are Off",
+      "owner": "pit-fighter",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "sameTarget": true,
+        "attack": {
+          "ability": "Strength",
+          "powerBonus": 2,
+          "defense": "AC"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "dice": "1d6",
+            "ability": "Strength",
+            "hook": "None",
+            "types": "None",
+            "duration": "SaveEnds",
+            "regain": "AtWill"
+          },
+          {
+            "kind": "Condition",
+            "applies": "Target",
+            "hook": "None",
+            "types": "None",
+            "conditions": [
+              "Dazed"
+            ],
+            "duration": "EndOfNextTurn",
+            "regain": "AtWill"
+          }
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage. Make a secondary attack against the same target.",
+        "Secondary Attack: Strength + 2 vs. AC",
+        "Hit: 1d6 + Strength modifier damage, and the target is dazed until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "All Bets Are Off — Pit Fighter Attack 11 (PHB p. 88)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "pit-fighter-deadly-payback",
+      "name": "Deadly Payback",
+      "owner": "pit-fighter",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "DamagedByMeleeAttack",
+      "effect": [
+        {
+          "kind": "BonusVersus",
+          "applies": "TriggerSubject",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfNextTurn",
+          "alsoDamage": true,
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Daily ✦ Martial · Immediate Reaction · Personal",
+        "Trigger: You take damage from a melee attack",
+        "Effect: Until the end of your next turn, you gain a +2 bonus to attack rolls and damage rolls against the enemy that damaged you."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Deadly Payback — Pit Fighter Utility 12 (PHB p. 88)",
+        "book": "PHB"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "pit-fighter-lion-of-battle",
+      "name": "Lion of Battle",
+      "owner": "pit-fighter",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "secondary": {
+        "onlyIfPrimaryDropped": true,
+        "target": {
+          "kind": "EachEnemy",
+          "count": 1
+        },
+        "withinOfUser": 5,
+        "attack": {
+          "ability": "Strength",
+          "defense": "Will"
+        },
+        "hit": [
+          {
+            "kind": "Flee",
+            "applies": "Target",
+            "hook": "None",
+            "types": "None",
+            "duration": "SaveEnds",
+            "regain": "AtWill"
+          }
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "when": "TargetBloodied",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "weaponDice": 2,
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds",
+              "regain": "AtWill"
+            }
+          ]
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Primary Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 4[W] + Strength modifier damage, or 6[W] + Strength modifier damage if the target was bloodied before the attack.",
+        "Miss: Half damage.",
+        "Effect: If the attack reduces the target to 0 hit points, you can make the secondary attack.",
+        "Secondary Attack (Fear, Martial, Weapon): Close burst 5",
+        "Secondary Target: Each enemy in the burst",
+        "Attack: Strength vs. Will",
+        "Hit: The secondary target must take a free action to move up to its speed to a square as far from you as possible."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Lion of Battle — Pit Fighter Attack 20 (PHB p. 88)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "swordmaster-precision-cut",
+      "name": "Precision Cut",
+      "owner": "swordmaster",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · (Special) Melee weapon",
+        "Special: This power can be used as an opportunity attack.",
+        "Target: One creature",
+        "Attack: Strength vs. Reflex",
+        "Hit: 3[W] + Strength modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Precision Cut — Swordmaster Attack 11 (PHB p. 88)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "swordmaster-fantastic-flourish",
+      "name": "Fantastic Flourish",
+      "owner": "swordmaster",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Mark",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Martial · Minor Action · Ranged 5",
+        "Requirement: You make a successful melee attack with a light blade or heavy blade (not a polearm)",
+        "Target: One enemy other than the one you just hit",
+        "Effect: The target is marked until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Fantastic Flourish — Swordmaster Utility 12 (PHB p. 88)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "swordmaster-crescendo-sword",
+      "name": "Crescendo Sword",
+      "owner": "swordmaster",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Conditional",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "when": "AnyTargetHit",
+          "steps": [
+            {
+              "kind": "RegainPower",
+              "applies": "User",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds",
+              "regain": "Daily"
+            }
+          ]
+        },
+        {
+          "kind": "Conditional",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "when": "NoTargetHit",
+          "steps": [
+            {
+              "kind": "RegainPower",
+              "applies": "User",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds",
+              "regain": "Encounter"
+            }
+          ]
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Close burst 1",
+        "Requirement: You must be wielding a light blade or a heavy blade (not a polearm).",
+        "Target: Each enemy in burst you can see",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage.",
+        "Effect: If you hit at least one of your enemies, you regain one daily attack power you have already used. If you miss all enemies, you regain one encounter attack power you have already used."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Crescendo Sword — Swordmaster Attack 20 (PHB p. 88)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "battlefield-archer-combined-fire",
+      "name": "Combined Fire",
+      "owner": "battlefield-archer",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "RangedWeapon",
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "AllyMakesRangedAttack",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Martial, Weapon · Immediate Reaction · Ranged weapon",
+        "Trigger: An ally makes a ranged attack or an area attack",
+        "Target: One creature attacked by your ally",
+        "Attack: Dexterity vs. AC",
+        "Hit: 3[W] + Dexterity modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Combined Fire — Battlefield Archer Attack 11 (PHB p. 114)",
+        "book": "PHB"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "battlefield-archer-archers-glory",
+      "name": "Archer's Glory",
+      "owner": "battlefield-archer",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "Free",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "YourAttackDropsEnemy",
+      "effect": [
+        {
+          "kind": "GainActionPoint",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Martial · Free Action · Personal",
+        "Trigger: One of your ranged attacks drops an enemy to 0 hit points or fewer",
+        "Effect: You gain an action point that you must spend before the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Archer's Glory — Battlefield Archer Utility 12 (PHB p. 114)",
+        "book": "PHB"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "battlefield-archer-quarrys-bane",
+      "name": "Quarry's Bane",
+      "owner": "battlefield-archer",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "RangedWeapon",
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1,
+        "quarryOnly": true
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Ranged weapon",
+        "Target: Each enemy designated as your quarry",
+        "Attack: Dexterity vs. AC",
+        "Hit: 3[W] damage.",
+        "Miss: The target is knocked prone as it dodges your attack."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Quarry's Bane — Battlefield Archer Attack 20 (PHB p. 114)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "beast-stalker-pinpointing-arrow",
+      "name": "Pinpointing Arrow",
+      "owner": "beast-stalker",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "RangedWeapon",
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1,
+        "quarryOnly": true
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC",
+        "ignoreCover": true,
+        "ignoreConcealment": true
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Ranged weapon",
+        "Target: One creature designated as your quarry",
+        "Special: Ignore penalties for cover (but not superior cover), concealment, and total concealment. You can attack an invisible target as if it wasn't invisible.",
+        "Attack: Dexterity vs. AC",
+        "Hit: 2[W] + Dexterity modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Pinpointing Arrow — Beast Stalker Attack 11 (PHB p. 114)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "beast-stalker-hunters-grace",
+      "name": "Hunter's Grace",
+      "owner": "beast-stalker",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "NoAction",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "InitiativeRolled",
+      "effect": [
+        {
+          "kind": "StealthInitiative",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Daily ✦ Martial · No Action · Personal",
+        "Effect: Make a Stealth check and use that as your initiative check result. If you get the first turn in the encounter, you can shift up to your speed as a free action before taking any other actions."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Hunter's Grace — Beast Stalker Utility 12 (PHB p. 114)",
+        "book": "PHB"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "beast-stalker-beast-stalkers-target",
+      "name": "Beast Stalker's Target",
+      "owner": "beast-stalker",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "RangedWeapon",
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "DesignateQuarry",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Ranged weapon",
+        "Target: One creature",
+        "Attack: Dexterity vs. AC",
+        "Hit: 4[W] + Dexterity modifier damage.",
+        "Effect: The target is designated as your quarry until the end of the encounter, and you can designate one additional creature as a quarry following the normal Hunter's Quarry rules."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Beast Stalker's Target — Beast Stalker Attack 20 (PHB p. 114)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "pathfinder-wrong-step",
+      "name": "Wrong Step",
+      "owner": "pathfinder",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "AdjacentEnemyMoves",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Martial, Weapon · Immediate Interrupt · Melee weapon",
+        "Trigger: An adjacent enemy shifts or moves",
+        "Target: The enemy",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage, and the target is immobilized until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Wrong Step — Pathfinder Attack 11 (PHB p. 115)",
+        "book": "PHB"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "pathfinder-act-together",
+      "name": "Act Together",
+      "owner": "pathfinder",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "CreatureSpendsActionPoint",
+      "effect": [
+        {
+          "kind": "GainActionPoint",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Daily ✦ Martial · Immediate Reaction · Personal",
+        "Trigger: An ally spends an action point to take an extra action",
+        "Effect: You gain an action point that you must spend before the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Act Together — Pathfinder Utility 12 (PHB p. 115)",
+        "book": "PHB"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "pathfinder-slashers-mark",
+      "name": "Slasher's Mark",
+      "owner": "pathfinder",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Healing",
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "TwoMeleeWeapons",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "otherThanPrimary": true,
+        "attack": {
+          "ability": "Strength",
+          "defense": "AC",
+          "offHand": true
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "weaponDice": 2,
+            "ability": "Strength",
+            "hook": "None",
+            "types": "None",
+            "duration": "SaveEnds",
+            "regain": "AtWill"
+          },
+          {
+            "kind": "Mark",
+            "applies": "Target",
+            "hook": "None",
+            "types": "None",
+            "duration": "EndOfEncounter",
+            "regain": "AtWill"
+          }
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Mark",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfEncounter",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Daily ✦ Healing, Martial, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be wielding two melee weapons.",
+        "Special: You can spend a healing surge before attacking.",
+        "Primary Target: One creature",
+        "Attack: Strength vs. AC (main weapon)",
+        "Hit: 3[W] + Strength modifier damage (main weapon).",
+        "Effect: The target is marked until the end of the encounter. Make a secondary attack.",
+        "Secondary Target: One creature other than the primary target",
+        "Secondary Attack: Strength vs. AC (off-hand weapon)",
+        "Hit: 2[W] + Strength modifier damage (off-hand weapon).",
+        "Effect: The target is marked until the end of the encounter."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Slasher's Mark — Pathfinder Attack 20 (PHB p. 115)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "stormwarden-clearing-the-ground",
+      "name": "Clearing the Ground",
+      "owner": "stormwarden",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "TwoMeleeWeapons",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Close burst 1",
+        "Requirement: You must be wielding two melee weapons.",
+        "Target: Each enemy in burst you can see",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage, and you push the target 1 square."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Clearing the Ground — Stormwarden Attack 11 (PHB p. 115)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "stormwarden-throw-caution-to-the-wind",
+      "name": "Throw Caution to the Wind",
+      "owner": "stormwarden",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Stance"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": -2,
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "BonusVersus",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Martial, Stance · Minor Action · Personal",
+        "Effect: You take a –2 penalty to all defenses and gain a +2 bonus to attack rolls."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Throw Caution to the Wind — Stormwarden Utility 12 (PHB p. 115)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "stormwarden-cold-steel-hurricane",
+      "name": "Cold Steel Hurricane",
+      "owner": "stormwarden",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "TwoMeleeWeapons",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC",
+        "attacksPerTarget": true
+      },
+      "maneuver": {
+        "shift": true,
+        "distanceAbility": "Wisdom",
+        "before": true
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "RegainSecondWind",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Close burst 1",
+        "Requirement: You must be wielding two melee weapons.",
+        "Special: Before you attack, shift a number of squares equal to your Wisdom modifier.",
+        "Target: Each enemy in burst you can see",
+        "Attack: Strength vs. AC (main weapon and off-hand weapon), two attacks per target",
+        "Hit: 1[W] + Strength modifier damage per attack.",
+        "Effect: You regain your second wind if you have already used it during this encounter."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Cold Steel Hurricane — Stormwarden Attack 20 (PHB p. 115)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "cat-burglar-cat-burglars-gambit",
+      "name": "Cat Burglar's Gambit",
+      "owner": "cat-burglar",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "LightBlade",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "maneuver": {
+        "shift": true,
+        "distance": 3,
+        "before": true
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 5,
+          "optional": true,
+          "endsAdjacentToTarget": true,
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be wielding a light blade.",
+        "Target: One creature",
+        "Special: You can shift 3 squares before making the attack.",
+        "Attack: Dexterity vs. AC",
+        "Hit: 3[W] + Dexterity modifier damage.",
+        "Effect: Shift up to 5 squares to any square adjacent to the target."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Cat Burglar's Gambit — Cat Burglar Attack 11 (PHB p. 127)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "cat-burglar-instant-escape",
+      "name": "Instant Escape",
+      "owner": "cat-burglar",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "BecomesHindered",
+      "effect": [
+        {
+          "kind": "EndHindrance",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 2,
+          "optional": true,
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Martial · Immediate Reaction · Personal",
+        "Trigger: You become immobilized, restrained, or slowed",
+        "Effect: The triggering effect ends on you. Then you can shift 2 squares."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Instant Escape — Cat Burglar Utility 12 (PHB p. 127)",
+        "book": "PHB"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "cat-burglar-redirected-death",
+      "name": "Redirected Death",
+      "owner": "cat-burglar",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "LightBlade",
+      "trigger": "HitByAttack",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "Reflex"
+      },
+      "miss": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "AttackInterrupt",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "interrupt": "Redirect",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Daily ✦ Martial, Weapon · Immediate Interrupt · Melee weapon",
+        "Trigger: An enemy hits you with a melee attack and can reach another enemy",
+        "Requirement: You must be wielding a light blade.",
+        "Target: The enemy that hit you",
+        "Attack: Dexterity vs. Reflex",
+        "Hit: The target's attack misses you and hits an enemy of your choice within range of the target's attack.",
+        "Miss: 2[W] + Dexterity modifier against the target.",
+        "Effect: Shift 1 square."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Redirected Death — Cat Burglar Attack 20 (PHB p. 127)",
+        "book": "PHB"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "daggermaster-critical-opportunity",
+      "name": "Critical Opportunity",
+      "owner": "daggermaster",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Martial, Weapon · Minor Action · Melee weapon",
+        "Requirement: You must be wielding a dagger and have scored a critical hit with a dagger against an enemy during this turn.",
+        "Target: The same creature you hit with a critical hit",
+        "Attack: Dexterity vs. AC",
+        "Hit: 3[W] + Dexterity modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Critical Opportunity — Daggermaster Attack 11 (PHB p. 127)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "daggermaster-meditation-of-the-blade",
+      "name": "Meditation of the Blade",
+      "owner": "daggermaster",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "LargerWeaponDie",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfEncounter",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Daily ✦ Martial · Minor Action · Personal",
+        "Effect: Until the end of the encounter, your dagger's damage die increases by one size."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Meditation of the Blade — Daggermaster Utility 12 (PHB p. 127)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "daggermaster-deep-dagger-wound",
+      "name": "Deep Dagger Wound",
+      "owner": "daggermaster",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 10,
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "critAmount": 20
+        }
+      ],
+      "miss": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be wielding a dagger.",
+        "Target: One creature",
+        "Attack: Dexterity vs. AC",
+        "Hit: 4[W] + Dexterity modifier damage, and ongoing 10 damage (save ends). On a critical hit, ongoing 20 damage (save ends).",
+        "Miss: 2[W] + Dexterity modifier damage, and no ongoing damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Deep Dagger Wound — Daggermaster Attack 20 (PHB p. 127)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "master-infiltrator-distracting-wound",
+      "name": "Distracting Wound",
+      "owner": "master-infiltrator",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1,
+        "grantingCombatAdvantage": true
+      },
+      "requirement": "CrossbowLightBladeOrSling",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "grantsCombatAdvantage": true,
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
+        "Target: One creature you have combat advantage against",
+        "Attack: Dexterity vs. AC",
+        "Hit: 2[W] + Dexterity modifier damage, and the target grants combat advantage to you and all your allies until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Distracting Wound — Master Infiltrator Attack 11 (PHB p. 128)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "master-infiltrator-impossible-to-catch",
+      "name": "Impossible to Catch",
+      "owner": "master-infiltrator",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Invisible",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "StartOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Martial · Minor Action · Personal",
+        "Effect: You become invisible until the start of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Impossible to Catch — Master Infiltrator Utility 12 (PHB p. 128)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "master-infiltrator-painful-puncture",
+      "name": "Painful Puncture",
+      "owner": "master-infiltrator",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "CrossbowLightBladeOrSling",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 10,
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
+        "Target: One creature",
+        "Attack: Dexterity vs. AC",
+        "Hit: 3[W] + Dexterity modifier damage, and ongoing 10 damage (save ends).",
+        "Miss: Half damage, and no ongoing damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Painful Puncture — Master Infiltrator Attack 20 (PHB p. 128)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "shadow-assassin-killers-eye",
+      "name": "Killer's Eye",
+      "owner": "shadow-assassin",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "CrossbowLightBladeOrSling",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "when": "TargetNotActed",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "weaponDice": 1,
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds",
+              "regain": "AtWill"
+            }
+          ]
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
+        "Target: One creature",
+        "Attack: Dexterity vs. Reflex",
+        "Hit: 2[W] + Dexterity modifier damage.",
+        "Special: If this attack is made before the target has acted in the encounter, increase the weapon damage to 3[W]."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Killer's Eye — Shadow Assassin Attack 11 (PHB p. 128)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "shadow-assassin-bad-idea-friend",
+      "name": "Bad Idea, Friend",
+      "owner": "shadow-assassin",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "EnemyMeleeAttacksYou",
+      "effect": [
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 10,
+          "duration": "EndOfTurn",
+          "regain": "AtWill",
+          "powerBonus": true
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Daily ✦ Martial · Immediate Interrupt · Personal",
+        "Trigger: An adjacent enemy makes a melee attack against you for the first time during this encounter",
+        "Special: If you are granting combat advantage, you cannot use this power.",
+        "Effect: Gain a +10 power bonus to all defenses against the enemy's attack. If the attack misses, the enemy takes double your Shadow Assassin's Riposte damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Bad Idea, Friend — Shadow Assassin Utility 12 (PHB p. 128)",
+        "book": "PHB"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "shadow-assassin-final-blow",
+      "name": "Final Blow",
+      "owner": "shadow-assassin",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "CrossbowLightBladeOrSling",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 5,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distanceAbility": "Charisma",
+          "optional": true,
+          "endsAdjacentToTarget": true,
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
+        "Target: One bloodied creature",
+        "Attack: Dexterity vs. Reflex",
+        "Hit: 5[W] + Dexterity modifier damage, and you shift a number of squares equal to your Charisma modifier. You must end this movement adjacent to an enemy.",
+        "Miss: Half damage, and no shift."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Final Blow — Shadow Assassin Attack 20 (PHB p. 128)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "battle-captain-force-retreat",
+      "name": "Force Retreat",
+      "owner": "battle-captain",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Reflex"
+      },
+      "secondary": {
+        "target": {
+          "kind": "EachEnemy",
+          "count": 1
+        },
+        "otherThanPrimary": true,
+        "burstOnPrimary": 1,
+        "attack": {
+          "ability": "Strength",
+          "defense": "Fortitude"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "dice": "2d6",
+            "ability": "Strength",
+            "hook": "None",
+            "types": "None",
+            "duration": "SaveEnds",
+            "regain": "AtWill"
+          },
+          {
+            "kind": "Push",
+            "applies": "Target",
+            "hook": "None",
+            "types": "None",
+            "duration": "SaveEnds",
+            "distance": 1,
+            "regain": "AtWill"
+          }
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distanceAbility": "Intelligence",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Primary Target: One creature",
+        "Attack: Strength vs. Reflex",
+        "Hit: 1[W] damage, and you push the target a number of squares equal to your Intelligence modifier. Make a secondary attack.",
+        "Secondary Target: Each enemy that was adjacent to the primary target, is its size or smaller, and is within your melee reach",
+        "Secondary Attack: Strength vs. Fortitude",
+        "Hit: 2d6 + Strength modifier damage, and you push the secondary target 1 square."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Force Retreat — Battle Captain Attack 11 (PHB p. 153)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "battle-captain-bolt-of-genius",
+      "name": "Bolt of Genius",
+      "owner": "battle-captain",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "RegainPower",
+          "applies": "OneAlly",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "Encounter",
+          "within": 10
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Daily ✦ Martial · Standard Action · Ranged 5",
+        "Target: One ally",
+        "Effect: The target regains an encounter attack power he or she has already used during this encounter."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Bolt of Genius — Battle Captain Utility 12 (PHB p. 154)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "battle-captain-cunning-flurry",
+      "name": "Cunning Flurry",
+      "owner": "battle-captain",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "ChooseOne",
+          "applies": "Target",
+          "hook": "None",
+          "options": [
+            {
+              "kind": "Push",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds",
+              "distance": 1,
+              "regain": "AtWill"
+            },
+            {
+              "kind": "Condition",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "conditions": [
+                "Prone"
+              ],
+              "duration": "UntilRemoved",
+              "regain": "AtWill"
+            }
+          ],
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Close burst 1",
+        "Target: Each enemy in burst you can see",
+        "Attack: Strength vs. AC, one attack per target",
+        "Hit: 2[W] + Strength modifier damage, and you push the target 1 square or knock the target prone.",
+        "Miss: Half damage, no push, and the target is not knocked prone."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Cunning Flurry — Battle Captain Attack 20 (PHB p. 154)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "combat-veteran-skirmish-ploy",
+      "name": "Skirmish Ploy",
+      "owner": "combat-veteran",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Slide",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 2,
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Shift",
+          "applies": "OneAlly",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "regain": "AtWill",
+          "within": 2
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. Reflex",
+        "Hit: 1[W] + Strength modifier damage, and the target is dazed until the end of your next turn. In addition, you slide the target 2 squares, and an ally within 2 squares of you shifts 1 square nearer to the target."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Skirmish Ploy — Combat Veteran Attack 11 (PHB p. 154)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "combat-veteran-miss-me-once",
+      "name": "Miss Me Once",
+      "owner": "combat-veteran",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "EnemyMissesYou",
+      "effect": [
+        {
+          "kind": "AllyCombatAdvantage",
+          "applies": "TriggerSubject",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Martial · Immediate Interrupt · Ranged 10",
+        "Trigger: An enemy within range and in your line of sight misses you with an attack",
+        "Effect: The enemy grants combat advantage to each ally who has line of sight to it until the start of its next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Miss Me Once — Combat Veteran Utility 12 (PHB p. 154)",
+        "book": "PHB"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "combat-veteran-superior-tactics",
+      "name": "Superior Tactics",
+      "owner": "combat-veteran",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "GainActionPoint",
+          "applies": "OneAlly",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "within": 10
+        }
+      ],
+      "miss": [
+        {
+          "kind": "AllyBasicAttack",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "within": 10
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and you grant an action point to an ally within 10 squares of you. The action point disappears if it's not used by the end of the encounter.",
+        "Miss: An ally within 10 squares of you makes a basic attack as a free action."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Superior Tactics — Combat Veteran Attack 20 (PHB p. 154)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "knight-commander-slash-and-press",
+      "name": "Slash and Press",
+      "owner": "knight-commander",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Push",
+          "applies": "AdjacentEnemiesOtherThanTarget",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage.",
+        "Effect: After making the attack, you push all adjacent enemies 1 square."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Slash and Press — Knight Commander Attack 11 (PHB p. 155)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "knight-commander-break-their-nerve",
+      "name": "Break Their Nerve",
+      "owner": "knight-commander",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Melee",
+        "distance": 1,
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Mark",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Martial · Minor Action · Melee 1",
+        "Target: One enemy",
+        "Effect: The target is marked until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Break Their Nerve — Knight Commander Utility 12 (PHB p. 155)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "knight-commander-control-the-field",
+      "name": "Control the Field",
+      "owner": "knight-commander",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Mark",
+          "applies": "EnemiesWithinOfTarget",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill",
+          "within": 5
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "EnemiesWithinOfTarget",
+          "hook": "None",
+          "types": "None",
+          "amount": 10,
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "adjacentSavePenalty": "Charisma",
+          "within": 5
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage.",
+        "Effect: Each enemy within 5 squares of you is marked until the end of your next turn, and each takes ongoing 10 damage (save ends). While adjacent to you, an enemy takes a penalty to saving throws against this ongoing damage. The penalty equals your Charisma modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Control the Field — Knight Commander Attack 20 (PHB p. 155)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "sword-marshal-blade-flurry",
+      "name": "Blade Flurry",
+      "owner": "sword-marshal",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "attack": {
+          "ability": "Strength",
+          "defense": "AC"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "weaponDice": 1,
+            "ability": "Strength",
+            "hook": "None",
+            "types": "None",
+            "duration": "SaveEnds",
+            "regain": "AtWill"
+          }
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "optional": true,
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be wielding a heavy blade.",
+        "Primary Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and you can shift 1 square. Make a secondary attack.",
+        "Secondary Target: One creature",
+        "Secondary Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Blade Flurry — Sword Marshal Attack 11 (PHB p. 155)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "sword-marshal-sword-marshals-boon",
+      "name": "Sword Marshal's Boon",
+      "owner": "sword-marshal",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "Free",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "SkillCheck",
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Daily ✦ Martial · Free Action · Personal",
+        "Trigger: You use a warlord utility power that can target you or an ally.",
+        "Effect: The power targets both you and the ally."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Sword Marshal's Boon — Sword Marshal Utility 12 (PHB p. 155)",
+        "book": "PHB"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "sword-marshal-diamond-blade-of-victory",
+      "name": "Diamond Blade of Victory",
+      "owner": "sword-marshal",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "perAllyWithin": 2,
+          "maxWeaponDice": 6
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be wielding a heavy blade.",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage. For each ally within 2 squares of you, deal an extra 1[W] damage (maximum 6[W] + Strength modifier damage).",
+        "Miss: Half damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Diamond Blade of Victory — Sword Marshal Attack 20 (PHB p. 155)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "doomsayer-fates-entwined",
+      "name": "Fates Entwined",
+      "owner": "doomsayer",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Fear",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "abilityOptions": [
+          "Charisma",
+          "Constitution"
+        ],
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Psychic",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Fear, Implement, Psychic · Standard Action · Ranged 5",
+        "Target: One creature",
+        "Attack: Charisma or Constitution vs. Will",
+        "Hit: 2d8 + Charisma modifier psychic damage. Until the end of your next turn, when you take damage, the target takes half that amount of psychic damage."
+      ],
+      "unsupported": "hit: 'when you take damage, the target takes half that amount of psychic damage Until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Fates Entwined — Doomsayer (Star) Attack 11 (PHB p. 140)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "doomsayer-accursed-shroud",
+      "name": "Accursed Shroud",
+      "owner": "doomsayer",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane · Standard Action · Ranged 5",
+        "Target: One creature",
+        "Effect: You place your Warlock's Curse upon the target. In addition, it must reroll any successful attack it makes while affected by your curse and take the new result."
+      ],
+      "unsupported": "effect: 'You place your Warlock's Curse upon the target'; effect: 'it must reroll any successful attack it makes while affected by your curse and take the new result'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Accursed Shroud — Doomsayer (Star) Utility 12 (PHB p. 140)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "doomsayer-long-fall-into-darkness",
+      "name": "Long Fall into Darkness",
+      "owner": "doomsayer",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Fear",
+        "Illusion",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 20,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "abilityOptions": [
+          "Charisma",
+          "Constitution"
+        ],
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "4d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Psychic",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "targetsTurn": true,
+          "types": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Fear, Illusion, Implement, Psychic · Standard Action · Ranged 20",
+        "Target: One creature",
+        "Attack: Charisma or Constitution vs. Will",
+        "Hit: 4d8 + Charisma modifier psychic damage, and the target is stunned until the end of its next turn and knocked prone.",
+        "Miss: Half damage, and the target is dazed until the end of its next turn."
+      ],
+      "unsupported": "hit: 'the target is stunned until the end of its next turn and knocked prone'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Long Fall into Darkness — Doomsayer (Star) Attack 20 (PHB p. 141)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "feytouched-will-of-the-feywild",
+      "name": "Will of the Feywild",
+      "owner": "feytouched",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Charm",
+        "Implement",
+        "Psychic",
+        "Teleportation"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Psychic",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Charm, Implement, Psychic, Teleportation · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Will",
+        "Hit: 2d8 + Charisma modifier psychic damage. You can teleport the target 5 squares, whereupon it makes a melee basic attack against an adjacent creature of your choice."
+      ],
+      "unsupported": "hit: 'You can teleport the target 5 squares, whereupon it makes a melee basic attack against an adjacent creature of your choice'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Will of the Feywild — Feytouched (Fey) Attack 11 (PHB p. 141)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "feytouched-twilight-teleport",
+      "name": "Twilight Teleport",
+      "owner": "feytouched",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Teleportation"
+      ],
+      "action": "Free",
+      "range": {
+        "kind": "Ranged",
+        "distance": 20,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane, Teleportation · Free Action · Ranged 20",
+        "Trigger: A creature within range and affected by your Warlock's Curse drops to 0 hit points or fewer",
+        "Effect: You teleport yourself or another creature in range into the triggering creature's space."
+      ],
+      "unsupported": "trigger: 'A creature within range and affected by your Warlock's Curse drops to 0 hit points or fewer'; effect: 'You teleport yourself or another creature in range into the triggering creature's space'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Twilight Teleport — Feytouched (Fey) Utility 12 (PHB p. 141)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "feytouched-whispers-of-the-fey",
+      "name": "Whispers of the Fey",
+      "owner": "feytouched",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "text": [
+        "Daily ✦ Arcane, Implement, Psychic · Standard Action · Close burst 5",
+        "Target: Each enemy in burst",
+        "Attack: Charisma vs. Will",
+        "Hit: The target must make a basic attack as a free action against its nearest ally (you choose the target if there are multiple possible targets). If it can't make the attack, the target takes 2d8 + Charisma modifier psychic damage. After it makes its attack or takes psychic damage, the target is dazed (save ends)."
+      ],
+      "unsupported": "hit: 'The target must make a basic attack as a free action against its nearest ally (you choose the target if there are multiple possible targets)'; hit: 'If it can't make the attack, the target takes 2d8 + Charisma modifier psychic damage'; hit: 'After it makes its attack or takes psychic damage, the target is dazed (save ends)'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Whispers of the Fey — Feytouched (Fey) Attack 20 (PHB p. 141)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "life-stealer-soul-scorch",
+      "name": "Soul Scorch",
+      "owner": "life-stealer",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Fire",
+        "Implement",
+        "Necrotic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Constitution",
+        "defense": "Will"
+      },
+      "text": [
+        "Encounter ✦ Arcane, Fire, Implement, Necrotic · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Constitution vs. Will",
+        "Hit: 3d8 + Constitution modifier fire and necrotic damage. If the target creature has the same origin as a life spark you possess, you can expend a single life spark matching that origin to deal an extra 10 damage to the target."
+      ],
+      "unsupported": "hit: '3d8 + Constitution modifier fire and necrotic damage'; hit: 'If the target creature has the same origin as a life spark you possess, you can expend a single life spark matching that origin to deal an extra 10 damage to the target'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Soul Scorch — Life-Stealer (Infernal) Attack 11 (PHB p. 142)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "life-stealer-life-spark-summons",
+      "name": "Life Spark Summons",
+      "owner": "life-stealer",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane · Minor Action · Ranged 10",
+        "Effect: Expend a life spark you possess. Place the creature from which you received that life spark back in the encounter within the power's range. It has 10 hit points and acts on your next turn with a full set of actions as an indepen-dent creature that you control. The creature can do nothing except make basic attacks and move. It drops to 0 hit points again, dies, and fades away at the end of your next turn."
+      ],
+      "unsupported": "effect: 'Expend a life spark you possess'; effect: 'Place the creature from which you received that life spark back in the encounter within the power's range'; effect: 'It has 10 hit points and acts on your next turn with a full set of actions as an indepen-dent creature that you control'; effect: 'The creature can do nothing except make basic attacks and move'; effect: 'It drops to 0 hit points again, dies'; effect: 'fades away at the end of your next turn'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Life Spark Summons — Life-Stealer (Infernal) Utility 12 (PHB p. 142)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "life-stealer-soultheft",
+      "name": "Soultheft",
+      "owner": "life-stealer",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Necrotic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 3
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Constitution",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "4d8",
+          "ability": "Constitution",
+          "hook": "None",
+          "types": "Necrotic",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Implement, Necrotic · Standard Action · Ranged 5",
+        "Targets: One, two, or three creatures",
+        "Attack: Constitution vs. Fortitude, one attack per target",
+        "Hit: 4d8 + Constitution modifier necrotic damage, and you gain a life spark from any target that drops to 0 hit points or fewer as a result of this attack, even if the target isn't cursed by you.",
+        "Miss: Half damage, and no life spark."
+      ],
+      "unsupported": "hit: 'you gain a life spark from any target that drops to 0 hit points or fewer as a result of this attack, even if the target isn't cursed by you'; miss: 'no life spark'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Soultheft — Life-Stealer (Infernal) Attack 20 (PHB p. 142)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "battle-mage-forceful-retort",
+      "name": "Forceful Retort",
+      "owner": "battle-mage",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Force",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d8",
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "Force",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Force, Implement · Standard Action · Close burst 1",
+        "Target: Each enemy in burst",
+        "Attack: Intelligence vs. Fortitude",
+        "Hit: 3d8 + Intelligence modifier force damage, and you push the target 1 square and it is knocked prone."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Forceful Retort — Battle Mage Attack 11 (PHB p. 169)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "battle-mage-arcane-rejuvenation",
+      "name": "Arcane Rejuvenation",
+      "owner": "battle-mage",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Healing"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane, Healing · Immediate Interrupt · Personal",
+        "Trigger: You are reduced to 0 hit points or fewer",
+        "Effect: You regain hit points equal to your level + your Intelligence modifier."
+      ],
+      "unsupported": "trigger: 'You are reduced to 0 hit points or fewer'; effect: 'You regain hit points equal to your level + your Intelligence modifier'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Arcane Rejuvenation — Battle Mage Utility 12 (PHB p. 169)",
+        "book": "PHB"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "battle-mage-closing-spell",
+      "name": "Closing Spell",
+      "owner": "battle-mage",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement; Cold",
+        "Fire",
+        "Lightning",
+        "or Thunder"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 20,
+        "size": 3,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Implement; Cold, Fire, Lightning, or Thunder · Standard Action · Area burst 3 within 20 squares",
+        "Target: Each enemy in burst",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: 3d10 + Intelligence modifier damage of a particular damage type, chosen by you from the following list: cold, fire, lightning, or thunder. Add 5d10 damage of the same damage type if you have no other daily attack powers remaining.",
+        "Miss: Half damage."
+      ],
+      "unsupported": "hit: '3d10 + Intelligence modifier damage of a particular damage type, chosen by you from the following list: cold, fire, lightning, or thunder'; hit: 'Add 5d10 damage of the same damage type if you have no other daily attack powers remaining'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Closing Spell — Battle Mage Attack 20 (PHB p. 169)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "blood-mage-blood-pulse",
+      "name": "Blood Pulse",
+      "owner": "blood-mage",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 20,
+        "size": 3,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d6",
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement · Standard Action · Area burst 3 within 20 squares",
+        "Target: Each enemy in burst",
+        "Attack: Intelligence vs. Will",
+        "Hit: 2d6 + Intelligence modifier damage, and until the end of your next turn the target takes 5 damage for every square it moves willingly."
+      ],
+      "unsupported": "hit: 'until the end of your next turn the target takes 5 damage for every square it moves willingly'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Blood Pulse — Blood Mage Attack 11 (PHB p. 170)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "blood-mage-soul-burn",
+      "name": "Soul Burn",
+      "owner": "blood-mage",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane · Minor Action · Personal",
+        "Effect: You spend a healing surge. Instead of regaining hit points, you regain one encounter power you have already used."
+      ],
+      "unsupported": "effect: 'You spend a healing surge'; effect: 'Instead of regaining hit points, you regain one encounter power you have already used'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Soul Burn — Blood Mage Utility 12 (PHB p. 170)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "blood-mage-destructive-salutation",
+      "name": "Destructive Salutation",
+      "owner": "blood-mage",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 20,
+        "size": 3,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "4d6",
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "Psychic",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Psychic",
+          "amount": 10,
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Implement, Psychic · Standard Action · Area burst 3 within 20 squares",
+        "Target: Each enemy in burst",
+        "Attack: Intelligence vs. Will",
+        "Hit: 4d6 + Intelligence modifier psychic damage, and the target takes ongoing 10 psychic damage and is dazed (save ends both).",
+        "Miss: Half damage, no ongoing damage, and the target is dazed until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Destructive Salutation — Blood Mage Attack 20 (PHB p. 170)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "spellstorm-mage-storm-cage",
+      "name": "Storm Cage",
+      "owner": "spellstorm-mage",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Conjuration",
+        "Implement",
+        "Lightning",
+        "Thunder"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 20,
+        "size": 2,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "text": [
+        "Encounter ✦ Arcane, Conjuration, Implement, Lightning, Thunder · Standard Action · Area burst 2 within 20 squares",
+        "Target: Each creature in burst",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: 4d6 + Intelligence modifier lightning and thunder damage.",
+        "Effect: You conjure a wall in the 16 outer squares of the burst (forming a square enclosure). The wall is 1 square high. Any creature that enters the wall or starts its turn adjacent to it takes 10 lightning damage (a creature can take this damage only once per turn). Each square of movement that includes 1 or more squares of the wall costs 1 extra square of movement. The wall does not grant cover or concealment. It lasts until the end of your next turn."
+      ],
+      "unsupported": "hit: '4d6 + Intelligence modifier lightning and thunder damage'; effect: 'You conjure a wall in the 16 outer squares of the burst (forming a square enclosure)'; effect: 'The wall is 1 square high'; effect: 'Any creature that enters the wall or starts its turn adjacent to it takes 10 lightning damage (a creature can take this damage only once per turn)'; effect: 'Each square of movement that includes 1 or more squares of the wall costs 1 extra square of movement'; effect: 'The wall does not grant cover or concealment'; effect: 'It lasts until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Storm Cage — Spellstorm Mage Attack 11 (PHB p. 170)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "spellstorm-mage-sudden-storm",
+      "name": "Sudden Storm",
+      "owner": "spellstorm-mage",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 20,
+        "size": 2,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "None",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "moveDistance": 5,
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Zone · Standard Action · Area burst 2 within 20 squares",
+        "Effect: The burst creates a zone of wind and rain that lasts until the end of your next turn. Squares in the zone are difficult terrain and are lightly obscured. As a move action, you can move the zone up to 5 squares.",
+        "Sustain Minor: The zone persists."
+      ],
+      "unsupported": "effect: 'Squares in the zone are difficult terrain and are lightly obscured'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Sudden Storm — Spellstorm Mage Utility 12 (PHB p. 170)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "spellstorm-mage-maelstrom-of-chaos",
+      "name": "Maelstrom of Chaos",
+      "owner": "spellstorm-mage",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Force",
+        "Implement",
+        "Teleportation"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d8",
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "Force",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Force, Implement, Teleportation · Standard Action · Close burst 5",
+        "Target: Each enemy in burst",
+        "Attack: Intelligence vs. Fortitude",
+        "Hit: 3d8 + Intelligence modifier force damage, and you can teleport the target to a location of your choice within the burst.",
+        "Miss: Half damage, and no teleportation."
+      ],
+      "unsupported": "hit: 'you can teleport the target to a location of your choice within the burst'; miss: 'no teleportation'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Maelstrom of Chaos — Spellstorm Mage Attack 20 (PHB p. 170)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "wizard-of-the-spiral-tower-the-one-sword",
+      "name": "The One Sword",
+      "owner": "wizard-of-the-spiral-tower",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "sameTarget": true,
+        "attack": {
+          "ability": "Intelligence",
+          "defense": "Will"
+        },
+        "hit": [
+          {
+            "kind": "Condition",
+            "applies": "Target",
+            "hook": "None",
+            "types": "None",
+            "conditions": [
+              "Dazed"
+            ],
+            "duration": "EndOfNextTurn",
+            "regain": "AtWill"
+          }
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "SecondaryAttack",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: 2[W] + Intelligence modifier damage. Make a secondary attack against the target.",
+        "Secondary Attack: Intelligence vs. Will",
+        "Hit: The target is dazed until the end of your next turn, and this power is not expended."
+      ],
+      "unsupported": "secondary hit: 'this power is not expended'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "The One Sword — Wizard of the Spiral Tower Attack 11 (PHB p. 171)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "wizard-of-the-spiral-tower-shape-the-dream",
+      "name": "Shape the Dream",
+      "owner": "wizard-of-the-spiral-tower",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "HitByWillAttack",
+      "text": [
+        "Daily ✦ Arcane · Immediate Interrupt · Personal",
+        "Trigger: You are hit by an attack against your Will defense",
+        "Effect: The triggering attack has no effect on you."
+      ],
+      "unsupported": "effect: 'The triggering attack has no effect on you'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Shape the Dream — Wizard of the Spiral Tower Utility 12 (PHB p. 171)",
+        "book": "PHB"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "wizard-of-the-spiral-tower-corellons-blade",
+      "name": "Corellon's Blade",
+      "owner": "wizard-of-the-spiral-tower",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Radiant",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "powerBonus": 4,
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "Radiant",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Radiant, Weapon · Standard Action · Close burst 1",
+        "Target: Each enemy in burst you can see",
+        "Attack: Intelligence + 4 vs. Will",
+        "Hit: 3[W] + Intelligence modifier radiant damage. In addition, the target is transported to a remote but nonthreat-ening corner of the Feywild until the end of your next turn. Return the creature to its original space. If that space is occupied, the target returns to the nearest unoccupied space (its choice).",
+        "Miss: Half damage."
+      ],
+      "unsupported": "hit: 'the target is transported to a remote but nonthreat-ening corner of the Feywild until the end of your next turn'; hit: 'Return the creature to its original space'; hit: 'If that space is occupied, the target returns to the nearest unoccupied space (its choice)'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Corellon's Blade — Wizard of the Spiral Tower Attack 20 (PHB p. 171)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "angelic-avenger-astral-wave",
+      "name": "Astral Wave",
+      "owner": "angelic-avenger",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Weapon; Lightning",
+        "Radiant",
+        "or Thunder"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 2,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Will"
+      },
+      "text": [
+        "Encounter ✦ Divine, Weapon; Lightning, Radiant, or Thunder · Standard Action · Close burst 2",
+        "Target: Each enemy in burst",
+        "Attack: Strength vs. Will",
+        "Hit: 2[W] + Strength modifier damage of the energy type you chose for your Astral Vibrance path feature."
+      ],
+      "unsupported": "hit: '2[W] + Strength modifier damage of the energy type you chose for your Astral Vibrance path feature'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Astral Wave — Angelic Avenger Attack 11 (PHB p. 73)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "angelic-avenger-angelic-presence",
+      "name": "Angelic Presence",
+      "owner": "angelic-avenger",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Fear"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine, Fear · Minor Action · Personal",
+        "Effect: Enemies gain a –2 penalty to attack rolls against you until the end of the encounter or until you are bloodied."
+      ],
+      "unsupported": "effect: 'Enemies gain a –2 penalty to attack rolls against you until the end of the encounter or until you are bloodied'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Angelic Presence — Angelic Avenger Utility 12 (PHB p. 72–73)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "angelic-avenger-angel-ascendant",
+      "name": "Angel Ascendant",
+      "owner": "angelic-avenger",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 5,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 5[W] + Strength modifier damage.",
+        "Effect: You gain a speed of fly 6 (hover) until the end of the encounter [REF: Dungeon Master's Guide — Hovering]."
+      ],
+      "unsupported": "effect: 'You gain a speed of fly 6 (hover) until the end of the encounter [REF: Dungeon Master's Guide — Hovering]'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Angel Ascendant — Angelic Avenger Attack 20 (PHB p. 73)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "divine-oracle-prophecy-of-doom",
+      "name": "Prophecy of Doom",
+      "owner": "divine-oracle",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Divine · Standard Action · Ranged 5",
+        "Target: One creature",
+        "Effect: You or an ally who hits the target with an attack can choose to make the attack a critical hit. This power lasts until the end of your next turn or until you or an ally uses it to make an attack a critical hit."
+      ],
+      "unsupported": "effect: 'You or an ally who hits the target with an attack can choose to make the attack a critical hit'; effect: 'This power lasts until the end of your next turn or until you or an ally uses it to make an attack a critical hit'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Prophecy of Doom — Divine Oracle Attack 11 (PHB p. 73)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "divine-oracle-good-omens",
+      "name": "Good Omens",
+      "owner": "divine-oracle",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine · Standard Action · Ranged 10",
+        "Targets: You and each ally in range",
+        "Effect: The targets gain a +5 power bonus to all d20 rolls until the end of your next turn, but the targets cannot score critical hits while this power is in effect."
+      ],
+      "unsupported": "target: 'You and each ally in range'; effect: 'The targets gain a +5 power bonus to all d20 rolls until the end of your next turn, but the targets cannot score critical hits while this power is in effect'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Good Omens — Divine Oracle Utility 12 (PHB p. 73)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "divine-oracle-hammer-of-fate",
+      "name": "Hammer of Fate",
+      "owner": "divine-oracle",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 20,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "5d10",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement · Standard Action · Ranged 20",
+        "Target: One creature",
+        "Attack: Wisdom vs. Will",
+        "Hit: 5d10 + Wisdom modifier damage.",
+        "Miss: Rewind your turn to the moment before you made the attack, and you don't use this power. Choose a different standard action this turn. You can't use *hammer of fate* again until the next encounter."
+      ],
+      "unsupported": "miss: 'Rewind your turn to the moment before you made the attack'; miss: 'you don't use this power'; miss: 'Choose a different standard action this turn'; miss: 'You can't use *hammer of fate* again until the next encounter'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Hammer of Fate — Divine Oracle Attack 20 (PHB p. 73)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "radiant-servant-solar-wrath",
+      "name": "Solar Wrath",
+      "owner": "radiant-servant",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement, Radiant · Standard Action · Close burst 3",
+        "Target: Each enemy in burst",
+        "Attack: Wisdom vs. Will",
+        "Hit: 2d6 + Wisdom modifier radiant damage. If the target is either an undead creature or a demon, it is also stunned until the end of your next turn."
+      ],
+      "unsupported": "hit: 'If the target is either an undead creature or a demon, it is also stunned until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Solar Wrath — Radiant Servant Attack 11 (PHB p. 74)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "radiant-servant-healing-sun",
+      "name": "Healing Sun",
+      "owner": "radiant-servant",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Healing",
+        "Radiant",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 2,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "None",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Sustained",
+            "sustainAction": "Standard",
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Healing, Radiant, Zone · Standard Action · Close burst 2",
+        "Effect: The burst creates a zone of divine light until the end of your next turn. You and each ally who ends his or her turn within the zone regain hit points equal to 5 + your Charisma modifier. A demon or undead creature that ends its turn in the zone takes radiant damage (static amount; ERRATA INCOMPLETE: the printed 1d10 + Charisma modifier is out of date).",
+        "Sustain Standard: The zone persists.",
+        "Special: The zone ends at the end of your turn if you are bloodied."
+      ],
+      "unsupported": "effect: 'You and each ally who ends his or her turn within the zone regain hit points equal to 5 + your Charisma modifier'; effect: 'A demon or undead creature that ends its turn in the zone takes radiant damage (static amount; ERRATA INCOMPLETE: the printed 1d10 + Charisma modifier is out of date)'; special: 'The zone ends at the end of your turn if you are bloodied'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Healing Sun — Radiant Servant Utility 12 (PHB p. 74)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "radiant-servant-radiant-brilliance",
+      "name": "Radiant Brilliance",
+      "owner": "radiant-servant",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 20,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d10",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d10",
+          "hook": "None",
+          "types": "Radiant",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement, Radiant · Standard Action · Ranged 20",
+        "Target: One creature",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 3d10 + Wisdom modifier radiant damage.",
+        "Effect: At the start of your next turn, the target is the center of a burst 5 radiant explosion that affects only your enemies (you aren't affected): Wisdom vs. Will; 3d10 radiant damage; half damage on a miss."
+      ],
+      "unsupported": "effect: 'At the start of your next turn, the target is the center of a burst 5 radiant explosion that affects only your enemies (you aren't affected): Wisdom vs. Will'; effect: 'half damage on a miss'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Radiant Brilliance — Radiant Servant Attack 20 (PHB p. 74)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "tactical-warpriest-battle-cry",
+      "name": "Battle Cry",
+      "owner": "tactical-warpriest",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Healing",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "abilityOptions": [
+          "Strength",
+          "Wisdom"
+        ],
+        "defense": "Fortitude"
+      },
+      "text": [
+        "Encounter ✦ Divine, Healing, Weapon · Standard Action · Close burst 1",
+        "Target: Each adjacent enemy",
+        "Attack: Strength or Wisdom vs. Fortitude",
+        "Hit: 2[W] + Strength or Wisdom modifier damage [Sic: print omits \"damage\"; ability per errata]",
+        "Effect: You and each bloodied ally within 10 squares of you can spend a healing surge."
+      ],
+      "unsupported": "target: 'Each adjacent enemy'; hit: '2[W] + Strength or Wisdom modifier damage [Sic: print omits \"damage\"'; hit: 'ability per errata]'; effect: 'You and each bloodied ally within 10 squares of you can spend a healing surge'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Battle Cry — Tactical Warpriest Attack 11 (PHB p. 74)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "tactical-warpriest-battle-favor",
+      "name": "Battle Favor",
+      "owner": "tactical-warpriest",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Healing"
+      ],
+      "action": "Free",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine, Healing · Free Action · Personal",
+        "Trigger: You roll a natural 20 when making a melee attack",
+        "Effect: Regain hit points as if you had spent two healing surges, or recover one daily power you have already used (not a cleric daily utility power). Once you use this power, you cannot recover it except by taking an extended rest."
+      ],
+      "unsupported": "trigger: 'You roll a natural 20 when making a melee attack'; effect: 'Regain hit points as if you had spent two healing surges, or recover one daily power you have already used (not a cleric daily utility power)'; effect: 'Once you use this power, you cannot recover it except by taking an extended rest'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Battle Favor — Tactical Warpriest Utility 12 (PHB p. 74)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "tactical-warpriest-battle-pyres",
+      "name": "Battle Pyres",
+      "owner": "tactical-warpriest",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Radiant",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "abilityOptions": [
+          "Strength",
+          "Wisdom"
+        ],
+        "defense": "Will"
+      },
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "attack": {
+          "defense": "AC"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "weaponDice": 5,
+            "abilityOptions": [
+              "Strength",
+              "Wisdom"
+            ],
+            "hook": "None",
+            "types": "None",
+            "duration": "SaveEnds",
+            "regain": "AtWill"
+          }
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "flat": 10,
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Radiant",
+          "amount": 5,
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "SecondaryAttack",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Radiant, Weapon · Standard Action · Close burst 5",
+        "Primary Target: Each enemy in burst",
+        "Attack: Strength or Wisdom vs. Will",
+        "Hit: 10 damage, and ongoing 5 radiant damage (save ends). Make a secondary attack.",
+        "Secondary Target: One creature taking ongoing radiant damage within 5 squares of you",
+        "Secondary Attack: Wisdom vs. Reflex (ERRATA INCOMPLETE: secondary attack was clarified; this wording may be out of date)",
+        "Hit: 5[W] + Strength or Wisdom modifier damage.",
+        "Effect: You can make the secondary attack in subsequent rounds as long as at least one of your primary targets is taking ongoing radiant damage. (ERRATA INCOMPLETE: secondary attack was clarified; this wording may be out of date)"
+      ],
+      "unsupported": "secondary target: 'One creature taking ongoing radiant damage within 5 squares of you'; attack: 'Wisdom vs. Reflex (ERRATA INCOMPLETE: secondary attack was clarified'; attack: 'this wording may be out of date)'; secondary effect: 'You can make the secondary attack in subsequent rounds as long as at least one of your primary targets is taking ongoing radiant damage. (ERRATA INCOMPLETE: secondary attack was clarified'; secondary effect: 'this wording may be out of date)'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Battle Pyres — Tactical Warpriest Attack 20 (PHB p. 74)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "astral-weapon-carving-a-path-of-light",
+      "name": "Carving a Path of Light",
+      "owner": "astral-weapon",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and until the end of your next turn, your allies have combat advantage against any enemy adjacent to you."
+      ],
+      "unsupported": "hit: 'until the end of your next turn, your allies have combat advantage against any enemy adjacent to you'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Carving a Path of Light — Astral Weapon Attack 11 (PHB p. 100)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "astral-weapon-pray-for-more",
+      "name": "Pray for More",
+      "owner": "astral-weapon",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Free",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Divine · Free Action · Personal",
+        "Effect: If you don't like the damage you have rolled with one of your attacks, reroll your damage. You must use the result of the second roll."
+      ],
+      "unsupported": "effect: 'If you don't like the damage you have rolled with one of your attacks, reroll your damage'; effect: 'You must use the result of the second roll'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Pray for More — Astral Weapon Utility 12 (PHB p. 100)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "astral-weapon-astral-whirlwind",
+      "name": "Astral Whirlwind",
+      "owner": "astral-weapon",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Fear",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Fear, Weapon · Standard Action · Close burst 1",
+        "Target: Each enemy in burst you can see",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage. In addition, the target takes a –2 penalty to all defenses (save ends).",
+        "Special: If this attack kills one or more evil or chaotic evil creatures, roll a d20. On a roll of 10 or higher, you can use this power again during this encounter."
+      ],
+      "unsupported": "hit: 'the target takes a –2 penalty to all defenses (save ends)'; special: 'If this attack kills one or more evil or chaotic evil creatures, roll a d20'; special: 'On a roll of 10 or higher, you can use this power again during this encounter'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Astral Whirlwind — Astral Weapon Attack 20 (PHB p. 100)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "champion-of-order-certain-justice",
+      "name": "Certain Justice",
+      "owner": "champion-of-order",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "powerBonus": 4,
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength + 4 vs. AC",
+        "Hit: 1[W] damage. If the target is marked by you, it is also weakened and dazed until it is not marked by you."
+      ],
+      "unsupported": "hit: 'If the target is marked by you, it is also weakened and dazed until it is not marked by you'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Certain Justice — Champion of Order Attack 11 (PHB p. 100)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "champion-of-order-none-shall-pass",
+      "name": "None Shall Pass",
+      "owner": "champion-of-order",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Free",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine · Free Action · Personal",
+        "Effect: Until the end of the encounter, every use of your divine challenge targets two enemies rather than one."
+      ],
+      "unsupported": "effect: 'every use of your divine challenge targets two enemies rather than one Until the end of the encounter'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "None Shall Pass — Champion of Order Utility 12 (PHB p. 101)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "champion-of-order-rule-of-order",
+      "name": "Rule of Order",
+      "owner": "champion-of-order",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Radiant",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Weakened"
+          ],
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Weakened"
+          ],
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Radiant, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. Fortitude",
+        "Special: If the target has scored a critical hit against you or your allies in this encounter, your attack gains a +2 power bonus and deals +2d10 radiant damage.",
+        "Hit: 4[W] + Strength modifier damage, and you push the target 1 square. The target is weakened (save ends).",
+        "Miss: 1[W] + Strength modifier damage, and the target is weakened (save ends)."
+      ],
+      "unsupported": "special: 'If the target has scored a critical hit against you or your allies in this encounter, your attack gains a +2 power bonus and deals +2d10 radiant damage'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Rule of Order — Champion of Order Attack 20 (PHB p. 101)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "hospitaler-warding-blow",
+      "name": "Warding Blow",
+      "owner": "hospitaler",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature that is marked by you",
+        "Attack: Charisma vs. AC",
+        "Hit: 2[W] + Charisma modifier damage, and each ally within 5 squares of you can make a saving throw."
+      ],
+      "unsupported": "target: 'One creature that is marked by you'; hit: 'each ally within 5 squares of you can make a saving throw'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Warding Blow — Hospitaler Attack 11 (PHB p. 101)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "hospitaler-healing-font",
+      "name": "Healing Font",
+      "owner": "hospitaler",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Healing"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine, Healing · Minor Action · Personal",
+        "Effect: Until the end of this encounter, when you attack on your turn and hit at least one enemy, you heal an ally. Choose one ally within 10 squares of you. That ally regains a number of hit points equal to 1d6 [ts] your Wisdom modifier."
+      ],
+      "unsupported": "effect: 'Until the end of this encounter, when you attack on your turn and hit at least one enemy, you heal an ally'; effect: 'That ally regains a number of hit points equal to 1d6 [ts] your Wisdom modifier'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Healing Font — Hospitaler Utility 12 (PHB p. 102)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "hospitaler-life-giving-smite",
+      "name": "Life-Giving Smite",
+      "owner": "hospitaler",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Healing",
+        "Radiant",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Radiant",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Healing, Radiant, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 4[W] + Charisma modifier radiant damage.",
+        "Effect: Choose one ally within 10 squares of you. The ally can spend a healing surge. Add your Charisma modifier to the hit points regained."
+      ],
+      "unsupported": "effect: 'The ally can spend a healing surge'; effect: 'Add your Charisma modifier to the hit points regained'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Life-Giving Smite — Hospitaler Attack 20 (PHB p. 102)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "justiciar-just-radiance",
+      "name": "Just Radiance",
+      "owner": "justiciar",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Radiant",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement, Radiant · Standard Action · Close burst 5",
+        "Target: Each enemy marked by you in burst",
+        "Attack: Charisma vs. Will",
+        "Hit: 2d8 + Charisma modifier radiant damage, and until the end of your next turn, the target cannot make an attack that does not include you."
+      ],
+      "unsupported": "target: 'Each enemy marked by you in burst'; hit: 'until the end of your next turn, the target cannot make an attack that does not include you'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Just Radiance — Justiciar Attack 11 (PHB p. 102)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "justiciar-strike-me-instead",
+      "name": "Strike Me Instead",
+      "owner": "justiciar",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine · Immediate Interrupt · Personal",
+        "Trigger: An ally within 5 squares of you is attacked",
+        "Effect: The attack misses all of your allies it targets, but automatically hits you even if you weren't a target of the attack."
+      ],
+      "unsupported": "trigger: 'An ally within 5 squares of you is attacked'; effect: 'The attack misses all of your allies it targets, but automatically hits you even if you weren't a target of the attack'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Strike Me Instead — Justiciar Utility 12 (PHB p. 102)",
+        "book": "PHB"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "justiciar-challenge-the-unjust",
+      "name": "Challenge the Unjust",
+      "owner": "justiciar",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 10,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Radiant",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Mark",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Mark",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement, Radiant · Standard Action · Close burst 10",
+        "Target: Each enemy in burst",
+        "Attack: Charisma vs. Will",
+        "Hit: 3d8 + Charisma modifier radiant damage, and the target is marked until the end of your next turn.",
+        "Miss: Half damage, and the target is marked until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Challenge the Unjust — Justiciar Attack 20 (PHB p. 102)",
+        "book": "PHB"
+      }
+    }
+  ]
+}

@@ -286,7 +286,7 @@ namespace DnD4e.Core.Grid
 
         public static ModifierSet Build(BattleGrid grid, Combatant attacker, Combatant target, AttackKind kind,
             GridRect? origin = null, bool longRange = false, bool attackIncludesMarker = false, bool ignoreCover = false,
-            bool extraCombatAdvantage = false)
+            bool extraCombatAdvantage = false, bool ignoreConcealment = false)
         {
             var set = new ModifierSet();
             var from = origin ?? grid.SpaceOf(attacker);
@@ -300,7 +300,7 @@ namespace DnD4e.Core.Grid
                 case CoverLevel.Partial: if (!ignoreCover) set.Add(AttackRolls.Situational.PartialCover, BonusType.Untyped, "cover"); break;
                 case CoverLevel.Superior: set.Add(AttackRolls.Situational.SuperiorCover, BonusType.Untyped, "cover"); break;
             }
-            switch (Targeting.Concealment(grid, attacker, target, kind))
+            switch (ignoreConcealment ? ConcealmentLevel.None : Targeting.Concealment(grid, attacker, target, kind))
             {
                 case ConcealmentLevel.Partial: if (!ignoreCover) set.Add(AttackRolls.Situational.PartialConcealment, BonusType.Untyped, "concealment"); break;
                 case ConcealmentLevel.Total: set.Add(AttackRolls.Situational.TotalConcealment, BonusType.Untyped, "concealment"); break;

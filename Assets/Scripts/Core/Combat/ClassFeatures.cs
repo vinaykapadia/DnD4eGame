@@ -15,6 +15,9 @@ namespace DnD4e.Core.Combat
     {
         /// <summary>The ranger's current quarry (by id), or null.</summary>
         public string QuarryId { get; set; }
+        /// <summary>One more quarry for the encounter (beast stalker's target).</summary>
+        public string ExtraQuarryId { get; set; }
+        public bool HasQuarry(string id) => id != null && (QuarryId == id || ExtraQuarryId == id);
         /// <summary>Hunter's Quarry damage dealt since the start of the ranger's own turn.</summary>
         public bool QuarryDamageDealt { get; set; }
         public bool QuarryDesignatedThisTurn { get; set; }
@@ -39,6 +42,7 @@ namespace DnD4e.Core.Combat
         internal void Reset()
         {
             QuarryId = null;
+            ExtraQuarryId = null;
             QuarryDamageDealt = false;
             FateOfTheVoid = 0;
             TurnStart = null;
@@ -135,6 +139,8 @@ namespace DnD4e.Core.Combat
         {
             var d = weapon?.Damage ?? "1d4";
             if (weapon != null && c.Has(ClassFeature.RogueWeaponTalent) && weapon.Id == "shuriken") d = d.Replace("d4", "d6");
+            if (weapon != null && c.Effects.Any(e => e.WeaponDieSteps > 0))
+                d = d.Replace("d10", "d12").Replace("d8", "d10").Replace("d6", "d8").Replace("d4", "d6");
             return d;
         }
 

@@ -29,7 +29,8 @@
           "hook": "None",
           "types": "None",
           "amount": 1,
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -78,7 +79,8 @@
           "ability": "Wisdom",
           "hook": "None",
           "types": "Radiant",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Push",
@@ -87,7 +89,8 @@
           "types": "None",
           "duration": "SaveEnds",
           "distance": 3,
-          "distanceAbility": "Charisma"
+          "distanceAbility": "Charisma",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -97,7 +100,8 @@
           "conditions": [
             "Immobilized"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -106,7 +110,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "scaling": [
@@ -160,7 +165,8 @@
           "dice": "1d6",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "scaling": [
@@ -234,7 +240,8 @@
           "ability": "Wisdom",
           "hook": "None",
           "types": "Radiant",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "AttackModifier",
@@ -243,6 +250,7 @@
           "types": "None",
           "amount": 2,
           "duration": "EndOfEncounter",
+          "regain": "AtWill",
           "powerBonus": true,
           "againstTarget": true,
           "nextAttackOnly": true
@@ -301,7 +309,8 @@
           "ability": "Strength",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "DefenseModifier",
@@ -311,6 +320,7 @@
           "amount": 1,
           "duration": "EndOfNextTurn",
           "defense": "AC",
+          "regain": "AtWill",
           "powerBonus": true,
           "within": 1
         }
@@ -368,7 +378,8 @@
           "ability": "Strength",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "AttackModifier",
@@ -377,6 +388,7 @@
           "types": "None",
           "amount": 3,
           "duration": "EndOfNextTurn",
+          "regain": "AtWill",
           "powerBonus": true,
           "againstTarget": true,
           "meleeOnly": true,
@@ -438,7 +450,8 @@
           "ability": "Wisdom",
           "hook": "None",
           "types": "Radiant",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "AllyChoice",
@@ -446,6 +459,7 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
+          "regain": "AtWill",
           "steps": [
             {
               "kind": "TemporaryHitPoints",
@@ -454,7 +468,8 @@
               "halfLevel": true,
               "hook": "None",
               "types": "None",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             }
           ],
           "otherwise": [
@@ -463,7 +478,8 @@
               "applies": "OneAlly",
               "hook": "None",
               "types": "None",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             }
           ]
         }
@@ -522,7 +538,8 @@
           "ability": "Charisma",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -573,7 +590,8 @@
           "ability": "Wisdom",
           "hook": "None",
           "types": "Radiant",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -584,6 +602,7 @@
           "types": "None",
           "amount": 2,
           "duration": "EndOfNextTurn",
+          "regain": "AtWill",
           "powerBonus": true
         }
       ],
@@ -636,14 +655,16 @@
           "ability": "Strength",
           "hook": "None",
           "types": "Radiant",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Mark",
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         },
         {
           "kind": "SpendHealingSurge",
@@ -651,6 +672,7 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
+          "regain": "AtWill",
           "within": 5
         }
       ],
@@ -701,7 +723,8 @@
           "ability": "Strength",
           "hook": "None",
           "types": "Thunder",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -711,7 +734,8 @@
           "conditions": [
             "Dazed"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -761,7 +785,8 @@
           "ability": "Strength",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "OngoingDamage",
@@ -770,7 +795,8 @@
           "noSaveIfAttacked": true,
           "types": "Fire",
           "amount": 5,
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -779,7 +805,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -834,7 +861,8 @@
           "conditions": [
             "Weakened"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -844,7 +872,8 @@
           "hook": "None",
           "types": "None",
           "amount": 5,
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -852,7 +881,8 @@
           "hook": "None",
           "healingPowerBonus": 5,
           "types": "None",
-          "duration": "EndOfEncounter"
+          "duration": "EndOfEncounter",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -904,7 +934,8 @@
           "ability": "Wisdom",
           "hook": "None",
           "types": "Radiant",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -912,7 +943,8 @@
           "hook": "None",
           "attackVulnerability": 5,
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -921,7 +953,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -986,13 +1019,15 @@
               "ability": "Wisdom",
               "hook": "None",
               "types": "Radiant",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             "obscured": "None",
             "anchor": "None"
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1035,6 +1070,7 @@
           "types": "None",
           "amount": 1,
           "duration": "EndOfEncounter",
+          "regain": "AtWill",
           "powerBonus": true
         }
       ],
@@ -1078,7 +1114,8 @@
           "hook": "None",
           "types": "None",
           "amount": 1,
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1121,7 +1158,8 @@
           "ability": "Charisma",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1165,6 +1203,7 @@
           "types": "None",
           "amount": 5,
           "duration": "EndOfNextTurn",
+          "regain": "AtWill",
           "endsOnAttack": true
         }
       ],
@@ -1210,6 +1249,7 @@
           "amount": 2,
           "duration": "EndOfEncounter",
           "defense": "AC",
+          "regain": "AtWill",
           "powerBonus": true
         }
       ],
@@ -1259,7 +1299,8 @@
           "ability": "Strength",
           "hook": "None",
           "types": "Radiant",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "AttackBonusAgainst",
@@ -1268,6 +1309,7 @@
           "types": "None",
           "amount": 4,
           "duration": "EndOfNextTurn",
+          "regain": "AtWill",
           "powerBonus": true,
           "rangedOnly": true
         }
@@ -1321,7 +1363,8 @@
           "conditions": [
             "Dazed"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         },
         {
           "kind": "ChooseOne",
@@ -1336,7 +1379,8 @@
               "conditions": [
                 "Prone"
               ],
-              "duration": "UntilRemoved"
+              "duration": "UntilRemoved",
+              "regain": "AtWill"
             },
             {
               "kind": "Slide",
@@ -1345,11 +1389,13 @@
               "types": "None",
               "duration": "SaveEnds",
               "distance": 3,
-              "distanceAbility": "Charisma"
+              "distanceAbility": "Charisma",
+              "regain": "AtWill"
             }
           ],
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1400,7 +1446,8 @@
           "ability": "Wisdom",
           "hook": "None",
           "types": "Radiant",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -1409,7 +1456,8 @@
           "applies": "OneAlly",
           "hook": "None",
           "types": "None",
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1460,7 +1508,8 @@
           "ability": "Strength",
           "hook": "None",
           "types": "Thunder",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Push",
@@ -1468,7 +1517,8 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
-          "distance": 2
+          "distance": 2,
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -1478,7 +1528,8 @@
           "conditions": [
             "Prone"
           ],
-          "duration": "UntilRemoved"
+          "duration": "UntilRemoved",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1534,7 +1585,8 @@
               "ability": "Charisma",
               "hook": "None",
               "types": "Radiant",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             "obscured": "None",
             "damageAtStartOnly": true,
@@ -1545,7 +1597,8 @@
             "anchor": "None"
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1594,14 +1647,16 @@
           "ability": "Strength",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "CannotAttack",
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -1611,7 +1666,8 @@
           "hook": "None",
           "types": "None",
           "duration": "EndOfNextTurn",
-          "againstUser": true
+          "againstUser": true,
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1663,7 +1719,8 @@
           "ability": "Wisdom",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -1685,7 +1742,8 @@
             "moveToEnemySquare": true
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1733,7 +1791,8 @@
           "hook": "None",
           "types": "Radiant",
           "amount": 2,
-          "duration": "EndOfEncounter"
+          "duration": "EndOfEncounter",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1777,7 +1836,8 @@
           "ability": "Charisma",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1820,7 +1880,8 @@
           "hook": "None",
           "types": "None",
           "amount": 2,
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1863,7 +1924,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1906,7 +1968,8 @@
           "applies": "User",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -1954,7 +2017,8 @@
           "ability": "Strength",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -1964,7 +2028,8 @@
           "conditions": [
             "Immobilized"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2016,7 +2081,8 @@
           "ability": "Wisdom",
           "hook": "None",
           "types": "Radiant",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "AttackModifier",
@@ -2025,6 +2091,7 @@
           "hook": "None",
           "types": "None",
           "duration": "EndOfNextTurn",
+          "regain": "AtWill",
           "penalty": true
         }
       ],
@@ -2076,7 +2143,8 @@
           "ability": "Wisdom",
           "hook": "None",
           "types": "Radiant",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -2086,7 +2154,8 @@
           "conditions": [
             "Blinded"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2136,7 +2205,8 @@
           "ability": "Strength",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "SpendHealingSurge",
@@ -2144,7 +2214,8 @@
           "ability": "Charisma",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2207,7 +2278,8 @@
               "ability": "Wisdom",
               "hook": "None",
               "types": "Radiant",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             "obscured": "None",
             "anchor": "None",
@@ -2216,7 +2288,8 @@
             "attackOnProvoke": true
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2271,7 +2344,8 @@
               "ability": "Wisdom",
               "hook": "None",
               "types": "None",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             "oncePerTurn": true,
             "wall": true,
@@ -2280,7 +2354,8 @@
             "anchor": "None"
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2331,7 +2406,8 @@
           "ability": "Strength",
           "hook": "None",
           "types": "Radiant",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Push",
@@ -2339,7 +2415,8 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
-          "distance": 1
+          "distance": 1,
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -2350,6 +2427,7 @@
           "types": "None",
           "amount": 5,
           "duration": "EndOfEncounter",
+          "regain": "AtWill",
           "when": "UserBloodied"
         },
         {
@@ -2360,6 +2438,7 @@
           "amount": 2,
           "duration": "EndOfEncounter",
           "defense": "AC",
+          "regain": "AtWill",
           "powerBonus": true
         }
       ],
@@ -2413,7 +2492,8 @@
           "ability": "Wisdom",
           "hook": "None",
           "types": "Fire",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "OngoingDamage",
@@ -2422,7 +2502,8 @@
           "hook": "None",
           "types": "Fire",
           "amount": 5,
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -2431,7 +2512,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2476,6 +2558,7 @@
           "hook": "None",
           "types": "None",
           "duration": "EndOfEncounter",
+          "regain": "AtWill",
           "count": 3
         }
       ],
@@ -2532,7 +2615,8 @@
             "coverForAllies": true
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2576,7 +2660,8 @@
           "hook": "None",
           "types": "None",
           "amount": 1,
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2621,6 +2706,7 @@
           "amount": 4,
           "duration": "EndOfNextTurn",
           "defense": "AC",
+          "regain": "AtWill",
           "powerBonus": true
         }
       ],
@@ -2682,7 +2768,8 @@
             "ability": "Strength",
             "hook": "None",
             "types": "Lightning",
-            "duration": "SaveEnds"
+            "duration": "SaveEnds",
+            "regain": "AtWill"
           }
         ]
       },
@@ -2694,14 +2781,16 @@
           "ability": "Strength",
           "hook": "None",
           "types": "Lightning",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "SecondaryAttack",
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -2755,7 +2844,8 @@
           "ability": "Strength",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "RegainHitPoints",
@@ -2765,6 +2855,7 @@
           "types": "None",
           "amount": 15,
           "duration": "SaveEnds",
+          "regain": "AtWill",
           "within": 5
         }
       ],
@@ -2818,7 +2909,8 @@
           "ability": "Wisdom",
           "hook": "None",
           "types": "Radiant",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -2827,7 +2919,8 @@
           "applies": "AlliesInArea",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -2878,7 +2971,8 @@
           "ability": "Wisdom",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "DefenseModifier",
@@ -2887,6 +2981,7 @@
           "hook": "None",
           "types": "None",
           "duration": "EndOfNextTurn",
+          "regain": "AtWill",
           "penalty": true
         }
       ],
@@ -2938,7 +3033,8 @@
           "ability": "Strength",
           "hook": "None",
           "types": "Lightning",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "OngoingDamage",
@@ -2947,6 +3043,7 @@
           "types": "Lightning",
           "amount": 10,
           "duration": "SaveEnds",
+          "regain": "AtWill",
           "auraDice": "2d10",
           "within": 3
         }
@@ -2957,7 +3054,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3012,7 +3110,8 @@
           "ability": "Wisdom",
           "hook": "None",
           "types": "Fire",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "OngoingDamage",
@@ -3021,6 +3120,7 @@
           "types": "Fire",
           "amount": 10,
           "duration": "SaveEnds",
+          "regain": "AtWill",
           "auraHeals": 5,
           "auraHealAbility": "Charisma"
         }
@@ -3031,7 +3131,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3085,7 +3186,8 @@
           "ability": "Wisdom",
           "hook": "None",
           "types": "Radiant",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -3095,7 +3197,8 @@
           "conditions": [
             "Slowed"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -3104,7 +3207,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -3122,7 +3226,8 @@
             "coverForAllies": true
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3182,7 +3287,8 @@
             "defenseMargin": 1
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3227,6 +3333,7 @@
           "amount": 5,
           "duration": "EndOfEncounter",
           "defense": "AC",
+          "regain": "AtWill",
           "powerBonus": true,
           "endsOnAttack": true
         },
@@ -3238,6 +3345,7 @@
           "amount": 10,
           "duration": "EndOfEncounter",
           "defense": "Fortitude",
+          "regain": "AtWill",
           "powerBonus": true,
           "endsOnAttack": true
         },
@@ -3249,6 +3357,7 @@
           "amount": 10,
           "duration": "EndOfEncounter",
           "defense": "Reflex",
+          "regain": "AtWill",
           "powerBonus": true,
           "endsOnAttack": true
         },
@@ -3260,6 +3369,7 @@
           "amount": 10,
           "duration": "EndOfEncounter",
           "defense": "Will",
+          "regain": "AtWill",
           "powerBonus": true,
           "endsOnAttack": true
         }
@@ -3307,6 +3417,7 @@
           "amount": 2,
           "duration": "EndOfEncounter",
           "defense": "AC",
+          "regain": "AtWill",
           "powerBonus": true
         },
         {
@@ -3315,7 +3426,8 @@
           "hook": "None",
           "types": "None",
           "amount": 5,
-          "duration": "EndOfEncounter"
+          "duration": "EndOfEncounter",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3368,7 +3480,8 @@
             "allySaveBonus": 2
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3417,7 +3530,8 @@
           "ability": "Strength",
           "hook": "None",
           "types": "Radiant",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -3427,7 +3541,8 @@
           "conditions": [
             "Blinded"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "text": [
@@ -3480,7 +3595,8 @@
           "ability": "Wisdom",
           "hook": "None",
           "types": "Psychic",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Condition",
@@ -3490,7 +3606,8 @@
           "conditions": [
             "Immobilized"
           ],
-          "duration": "EndOfNextTurn"
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         },
         {
           "kind": "CannotAttack",
@@ -3498,7 +3615,8 @@
           "hook": "None",
           "types": "None",
           "duration": "EndOfNextTurn",
-          "againstUser": true
+          "againstUser": true,
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3548,7 +3666,8 @@
           "ability": "Strength",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "NoDamageToAlly",
@@ -3556,6 +3675,7 @@
           "hook": "None",
           "types": "None",
           "duration": "EndOfNextTurn",
+          "regain": "AtWill",
           "within": 5
         }
       ],
@@ -3608,7 +3728,8 @@
           "ability": "Wisdom",
           "hook": "None",
           "types": "Thunder",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         },
         {
           "kind": "Push",
@@ -3617,7 +3738,8 @@
           "types": "None",
           "duration": "SaveEnds",
           "distance": 3,
-          "distanceAbility": "Charisma"
+          "distanceAbility": "Charisma",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -3628,7 +3750,8 @@
           "types": "None",
           "duration": "SaveEnds",
           "distance": 1,
-          "optional": true
+          "optional": true,
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3683,7 +3806,8 @@
           "ability": "Wisdom",
           "hook": "None",
           "types": "Fire",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -3692,7 +3816,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -3711,7 +3836,8 @@
               "ability": "Wisdom",
               "hook": "None",
               "types": "Fire",
-              "duration": "SaveEnds"
+              "duration": "SaveEnds",
+              "regain": "AtWill"
             },
             "obscured": "None",
             "damageAtEndOfTurn": true,
@@ -3719,7 +3845,8 @@
             "anchor": "None"
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
@@ -3775,7 +3902,8 @@
           "ability": "Strength",
           "hook": "None",
           "types": "Radiant",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -3786,6 +3914,7 @@
           "types": "None",
           "amount": 10,
           "duration": "EndOfEncounter",
+          "regain": "AtWill",
           "when": "UserBloodied"
         },
         {
@@ -3795,6 +3924,7 @@
           "types": "None",
           "amount": 2,
           "duration": "EndOfEncounter",
+          "regain": "AtWill",
           "powerBonus": true
         }
       ],
@@ -3847,7 +3977,8 @@
           "ability": "Strength",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -3856,7 +3987,8 @@
           "applies": "Target",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -3866,6 +3998,7 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds",
+          "regain": "AtWill",
           "within": 5
         }
       ],
@@ -3921,7 +4054,8 @@
           "ability": "Wisdom",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "effect": [
@@ -3942,7 +4076,8 @@
             "anchor": "None"
           },
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
       "handAuthored": true,
