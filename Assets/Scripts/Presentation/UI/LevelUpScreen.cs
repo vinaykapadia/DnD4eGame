@@ -179,6 +179,8 @@ namespace DnD4e.Presentation.UI
             if (plan.AbilityIncreases > 0) AbilityStep(d, plan);
             if (plan.AllAbilities) _steps.Add(Ui.Line("Every ability score rises by 1.", Ui.Good));
             if (plan.ParagonPath) PathStep(d);
+            if (plan.EpicDestiny) DestinyStep(d);
+            DestinyChoiceSteps(d);
             if (plan.Feats > 0) FeatStep(d);
             for (int i = 0; i < plan.Powers.Count; i++) PowerStep(d, plan.Powers[i], i);
             if (plan.Replace != null) ReplaceStep(d, plan);
@@ -234,6 +236,50 @@ namespace DnD4e.Presentation.UI
                     var o = option;
                     bool picked = d.Choices.PathChoices != null && d.Choices.PathChoices.TryGetValue(c.Id, out var v) && v == o;
                     options.Add(Ui.Choice(o, picked, true, () => Set(d, () => d.Choices.PathChoices[c.Id] = o)));
+                }
+                _steps.Add(options);
+            }
+        }
+
+        private void DestinyStep(Draft d)
+        {
+            _steps.Add(Ui.Heading("Choose an epic destiny", 14));
+            var bare = d.Choices.Copy();
+            bare.EpicDestiny = null;
+            var sheet = CharacterSheet.Compute(d.Before.With(bare), _lib);
+            var row = Ui.Wrap();
+            foreach (var destiny in _lib.EpicDestinies.OrderBy(p => p.Name, StringComparer.Ordinal))
+            {
+                var p = destiny;
+                var why = ParagonRules.Unmet(p, sheet, _lib);
+                var text = $"<b>{p.Name}</b>" + (why != null ? $" ({why})" : "")
+                    + string.Concat(p.Features.Select(f => $"\n{f.Name} ({f.Level}th): {f.Text}"));
+                row.Add(Ui.Choice(p.Name, d.Choices.EpicDestiny == p.Id, why == null,
+                    () => Set(d, () => LevelRules.PickDestiny(d.Before, d.Choices, _lib, p.Id)), text));
+            }
+            _steps.Add(row);
+        }
+
+        /// <summary>The destiny choices asked at this level (Divine Spark, Archspell, Seeking Destiny).</summary>
+        private void DestinyChoiceSteps(Draft d)
+        {
+            var sheet = CharacterSheet.Compute(d.Before.With(d.Choices), _lib);
+            if (sheet.EpicDestiny == null) return;
+            foreach (var choice in ParagonRules.DueChoices(sheet.EpicDestiny, d.Choices.Level))
+            {
+                var c = choice;
+                _steps.Add(Ui.Line($"{c.Name}:", Ui.Muted, 12));
+                var options = Ui.Wrap();
+                foreach (var option in ParagonRules.Options(c, _lib, sheet))
+                {
+                    var o = option;
+                    bool picked = d.Choices.PathChoices != null && d.Choices.PathChoices.TryGetValue(c.Id, out var v) && v == o;
+                    string label = _lib.TryPower(o)?.Name ?? _lib.TryEpicDestiny(o)?.Name ?? o;
+                    options.Add(Ui.Choice(label, picked, true, () => Set(d, () =>
+                    {
+                        d.Choices.PathChoices = d.Choices.PathChoices ?? new System.Collections.Generic.Dictionary<string, string>();
+                        d.Choices.PathChoices[c.Id] = o;
+                    })));
                 }
                 _steps.Add(options);
             }

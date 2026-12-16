@@ -299,6 +299,8 @@ namespace DnD4e.Core.Grid
             if (!target.HasFeat("uncanny-dodge") && HasCombatAdvantage(grid, attacker, target, kind, extraCombatAdvantage))
                 set.Add(AttackRolls.Situational.CombatAdvantage, BonusType.Untyped, "combat advantage");
 
+            // Blind-Fight (PHB p. 206): adjacent creatures gain nothing from concealment or invisibility.
+            if (attacker.HasFeat("blind-fight") && GridGeometry.Adjacent(grid.SpaceOf(attacker), grid.SpaceOf(target))) ignoreConcealment = true;
             // Point-Blank Shot: a ranged attack within 5 squares ignores cover and concealment, but not total concealment.
             bool pointBlank = kind == AttackKind.Ranged && attacker.HasFeat("point-blank-shot")
                 && Targeting.Range(grid, grid.SpaceOf(attacker), grid.SpaceOf(target)) <= 5;
@@ -314,6 +316,10 @@ namespace DnD4e.Core.Grid
                 case ConcealmentLevel.Partial: if (!ignoreCover) set.Add(AttackRolls.Situational.PartialConcealment, BonusType.Untyped, "concealment"); break;
                 case ConcealmentLevel.Total: set.Add(AttackRolls.Situational.TotalConcealment, BonusType.Untyped, "concealment"); break;
             }
+            // Forest ghost (ranger utility 22): "enemies treat you as invisible if you have cover or concealment from them".
+            if (target.Effects.Any(e => e.ForestGhost) && (Targeting.Cover(grid, attacker, from, target, kind) != CoverLevel.None
+                    || Targeting.Concealment(grid, attacker, target, kind) != ConcealmentLevel.None))
+                set.Add(AttackRolls.Situational.TotalConcealment, BonusType.Untyped, "forest ghost");
             if (longRange) set.Add(AttackRolls.Situational.LongRange, BonusType.Untyped, "long range");
 
             var (zonePenalty, zoneName) = Zones.AttackPenalty(grid, attacker);

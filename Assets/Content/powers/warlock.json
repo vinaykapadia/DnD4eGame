@@ -3993,6 +3993,936 @@
         "heading": "Wrath of Acamar — Warlock (Star) Attack 19 (PHB p. 138)",
         "book": "PHB"
       }
+    },
+    {
+      "id": "warlock-entropic-ward",
+      "name": "Entropic Ward",
+      "owner": "warlock",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Arcane · Minor Action · Personal",
+        "Effect: Until the end of your next turn, anyone who attacks you must roll two dice and take the lower result. Each time an attack misses due to this effect, you gain a cumulative +1 power bonus to your next attack roll."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Entropic Ward — Warlock (Star) Utility 22 (PHB p. 138)",
+        "book": "PHB"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "AttackersRollTwice",
+          "applies": "User",
+          "duration": "EndOfNextTurn"
+        }
+      ]
+    },
+    {
+      "id": "warlock-ravens-glamor",
+      "name": "Raven's Glamor",
+      "owner": "warlock",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Illusion",
+        "Teleportation"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane, Illusion, Teleportation · Move Action · Personal",
+        "Effect: You become invisible until the end of your next turn and teleport 20 squares. You leave behind an illusory image of yourself that persists as long as you are invisible. This image stands in place, takes no actions, and uses your defenses if it is attacked. If the illusion is touched or takes any damage, it dissolves into a pile of dead leaves. If you make an attack, you become visible.",
+        "Sustain Move: The invisibility persists until the end of your next turn or until you attack, and you teleport up to 5 squares."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Raven's Glamor — Warlock (Fey) Utility 22 (PHB p. 138)",
+        "book": "PHB"
+      },
+      "handAuthored": true,
+      "sustainAction": "Move",
+      "effect": [
+        {
+          "kind": "Teleport",
+          "applies": "User",
+          "distance": 20
+        },
+        {
+          "kind": "Invisible",
+          "applies": "User",
+          "duration": "EndOfNextTurn"
+        }
+      ]
+    },
+    {
+      "id": "warlock-wings-of-the-fiend",
+      "name": "Wings of the Fiend",
+      "owner": "warlock",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Polymorph"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane, Polymorph · Minor Action · Personal",
+        "Effect: You grow wings and gain a fly speed equal to your speed until the end of the encounter or for 5 minutes."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Wings of the Fiend — Warlock (Infernal) Utility 22 (PHB p. 138)",
+        "book": "PHB"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "Flight",
+          "applies": "User",
+          "duration": "EndOfEncounter"
+        }
+      ]
+    },
+    {
+      "id": "warlock-dark-transport",
+      "name": "Dark Transport",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Teleportation"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "dice": "4d10",
+          "ability": "Charisma"
+        },
+        {
+          "kind": "TeleportSwap"
+        },
+        {
+          "kind": "Conditional",
+          "when": "UserHasRiderFeature",
+          "steps": [
+            {
+              "kind": "Teleport",
+              "applies": "User",
+              "distanceAbility": "Intelligence"
+            }
+          ],
+          "rider": {
+            "feature": "StarPact"
+          }
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement, Teleportation · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Will",
+        "Hit: 4d10 + Charisma modifier damage, and you can swap places with the target.",
+        "Star Pact: After swapping places with the target, you can teleport a number of squares equal to your Intelligence modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Dark Transport — Warlock (Star) Attack 23 (PHB p. 138)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warlock-spiteful-darts",
+      "name": "Spiteful Darts",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Constitution",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "dice": "4d8",
+          "ability": "Constitution"
+        },
+        {
+          "kind": "Push",
+          "distance": 3,
+          "rider": {
+            "feature": "InfernalPact",
+            "amount": 3,
+            "ability": "Intelligence"
+          }
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement · Standard Action · Close blast 5",
+        "Target: Each creature in blast",
+        "Attack: Constitution vs. Reflex",
+        "Hit: 4d8 + Constitution modifier damage, and you push the target 3 squares.",
+        "Infernal Pact: You push each target a number of squares equal to 3 + your Intelligence modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Spiteful Darts — Warlock (Infernal) Attack 23 (PHB p. 139)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warlock-thorns-of-venom",
+      "name": "Thorns of Venom",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Poison"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "dice": "3d8",
+          "ability": "Charisma",
+          "types": "Poison"
+        },
+        {
+          "kind": "Condition",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "DefenseModifier",
+          "amount": -2,
+          "duration": "EndOfNextTurn",
+          "defense": "AC",
+          "rider": {
+            "feature": "FeyPact",
+            "amount": 1,
+            "ability": "Intelligence",
+            "penalty": true
+          }
+        },
+        {
+          "kind": "DefenseModifier",
+          "amount": -2,
+          "duration": "EndOfNextTurn",
+          "defense": "Reflex",
+          "rider": {
+            "feature": "FeyPact",
+            "amount": 1,
+            "ability": "Intelligence",
+            "penalty": true
+          }
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement, Poison · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 3d8 + Charisma modifier poison damage, and the target is immobilized and takes a –2 penalty to AC and Reflex defense until the end of your next turn.",
+        "Fey Pact: The penalty to AC and Reflex defense is equal to 1 + your Intelligence modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Thorns of Venom — Warlock (Fey) Attack 23 (PHB p. 139)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warlock-curse-of-the-twin-princes",
+      "name": "Curse of the Twin Princes",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Illusion",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "dice": "4d10",
+          "ability": "Charisma",
+          "types": "Psychic"
+        },
+        {
+          "kind": "ShareDamage",
+          "duration": "EndOfEncounter"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage"
+        },
+        {
+          "kind": "ShareDamage",
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Illusion, Implement, Psychic · Standard Action · Ranged 5",
+        "Target: One creature",
+        "Attack: Charisma vs. Will",
+        "Hit: 4d10 + Charisma modifier psychic damage. Until the end of the encounter, every time you take damage, you make a Charisma vs. Will attack against the target; if the attack hits, you take half damage and the target takes the other half.",
+        "Miss: Half damage. Until the end of your next turn, every time you take damage, you make a Charisma vs. Will attack against the target; if the attack hits, you take half damage and the target takes the other half.",
+        "Effect: Until the end of the encounter, whenever you are adjacent to the target, the images of you both begin to flow together, such that anyone who hits one has a 50% chance of accidentally hitting the other instead."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Curse of the Twin Princes — Warlock (Fey) Attack 25 (PHB p. 139)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warlock-tartarean-tomb",
+      "name": "Tartarean Tomb",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Constitution",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "dice": "5d10",
+          "ability": "Constitution"
+        },
+        {
+          "kind": "Entomb",
+          "duration": "SaveEnds",
+          "conditions": [
+            "Immobilized"
+          ]
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage"
+        },
+        {
+          "kind": "Condition",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Constitution vs. Reflex",
+        "Hit: 5d10 + Constitution modifier damage, and the target is entombed (save ends). An entombed target is immobilized and lacks line of sight and line of effect to any space other than its own. All creatures other than you cannot gain line of sight or line of effect to the target.",
+        "Miss: Half damage, and the target is immobilized (save ends)."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Tartarean Tomb — Warlock (Infernal) Attack 25 (PHB p. 139)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warlock-thirteen-baleful-stars",
+      "name": "Thirteen Baleful Stars",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Fear",
+        "Fire",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Constitution",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "dice": "5d10",
+          "ability": "Constitution",
+          "types": "Fire, Psychic"
+        },
+        {
+          "kind": "Condition",
+          "conditions": [
+            "Stunned"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage"
+        },
+        {
+          "kind": "Condition",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Fear, Fire, Implement, Psychic · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Constitution vs. Will",
+        "Hit: 5d10 + Constitution modifier fire and psychic damage, and the target is stunned until the end of your next turn.",
+        "Miss: Half damage, and the target is dazed until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Thirteen Baleful Stars — Warlock (Star) Attack 25 (PHB p. 139)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warlock-banish-to-the-void",
+      "name": "Banish to the Void",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Fear",
+        "Implement",
+        "Teleportation"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Constitution",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "dice": "3d8",
+          "ability": "Constitution"
+        },
+        {
+          "kind": "Banish",
+          "targetsTurn": true
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Fear, Implement, Teleportation · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Constitution vs. Will",
+        "Hit: 3d8 + Constitution modifier damage. The target is removed from play until the start of its next turn. It then reappears in the space it left or in the nearest unoccupied space (its choice) and makes a melee basic attack as a free action against the nearest creature. Until the end of your next turn, the target treats all creatures as enemies with respect to them provoking opportunity attacks, and the target must make every opportunity attack possible."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Banish to the Void — Warlock (Star) Attack 27 (PHB p. 139)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warlock-curse-of-the-fey-king",
+      "name": "Curse of the Fey King",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "dice": "4d10",
+          "ability": "Charisma"
+        },
+        {
+          "kind": "RollTwiceLower",
+          "duration": "EndOfNextTurn",
+          "targetsTurn": true
+        },
+        {
+          "kind": "NextRollBonus",
+          "applies": "User",
+          "rider": {
+            "feature": "FeyPact",
+            "ability": "Intelligence"
+          }
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Will",
+        "Hit: 4d10 + Charisma modifier damage. In addition, the first time the target rolls a d20 on its next turn, you can steal that result. The target rerolls, and you use the stolen result for your next d20 roll.",
+        "Fey Pact: You gain a bonus to the stolen result equal to your Intelligence modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Curse of the Fey King — Warlock (Fey) Attack 27 (PHB p. 139)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warlock-hellfire-curse",
+      "name": "Hellfire Curse",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Fire",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Constitution",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "5d10",
+          "ability": "Constitution",
+          "hook": "None",
+          "types": "Fire",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "rider": {
+            "feature": "InfernalPact",
+            "extraAbility": "Intelligence"
+          }
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Fire, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Constitution vs. Fortitude",
+        "Hit: 5d10 + Constitution modifier fire damage.",
+        "Infernal Pact: You gain a bonus to the damage roll equal to your Intelligence modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Hellfire Curse — Warlock (Infernal) Attack 27 (PHB p. 139)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "warlock-curse-of-the-dark-delirium",
+      "name": "Curse of the Dark Delirium",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Charm",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "dice": "3d10",
+          "ability": "Charisma",
+          "types": "Psychic"
+        },
+        {
+          "kind": "Condition",
+          "conditions": [
+            "Dominated"
+          ],
+          "duration": "Sustain"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage"
+        },
+        {
+          "kind": "ForcedBasicAttack",
+          "amount": 1
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Charm, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Will",
+        "Hit: 3d10 + Charisma modifier psychic damage. On the target's next turn, you dictate its standard, move, and minor actions. It can't use powers other than a basic attack, and it can't take suicidal actions such as leaping off a cliff or attacking itself. Until the end of your next turn, the target cannot use immediate actions or opportunity actions.",
+        "Sustain Standard: You repeat the attack against the target as long as it is within range. On a miss, you can't sustain this power.",
+        "Miss: Half damage. At the start of the target's next turn, it must use a standard action to make a melee basic attack against its nearest ally."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Curse of the Dark Delirium — Warlock (Fey) Attack 29 (PHB p. 140)",
+        "book": "PHB"
+      },
+      "handAuthored": true,
+      "sustainAction": "Standard"
+    },
+    {
+      "id": "warlock-doom-of-delban",
+      "name": "Doom of Delban",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Cold",
+        "Fear",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Constitution",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "dice": "5d10",
+          "ability": "Constitution",
+          "types": "Cold"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Cold, Fear, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Constitution vs. Fortitude",
+        "Hit: 5d10 + Constitution modifier cold damage.",
+        "Miss: Half damage.",
+        "Sustain Standard: You can attack the same target or switch to a new target within range. Make an attack (as above) and increase the cold damage by 1d10 each time this power hits (including the initial hit). Each time you sustain this power, you take 2d10 damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Doom of Delban — Warlock (Star) Attack 29 (PHB p. 140)",
+        "book": "PHB"
+      },
+      "handAuthored": true,
+      "sustainAction": "Standard",
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "attack": {
+          "ability": "Constitution",
+          "defense": "Fortitude"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "dice": "6d10",
+            "ability": "Constitution",
+            "types": "Cold"
+          }
+        ],
+        "miss": [
+          {
+            "kind": "HalfDamage"
+          }
+        ],
+        "onSustain": true
+      },
+      "effect": [
+        {
+          "kind": "Condition",
+          "conditions": [],
+          "duration": "Sustain",
+          "sustainDamage": 11
+        }
+      ]
+    },
+    {
+      "id": "warlock-hurl-through-hell",
+      "name": "Hurl through Hell",
+      "owner": "warlock",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Fear",
+        "Fire",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Constitution",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "dice": "4d10",
+          "ability": "Constitution",
+          "types": "Fire"
+        },
+        {
+          "kind": "Banish",
+          "count": 1,
+          "conditions": [
+            "Stunned"
+          ]
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Fear, Fire, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Constitution vs. Will",
+        "Hit: 4d10 + Constitution modifier fire damage, and the target disappears into the Nine Hells until the end of your next turn. The target returns to the same space it left, or the nearest unoccupied space, and is prone and stunned (save ends).",
+        "Sustain Minor: If you spend a minor action to sustain the power, the target's return is delayed until the end of your next turn. You can sustain the power no more than three times.",
+        "Miss: Half damage, and the target does not disappear."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
+        "heading": "Hurl through Hell — Warlock (Infernal) Attack 29 (PHB p. 140)",
+        "book": "PHB"
+      },
+      "handAuthored": true
     }
   ]
 }

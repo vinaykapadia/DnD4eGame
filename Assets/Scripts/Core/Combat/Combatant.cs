@@ -412,7 +412,7 @@ namespace DnD4e.Core.Combat
         public int ShiftBonus => _effects.Sum(e => e.ShiftBonus);
 
         /// <summary>An effect says difficult terrain doesn't hinder the creature's movement (undaunted stride).</summary>
-        public bool IgnoresDifficultTerrain => _effects.Any(e => e.IgnoreDifficultTerrain);
+        public bool IgnoresDifficultTerrain => HasFeat("unfettered-stride") || _effects.Any(e => e.IgnoreDifficultTerrain);
 
         /// <summary>Short rest: encounter and recharge powers return, second wind returns, temporary hit points end,
         /// death save failures reset. Ref: 02 §5 Usage Types; §9 Second Wind; §11.</summary>
@@ -541,6 +541,14 @@ namespace DnD4e.Core.Combat
         public int HealingPowerBonus => _effects.Select(e => e.HealingPowerBonus).DefaultIfEmpty(0).Max();
 
         /// <summary>Uses up "+N to your next attack roll or saving throw" effects (divine fortune, Fate of the Void).</summary>
+        /// <summary>A bonus to the next attack roll that grows by 1 each time (entropic ward).</summary>
+        public void NextRollBonusStack()
+        {
+            var held = _effects.FirstOrDefault(e => e.Name == "entropic ward bonus");
+            if (held != null) held.NextRollBonus++;
+            else _effects.Add(new Effect("entropic ward bonus", Id, DurationKind.EndOfEncounter, Id) { NextRollBonus = 1, Beneficial = true });
+        }
+
         public int UseNextRollBonus()
         {
             int n = _effects.Where(e => e.NextRollBonus > 0).Sum(e => e.NextRollBonus);
@@ -665,6 +673,7 @@ namespace DnD4e.Core.Combat
                                 + (lives ? "it is at 1 hit point instead." : "it falls."));
             }
             if (result.Final > 0) RacesInCombat.OnDamaged(this, bloodiedBefore, stateBefore, damage, result);
+            DestinyFeatures.OnDamaged(this, stateBefore, DamageNotes);
             return result;
         }
 
@@ -677,6 +686,7 @@ namespace DnD4e.Core.Combat
             bool bloodiedBefore = HitPoints.IsBloodied;
             HitPoints.TakeDamage(amount);
             RacesInCombat.OnDamaged(this, bloodiedBefore, before, new DamageInstance(amount, DamageTypes.None, DamageSource.Other), new DamageResult());
+            DestinyFeatures.OnDamaged(this, before, DamageNotes);
             if (before == LifeState.Conscious && (HitPoints.State == LifeState.Dying || HitPoints.State == LifeState.KnockedOut)) _prone = true;
         }
 

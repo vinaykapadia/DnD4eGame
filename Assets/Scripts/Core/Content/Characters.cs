@@ -239,6 +239,22 @@ namespace DnD4e.Core.Content
         WandOfAccuracy,
         Spellbook,
 
+        // Epic destiny features (06_paragon_paths_and_epic_destinies/06_epic_destinies.md, PHB pp. 172-175); the text of
+        // each is in Assets/Content/epic.
+        SpellRecall,
+        ArcaneSpirit,
+        Archspell,
+        SlyFortunesFavor,
+        TrickstersControl,
+        TrickstersDisposition,
+        DivineSpark,
+        DivineRecovery,
+        DivineMiracle,
+        SeekerOfTheManyPaths,
+        EternalAction,
+        SeekersLore,
+        SeekingDestiny,
+
         // Paragon path features (06_paragon_paths_and_epic_destinies 01-03); the text of each is in Assets/Content/paragon.
         EnduringWarrior,
         FerociousReaction,
@@ -406,7 +422,7 @@ namespace DnD4e.Core.Content
     public sealed class ParagonFeature
     {
         public ClassFeature Feature { get; set; }
-        /// <summary>11 or 16.</summary>
+        /// <summary>11 or 16 for a path; 21, 24, 26 or 30 for an epic destiny.</summary>
         public int Level { get; set; }
         public string Name { get; set; }
         public string Text { get; set; }
@@ -422,13 +438,24 @@ namespace DnD4e.Core.Content
         public List<string> Options { get; set; } = new List<string>();
         /// <summary>The choice is a weapon: "Melee" for any melee weapon, else a weapon group.</summary>
         public string Weapons { get; set; }
+        /// <summary>The level at which it is asked; 0 for when the path or destiny is taken.</summary>
+        public int Level { get; set; }
+        /// <summary>Options that depend on the hero: <see cref="FromAbilities"/>, <see cref="FromDailyAttacks"/> or
+        /// <see cref="FromDestinyFeatures"/>. Null for a fixed list or a weapon.</summary>
+        public string From { get; set; }
+        /// <summary>Choices whose ids share this value must be answered differently (Divine Spark's two abilities).</summary>
+        public string Distinct { get; set; }
+
+        public const string FromAbilities = "Abilities";
+        public const string FromDailyAttacks = "DailyAttacks";
+        public const string FromDestinyFeatures = "DestinyFeatures";
     }
 
     /// <summary>
     /// A paragon path (PHB p. 26: chosen at 11th level). Its powers are the ones owned by its id, gained at the powers' own
     /// levels (11th encounter attack, 12th utility, 20th daily attack).
     /// </summary>
-    public sealed class ParagonPathDefinition
+    public class ParagonPathDefinition
     {
         public string Id { get; set; }
         public string Name { get; set; }
@@ -440,6 +467,20 @@ namespace DnD4e.Core.Content
         public List<ParagonChoice> Choices { get; set; } = new List<ParagonChoice>();
         public List<ParagonFeature> Features { get; set; } = new List<ParagonFeature>();
         public SourceRef Source { get; set; }
+    }
+
+    // ---------------------------------------------------------------- Epic destinies
+
+    /// <summary>
+    /// An epic destiny (PHB p. 172: chosen at 21st level): features at 21st, 24th, 26th and 30th level and powers owned by
+    /// its id. <see cref="ParagonPathDefinition.Class"/> is null when any class can take it.
+    /// </summary>
+    public sealed class EpicDestinyDefinition : ParagonPathDefinition
+    {
+        /// <summary>Any one of these minimum ability scores (Deadly Trickster: Dexterity 21 or Charisma 21).</summary>
+        public Dictionary<Ability, int> AnyAbility { get; set; } = new Dictionary<Ability, int>();
+        /// <summary>Trained in any of these skills.</summary>
+        public List<string> AnyTrainedSkill { get; set; } = new List<string>();
     }
 
     // ---------------------------------------------------------------- Feats

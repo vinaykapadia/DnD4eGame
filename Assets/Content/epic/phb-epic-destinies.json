@@ -1,0 +1,170 @@
+{
+  "epicDestinies": [
+    {
+      "id": "archmage",
+      "name": "Archmage",
+      "class": "wizard",
+      "features": [
+        {
+          "feature": "SpellRecall",
+          "level": 21,
+          "name": "Spell Recall",
+          "text": "At the start of each day, choose one daily spell you know (and have prepared today). You can use that spell twice that day instead of once.",
+          "note": "The spell is chosen when a daily spell is first used: you are asked whether to keep it for a second use."
+        },
+        {
+          "feature": "ArcaneSpirit",
+          "level": 24,
+          "name": "Arcane Spirit",
+          "text": "Once per day, when you die, your spirit detaches: you heal to maximum hit points and gain the insubstantial and phasing qualities. You can use encounter and at-will spells, but not daily spells. If you die in spirit form, you are dead. After the encounter your spirit rejoins your body."
+        },
+        {
+          "feature": "Archspell",
+          "level": 30,
+          "name": "Archspell",
+          "text": "Choose one daily attack spell you know. You can now cast it as an encounter spell."
+        }
+      ],
+      "choices": [
+        {
+          "id": "archspell",
+          "name": "Archspell",
+          "from": "DailyAttacks",
+          "level": 30
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/06_epic_destinies.md",
+        "heading": "Archmage (PHB p. 173–174)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "deadly-trickster",
+      "name": "Deadly Trickster",
+      "anyAbility": {
+        "Dexterity": 21,
+        "Charisma": 21
+      },
+      "anyTrainedSkill": [
+        "acrobatics",
+        "bluff",
+        "stealth",
+        "thievery"
+      ],
+      "features": [
+        {
+          "feature": "SlyFortunesFavor",
+          "level": 21,
+          "name": "Sly Fortune's Favor",
+          "text": "Three times per day, as a free action, reroll a d20 roll (attack roll, skill check, ability check or saving throw).",
+          "note": "Offered for attack rolls and saving throws in combat."
+        },
+        {
+          "feature": "TrickstersControl",
+          "level": 24,
+          "name": "Trickster's Control",
+          "text": "If you roll 18 or higher on the d20 for the first attack roll of an encounter or daily attack power, that power is not expended."
+        },
+        {
+          "feature": "TrickstersDisposition",
+          "level": 30,
+          "name": "Trickster's Disposition",
+          "text": "Once per day, you can have the DM treat the result of a d20 roll he just made as a 1.",
+          "note": "Offered when an enemy hits a hero."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/06_epic_destinies.md",
+        "heading": "Deadly Trickster (PHB p. 174)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "demigod",
+      "name": "Demigod",
+      "features": [
+        {
+          "feature": "DivineSpark",
+          "level": 21,
+          "name": "Divine Spark",
+          "text": "Increase two ability scores of your choice by 2 each."
+        },
+        {
+          "feature": "DivineRecovery",
+          "level": 24,
+          "name": "Divine Recovery",
+          "text": "The first time each day you are reduced to 0 hit points or fewer, you regain hit points equal to half your maximum hit points."
+        },
+        {
+          "feature": "DivineMiracle",
+          "level": 30,
+          "name": "Divine Miracle",
+          "text": "Once per encounter, when you expend your last remaining encounter attack power, you regain the use of one encounter attack power of your choice."
+        }
+      ],
+      "choices": [
+        {
+          "id": "divine-spark-1",
+          "name": "Divine Spark (first ability)",
+          "from": "Abilities",
+          "distinct": "spark"
+        },
+        {
+          "id": "divine-spark-2",
+          "name": "Divine Spark (second ability)",
+          "from": "Abilities",
+          "distinct": "spark"
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/06_epic_destinies.md",
+        "heading": "Demigod (PHB p. 174–175)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "eternal-seeker",
+      "name": "Eternal Seeker",
+      "features": [
+        {
+          "feature": "SeekerOfTheManyPaths",
+          "level": 21,
+          "name": "Seeker of the Many Paths",
+          "text": "When you gain a class encounter or daily power by gaining a level, you can choose the new power from any class."
+        },
+        {
+          "feature": "EternalAction",
+          "level": 24,
+          "name": "Eternal Action",
+          "text": "When you spend an action point to take an extra action, you also gain an extra action on your next turn."
+        },
+        {
+          "feature": "SeekersLore",
+          "level": 26,
+          "name": "Seeker's Lore",
+          "text": "Gain one 22nd-level utility power from any class."
+        },
+        {
+          "feature": "SeekingDestiny",
+          "level": 30,
+          "name": "Seeking Destiny",
+          "text": "Gain the 24th-level feature of any other epic destiny you qualify for."
+        }
+      ],
+      "choices": [
+        {
+          "id": "seeking-destiny",
+          "name": "Seeking Destiny",
+          "from": "DestinyFeatures",
+          "level": 30
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/06_epic_destinies.md",
+        "heading": "Eternal Seeker (PHB p. 175)",
+        "book": "PHB"
+      }
+    }
+  ]
+}

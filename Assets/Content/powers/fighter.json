@@ -4026,6 +4026,1097 @@
         "heading": "Strike of the Watchful Guard — Fighter Attack 19 (PHB p. 84)",
         "book": "PHB"
       }
+    },
+    {
+      "id": "fighter-act-of-desperation",
+      "name": "Act of Desperation",
+      "owner": "fighter",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Daily",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "DyingAllyNoActionPoint",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Martial · Minor Action · Personal",
+        "Requirement: An ally within 10 squares of you must be dying, and you must not have spent an action point during this encounter.",
+        "Effect: You gain an action point that you must spend during your current turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Act of Desperation — Fighter Utility 22 (PHB p. 84)",
+        "book": "PHB"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "GainActionPoint",
+          "applies": "User"
+        }
+      ]
+    },
+    {
+      "id": "fighter-no-surrender",
+      "name": "No Surrender",
+      "owner": "fighter",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Daily",
+      "keywords": [
+        "Healing",
+        "Martial"
+      ],
+      "action": "NoAction",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "ReducedToZero",
+      "text": [
+        "Daily ✦ Healing, Martial · No Action · Personal",
+        "Trigger: Your hit points drop to 0 or lower",
+        "Effect: You regain enough hit points to bring you to one-half your maximum hit points. However, you take a –2 penalty to attack rolls until the end of the encounter."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "No Surrender — Fighter Utility 22 (PHB p. 84)",
+        "book": "PHB"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "RegainHitPoints",
+          "applies": "User",
+          "toHalfHitPoints": true
+        },
+        {
+          "kind": "AttackModifier",
+          "amount": -2,
+          "duration": "EndOfEncounter",
+          "applies": "User"
+        }
+      ]
+    },
+    {
+      "id": "fighter-cage-of-chains",
+      "name": "Cage of Chains",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "weaponDice": 4,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Conditional",
+          "when": "WieldingWeaponGroup",
+          "groups": [
+            "Flail"
+          ],
+          "steps": [
+            {
+              "kind": "Condition",
+              "conditions": [
+                "Restrained"
+              ],
+              "duration": "StartOfNextTurn"
+            }
+          ]
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. Reflex",
+        "Hit: 4[W] + Strength modifier damage.",
+        "Weapon: If you're wielding a flail and are adjacent to the target at the end of your turn, the target is restrained until the start of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Cage of Chains — Fighter Attack 23 (PHB p. 84)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "fighter-fangs-of-steel",
+      "name": "Fangs of Steel",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "secondary": {
+        "target": {
+          "kind": "Enemy",
+          "count": 1
+        },
+        "attack": {
+          "ability": "Strength",
+          "defense": "AC"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "weaponDice": 2,
+            "ability": "Strength"
+          },
+          {
+            "kind": "Conditional",
+            "when": "WieldingWeaponGroup",
+            "groups": [
+              "Light blade",
+              "Heavy blade"
+            ],
+            "steps": [
+              {
+                "kind": "Damage",
+                "ability": "Dexterity"
+              }
+            ]
+          }
+        ],
+        "otherThanPrimary": true,
+        "burstOnPrimary": 1,
+        "maxTargets": 1
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "weaponDice": 3,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Conditional",
+          "when": "WieldingWeaponGroup",
+          "groups": [
+            "Light blade",
+            "Heavy blade"
+          ],
+          "steps": [
+            {
+              "kind": "Damage",
+              "ability": "Dexterity"
+            }
+          ]
+        },
+        {
+          "kind": "SecondaryAttack"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Primary Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage. Make a secondary attack.",
+        "Weapon: If you're wielding a light blade or a heavy blade, you gain a bonus to the damage roll equal to your Dexterity modifier.",
+        "Secondary Target: One creature adjacent to the primary target and within your melee reach",
+        "Secondary Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage",
+        "Weapon: If you're wielding a light blade or a heavy blade, you gain a bonus to the damage roll equal to your Dexterity modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Fangs of Steel — Fighter Attack 23 (PHB p. 84)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "fighter-hack-n-slash",
+      "name": "Hack 'n' Slash",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "groups": [
+            "Axe"
+          ],
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "when": "WieldingWeaponGroup",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "ability": "Constitution",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds",
+              "regain": "AtWill"
+            }
+          ]
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 4[W] + Strength modifier damage.",
+        "Weapon: If you're wielding an axe, you gain a bonus to the damage roll equal to your Constitution modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Hack 'n' Slash — Fighter Attack 23 (PHB p. 84)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "fighter-paralyzing-strike",
+      "name": "Paralyzing Strike",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC",
+        "criticalMin": 18,
+        "criticalGroups": [
+          "Pick",
+          "Polearm",
+          "Spear"
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "weaponDice": 3,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Condition",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Weapon: If you're wielding a pick, a polearm, or a spear, you can score a critical hit on a roll of 18-20.",
+        "Hit: 3[W] + Strength modifier damage, and the target is immobilized until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Paralyzing Strike — Fighter Attack 23 (PHB p. 85)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "fighter-skullcrusher",
+      "name": "Skullcrusher",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "weaponDice": 4,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Condition",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "Conditional",
+          "when": "WieldingWeaponGroup",
+          "groups": [
+            "Hammer",
+            "Mace"
+          ],
+          "steps": [
+            {
+              "kind": "Damage",
+              "ability": "Constitution"
+            },
+            {
+              "kind": "Condition",
+              "conditions": [
+                "Blinded"
+              ],
+              "duration": "EndOfNextTurn"
+            }
+          ]
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 4[W] + Strength modifier damage, and the target is dazed until the end of your next turn.",
+        "Weapon: If you're wielding a hammer or a mace, you gain a bonus to the damage roll equal to your Constitution modifier, and your enemy is blinded until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Skullcrusher — Fighter Attack 23 (PHB p. 85)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "fighter-warriors-urging",
+      "name": "Warrior's Urging",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 4,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Pull",
+          "distance": 3,
+          "endsAdjacentToUser": true,
+          "steps": [
+            {
+              "kind": "Damage",
+              "weaponDice": 2,
+              "ability": "Strength"
+            }
+          ]
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Close burst 4",
+        "Target: Each enemy you can see in the burst",
+        "Attack: Strength vs. Will",
+        "Hit: You pull the target up to 3 squares, but only if it can end the pull adjacent to you. If the target is adjacent to you after the pull, it takes 2[W] + your Strength modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Warrior's Urging — Fighter Attack 23 (PHB p. 85)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "fighter-reapers-stance",
+      "name": "Reaper's Stance",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Stance",
+        "Weapon"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Martial, Stance, Weapon · Minor Action · Personal",
+        "Effect: Whenever you use a fighter power, you can score a critical hit on a roll of 19-20, and you gain a power bonus to damage rolls equal to your Dexterity modifier. Any enemy that starts its turn adjacent to you takes 1[W] damage and ongoing 10 damage (save ends), as long as you are able to make opportunity attacks."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Reaper's Stance — Fighter Attack 25 (PHB p. 85)",
+        "book": "PHB"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "CriticalRangeOwn",
+          "applies": "User",
+          "amount": 19,
+          "duration": "EndOfEncounter"
+        },
+        {
+          "kind": "DamageModifier",
+          "applies": "User",
+          "ability": "Dexterity",
+          "powerBonus": true,
+          "duration": "EndOfEncounter"
+        },
+        {
+          "kind": "Hook",
+          "applies": "User",
+          "hook": "StartsTurnAdjacentDamage",
+          "weaponDice": 1,
+          "hookOngoing": 10,
+          "requiresOpportunity": true,
+          "duration": "EndOfEncounter"
+        }
+      ]
+    },
+    {
+      "id": "fighter-reign-of-terror",
+      "name": "Reign of Terror",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Reliable",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "weaponDice": 6,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Mark",
+          "applies": "VisibleEnemies",
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Reliable, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 6[W] + Strength modifier damage, and all of your enemies you can see are marked until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Reign of Terror — Fighter Attack 25 (PHB p. 85)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "fighter-supremacy-of-steel",
+      "name": "Supremacy of Steel",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Reliable",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "weaponDice": 6,
+          "ability": "Strength"
+        },
+        {
+          "kind": "OnlyBasicAttacks",
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Reliable, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 6[W] + Strength modifier damage, and until the end of your next turn the only attacks the target can make are basic attacks."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Supremacy of Steel — Fighter Attack 25 (PHB p. 85)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "fighter-adamantine-strike",
+      "name": "Adamantine Strike",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": -2,
+          "duration": "EndOfNextTurn",
+          "defense": "AC",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. Reflex",
+        "Hit: 4[W] + Strength modifier damage, and the target takes a –2 penalty to AC until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Adamantine Strike — Fighter Attack 27 (PHB p. 85)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "fighter-cruel-reaper",
+      "name": "Cruel Reaper",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC",
+        "repeatShift": 2
+      },
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "attack": {
+          "ability": "Strength",
+          "defense": "AC"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "weaponDice": 2,
+            "ability": "Strength",
+            "hook": "None",
+            "types": "None",
+            "duration": "SaveEnds",
+            "regain": "AtWill"
+          }
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "weaponDice": 2,
+          "ability": "Strength"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Close burst 1",
+        "Primary Target: Each enemy in burst you can see",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage.",
+        "Effect: You can shift 2 squares, and then make a secondary attack.",
+        "Secondary Target: Each enemy in close burst 1",
+        "Secondary Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Cruel Reaper — Fighter Attack 27 (PHB p. 85)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "fighter-diamond-shield-defense",
+      "name": "Diamond Shield Defense",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "UsingShield",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "weaponDice": 4,
+          "ability": "Strength"
+        },
+        {
+          "kind": "HalveDamageFromTarget",
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "DefenseModifier",
+          "amount": 2,
+          "duration": "EndOfNextTurn",
+          "applies": "User",
+          "defense": "AC",
+          "powerBonus": true
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be using a shield.",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 4[W] + Strength modifier damage, and you take half damage from the target's attacks until the end of your next turn.",
+        "Effect: You gain a +2 power bonus to AC until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Diamond Shield Defense — Fighter Attack 27 (PHB p. 86)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "fighter-indomitable-battle-strike",
+      "name": "Indomitable Battle Strike",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "weaponDice": 4,
+          "ability": "Strength"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 4[W] + Strength modifier damage.",
+        "Effect: All of your enemies within 10 squares of you are marked until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Indomitable Battle Strike — Fighter Attack 27 (PHB p. 86)",
+        "book": "PHB"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "Mark",
+          "applies": "VisibleEnemies",
+          "within": 10,
+          "duration": "EndOfNextTurn"
+        }
+      ]
+    },
+    {
+      "id": "fighter-force-the-battle",
+      "name": "Force the Battle",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Stance",
+        "Weapon"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Martial, Stance, Weapon · Minor Action · Personal",
+        "Effect: You assume the force the battle stance. Until the stance ends, your fighter at-will and encounter weapon attack powers deal 1[W] extra damage. In addition, once per round when an enemy starts its turn adjacent to you, you can use a fighter at-will attack power against it as a free action, but only if you are able to make opportunity attacks."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Force the Battle — Fighter Attack 29 (PHB p. 86)",
+        "book": "PHB"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "ExtraWeaponDice",
+          "applies": "User",
+          "duration": "EndOfEncounter"
+        },
+        {
+          "kind": "Hook",
+          "applies": "User",
+          "hook": "StartsTurnAdjacentDamage",
+          "weaponDice": 1,
+          "requiresOpportunity": true,
+          "duration": "EndOfEncounter"
+        }
+      ]
+    },
+    {
+      "id": "fighter-no-mercy",
+      "name": "No Mercy",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Reliable",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 7,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Reliable, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 7[W] + Strength modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "No Mercy — Fighter Attack 29 (PHB p. 86)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "fighter-storm-of-destruction",
+      "name": "Storm of Destruction",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 2
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 5,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Targets: One or two creatures",
+        "Attack: Strength vs. AC, one attack per target",
+        "Hit: 5[W] + Strength modifier damage.",
+        "Miss: Half damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Storm of Destruction — Fighter Attack 29 (PHB p. 86)",
+        "book": "PHB"
+      }
     }
   ]
 }

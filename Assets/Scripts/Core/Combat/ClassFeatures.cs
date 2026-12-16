@@ -34,6 +34,10 @@ namespace DnD4e.Core.Combat
         public bool SlashingWakeThisTurn { get; set; }
         /// <summary>Prophetic Action: an extra move action waiting for a later turn.</summary>
         public bool StoredMoveAction { get; set; }
+        /// <summary>Eternal Action: an extra standard action waiting for the next turn.</summary>
+        public bool ActionNextTurn { get; set; }
+        /// <summary>Arcane Spirit: fighting on as a spirit until the fight ends.</summary>
+        public bool SpiritForm { get; set; }
         /// <summary>Hunter's Quarry damage dealt since the start of the ranger's own turn.</summary>
         public bool QuarryDamageDealt { get; set; }
         public bool QuarryDesignatedThisTurn { get; set; }

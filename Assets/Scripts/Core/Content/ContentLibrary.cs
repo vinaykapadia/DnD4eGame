@@ -79,6 +79,9 @@ namespace DnD4e.Core.Content
         public FeatDefinition TryFeat(string id) => Find(_feats, id);
         public ParagonPathDefinition TryParagonPath(string id) => Find(_paragonPaths, id);
         public IEnumerable<ParagonPathDefinition> ParagonPaths => _paragonPaths.Values;
+        private readonly Dictionary<string, EpicDestinyDefinition> _epicDestinies = new Dictionary<string, EpicDestinyDefinition>();
+        public EpicDestinyDefinition TryEpicDestiny(string id) => Find(_epicDestinies, id);
+        public IEnumerable<EpicDestinyDefinition> EpicDestinies => _epicDestinies.Values;
         public PowerDefinition TryPower(string id) => Find(_powers, id);
         public ArmorDefinition TryArmor(string id) => Find(_armor, id);
         public ShieldDefinition TryShield(string id) => Find(_shields, id);
@@ -136,7 +139,7 @@ namespace DnD4e.Core.Content
             }
             // The two shifter lineages are two races whose powers the corpus files under "Shifter".
             foreach (var p in Powers.Where(p => !string.IsNullOrEmpty(p.Owner)))
-                if (!_classes.ContainsKey(p.Owner) && !_races.ContainsKey(p.Owner) && p.Owner != "shifter" && !PowerSelection.PhbPaths.Any(n => PowerImport.Slug(n) == p.Owner))
+                if (!_classes.ContainsKey(p.Owner) && !_races.ContainsKey(p.Owner) && p.Owner != "shifter" && !PowerSelection.PhbPaths.Concat(PowerSelection.PhbDestinies).Any(n => PowerImport.Slug(n) == p.Owner))
                     _errors.Add($"power {p.Id}: unknown owner '{p.Owner}'");
             foreach (var h in Heroes)
             {
@@ -275,6 +278,8 @@ namespace DnD4e.Core.Content
                 if (Put(_backgrounds, b.Id, b, where, "background")) RequireSource(b.Source, $"background {b.Id}", where);
             foreach (var p in file.ParagonPaths ?? new List<ParagonPathDefinition>())
                 if (Put(_paragonPaths, p.Id, p, where, "paragon path")) RequireSource(p.Source, $"paragon path {p.Id}", where);
+            foreach (var p in file.EpicDestinies ?? new List<EpicDestinyDefinition>())
+                if (Put(_epicDestinies, p.Id, p, where, "epic destiny")) RequireSource(p.Source, $"epic destiny {p.Id}", where);
             foreach (var f in file.Feats ?? new List<FeatDefinition>())
                 if (Put(_feats, f.Id, f, where, "feat")) RequireSource(f.Source, $"feat {f.Id}", where);
             foreach (var k in file.Skills ?? new List<SkillDefinition>())
@@ -436,7 +441,7 @@ namespace DnD4e.Core.Content
                     break;
                 case StepKind.Condition:
                     if ((s.Conditions == null || s.Conditions.Count == 0) && !s.CombatAdvantageToUser && !s.InvisibleToTarget
-                        && !s.GrantsCombatAdvantage && s.AttackVulnerability == 0 && s.HealingPowerBonus == 0 && s.DefensePenalty == 0) _errors.Add($"{where}: {what} names no condition");
+                        && !s.GrantsCombatAdvantage && s.AttackVulnerability == 0 && s.HealingPowerBonus == 0 && s.DefensePenalty == 0 && s.SustainDamage == 0) _errors.Add($"{where}: {what} names no condition");
                     if (s.OnFirstFailedSave.Count > 0 && s.Duration != DurationKind.SaveEnds)
                         _errors.Add($"{where}: {what} changes on a failed save but isn't save ends");
                     break;

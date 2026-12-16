@@ -82,6 +82,7 @@ namespace DnD4e.Core.Content
             if (choices.Abilities.Distinct().Count() != choices.Abilities.Count) problems.Add(L + "the two ability scores must be different.");
 
             CheckPath(choices, plan, sheet, lib, problems, L);
+            CheckDestiny(choices, plan, sheet, lib, problems, L);
             CheckFeats(choices, plan, sheet, lib, problems, L);
             CheckPowers(choices, plan, old, lib, problems, L);
             CheckReplacement(choices, plan, before, old, lib, problems, L);
@@ -89,6 +90,37 @@ namespace DnD4e.Core.Content
 
             foreach (var id in sheet.Powers.Except(old.Powers))
                 CheckPowerChoice(at, id, lib, problems);
+        }
+
+        private static void CheckDestiny(LevelChoices choices, LevelUpPlan plan, CharacterSheet sheet, ContentLibrary lib, List<string> problems, string L)
+        {
+            if (!plan.EpicDestiny)
+            {
+                if (choices.EpicDestiny != null) problems.Add(L + "no epic destiny is chosen here.");
+            }
+            else
+            {
+                var taken = lib.TryEpicDestiny(choices.EpicDestiny);
+                if (taken == null)
+                {
+                    problems.Add(L + (choices.EpicDestiny == null ? "choose an epic destiny." : $"unknown epic destiny '{choices.EpicDestiny}'."));
+                    return;
+                }
+                var why = ParagonRules.Unmet(taken, sheet, lib);
+                if (why != null) problems.Add(L + $"{taken.Name}: {why}.");
+            }
+            var destiny = sheet.EpicDestiny;
+            if (destiny == null) return;
+            foreach (var choice in ParagonRules.DueChoices(destiny, plan.Level))
+            {
+                string v = null;
+                choices.PathChoices?.TryGetValue(choice.Id, out v);
+                if (v == null || !ParagonRules.Options(choice, lib, sheet).Contains(v))
+                    problems.Add(L + $"choose the {choice.Name}.");
+                else if (choice.Distinct != null && destiny.Choices.Any(o => o != choice && o.Distinct == choice.Distinct
+                             && choices.PathChoices.TryGetValue(o.Id, out var other) && other == v))
+                    problems.Add(L + $"{choice.Name} must differ from the other pick.");
+            }
         }
 
         private static void CheckPath(LevelChoices choices, LevelUpPlan plan, CharacterSheet sheet, ContentLibrary lib, List<string> problems, string L)
@@ -173,7 +205,7 @@ namespace DnD4e.Core.Content
                 var was = lib.TryPower(swap.Old);
                 var now = lib.TryPower(swap.New);
                 if (was == null || now == null || !chosen.Contains(swap.Old) || was.Usage != plan.Replace || was.Level >= plan.Level
-                    || now.Owner != before.Class || now.Kind != PowerKind.Attack || now.Usage != plan.Replace || now.Level != plan.Level
+                    || (now.Owner != before.Class && plan.AnyClass?.Contains(now.Owner) != true) || now.Kind != PowerKind.Attack || now.Usage != plan.Replace || now.Level != plan.Level
                     || old.Powers.Contains(swap.New))
                     problems.Add(L + "replace a lower-level attack power with a new one of this level.");
             }
@@ -360,6 +392,8 @@ namespace DnD4e.Core.Content
                     .Concat(Enum.GetValues(typeof(Ability)).Cast<Ability>()).Distinct().Take(plan.AbilityIncreases));
 
             if (plan.ParagonPath) PickPath(before, choices, lib);
+            if (plan.EpicDestiny) PickDestiny(before, choices, lib);
+            else AnswerDestinyChoices(before, choices, lib);
 
             for (int i = 0; i < plan.Feats; i++)
             {
@@ -387,6 +421,32 @@ namespace DnD4e.Core.Content
         }
 
         /// <summary>The first path by name the hero qualifies for, with default answers to its choices.</summary>
+        public static void PickDestiny(CharacterBuild before, LevelChoices choices, ContentLibrary lib, string id = null)
+        {
+            var sheet = CharacterSheet.Compute(before.With(choices), lib);
+            var destiny = id != null ? lib.TryEpicDestiny(id)
+                : lib.EpicDestinies.Where(p => ParagonRules.Unmet(p, sheet, lib) == null).OrderBy(p => p.Name, StringComparer.Ordinal).FirstOrDefault();
+            if (destiny == null) return;
+            choices.EpicDestiny = destiny.Id;
+            AnswerDestinyChoices(before, choices, lib);
+        }
+
+        /// <summary>Default answers to the destiny choices due at this level.</summary>
+        public static void AnswerDestinyChoices(CharacterBuild before, LevelChoices choices, ContentLibrary lib)
+        {
+            var sheet = CharacterSheet.Compute(before.With(choices), lib);
+            var destiny = sheet.EpicDestiny;
+            if (destiny == null) return;
+            foreach (var choice in ParagonRules.DueChoices(destiny, choices.Level))
+            {
+                choices.PathChoices = choices.PathChoices ?? new Dictionary<string, string>();
+                var taken = destiny.Choices.Where(o => o != choice && choice.Distinct != null && o.Distinct == choice.Distinct)
+                    .Select(o => choices.PathChoices.TryGetValue(o.Id, out var v) ? v : null).ToList();
+                var option = ParagonRules.Options(choice, lib, sheet).FirstOrDefault(o => !taken.Contains(o));
+                if (option != null) choices.PathChoices[choice.Id] = option;
+            }
+        }
+
         public static void PickPath(CharacterBuild before, LevelChoices choices, ContentLibrary lib, string id = null)
         {
             var sheet = CharacterSheet.Compute(before.With(choices), lib);

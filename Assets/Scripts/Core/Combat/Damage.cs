@@ -75,6 +75,8 @@ namespace DnD4e.Core.Combat
         public bool Critical { get; set; }
         /// <summary>The target's resistances don't apply (champion's hammer).</summary>
         public bool IgnoreResistance { get; set; }
+        /// <summary>Fire resistance counts as this much lower (Irresistible Flame).</summary>
+        public int FireResistReduction { get; set; }
         /// <summary>An insubstantial target takes full damage (Inescapable Force).</summary>
         public bool IgnoreInsubstantial { get; set; }
 
@@ -241,6 +243,7 @@ namespace DnD4e.Core.Combat
             // "Vulnerability to all your attacks" isn't a damage type, so it adds to any type vulnerability (Brief 08 §4.3).
             r.Vulnerability = traits.VulnerabilityAgainst(damage.Types) + Math.Max(0, damage.ExtraVulnerability);
             r.Resistance = damage.IgnoreResistance ? 0 : traits.ResistanceAgainst(damage.Types, extraResistAll);
+            if ((damage.Types & DamageTypes.Fire) != DamageTypes.None) r.Resistance = Math.Max(0, r.Resistance - damage.FireResistReduction);
             int amount = Math.Max(0, damage.Amount + r.Vulnerability - r.Resistance);
 
             int halvings = 0;

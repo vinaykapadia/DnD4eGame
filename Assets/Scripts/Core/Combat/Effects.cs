@@ -259,6 +259,37 @@ namespace DnD4e.Core.Combat
         public string MustIncludeId { get; set; }
         public bool DoubleChallenge { get; set; }
         public bool EndsWhenBloodied { get; set; }
+        // ---- Epic tier ----
+        public bool OnlyBasicAttacks { get; set; }
+        public bool OffHandFollowUp { get; set; }
+        public int FollowUpRound { get; set; } = -1;
+        public bool FailNextSave { get; set; }
+        /// <summary>With <see cref="Untargetable"/>: this creature can still reach the holder.</summary>
+        public string UntargetableExceptId { get; set; }
+        /// <summary>1: the holder takes all its attacks' damage; 2: half.</summary>
+        public int Backlash { get; set; }
+        /// <summary>The creature that takes the damage the holder deals.</summary>
+        public string MartyrId { get; set; }
+        /// <summary>The creature whose turns the holder's melee attacks can be turned away from.</summary>
+        public string MisdirectId { get; set; }
+        public bool ForestGhost { get; set; }
+        public bool AttackersRollTwice { get; set; }
+        /// <summary>The holder takes half damage from this creature's attacks.</summary>
+        public string HalveFromId { get; set; }
+        public int ChargeDamage { get; set; }
+        public bool CritsRally { get; set; }
+        public bool ExtraWeaponDie { get; set; }
+        /// <summary>Removed from play. Turns of the source left before it returns (0: until the holder's own turn or a maze check).</summary>
+        public bool Banished { get; set; }
+        public int BanishTurns { get; set; }
+        public bool ReturnsOnOwnTurn { get; set; }
+        /// <summary>The number the holder's Intelligence check must reach (a maze); 0: no check.</summary>
+        public int MazeDc { get; set; }
+        public int MazeBonus { get; set; }
+        public Grid.GridPos BanishOrigin { get; set; }
+        public bool ReturnsProneStunned { get; set; }
+        public int SustainDamage { get; set; }
+        public int HookOngoing { get; set; }
         public string EndsWhenNotMarkedBy { get; set; }
         public bool DamagePerSquare { get; set; }
         public bool DelayedAttack { get; set; }

@@ -30,7 +30,7 @@ namespace DnD4e.Core.Content
         }
     }
 
-    /// <summary>Which corpus powers the game imports (Brief 07 D1, D2; Brief 12 L5): the PHB heroic and paragon class attack and
+    /// <summary>Which corpus powers the game imports (Brief 07 D1, D2; Brief 12 L5): the PHB class attack and
     /// utility powers and class feature powers of the eight PHB classes, and the racial powers of the eight PHB races
     /// (current printings).</summary>
     public static class PowerSelection
@@ -62,11 +62,16 @@ namespace DnD4e.Core.Content
             "Champion of Order", "Hospitaler", "Justiciar",
         };
 
+        public const string DestinyFile = "06_paragon_paths_and_epic_destinies/06_epic_destinies.md";
+
+        /// <summary>The PHB epic destinies that have a power (Eternal Seeker prints none).</summary>
+        public static readonly string[] PhbDestinies = { "Archmage", "Deadly Trickster", "Demigod" };
+
         public static bool TakeFromPathFile(CorpusPower p) =>
             p.Heading.Contains("(PHB p.") && (p.KindLabel == "Attack" || p.KindLabel == "Utility") && PhbPaths.Contains(p.Owner);
 
-        /// <summary>The highest power level imported: heroic and paragon tiers (Brief 12 §6 L5).</summary>
-        public const int MaxLevel = 20;
+        /// <summary>The highest power level imported: heroic, paragon and epic tiers (Brief 12 §6 L5).</summary>
+        public const int MaxLevel = 30;
 
         public static readonly string[] RacialHeadings =
         {
@@ -103,6 +108,7 @@ namespace DnD4e.Core.Content
             "ranger-skilled-companion", "rogue-master-of-deceit", "rogue-quick-fingers", "rogue-nimble-climb", "rogue-dangerous-theft",
             "rogue-mob-mentality", "rogue-great-leap", "warlock-beguiling-tongue", "warlock-ambassador-imp", "warlock-spider-climb", "warlock-shadow-veil",
             "rogue-foil-the-lock", "wizard-feather-fall", "wizard-jump", "wizard-disguise-self", "wizard-levitate",
+            "wizard-mordenkainens-mansion",
         };
 
         public static bool TakeFromRaceFile(CorpusPower p) => RacialHeadings.Contains(p.Heading);
@@ -138,6 +144,7 @@ namespace DnD4e.Core.Content
             foreach (var f in ClassFiles) Take(ClassRoot + f, TakeFromClassFile);
             Take(ClassRoot + RaceFile, TakeFromRaceFile);
             foreach (var f in PathFiles) Take(ClassRoot + f, TakeFromPathFile);
+            Take(ClassRoot + DestinyFile, p => p.Heading.Contains("(PHB p.") && p.KindLabel == "Utility" && PhbDestinies.Contains(p.Owner));
             return result;
         }
 
@@ -145,6 +152,7 @@ namespace DnD4e.Core.Content
         public static string OutputFile(PowerDefinition p) =>
             p.Kind == PowerKind.Racial ? "powers/racial.json"
             : PhbPaths.Any(n => PowerImport.Slug(n) == p.Owner) ? "powers/paragon-paths.json"
+            : PhbDestinies.Any(n => PowerImport.Slug(n) == p.Owner) ? "powers/epic-destinies.json"
             : $"powers/{p.Owner}.json";
     }
 }

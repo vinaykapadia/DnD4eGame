@@ -57,11 +57,11 @@ namespace DnD4e.Tests.EditMode
         }
 
         [Test]
-        public void Xp_TheParagonTierIsTheLimit()
+        public void Xp_TheEpicTierIsTheLimit()
         {
-            var p = new PartyProgress(Lib.Advancement, 20);
-            Assert.That(p.Xp, Is.EqualTo(143000));
-            p.Award(1_000_000, 4);
+            var p = new PartyProgress(Lib.Advancement, 30);
+            Assert.That(p.Xp, Is.EqualTo(1000000));
+            p.Award(10_000_000, 4);
             Assert.That(p.LevelUpReady, Is.False);
         }
 

@@ -103,13 +103,16 @@ namespace DnD4e.Core.Content
         public Retraining Retrain { get; set; }
         /// <summary>The paragon path taken at 11th level.</summary>
         public string ParagonPath { get; set; }
-        /// <summary>The path's <see cref="ParagonChoice"/> answers: choice id to option or weapon id.</summary>
+        /// <summary>The epic destiny taken at 21st level.</summary>
+        public string EpicDestiny { get; set; }
+        /// <summary>The path's and destiny's <see cref="ParagonChoice"/> answers: choice id to option or weapon id.</summary>
         public Dictionary<string, string> PathChoices { get; set; }
 
         public LevelChoices Copy() => new LevelChoices
         {
             Level = Level,
             ParagonPath = ParagonPath,
+            EpicDestiny = EpicDestiny,
             PathChoices = PathChoices == null ? null : new Dictionary<string, string>(PathChoices),
             Abilities = Abilities.ToList(),
             Feats = Feats.Select(f => new FeatPick { Id = f.Id, Choice = f.Choice }).ToList(),
@@ -128,6 +131,7 @@ namespace DnD4e.Core.Content
         /// <summary>One entry per +1.</summary>
         public List<Ability> Increases { get; } = new List<Ability>();
         public string ParagonPath { get; private set; }
+        public string EpicDestiny { get; private set; }
         public Dictionary<string, string> PathChoices { get; } = new Dictionary<string, string>();
 
         public static CharacterHistory Of(CharacterBuild build)
@@ -144,6 +148,7 @@ namespace DnD4e.Core.Content
         {
             Increases.AddRange(l.Abilities);
             if (l.ParagonPath != null) ParagonPath = l.ParagonPath;
+            if (l.EpicDestiny != null) EpicDestiny = l.EpicDestiny;
             if (l.PathChoices != null) foreach (var kv in l.PathChoices) PathChoices[kv.Key] = kv.Value;
             Feats.AddRange(l.Feats);
             Powers.AddRange(l.Powers);
@@ -185,9 +190,11 @@ namespace DnD4e.Core.Content
         public int Level { get; set; }
         public bool ExactLevel { get; set; }
         public int Count { get; set; }
+        /// <summary>Other classes whose powers can fill the slot (Eternal Seeker: "from any class"), or null.</summary>
+        public HashSet<string> AlsoClasses { get; set; }
 
         public bool Fits(PowerDefinition p, string classId) =>
-            p.Owner == classId && p.Kind == Kind && (Usage == null || p.Usage == Usage)
+            (p.Owner == classId || AlsoClasses?.Contains(p.Owner) == true) && p.Kind == Kind && (Usage == null || p.Usage == Usage)
             && p.Level >= 1 && (ExactLevel ? p.Level == Level : p.Level <= Level);
 
         public string Describe()
@@ -204,12 +211,16 @@ namespace DnD4e.Core.Content
         public const string ExpandedSpellbook = "expanded-spellbook";
         /// <summary>"At 11th level, you choose a paragon path" (PHB p. 26, Character Advancement Table).</summary>
         public const int ParagonLevel = 11;
+        /// <summary>"Choose an epic destiny at 21st level" (PHB p. 172).</summary>
+        public const int EpicLevel = 21;
+        public const string EternalSeeker = "eternal-seeker";
 
         public int Level { get; private set; }
         public int AbilityIncreases { get; private set; }
         public bool AllAbilities { get; private set; }
         public int Feats { get; private set; }
         public bool ParagonPath { get; private set; }
+        public bool EpicDestiny { get; private set; }
         public List<PowerSlot> Powers { get; } = new List<PowerSlot>();
         /// <summary>From 13th level: the usage of the attack power that must be replaced, or null.</summary>
         public PowerUsage? Replace { get; private set; }
@@ -226,6 +237,7 @@ namespace DnD4e.Core.Content
                 AllAbilities = adv.AllAbilityLevels.Contains(level),
                 Feats = adv.FeatLevels.Count(l => l == level),
                 ParagonPath = level == ParagonLevel && lib.ParagonPaths.Any(p => p.Class == before.Class),
+                EpicDestiny = level == EpicLevel && lib.EpicDestinies.Any(),
             };
             var cls = lib.TryClass(before.Class);
             bool spellbook = cls != null && cls.Features.Contains(ClassFeature.Spellbook);
@@ -259,7 +271,19 @@ namespace DnD4e.Core.Content
             if (spellbook && has && !had)
                 foreach (var known in new[] { 1 }.Concat(adv.Powers.Where(g => g.Gain == PowerGainKind.Daily && g.Level < level).Select(g => g.Level)))
                     plan.Powers.Add(new PowerSlot { Kind = PowerKind.Attack, Usage = PowerUsage.Daily, Level = known, Count = 1, ExactLevel = true });
+            // Eternal Seeker: powers gained by level can come from any class, and a 26th-level 22nd-level utility (PHB p. 175).
+            if (CharacterHistory.Of(before).EpicDestiny == EternalSeeker && level > EpicLevel)
+            {
+                var classes = new HashSet<string>(lib.Classes.Select(c => c.Id));
+                if (level == 26)
+                    plan.Powers.Add(new PowerSlot { Kind = PowerKind.Utility, Level = 22, ExactLevel = true, Count = 1 });
+                foreach (var slot in plan.Powers) slot.AlsoClasses = classes;
+                plan.AnyClass = classes;
+            }
             return plan;
         }
+
+        /// <summary>Other classes a replaced-in power may come from (Eternal Seeker), or null.</summary>
+        public HashSet<string> AnyClass { get; private set; }
     }
 }

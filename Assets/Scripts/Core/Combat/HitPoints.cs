@@ -250,6 +250,20 @@ namespace DnD4e.Core.Combat
             State = LifeState.Dead;
         }
 
+        /// <summary>Every healing surge of the day is back (epic trick).</summary>
+        public void RestoreSurges() => SurgesRemaining = SurgesPerDay;
+
+        /// <summary>A dead creature returns to life at 0 hit points (gift of life).</summary>
+        public bool ReturnToLife()
+        {
+            if (State != LifeState.Dead) return false;
+            Current = 0;
+            State = LifeState.Dying;
+            IsStabilized = false;
+            DeathSaveFailures = 0;
+            return true;
+        }
+
         /// <summary>A monster waiting unconscious comes back with <paramref name="hp"/> hit points (troll healing).</summary>
         public bool Revive(int hp)
         {

@@ -1,0 +1,120 @@
+{
+  "powers": [
+    {
+      "id": "archmage-shape-magic",
+      "name": "Shape Magic",
+      "owner": "archmage",
+      "kind": "Utility",
+      "level": 26,
+      "usage": "Daily",
+      "action": "Standard",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily · Standard Action · Personal",
+        "Effect: You regain one arcane power you have already used."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/06_epic_destinies.md",
+        "heading": "Shape Magic — Archmage Utility 26 (PHB p. 174)",
+        "book": "PHB"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "RegainArcanePower",
+          "applies": "User"
+        }
+      ]
+    },
+    {
+      "id": "deadly-trickster-epic-trick",
+      "name": "Epic Trick",
+      "owner": "deadly-trickster",
+      "kind": "Utility",
+      "level": 26,
+      "usage": "Daily",
+      "keywords": [
+        "Healing"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Healing · Minor Action · Personal",
+        "Effect: Regain all of your hit points and healing surges, automatically save against all effects on you, recover all expended encounter powers, or recover all expended daily powers except this one. Once you use this power, you cannot recover it except by taking an extended rest."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/06_epic_destinies.md",
+        "heading": "Epic Trick — Deadly Trickster Utility 26 (PHB p. 174)",
+        "book": "PHB"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "EpicTrick",
+          "applies": "User"
+        }
+      ]
+    },
+    {
+      "id": "demigod-divine-regeneration",
+      "name": "Divine Regeneration",
+      "owner": "demigod",
+      "kind": "Utility",
+      "level": 26,
+      "usage": "Daily",
+      "keywords": [
+        "Healing"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Healing · Minor Action · Personal",
+        "Effect: You gain regeneration equal to your highest ability score until the end of the encounter."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/06_epic_destinies.md",
+        "heading": "Divine Regeneration — Demigod Utility 26 (PHB p. 175)",
+        "book": "PHB"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "Regeneration",
+          "applies": "User",
+          "highestAbilityScore": true,
+          "duration": "EndOfEncounter"
+        }
+      ]
+    }
+  ]
+}

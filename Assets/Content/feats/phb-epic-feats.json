@@ -1,0 +1,381 @@
+{
+  "feats": [
+    {
+      "id": "arcane-mastery",
+      "name": "Arcane Mastery",
+      "prerequisites": {
+        "classes": [
+          "wizard"
+        ],
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "Once per encounter, you can spend an action point to regain the use of a daily wizard power you've already used today, instead of taking an extra action.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Arcane Mastery [Wizard] (PHB p. 206)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "axe-mastery",
+      "name": "Axe Mastery",
+      "prerequisites": {
+        "abilities": {
+          "Strength": 21,
+          "Constitution": 17
+        },
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you make a melee weapon attack with an axe, you can score a critical hit on a natural roll of 19 or 20.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Axe Mastery (PHB p. 206)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "blind-fight",
+      "name": "Blind-Fight",
+      "prerequisites": {
+        "abilities": {
+          "Wisdom": 13
+        },
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "Adjacent creatures do not gain the benefit of concealment or invisibility against you.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Blind-Fight (PHB p. 206)",
+        "book": "PHB"
+      },
+      "note": "The book also accepts training in Perception instead of Wisdom 13."
+    },
+    {
+      "id": "bludgeon-mastery",
+      "name": "Bludgeon Mastery",
+      "prerequisites": {
+        "abilities": {
+          "Strength": 19,
+          "Constitution": 19
+        },
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you make a melee weapon attack with a hammer, mace, or staff, you can score a critical hit on a natural roll of 19 or 20.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Bludgeon Mastery (PHB p. 206)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "epic-resurgence",
+      "name": "Epic Resurgence",
+      "prerequisites": {
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "The first time you score a critical hit during an encounter, you regain the use of one encounter attack power of your choice.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part2of2.md",
+        "heading": "Epic Resurgence (PHB p. 206)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "flail-mastery",
+      "name": "Flail Mastery",
+      "prerequisites": {
+        "abilities": {
+          "Strength": 19,
+          "Dexterity": 19
+        },
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you make a melee weapon attack with a flail, you can score a critical hit on a natural roll of 19 or 20.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part2of2.md",
+        "heading": "Flail Mastery (PHB p. 206)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "flanking-maneuver",
+      "name": "Flanking Maneuver",
+      "prerequisites": {
+        "abilities": {
+          "Dexterity": 17
+        },
+        "trainedSkills": [
+          "acrobatics"
+        ],
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "You can move diagonally past wall corners and through enemies' spaces, provoking opportunity attacks as normal. You can't end your move in an enemy's space.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part2of2.md",
+        "heading": "Flanking Maneuver (PHB p. 207)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "font-of-radiance",
+      "name": "Font of Radiance",
+      "prerequisites": {
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you score a critical hit with a radiant power, the target glows (save ends). Any foe that ends its turn in or next to its space takes 3d6 radiant damage.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part2of2.md",
+        "heading": "Font of Radiance (PHB p. 207)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "heavy-blade-mastery",
+      "name": "Heavy Blade Mastery",
+      "prerequisites": {
+        "abilities": {
+          "Strength": 21,
+          "Dexterity": 17
+        },
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you make a melee weapon attack with a heavy blade, you can score a critical hit on a natural roll of 19 or 20.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part2of2.md",
+        "heading": "Heavy Blade Mastery (PHB p. 207)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "irresistible-flame",
+      "name": "Irresistible Flame",
+      "prerequisites": {
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "Treat your target's resist fire as 20 fewer than normal.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part2of2.md",
+        "heading": "Irresistible Flame (PHB p. 207)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "light-blade-mastery",
+      "name": "Light Blade Mastery",
+      "prerequisites": {
+        "abilities": {
+          "Strength": 17,
+          "Dexterity": 21
+        },
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you make a melee weapon attack with a light blade, you can score a critical hit on a natural roll of 19 or 20.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part2of2.md",
+        "heading": "Light Blade Mastery (PHB p. 207)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "pick-mastery",
+      "name": "Pick Mastery",
+      "prerequisites": {
+        "abilities": {
+          "Strength": 21,
+          "Constitution": 17
+        },
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you make a melee weapon attack with a pick, you can score a critical hit on a natural roll of 19 or 20.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part2of2.md",
+        "heading": "Pick Mastery (PHB p. 207)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "spear-mastery",
+      "name": "Spear Mastery",
+      "prerequisites": {
+        "abilities": {
+          "Strength": 19,
+          "Dexterity": 19
+        },
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you make a melee weapon attack with a spear, you can score a critical hit on a natural roll of 19 or 20.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part2of2.md",
+        "heading": "Spear Mastery (PHB p. 207)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "spell-accuracy",
+      "name": "Spell Accuracy",
+      "prerequisites": {
+        "classes": [
+          "wizard"
+        ],
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "You can omit squares, up to your Wisdom modifier, from the area of your area or close wizard powers.",
+      "note": "The squares left out are the ones your allies stand in.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part2of2.md",
+        "heading": "Spell Accuracy [Wizard] (PHB p. 207)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "triumphant-attack",
+      "name": "Triumphant Attack",
+      "prerequisites": {
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "If you score a critical hit with a melee attack, the target takes a -2 penalty to attack rolls and defenses for the rest of the encounter.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part2of2.md",
+        "heading": "Triumphant Attack (PHB p. 207)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "two-weapon-flurry",
+      "name": "Two-Weapon Flurry",
+      "prerequisites": {
+        "abilities": {
+          "Dexterity": 19
+        },
+        "feats": [
+          "two-weapon-fighting"
+        ],
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "While holding a melee weapon in each hand, if your primary weapon hits with an opportunity attack, you can make a melee basic attack with your off-hand weapon against the same target at -5.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part2of2.md",
+        "heading": "Two-Weapon Flurry (PHB p. 207)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "unfettered-stride",
+      "name": "Unfettered Stride",
+      "prerequisites": {
+        "trainedSkills": [
+          "acrobatics"
+        ],
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "You can ignore the effect of difficult terrain on your movement.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part2of2.md",
+        "heading": "Unfettered Stride (PHB p. 207)",
+        "book": "PHB"
+      }
+    }
+  ]
+}

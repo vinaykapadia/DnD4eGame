@@ -52,6 +52,13 @@ namespace DnD4e.Core.Content
                     lines.Add($"Path feature: {f.Name}");
             }
 
+            if (b.EpicDestiny != null)
+            {
+                if (a.EpicDestiny == null) lines.Add($"Epic destiny: {b.EpicDestiny.Name}");
+                foreach (var f in b.EpicDestiny.Features.Where(f => f.Level > before.Level && f.Level <= after.Level))
+                    lines.Add($"Destiny feature: {f.Name}");
+            }
+
             foreach (var pick in b.Feats.Where(f => !a.Feats.Any(x => x.Id == f.Id && x.Choice == f.Choice)))
                 lines.Add($"New feat: {FeatName(pick, lib)}");
             foreach (var pick in a.Feats.Where(f => !b.Feats.Any(x => x.Id == f.Id && x.Choice == f.Choice)))

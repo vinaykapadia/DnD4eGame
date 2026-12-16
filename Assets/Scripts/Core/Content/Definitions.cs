@@ -272,6 +272,14 @@ namespace DnD4e.Core.Content
         public bool InZone { get; set; }
         /// <summary>"Area burst N centered on the primary target"; null when the secondary attack uses the power's own range.</summary>
         public int? BurstOnPrimary { get; set; }
+        /// <summary>Every creature that qualifies is a target ("each enemy adjacent to you other than the primary target").</summary>
+        public bool AllInRange { get; set; }
+        /// <summary>At most this many targets (chain lightning's "one or two creatures"); 0: no limit.</summary>
+        public int MaxTargets { get; set; }
+        /// <summary>A further attack after this one (chain lightning's tertiary targets).</summary>
+        public SecondaryAttackDefinition Tertiary { get; set; }
+        /// <summary>Made against the sustained creature each time the power is sustained (doom of delban).</summary>
+        public bool OnSustain { get; set; }
         /// <summary>"One creature within N squares of you" instead of the power's range; 0 for the power's range.</summary>
         public int WithinOfUser { get; set; }
         public AttackDefinition Attack { get; set; }
@@ -559,6 +567,16 @@ namespace DnD4e.Core.Content
         public int BonusIfTargetHasCritted { get; set; }
         /// <summary>A bonus for the first, second and third attack ("Strength + 2 vs. AC" for a tertiary attack).</summary>
         public List<int> BonusByAttack { get; set; } = new List<int>();
+        /// <summary>A critical hit on this natural roll or higher; with <see cref="CriticalGroups"/> only with those weapons.</summary>
+        public int CriticalMin { get; set; }
+        public List<string> CriticalGroups { get; set; } = new List<string>();
+        /// <summary>After the attacks, shift this many squares (plus <see cref="RepeatShiftAbility"/>) and attack the burst again (cruel reaper).</summary>
+        public int RepeatShift { get; set; }
+        public Ability? RepeatShiftAbility { get; set; }
+        /// <summary>One attack roll compared with these defenses as well: it hits if it beats any of them (perfect strike).</summary>
+        public List<DefenseKind> AlsoDefenses { get; set; } = new List<DefenseKind>();
+        /// <summary>With combat advantage, sneak attack and critical damage are doubled (assassin's point).</summary>
+        public bool DoubleExtraWithAdvantage { get; set; }
         /// <summary>"If you target only one creature with this power, you gain a +N power bonus to the attack roll" (force volley).</summary>
         public int SingleTargetBonus { get; set; }
         /// <summary>"Until you miss or until you make five attacks" (blade cascade): a miss ends the attacks.</summary>
@@ -608,6 +626,8 @@ namespace DnD4e.Core.Content
         public int Flat { get; set; }
         /// <summary>The new "+N bonus to the attack roll" printed with the attack ("Level 11: The bonus increases to +4").</summary>
         public int AttackBonus { get; set; }
+        /// <summary>The burst size from this level ("5 at 21st level").</summary>
+        public int RangeSize { get; set; }
     }
 
     /// <summary>Kinds of effect step (Brief 05 §3.3).</summary>
@@ -978,6 +998,54 @@ namespace DnD4e.Core.Content
         ShareSpace,
         /// <summary>A creature in the user's space is slid 1 square out of it and its close quarters ends (the host's shake-off attack).</summary>
         ThrowRider,
+
+        // ---- Epic tier (levels 21-30) ----
+        /// <summary>"The only attacks the target can make are basic attacks" (supremacy of steel).</summary>
+        OnlyBasicAttacks,
+        /// <summary>Follow-up blow: once a round, a melee hit is followed by an off-hand basic attack at -2.</summary>
+        OffHandFollowUp,
+        /// <summary>The target fails its next saving throw against a chosen effect (warlord's doom).</summary>
+        DoomSave,
+        /// <summary>Extra actions that can't be used to attack (time stop): <see cref="EffectStep.Count"/> extra move actions.</summary>
+        ExtraStandardActions,
+        /// <summary>Immobilized, out of everyone's reach but the user's, and unable to attack, all ending with one save (tartarean tomb, seal of binding).</summary>
+        Entomb,
+        /// <summary>"Every effect that a save can end is removed" (purify).</summary>
+        ClearSaveEnds,
+        /// <summary>"Any penalties to attack rolls or defenses affecting the targets are removed" (cleansing burst).</summary>
+        ClearPenalties,
+        /// <summary>Gift of life: heal up to half your maximum (or return the dead at 0), and take the same amount.</summary>
+        GiftOfLife,
+        /// <summary>The user takes the damage the target deals to others (martyr's smite).</summary>
+        Martyr,
+        /// <summary>The target takes its own attack's damage: <see cref="EffectStep.Amount"/> 1 all of it, 2 half of it.</summary>
+        Backlash,
+        /// <summary>The user teleports to the square the ally left, having teleported the ally (sublime transposition).</summary>
+        TakeTargetsPlace,
+        /// <summary>A melee attack by the target against the user can be turned onto another creature (dance of death).</summary>
+        MisdirectMelee,
+        /// <summary>Enemies the user has cover or concealment from treat it as invisible (forest ghost).</summary>
+        ForestGhost,
+        /// <summary>Attackers roll twice and use the lower (entropic ward); each miss that causes gives +1 to the user's next attack.</summary>
+        AttackersRollTwice,
+        /// <summary>The user takes half damage from the target's attacks (diamond shield defense).</summary>
+        HalveDamageFromTarget,
+        /// <summary>A bonus to the damage of charge attacks: <see cref="EffectStep.Ability"/> modifier (devastating charge).</summary>
+        ChargeDamageBonus,
+        /// <summary>When an ally scores a critical hit, each ally makes a basic attack (relentless assault).</summary>
+        CritsRally,
+        /// <summary>The recipient's fighter at-will and encounter weapon powers deal 1[W] extra (force the battle).</summary>
+        ExtraWeaponDice,
+        /// <summary>
+        /// The target is removed from play: <see cref="EffectStep.Count"/> turns of the user (hurl through hell), until its own
+        /// next turn (banish to the void, <see cref="EffectStep.TargetsTurn"/>), or until it makes an Intelligence check against
+        /// the user's Will (maze, <see cref="EffectStep.MazeCheck"/>).
+        /// </summary>
+        Banish,
+        /// <summary>Regain one expended attack or utility power with the Arcane keyword (shape magic).</summary>
+        RegainArcanePower,
+        /// <summary>Deadly trickster's epic trick: one of four recoveries.</summary>
+        EpicTrick,
     }
 
     /// <summary>What an <see cref="StepKind.AttackInterrupt"/> step does to the triggering attack.</summary>
@@ -1003,6 +1071,12 @@ namespace DnD4e.Core.Content
         Negate,
         /// <summary>The attack misses the user's allies and hits the user (strike me instead).</summary>
         AutoHitMissAllies,
+        /// <summary>The triggering attack misses if every one of the counter attacks hit (weave a web of steel).</summary>
+        NegateIfAllHit,
+        /// <summary>The triggering attack does half damage if the counter attack misses.</summary>
+        HalveDamageOnMiss,
+        /// <summary>The counter attacker first moves next to the attacker (defy death).</summary>
+        MoveAdjacent,
     }
 
     /// <summary>Who an effect step applies to.</summary>
@@ -1054,6 +1128,8 @@ namespace DnD4e.Core.Content
         OneAllyInArea,
         /// <summary>One enemy of the user within the step's <see cref="EffectStep.Within"/> squares of the target, other than the target (MV Orc Storm Shaman's lightning strike).</summary>
         OneEnemyWithinOfTarget,
+        /// <summary>"All of your enemies you can see", within the step's <see cref="EffectStep.Within"/> squares of the user (0: any).</summary>
+        VisibleEnemies,
     }
 
     /// <summary>Conditions an effect step can test.</summary>
@@ -1109,6 +1185,9 @@ namespace DnD4e.Core.Content
         TargetHasCritted,
         TargetBloodied,
         TargetNotLargerThanUser,
+        /// <summary>One attack roll beat at least two, or all three, of the defenses it was compared with (perfect strike).</summary>
+        TwoDefensesHit,
+        ThreeDefensesHit,
         /// <summary>The user has the feature named by the step's <see cref="EffectStep.Rider"/> (a class build's extra line).</summary>
         UserHasRiderFeature,
     }
@@ -1286,6 +1365,24 @@ namespace DnD4e.Core.Content
         public int MaxWeaponDice { get; set; }
         /// <summary>While the holder is next to the user, its saving throws against this effect take this penalty plus the modifier.</summary>
         public Ability? AdjacentSavePenalty { get; set; }
+        /// <summary>With <see cref="StepKind.RegainHitPoints"/>: enough to reach half the maximum (no surrender).</summary>
+        public bool ToHalfHitPoints { get; set; }
+        /// <summary>With <see cref="StepKind.Hook"/>: the hook also gives this much ongoing damage, save ends (reaper's stance).</summary>
+        public int HookOngoing { get; set; }
+        /// <summary>With <see cref="StepKind.AllyBasicAttack"/>: if the ally hits, make the power's secondary attack (pillar to post).</summary>
+        public bool ThenSecondary { get; set; }
+        /// <summary>With <see cref="StepKind.TemporaryHitPoints"/>: the recipient's healing surge value is added (heart of the titan).</summary>
+        public bool PlusSurgeValue { get; set; }
+        /// <summary>A penalty to saving throws against this effect.</summary>
+        public int SavePenalty { get; set; }
+        /// <summary>Conditions that follow, save ends, once a save ends this one (immobilizing strike).</summary>
+        public List<Condition> AfterSaveConditions { get; set; } = new List<Condition>();
+        /// <summary>Damage the user takes each time it sustains the effect (seal of binding).</summary>
+        public int SustainDamage { get; set; }
+        /// <summary>With <see cref="StepKind.Banish"/>: the target escapes by an Intelligence check against the user's Will.</summary>
+        public bool MazeCheck { get; set; }
+        /// <summary>Regeneration equal to the user's highest ability score (divine regeneration).</summary>
+        public bool HighestAbilityScore { get; set; }
         /// <summary>With <see cref="StepKind.RegainHitPoints"/>: half the damage this attack did to the target.</summary>
         public bool HalfDamageDealt { get; set; }
         public WatchDefinition Watch { get; set; }
@@ -1410,6 +1507,18 @@ namespace DnD4e.Core.Content
         ReducedToZeroNotByCrit,
         /// <summary>"An enemy hits the goblin with a ranged attack" (MV Goblin Hex Hurler's lead from the rear).</summary>
         HitByRangedAttack,
+        /// <summary>"An ally damages a creature adjacent to you" (scorpion strike): the creature is the target.</summary>
+        AllyDamagesAdjacentEnemy,
+        /// <summary>"One creature you can see has just taken damage" (lightning shot).</summary>
+        EnemyDamaged,
+        /// <summary>"You or an ally in range takes damage" (heroic surge).</summary>
+        YouOrAllyDamaged,
+        /// <summary>"You are hit by an area attack or a close attack" (hit the dirt).</summary>
+        HitByCloseOrArea,
+        /// <summary>Interrupts answered with an attack of their own: a melee hit on you; an attack on an ally; an attack on you.</summary>
+        CounterMeleeHit,
+        CounterAllyAttacked,
+        CounterAttacked,
         /// <summary>A skill check by the owner or an ally (crucial advice): skill checks aren't made in fights, so it is never offered.</summary>
         SkillCheck,
         /// <summary>"An enemy damages you with a melee attack" (ranger yield ground).</summary>
@@ -1512,6 +1621,8 @@ namespace DnD4e.Core.Content
         Hidden,
         /// <summary>"The gnoll must be bloodied" (MV Gnoll Blood Caller's blood frenzy).</summary>
         UserBloodied,
+        /// <summary>"An ally within 10 squares of you must be dying, and you must not have spent an action point during this encounter."</summary>
+        DyingAllyNoActionPoint,
     }
 
     /// <summary>What kind of power a power is, for choosing powers at creation.</summary>
@@ -1592,6 +1703,16 @@ namespace DnD4e.Core.Content
         /// <summary>The bull rush default attack: the player may use it; the computer-run creatures never pick it (the AI has no use for pushing).</summary>
         public bool IsBullRush => Id == "bull-rush";
         public RangeDefinition Range { get; set; } = new RangeDefinition();
+
+        /// <summary>The power as a creature of this level uses it: the same object unless its burst has grown.</summary>
+        public PowerDefinition ForLevel(int level)
+        {
+            var grown = Scaling.Where(s => s.RangeSize > 0 && level >= s.Level).OrderBy(s => s.Level).LastOrDefault();
+            if (grown == null) return this;
+            var copy = (PowerDefinition)MemberwiseClone();
+            copy.Range = new RangeDefinition { Kind = Range.Kind, Distance = Range.Distance, Size = grown.RangeSize };
+            return copy;
+        }
         public TargetDefinition Target { get; set; } = new TargetDefinition();
         public RequirementKind Requirement { get; set; }
         public TriggerKind Trigger { get; set; }
@@ -1908,6 +2029,7 @@ namespace DnD4e.Core.Content
         public List<RaceDefinition> Races { get; set; } = new List<RaceDefinition>();
         public List<BackgroundDefinition> Backgrounds { get; set; } = new List<BackgroundDefinition>();
         public List<ParagonPathDefinition> ParagonPaths { get; set; } = new List<ParagonPathDefinition>();
+        public List<EpicDestinyDefinition> EpicDestinies { get; set; } = new List<EpicDestinyDefinition>();
         public List<FeatDefinition> Feats { get; set; } = new List<FeatDefinition>();
         public List<SkillDefinition> Skills { get; set; } = new List<SkillDefinition>();
         public List<DeityDefinition> Deities { get; set; } = new List<DeityDefinition>();

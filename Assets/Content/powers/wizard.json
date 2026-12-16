@@ -4691,6 +4691,1107 @@
         "heading": "Evard's Black Tentacles — Wizard Attack 19 (PHB p. 166)",
         "book": "PHB"
       }
+    },
+    {
+      "id": "wizard-mass-fly",
+      "name": "Mass Fly",
+      "owner": "wizard",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "SelfAndAllies",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane · Standard Action · Close burst 5",
+        "Targets: You and each ally in burst",
+        "Effect: All targets gain a speed of fly 8 until the end of your next turn.",
+        "Sustain Minor: You can sustain this power until the end of the encounter or for 5 minutes. If you don't sustain this power, all targets float to the ground without taking falling damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Mass Fly — Wizard Utility 22 (PHB p. 167)",
+        "book": "PHB"
+      },
+      "handAuthored": true,
+      "sustainAction": "Minor",
+      "effect": [
+        {
+          "kind": "Flight",
+          "amount": 8,
+          "duration": "Sustain"
+        }
+      ]
+    },
+    {
+      "id": "wizard-mordenkainens-mansion",
+      "name": "Mordenkainen's Mansion",
+      "owner": "wizard",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Conjuration"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeTouch",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane, Conjuration · Standard Action · Melee touch",
+        "Effect: You conjure a spacious extradimensional dwelling that can hold up to fifty Medium creatures. It is reached through a single doorway that you trace on a surface or in the air. Only you and those you designate can pass through it. You can close the entrance and make it invisible after you enter the mansion, and only someone inside the mansion can open the portal once it's closed. The mansion contains comfortable furnishings and enough food and drink to satisfy its denizens. The furniture and food disappear if removed from the mansion. The mansion lasts for 8 hours, and any creatures still in the mansion when the power ends reappear in unoccupied squares outside the entrance portal."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Mordenkainen's Mansion — Wizard Utility 22 (PHB p. 167)",
+        "book": "PHB"
+      },
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User"
+        }
+      ]
+    },
+    {
+      "id": "wizard-time-stop",
+      "name": "Time Stop",
+      "owner": "wizard",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane · Minor Action · Personal",
+        "Effect: You gain two extra standard actions, which you can't use to attack other creatures."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Time Stop — Wizard Utility 22 (PHB p. 167)",
+        "book": "PHB"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "ExtraStandardActions",
+          "applies": "User",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "wizard-acid-storm",
+      "name": "Acid Storm",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Acid",
+        "Arcane",
+        "Implement",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 4,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "dice": "4d6",
+          "ability": "Intelligence",
+          "types": "Acid"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "zone": {
+            "name": "acid storm",
+            "lasts": "EndOfYourNextTurn",
+            "dismissAsMinor": true,
+            "obscured": "Heavy",
+            "blocksSight": true,
+            "enterOrStartDamage": {
+              "kind": "Damage",
+              "flat": 10,
+              "types": "Acid"
+            },
+            "oncePerTurn": true
+          }
+        }
+      ],
+      "text": [
+        "Encounter ✦ Acid, Arcane, Implement, Zone · Standard Action · Area burst 4 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Intelligence vs. Fortitude",
+        "Hit: 4d6 + Intelligence modifier acid damage.",
+        "Effect: The burst creates a zone that lasts until the end of your next turn or until you dismiss it as a minor action. The zone is heavily obscured and blocks line of sight. Any creature that enters the zone or starts its turn there takes 10 acid damage (a creature can take this damage only once per turn)."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Acid Storm — Wizard Attack 23 (PHB p. 167)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "wizard-chain-lightning",
+      "name": "Chain Lightning",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Lightning"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 20,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "secondary": {
+        "target": {
+          "kind": "Enemy",
+          "count": 1
+        },
+        "attack": {
+          "ability": "Intelligence",
+          "defense": "Reflex"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "dice": "2d6",
+            "ability": "Intelligence",
+            "types": "Lightning"
+          }
+        ],
+        "otherThanPrimary": true,
+        "burstOnPrimary": 5,
+        "maxTargets": 2,
+        "tertiary": {
+          "target": {
+            "kind": "Enemy",
+            "count": 1
+          },
+          "attack": {
+            "ability": "Intelligence",
+            "defense": "Reflex"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "1d6",
+              "ability": "Intelligence",
+              "types": "Lightning"
+            }
+          ],
+          "withinOfUser": 20
+        }
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "dice": "4d6",
+          "ability": "Intelligence",
+          "types": "Lightning"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement, Lightning · Standard Action · Ranged 20",
+        "Primary Target: One creature",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: 4d6 + Intelligence modifier lightning damage.",
+        "Secondary Targets: One or two creatures within 5 squares of the primary target",
+        "Secondary Attack: Intelligence vs. Reflex",
+        "Hit: 2d6 + Intelligence modifier lightning damage.",
+        "Tertiary Targets: All other enemies within 20 squares of you",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: 1d6 + Intelligence modifier lightning damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Chain Lightning — Wizard Attack 23 (PHB p. 167)",
+        "book": "PHB"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "SecondaryAttack"
+        }
+      ]
+    },
+    {
+      "id": "wizard-thunderclap",
+      "name": "Thunderclap",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Thunder"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 20,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d10",
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "Thunder",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Stunned"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement, Thunder · Standard Action · Ranged 20",
+        "Target: One creature",
+        "Attack: Intelligence vs. Fortitude",
+        "Hit: 3d10 + Intelligence modifier thunder damage, and the target is stunned until the end of your next turn.",
+        "Miss: The target is dazed until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Thunderclap — Wizard Attack 23 (PHB p. 167)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "wizard-elemental-maw",
+      "name": "Elemental Maw",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Acid",
+        "Arcane",
+        "Cold",
+        "Fire",
+        "Implement",
+        "Lightning",
+        "Teleportation",
+        "Thunder",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 20,
+        "size": 4,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "miss": [
+        {
+          "kind": "HalfDamage"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "zone": {
+            "name": "elemental maw",
+            "lasts": "EndOfYourNextTurn",
+            "difficultTerrain": true,
+            "enterOrStartDamage": {
+              "kind": "Damage",
+              "flat": 10,
+              "types": "Acid, Cold, Fire, Lightning, Thunder"
+            },
+            "oncePerTurn": true
+          }
+        }
+      ],
+      "text": [
+        "Daily ✦ Acid, Arcane, Cold, Fire, Implement, Lightning, Teleportation, Thunder, Zone · Standard Action · Area burst 4 within 20 squares",
+        "Effect: The burst creates a zone of difficult terrain that lasts until the end of your next turn. Any creature that enters the origin square of the zone or starts its turn there takes 10 acid, cold, fire, lightning, and thunder damage (a creature can take this damage only once per turn). You must teleport the creature to a square within 20 squares of you that is outside the zone. The creature then falls prone, and it is dazed until the start of your next turn. When the zone appears, make the following attack.",
+        "Target: Each creature in the burst",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: 6d6 + Intelligence modifier acid, cold, fire, lightning, and thunder damage, and the target is pulled up to 2 squares toward the zone's origin square.",
+        "Miss: Half damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Elemental Maw — Wizard Attack 25 (PHB p. 167)",
+        "book": "PHB"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "dice": "6d6",
+          "ability": "Intelligence",
+          "types": "Acid, Cold, Fire, Lightning, Thunder"
+        },
+        {
+          "kind": "Slide",
+          "distance": 2,
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "wizard-maze",
+      "name": "Maze",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Enchantment",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "dice": "3d12",
+          "ability": "Intelligence",
+          "types": "Psychic"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Enchantment, Implement, Psychic · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Intelligence vs. Will",
+        "Hit: 3d12 + Intelligence modifier psychic damage.",
+        "Effect: The target is removed from play. At the end of each of its turns, the target makes an Intelligence check against your Will. On a success, the target returns to play in the space it last occupied or in the nearest unoccupied space of its choice, if that space is occupied. On each failure, the target gains a cumulative +5 bonus to the check."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Maze — Wizard Attack 25 (PHB p. 168)",
+        "book": "PHB"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "Banish",
+          "mazeCheck": true
+        }
+      ]
+    },
+    {
+      "id": "wizard-necrotic-web",
+      "name": "Necrotic Web",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Necromancy",
+        "Necrotic",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 20,
+        "size": 3,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "dice": "4d6",
+          "ability": "Intelligence",
+          "types": "Necrotic"
+        },
+        {
+          "kind": "Condition",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "zone": {
+            "name": "necrotic web",
+            "lasts": "Encounter",
+            "difficultTerrain": true,
+            "damageAtStartOnly": true,
+            "enterOrStartDamage": {
+              "kind": "Damage",
+              "dice": "4d6",
+              "types": "Necrotic"
+            }
+          }
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Implement, Necromancy, Necrotic, Zone · Standard Action · Area burst 3 within 20 squares",
+        "Target: Each creature in the burst",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: 4d6 + Intelligence modifier necrotic damage, and the target is immobilized (save ends).",
+        "Effect: The burst creates a zone of difficult terrain that lasts until the end of the encounter. Any creature that starts its turn in the zone takes 4d6 necrotic damage, and it is slowed (save ends)."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Necrotic Web — Wizard Attack 25 (PHB p. 168)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "wizard-prismatic-spray",
+      "name": "Prismatic Spray",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Fear",
+        "Fire",
+        "Implement",
+        "Poison"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Fortitude"
+      },
+      "text": [
+        "Daily ✦ Arcane, Fear, Fire, Implement, Poison · Standard Action · Close blast 5",
+        "Target: Each enemy in blast",
+        "Attack: Intelligence vs. Fortitude, Reflex, Will Hit (Fortitude): If the attack hits the target's Fortitude defense, The target is slowed and takes ongoing 15 poison damage (save ends). Hit (Reflex): If the attack hits the target's Reflex defense, the target takes 3d6 + Intelligence modifier fire damage, and ongoing 15 fire damage (save ends). Hit (Will): If the attack hits the target's Will defense, the target is stunned (save ends).",
+        "Special: You make only one attack per target, but compare that attack result against all three defenses. A target might be subject to any, all, or none of the effects depending on how many of its defenses were hit. The target must make a saving throw against each ongoing effect separately."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Prismatic Spray — Wizard Attack 25 (PHB p. 168)",
+        "book": "PHB"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Condition",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "OngoingDamage",
+          "amount": 15,
+          "types": "Poison"
+        }
+      ],
+      "byDefense": [
+        {
+          "defense": "Reflex",
+          "steps": [
+            {
+              "kind": "Damage",
+              "dice": "3d6",
+              "ability": "Intelligence",
+              "types": "Fire"
+            },
+            {
+              "kind": "OngoingDamage",
+              "amount": 15,
+              "types": "Fire"
+            }
+          ]
+        },
+        {
+          "defense": "Will",
+          "steps": [
+            {
+              "kind": "Condition",
+              "conditions": [
+                "Stunned"
+              ],
+              "duration": "SaveEnds"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wizard-black-fire",
+      "name": "Black Fire",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Fire",
+        "Implement",
+        "Necrotic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "miss": [
+        {
+          "kind": "HalfDamage"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Fire, Implement, Necrotic · Standard Action · Close blast 5",
+        "Target: Each enemy in blast",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: 6d6 + Intelligence modifier fire and necrotic damage.",
+        "Miss: Half damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Black Fire — Wizard Attack 27 (PHB p. 168)",
+        "book": "PHB"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "dice": "6d6",
+          "ability": "Intelligence",
+          "types": "Fire, Necrotic"
+        }
+      ]
+    },
+    {
+      "id": "wizard-confusion",
+      "name": "Confusion",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Charm",
+        "Enchantment",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 20,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "dice": "3d10",
+          "ability": "Intelligence",
+          "types": "Psychic"
+        },
+        {
+          "kind": "Slide",
+          "speedTimes": 1
+        },
+        {
+          "kind": "ForcedBasicAttack",
+          "amount": 1
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Charm, Enchantment, Implement, Psychic · Standard Action · Ranged 20",
+        "Target: One creature",
+        "Attack: Intelligence vs. Will",
+        "Hit: 3d10 + Intelligence modifier psychic damage.",
+        "Effect: At the start of the target's next turn, you can use a free action to slide it a number of squares equal to its speed. It then makes a basic attack against a creature of your choice as a free action."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Confusion — Wizard Attack 27 (PHB p. 168)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "wizard-forcecage",
+      "name": "Forcecage",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Force",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 20,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "dice": "3d10",
+          "ability": "Intelligence",
+          "types": "Force"
+        },
+        {
+          "kind": "Condition",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn",
+          "grantsCombatAdvantage": true
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage"
+        },
+        {
+          "kind": "Condition",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Force, Implement · Standard Action · Ranged 20",
+        "Target: One creature",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: 3d10 + Intelligence modifier force damage. The target is confined in the forcecage until the end of your next turn. While confined, it is immobilized, grants combat advantage, and cannot gain line of effect against nonadjacent enemies.",
+        "Miss: Half damage, and the target is slowed until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Forcecage — Wizard Attack 27 (PHB p. 168)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "wizard-greater-ice-storm",
+      "name": "Greater Ice Storm",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Cold",
+        "Implement",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 20,
+        "size": 5,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "4d8",
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "Cold",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Encounter",
+            "difficultTerrain": true,
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Cold, Implement, Zone · Standard Action · Area burst 5 within 20 squares",
+        "Target: Each creature in burst",
+        "Attack: Intelligence vs. Fortitude",
+        "Hit: 4d8 + Intelligence modifier cold damage, and the target is immobilized (save ends).",
+        "Miss: Half damage, and the target is slowed (save ends).",
+        "Effect: The burst creates a zone of ice. The zone is difficult terrain until the end of the encounter or for 5 minutes."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Greater Ice Storm — Wizard Attack 29 (PHB p. 168)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "wizard-legions-hold",
+      "name": "Legion's Hold",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Charm",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 20,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "dice": "2d10",
+          "ability": "Intelligence",
+          "types": "Psychic"
+        },
+        {
+          "kind": "Condition",
+          "conditions": [
+            "Dazed",
+            "Immobilized"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage"
+        },
+        {
+          "kind": "Condition",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Charm, Implement, Psychic · Standard Action · Close burst 20",
+        "Target: Each enemy in burst",
+        "Attack: Intelligence vs. Will",
+        "Hit: 2d10 + Intelligence modifier psychic damage, and the target is dazed and immobilized (save ends both).",
+        "Miss: Half damage, and the target is immobilized (save ends)."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Legion's Hold — Wizard Attack 29 (PHB p. 168)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "wizard-meteor-swarm",
+      "name": "Meteor Swarm",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Fire",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 20,
+        "size": 5,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "8d6",
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "Fire",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Fire, Implement · Standard Action · Area burst 5 within 20 squares",
+        "Target: Each creature in burst",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: 8d6 + Intelligence modifier fire damage.",
+        "Miss: Half damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Meteor Swarm — Wizard Attack 29 (PHB p. 169)",
+        "book": "PHB"
+      }
     }
   ]
 }

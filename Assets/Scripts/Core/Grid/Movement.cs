@@ -231,7 +231,7 @@ namespace DnD4e.Core.Grid
         /// </summary>
         internal static bool CutsCorner(BattleGrid grid, Combatant mover, GridPos from, int dx, int dy)
         {
-            if (dx == 0 || dy == 0) return false;
+            if (dx == 0 || dy == 0 || mover.HasFeat("flanking-maneuver")) return false;
             var oldSpace = BattleGrid.SpaceAt(mover, from);
             var newSpace = BattleGrid.SpaceAt(mover, from.Offset(dx, dy));
             var a = BattleGrid.SpaceAt(mover, from.Offset(dx, 0));
@@ -246,6 +246,7 @@ namespace DnD4e.Core.Grid
             mover.Phasing
             || mover.SharesSpaceWith(enemy)
             || (mover.HasFeat("underfoot") && enemy.Size >= CreatureSize.Large)
+            || mover.HasFeat("flanking-maneuver") // Flanking Maneuver (PHB p. 207)
             || enemy.Conditions.Has(Condition.Helpless)
             || Math.Abs(mover.Size.Category() - enemy.Size.Category()) >= 2;
 

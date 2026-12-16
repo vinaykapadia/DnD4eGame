@@ -93,6 +93,8 @@ namespace DnD4e.Core.Content
         public List<Combatant> ProvokedOpportunityAttacks { get; } = new List<Combatant>();
         /// <summary>A bonus to the user's initiative result (battle awareness); the session applies it to the initiative order.</summary>
         public int InitiativeBonus { get; internal set; }
+        /// <summary>Extra move actions the user gets this turn (time stop); the session grants them.</summary>
+        public int ExtraActions { get; internal set; }
         /// <summary>Free movement, and attacks after it, that allies make because of the power (knight's move, knock them down); the session carries them out.</summary>
         public List<AllyMoveOrder> AllyMoves { get; } = new List<AllyMoveOrder>();
         /// <summary>Close quarters: creatures whose space the user moves into; the session makes the move.</summary>
@@ -184,7 +186,7 @@ namespace DnD4e.Core.Content
     /// Ref: 02 §5 Understanding Powers; 02 §6 Making Attacks; 10_runtime/01 "Resolving an Attack"; Brief 01 D1 (critical
     /// hits maximize damage dice); Brief 05 §3.3.
     /// </summary>
-    public static class PowerResolver
+    public static partial class PowerResolver
     {
         public static PowerOutcome Resolve(BattleGrid grid, Combatant user, PowerDefinition power,
             IReadOnlyList<Combatant> targets, IRandomProvider random, IPowerChoices choices, string currentTurnId,
@@ -230,7 +232,7 @@ namespace DnD4e.Core.Content
             if (reason != null) return PowerOutcome.Fail(reason);
 
             // Entombed creatures and creatures in a sphere of force: attacks can't reach them.
-            targets = targets.Where(t => t == user || !t.Effects.Any(e => e.Untargetable)).ToList();
+            targets = targets.Where(t => t == user || !t.Effects.Any(e => e.Untargetable && e.UntargetableExceptId != user.Id)).ToList();
             var outcome = new PowerOutcome { Used = true, Power = power };
             outcome.Log.Add(options.Zone != null
                 ? $"{user.Id}'s {options.Zone.Name} attacks {string.Join(", ", targets.Select(t => t.Id))} ({power.Name})."
@@ -336,6 +338,17 @@ namespace DnD4e.Core.Content
                 }
                 if (a != null && a.StopOnMiss && !tr.Hit) break;
             }
+            if (a != null && a.RepeatShift > 0 && user.HitPoints.State == LifeState.Conscious)
+            {
+                int squares = a.RepeatShift + (a.RepeatShiftAbility != null ? Math.Max(0, user.AbilityModifier(a.RepeatShiftAbility.Value)) : 0);
+                ctx.Apply(new List<EffectStep> { new EffectStep { Kind = StepKind.Shift, Applies = StepTarget.User, Distance = squares, Optional = true } }, targets[0], crit: false, fromMiss: false);
+                foreach (var t in AreaTargets(grid, user, power, AreaOrigin(grid, user, power, default)).Where(t => t.HitPoints.State != LifeState.Dead).ToList())
+                {
+                    var tr = new TargetResult { Target = t };
+                    outcome.Targets.Add(tr);
+                    ctx.AttackTarget(t, tr, a, power.Hit, power.Miss, kind, origin: null);
+                }
+            }
             // Make them bleed: a hit by the warlord or an ally also deals ongoing damage.
             foreach (var t in outcome.Targets.Where(t => t.Hit && t.Target.HitPoints.State != LifeState.Dead).Select(t => t.Target).Distinct().ToList())
                 foreach (var bleed in t.Effects.Where(e => e.BleedsWhenHit > 0
@@ -421,6 +434,8 @@ namespace DnD4e.Core.Content
             {
                 case RequirementKind.UsingShield:
                     return user.Shield == null ? "requires a shield" : null;
+                case RequirementKind.DyingAllyNoActionPoint:
+                    return user.ActionPoints.UsedThisEncounter ? "you have spent an action point this encounter" : null;
                 case RequirementKind.UserBloodied:
                     return user.HitPoints.IsBloodied ? null : "requires being bloodied";
                 case RequirementKind.LightBlade:
@@ -648,13 +663,18 @@ namespace DnD4e.Core.Content
         {
             if (p.Target.Kind == TargetKind.None) return new List<Combatant>(); // it affects squares, not creatures (a wall, sacred circle)
             var origin = AreaOrigin(grid, user, p, area);
-            return grid.Combatants
+            var found = grid.Combatants
                 .Where(c => c.HitPoints.State != LifeState.Dead && grid.SpaceOf(c).Overlaps(area))
                 .Where(c => p.Range.Kind == RangeKind.AreaBurst || p.Range.Kind == RangeKind.AreaWall || c != user || p.Target.Kind == TargetKind.SelfAndAllies)
                 .Where(c => includeAllies || TargetKindAllows(p.Target.Kind, user, c))
                 .Where(c => !p.Target.MarkedByUser || c.MarkedBy == user.Id)
                 .Where(c => GridGeometry.LineOfEffect(grid, origin, grid.SpaceOf(c)))
                 .ToList();
+            // Spell Accuracy (PHB p. 207): squares up to the Wisdom modifier are left out, the ones allies stand in.
+            if (!includeAllies && user.HasFeat("spell-accuracy") && p.Owner == "wizard")
+                foreach (var ally in found.Where(c => c != user && c.IsAllyOf(user)).Take(Math.Max(0, user.AbilityModifier(Ability.Wisdom))).ToList())
+                    found.Remove(ally);
+            return found;
         }
 
         private static bool TargetKindAllows(TargetKind kind, Combatant user, Combatant t)
@@ -713,6 +733,12 @@ namespace DnD4e.Core.Content
             var unmet = RequirementUnmet(user, power.Requirement, ranged);
             if (unmet != null) return unmet;
             if (power.Requirement == RequirementKind.Hidden && !Stealth.IsHidden(grid.Combatants, user)) return "you must be hidden";
+            if (power.Requirement == RequirementKind.DyingAllyNoActionPoint && !grid.Combatants.Any(c => c != user && c.IsAllyOf(user)
+                    && c.HitPoints.State == LifeState.Dying && grid.IsPlaced(c) && grid.IsPlaced(user)
+                    && Targeting.Range(grid, grid.SpaceOf(user), grid.SpaceOf(c)) <= 10))
+                return "no ally within 10 squares is dying";
+            if (!power.BasicAttack && power.Attack != null && user.Effects.Any(e => e.OnlyBasicAttacks)) return "only basic attacks are possible";
+            if (user.Feature.SpiritForm && power.Usage == PowerUsage.Daily) return "a spirit can't use daily powers";
             if (power.Effect.Any(s => s.Kind == StepKind.SecondWind) && !Encounter.SecondWindAllowed(user)) return "second wind already used";
             if (power.Effect.Any(s => s.Kind == StepKind.DrinkPotion))
             {
@@ -1088,7 +1114,7 @@ namespace DnD4e.Core.Content
                                               && grid.IsPlaced(o) && Targeting.Range(grid, space, grid.SpaceOf(o)) <= rule.Within) >= rule.Others;
         }
 
-        private sealed class Context
+        private sealed partial class Context
         {
             private readonly BattleGrid _grid;
             private readonly Combatant _user;
@@ -1149,13 +1175,18 @@ namespace DnD4e.Core.Content
                 // Thunder smite: "If the target is marked by you, the attack can score a critical hit on a roll of 19-20."
                 if (_critIfMarked >= 2 && target.MarkedBy == _user.Id) min = Math.Min(min, _critIfMarked);
                 if (_critIfBloodied >= 2 && target.HitPoints.IsBloodied) min = Math.Min(min, _critIfBloodied);
+                if (_critFromPower >= 2) min = Math.Min(min, _critFromPower);
                 foreach (var e in _user.Effects.Where(e => e.CritMinOwn >= 2)) min = Math.Min(min, e.CritMinOwn);
                 min = Math.Min(min, ParagonFeatures.CritMin(_user, _power, _weapon));
+                min = Math.Min(min, EpicFeats.CritMin(_user, _power, _weapon));
                 return Math.Min(min, AttackRolls.DefaultCriticalRangeMin);
             }
 
             private int _critIfMarked;
             private int _critIfBloodied;
+            private int _critFromPower;
+            private int _defensesBeaten;
+            private bool _doubleExtra;
             private Combatant _currentTarget;
             /// <summary>How many creatures the use of the power was aimed at.</summary>
             public int TargetsChosen;
@@ -1183,6 +1214,8 @@ namespace DnD4e.Core.Content
                 _attackIndex = attackIndex;
                 _critIfMarked = attack.CriticalMinIfMarkedByUser;
                 _critIfBloodied = attack.CriticalMinIfTargetBloodied;
+                _critFromPower = attack.CriticalMin >= 2 && (attack.CriticalGroups.Count == 0 || WeaponInGroups(weapon, attack.CriticalGroups)) ? attack.CriticalMin : 0;
+                _doubleExtra = attack.DoubleExtraWithAdvantage;
                 bool rangedWeaponAttack = kind == AttackKind.Ranged && _power.HasKeyword("Weapon");
                 bool longRange = rangedWeaponAttack && weapon?.NormalRange != null
                     && Targeting.Range(_grid, _grid.SpaceOf(_user), _grid.SpaceOf(target)) > FeatsInCombat.NormalRange(_user, weapon)
@@ -1199,6 +1232,7 @@ namespace DnD4e.Core.Content
                 tr.AttackBonus += ParagonFeatures.AttackBonus(_grid, _user, target, weapon, _power, parts);
                 tr.AttackBonus += FeatsInCombat.TargetAttackBonus(_grid, _user, target, weapon, kind == AttackKind.Melee, parts);
                 _attackDefense = attack.Defense;
+                _defensesBeaten = 0;
                 _combatAdvantage = AttackContext.HasCombatAdvantage(_grid, _user, target, kind, wintertouched);
                 _attackKind = kind;
                 if (_combatAdvantage && FeatsInCombat.NimbleBlade(_user, weapon, true) != 0)
@@ -1352,6 +1386,7 @@ namespace DnD4e.Core.Content
                         break;
                     }
                 AttackRollResult roll;
+                var ward2 = natural == null && !redirected ? target.Effects.FirstOrDefault(e => e.AttackersRollTwice) : null;
                 var twice = natural == null ? _user.Effects.FirstOrDefault(e => e.RollTwiceLower) : null;
                 if (twice != null)
                 {
@@ -1366,6 +1401,14 @@ namespace DnD4e.Core.Content
                     roll = second.Natural < first.Natural ? second : first;
                     _user.RemoveEffect(twice);
                     Log.Add($"{_user.Id} rolls twice ({first.Natural}, {second.Natural}) and uses the lower ({twice.Name}).");
+                }
+                else if (ward2 != null)
+                {
+                    var first = AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense, CritMin(target));
+                    var second = AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense, CritMin(target));
+                    roll = second.Natural < first.Natural ? second : first;
+                    Log.Add($"{_user.Id} rolls twice ({first.Natural}, {second.Natural}) and uses the lower ({ward2.Name}).");
+                    if (!roll.IsHit && (first.IsHit || second.IsHit)) target.NextRollBonusStack();
                 }
                 else if (natural == null && !redirected && attack.Defense == DefenseKind.Will && _user.Has(ClassFeature.TerrifyingInsight)
                          && _choices != null && _choices.UseFeature(_user, $"Terrifying Insight: roll twice against {target.Id}'s Will (a miss leaves you dazed)?"))
@@ -1447,6 +1490,27 @@ namespace DnD4e.Core.Content
                         bool higher = accuracy.Effect.Any(st => st.Kind == StepKind.RollReaction && st.TakeHigher);
                         roll = higher && roll.Total > second.Total ? roll : second;
                         Log.Add($"{_user.Id} uses {accuracy.Name} and rerolls.");
+                    }
+                }
+                // Sly Fortune's Favor (Deadly Trickster, PHB p. 174): three times a day, roll the d20 again.
+                if (!roll.IsHit && _choices != null && DestinyFeatures.FortuneLeft(_user) > 0
+                    && _choices.UseFeature(_user, $"Sly Fortune's Favor: reroll the attack roll against {target.Id} ({roll.Natural} missed; {DestinyFeatures.FortuneLeft(_user)} left today)?"))
+                {
+                    DestinyFeatures.UseFortune(_user);
+                    roll = AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense, CritMin(target));
+                    Log.Add($"{_user.Id} rerolls (Sly Fortune's Favor).");
+                }
+                // Trickster's Disposition: once a day, an enemy's d20 counts as a 1.
+                if (roll.IsHit && !_user.IsAllyOf(target) && ChoicesOf(target) != null)
+                {
+                    var trickster = _grid.Combatants.FirstOrDefault(o => !o.IsAllyOf(_user) && DestinyFeatures.Ready(o, DestinyFeatures.Disposition)
+                        && o.HitPoints.State == LifeState.Conscious);
+                    if (trickster != null && ChoicesOf(trickster) is IPowerChoices fate
+                        && fate.UseFeature(trickster, $"Trickster's Disposition: treat {_user.Id}'s roll against {target.Id} ({roll}) as a 1 (once per day)?"))
+                    {
+                        trickster.Powers.TryUse(DestinyFeatures.Disposition);
+                        roll = AttackRolls.Resolve(1, tr.AttackBonus, tr.Defense, CritMin(target));
+                        Log.Add($"{trickster.Id} turns {_user.Id}'s roll into a 1.");
                     }
                 }
                 // Deva: Memory of a Thousand Lifetimes adds a die to a roll that missed (01a_races.md, PHB2 p. 8).
@@ -1703,6 +1767,19 @@ namespace DnD4e.Core.Content
                 {
                     _noDamage = true;
                     Log.Add($"{_user.Id} can't hurt {target.Id}.");
+                }
+                _halved = false;
+                if (!redirected && !autoHit && target != _user)
+                {
+                    if (Countered(target, tr, ref roll, attack, hit, miss, kind, origin, offHand, attackIndex)) return;
+                    if (Misdirected(target, tr, attack, hit, miss, kind, origin, offHand, attackIndex)) return;
+                }
+                _halved |= target.Effects.Any(e => e.HalveFromId == _user.Id);
+                if (attack.AlsoDefenses.Count > 0)
+                {
+                    var all = new[] { attack.Defense }.Concat(attack.AlsoDefenses).Select(d => tr.Defense - target.Defense(attack.Defense) + target.Defense(d)).ToList();
+                    _defensesBeaten = all.Count(d => roll.Total >= d);
+                    if (!roll.IsHit && _defensesBeaten > 0) roll = AttackRolls.Resolve(roll.Natural, tr.AttackBonus, all.Min(), CritMin(target));
                 }
                 tr.Roll = roll;
                 // Garrote grip: "any melee attack or ranged attack that misses you hits the target instead".
@@ -2029,7 +2106,8 @@ namespace DnD4e.Core.Content
                     {
                         bool fire;
                         // Powers that can answer the owner's own attack (Kord's Favor, Raven Queen's Blessing); the rest are for others' attacks.
-                        if (owner == _user && p.Trigger != TriggerKind.YouOrAllyMeleeCriticalHit && p.Trigger != TriggerKind.YourAttackDropsEnemy) continue;
+                        if (owner == _user && p.Trigger != TriggerKind.YouOrAllyMeleeCriticalHit && p.Trigger != TriggerKind.YourAttackDropsEnemy
+                            && p.Trigger != TriggerKind.YouOrAllyDamaged && p.Trigger != TriggerKind.HitByCloseOrArea) continue;
                         switch (p.Trigger)
                         {
                             case TriggerKind.YouOrAllyMeleeCriticalHit:
@@ -2049,6 +2127,19 @@ namespace DnD4e.Core.Content
                                 fire = dealt > 0 && (owner == target || (target.IsAllyOf(owner) && _grid.IsPlaced(owner) && _grid.IsPlaced(target)
                                                                           && GridGeometry.Adjacent(_grid.SpaceOf(owner), _grid.SpaceOf(target))));
                                 break;
+                            case TriggerKind.AllyDamagesAdjacentEnemy:
+                                fire = owner != _user && owner.IsAllyOf(_user) && !target.IsAllyOf(owner) && dealt > 0 && _grid.IsPlaced(owner) && _grid.IsPlaced(target)
+                                       && GridGeometry.Adjacent(_grid.SpaceOf(owner), _grid.SpaceOf(target));
+                                break;
+                            case TriggerKind.EnemyDamaged:
+                                fire = !target.IsAllyOf(owner) && dealt > 0;
+                                break;
+                            case TriggerKind.YouOrAllyDamaged:
+                                fire = dealt > 0 && (owner == target || target.IsAllyOf(owner) && InTriggerRange(owner, target, p));
+                                break;
+                            case TriggerKind.HitByCloseOrArea:
+                                fire = owner == target && roll.IsHit && (kind == AttackKind.Close || kind == AttackKind.Area);
+                                break;
                             case TriggerKind.AllyScoresCriticalHit:
                                 fire = owner.IsAllyOf(_user) && roll.Outcome == AttackOutcome.CriticalHit && InTriggerRange(owner, _user, p);
                                 break;
@@ -2059,7 +2150,8 @@ namespace DnD4e.Core.Content
                         }
                         if (!fire || !CanOffer(owner, p)) continue;
                         var subject = p.Trigger == TriggerKind.AllyScoresCriticalHit || p.Trigger == TriggerKind.YouOrAllyMeleeCriticalHit ? _user : target;
-                        _outcome.Triggers.Add(new TriggerOffer(owner, p, _user, subject));
+                        var aimed = p.Trigger == TriggerKind.AllyDamagesAdjacentEnemy || p.Trigger == TriggerKind.EnemyDamaged ? target : _user;
+                        _outcome.Triggers.Add(new TriggerOffer(owner, p, aimed, subject));
                     }
                 }
             }
@@ -2093,6 +2185,8 @@ namespace DnD4e.Core.Content
                     targets.AddRange(_grid.Combatants.Where(c => Alive(c) && _grid.SpaceOf(c).Overlaps(area)
                         && !(sec.OtherThanPrimary && c == primary) && TargetKindAllows(sec.Target.Kind, _user, c)
                         && GridGeometry.LineOfEffect(_grid, ps, _grid.SpaceOf(c))));
+                    if (sec.MaxTargets > 0 && targets.Count > sec.MaxTargets)
+                        targets = targets.OrderBy(c => c.HitPoints.Current).ThenBy(c => c.Id, StringComparer.Ordinal).Take(sec.MaxTargets).ToList();
                 }
                 else
                 {
@@ -2100,8 +2194,12 @@ namespace DnD4e.Core.Content
                         && TargetKindAllows(sec.Target.Kind, _user, c) && (sec.WithinOfUser > 0
                             ? _grid.IsPlaced(c) && Targeting.Range(_grid, _grid.SpaceOf(_user), _grid.SpaceOf(c)) <= sec.WithinOfUser
                             : InRange(_grid, _user, _power, c) == null)).ToList();
-                    var pick = candidates.Count == 0 ? null : _choices?.ChooseCreature(_user, candidates);
-                    if (pick != null) targets.Add(pick);
+                    if (sec.AllInRange) targets.AddRange(candidates);
+                    else
+                    {
+                        var pick = candidates.Count == 0 ? null : _choices?.ChooseCreature(_user, candidates);
+                        if (pick != null) targets.Add(pick);
+                    }
                 }
                 if (targets.Count == 0)
                 {
@@ -2115,6 +2213,19 @@ namespace DnD4e.Core.Content
                     _outcome.Targets.Add(tr);
                     AttackTarget(t, tr, sec.Attack, sec.Hit, sec.Miss, kind, origin, attackIndex: sec.SameTarget ? 1 : 0); // "both attacks hit" is read in the second attack's hit line
                     Apply(sec.Effect, t, crit: false, fromMiss: false, result: tr);
+                }
+                if (sec.Tertiary != null)
+                {
+                    var rest = sec.Tertiary;
+                    var others = _grid.Combatants.Where(c => Alive(c) && c != _user && c != primary && !targets.Contains(c) && _grid.IsPlaced(c)
+                        && TargetKindAllows(rest.Target.Kind, _user, c)
+                        && Targeting.Range(_grid, _grid.SpaceOf(_user), _grid.SpaceOf(c)) <= Math.Max(1, rest.WithinOfUser)).ToList();
+                    foreach (var t in others)
+                    {
+                        var tr = new TargetResult { Target = t };
+                        _outcome.Targets.Add(tr);
+                        AttackTarget(t, tr, rest.Attack, rest.Hit, rest.Miss, kind, null);
+                    }
                 }
             }
 
@@ -2140,6 +2251,14 @@ namespace DnD4e.Core.Content
                 var list = new List<Combatant>();
                 var applies = step.Applies;
                 if ((applies == StepTarget.OneAlly || applies == StepTarget.UserOrOneAlly) && Boon()) applies = StepTarget.UserAndOneAlly;
+                if (applies == StepTarget.VisibleEnemies)
+                {
+                    list.AddRange(_grid.Combatants.Where(c => !c.IsAllyOf(_user) && c.HitPoints.State != LifeState.Dead && _grid.IsPlaced(c) && _grid.IsPlaced(_user)
+                        && !_user.Effects.Any(e => e.CannotSeeId == c.Id)
+                        && (step.Within <= 0 || Targeting.Range(_grid, _grid.SpaceOf(_user), _grid.SpaceOf(c)) <= step.Within)
+                        && GridGeometry.LineOfEffect(_grid, _grid.SpaceOf(_user), _grid.SpaceOf(c))));
+                    return list;
+                }
                 switch (applies)
                 {
                     case StepTarget.OneAlly:
@@ -2594,6 +2713,7 @@ namespace DnD4e.Core.Content
                             _options != null && _options.OpportunityAttack, crit, _random, notes);
                         extra += RacesInCombat.ExtraDamage(_user, target, _power, _weapon, _attackKind == AttackKind.Melee,
                             _combatAdvantage, _options != null && _options.Charge, crit, _random, _choices, _turnId, notes);
+                        if (_doubleExtra && _combatAdvantage && extra > 0) extra *= 2;
                         if (extra > 0)
                         {
                             amount += extra;
@@ -2633,7 +2753,8 @@ namespace DnD4e.Core.Content
                     {
                         IgnoreInsubstantial = inescapable,
                         FromMiss = fromMiss,
-                        HalfDamage = kv.Value.half || (_noble != null && kv.Key == target && kv.Key != _noble && kv.Key.IsAllyOf(_noble) && !fromMiss),
+                        FireResistReduction = _user.HasFeat("irresistible-flame") ? 20 : 0,
+                        HalfDamage = kv.Value.half || _halved && kv.Key == target || (_noble != null && kv.Key == target && kv.Key != _noble && kv.Key.IsAllyOf(_noble) && !fromMiss),
                         AttackerWeakened = _user.Conditions.IsWeakened && _power.Attack != null,
                         ExtraVulnerability = _power.Attack != null ? kv.Key.AttackVulnerabilityTo(_user.Id) : 0,
                         Critical = crit && !fromMiss && result?.Roll != null,
@@ -2852,6 +2973,10 @@ namespace DnD4e.Core.Content
                         return target != null && !target.HasActed;
                     case StepCondition.TargetBloodied:
                         return target != null && target.HitPoints.IsBloodied;
+                    case StepCondition.TwoDefensesHit:
+                        return _defensesBeaten >= 2;
+                    case StepCondition.ThreeDefensesHit:
+                        return _defensesBeaten >= 3;
                     case StepCondition.TargetNotLargerThanUser:
                         return target != null && target.Size.Category() <= _user.Size.Category();
                     case StepCondition.UserUsingShield:
@@ -2989,6 +3114,13 @@ namespace DnD4e.Core.Content
                         && _user.Size != CreatureSize.Small)
                         total += 1;
                 }
+                if (_options != null && _options.Charge) total += _user.Effects.Select(e => e.ChargeDamage).DefaultIfEmpty(0).Max();
+                if (step.WeaponDice > 0 && _power.Owner == "fighter" && _power.HasKeyword("Weapon") && _power.Usage != PowerUsage.Daily
+                    && _weapon != null && _user.Effects.Any(e => e.ExtraWeaponDie))
+                {
+                    var die = DiceExpression.Parse(ClassFeatures.WeaponDamage(_user, _weapon));
+                    total += crit ? die.Maximum : die.Roll(_random).Total;
+                }
                 if (_ranged && step.RangedAbility != null)
                 {
                     int mod = _user.AbilityModifier(step.RangedAbility.Value);
@@ -3100,6 +3232,14 @@ namespace DnD4e.Core.Content
                         if (step.CombatAdvantageToSide) effect.GrantsCombatAdvantageToSide = _user.Side;
                         if (step.GrantsCombatAdvantage) effect.GrantsCombatAdvantage = true;
                         effect.NoSaveIfAttacked = step.NoSaveIfAttacked;
+                        effect.OwnSavePenalty = step.SavePenalty;
+                        if (step.AfterSaveConditions.Count > 0)
+                        {
+                            effect.Aftereffect = new Effect(EffectName(string.Join(", ", step.AfterSaveConditions)), _user.Id, DurationKind.SaveEnds)
+                                .With(step.AfterSaveConditions.ToArray());
+                            effect.Aftereffect.OwnSavePenalty = step.SavePenalty;
+                        }
+                        effect.SustainDamage = step.SustainDamage;
                         effect.EndsOnDamage = step.EndsOnDamage;
                         if (step.UntilUnmarked) effect.EndsWhenNotMarkedBy = _user.Id;
                         // "The target takes 1d10 necrotic damage at the start of each of its turns" while it lasts (wrath of Acamar).
@@ -3589,7 +3729,8 @@ namespace DnD4e.Core.Content
                     }
                     case StepKind.Regeneration:
                     {
-                        int regen = step.Amount + (step.Ability != null ? _user.AbilityModifier(step.Ability.Value) : 0);
+                        int regen = step.HighestAbilityScore ? _user.AbilityScores.Values.DefaultIfEmpty(0).Max()
+                            : step.Amount + (step.Ability != null ? _user.AbilityModifier(step.Ability.Value) : 0);
                         regen += AmountByLevel(step) - step.Amount; // longtooth shifting's "Level 11: Regeneration 4"
                         if (who == null || regen <= 0) break;
                         who.AddEffect(new Effect(EffectName($"regeneration {regen}"), _user.Id, step.Duration, Holder(step, who))
@@ -3836,6 +3977,9 @@ namespace DnD4e.Core.Content
                             Log.Add($"{curse.Name} ends on {who.Id}.");
                         }
                         break;
+                    default:
+                        ApplyEpic(step, who, target);
+                        break;
                     case StepKind.TeleportTarget:
                         TeleportTarget(step, who);
                         break;
@@ -3900,7 +4044,8 @@ namespace DnD4e.Core.Content
                     {
                         if (who.HitPoints.State == LifeState.Dead) break;
                         int before = Math.Max(0, who.HitPoints.Current);
-                        int healed = step.HalfDamageDealt ? (_applying?.Damage.Sum(d => d.Final) ?? 0) / 2 : step.Amount;
+                        int healed = step.ToHalfHitPoints ? Math.Max(0, who.HitPoints.Maximum / 2 - before)
+                            : step.HalfDamageDealt ? (_applying?.Damage.Sum(d => d.Final) ?? 0) / 2 : step.Amount;
                         who.Heal(healed + (step.Ability != null ? _user.AbilityModifier(step.Ability.Value) : 0) + HealingExtra(spendsSurge: false));
                         Log.Add($"{who.Id} regains {who.HitPoints.Current - before} hit points.");
                         break;
@@ -3981,7 +4126,7 @@ namespace DnD4e.Core.Content
                         break;
                     case StepKind.TemporaryHitPoints:
                     {
-                        int amount = TemporaryHitPointsOf(step, target);
+                        int amount = TemporaryHitPointsOf(step, target) + (step.PlusSurgeValue ? who.HitPoints.SurgeValue : 0);
                         who.HitPoints.GainTemporary(amount);
                         if (who != _user) Log.Add($"{who.Id} gains {amount} temporary hit points.");
                         break;
@@ -4101,6 +4246,7 @@ namespace DnD4e.Core.Content
                     HookCreatureId = other?.Id,
                     HookDice = step.WeaponDice > 0 ? string.Join("+", Enumerable.Repeat(ClassFeatures.WeaponDamage(_user, _user.MainWeapon), step.WeaponDice)) : step.Dice,
                     HookNeedsOpportunity = step.RequiresOpportunity,
+                    HookOngoing = step.HookOngoing,
                     HookFlat = step.Hook == EffectHook.SlideOnHit || step.Hook == EffectHook.MinorActionSlide || step.Hook == EffectHook.SlidesTargetBeforeMeleeAttack ? Math.Max(1, step.Distance) : step.Flat + StepAbilityModifier(step),
                     HookTypes = TypesOf(step),
                     HookCount = step.Hook == EffectHook.MinorActionSlide || step.Hook == EffectHook.MinorActionPower ? 1 : who.TimesDamaged,
@@ -4204,7 +4350,8 @@ namespace DnD4e.Core.Content
             private void AllyShift(EffectStep step, Combatant mover)
             {
                 var choices = ChoicesOf(mover) ?? _choices;
-                int distance = Math.Max(0, step.Distance + (step.DistanceAbility != null ? _user.AbilityModifier(step.DistanceAbility.Value) : 0));
+                int distance = step.SpeedTimes > 0 ? step.SpeedTimes * mover.Speed
+                    : Math.Max(0, step.Distance + (step.DistanceAbility != null ? _user.AbilityModifier(step.DistanceAbility.Value) : 0));
                 if (distance <= 0) return;
                 var path = choices.ShiftPath(mover, distance) ?? Array.Empty<GridPos>();
                 if (path.Count == 0) return;
@@ -4443,6 +4590,7 @@ namespace DnD4e.Core.Content
                 if (!sub.Used) return;
                 sub.Log.Insert(0, $"{ally.Id} makes a melee basic attack (free action, +{bonus} damage).");
                 _outcome.FollowUps.Add(new FollowUpAttack { User = ally, Outcome = sub });
+                if (step.ThenSecondary && sub.Targets.Any(t => t.Hit)) SecondaryAttack(target);
             }
 
             /// <summary>
@@ -4488,7 +4636,8 @@ namespace DnD4e.Core.Content
                 var kind = step.Kind == StepKind.Push ? ForcedMoveKind.Push
                     : step.Kind == StepKind.Pull ? ForcedMoveKind.Pull : ForcedMoveKind.Slide;
                 var start = _grid.PositionOf(who);
-                int distance = step.Distance + (step.DistanceAbility != null ? _user.AbilityModifier(step.DistanceAbility.Value) : 0);
+                int distance = step.SpeedTimes > 0 ? step.SpeedTimes * who.Speed
+                    : step.Distance + (step.DistanceAbility != null ? _user.AbilityModifier(step.DistanceAbility.Value) : 0);
                 // Spear Push: one more square when pushing with a spear or polearm attack.
                 if (kind == ForcedMoveKind.Push && _user.HasFeat("spear-push") && _power.HasKeyword("Weapon") && (InWeaponGroup("Spear") || InWeaponGroup("Polearm")))
                     distance++;

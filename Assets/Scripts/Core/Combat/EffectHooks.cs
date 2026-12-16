@@ -110,7 +110,14 @@ namespace DnD4e.Core.Combat
                          && GridGeometry.Adjacent(grid.SpaceOf(h), grid.SpaceOf(active))).ToList())
                 foreach (var e in holder.Effects.Where(x => x.Hook == EffectHook.StartsTurnAdjacentDamage
                                                             && (!x.HookNeedsOpportunity || holder.Conditions.CanTakeImmediateOrOpportunityActions)).ToList())
+                {
                     log.Add(Damage(active, e, random, e.Name));
+                    if (e.HookOngoing > 0)
+                    {
+                        active.AddEffect(new Effect(e.Name + " (ongoing)", holder.Id, DurationKind.SaveEnds).WithOngoing(e.HookOngoing, DamageTypes.None), active.Id);
+                        log.Add($"{active.Id} takes ongoing {e.HookOngoing} damage (save ends).");
+                    }
+                }
             return log;
         }
 

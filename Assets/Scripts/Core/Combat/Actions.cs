@@ -138,6 +138,8 @@ namespace DnD4e.Core.Combat
     public sealed class ActionPointPool
     {
         private bool _usedThisEncounter;
+        /// <summary>An action point has been spent in this fight (act of desperation's requirement).</summary>
+        public bool UsedThisEncounter => _usedThisEncounter;
         private int _roundLastUsed = -1;
 
         public bool IsAdventurer { get; }

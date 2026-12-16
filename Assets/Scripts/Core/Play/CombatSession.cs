@@ -179,13 +179,15 @@ namespace DnD4e.Core.Play
                 foreach (var line in Zones.TurnStarts(Grid, c, _random)) Say(line); // cloud of daggers, flaming sphere
                 ZoneAttacks();
                 PathTurnStart(c);
+                BanishedTurnStarts(c);
+                DestinyTurnStarts(c);
             }
             Announce();
             if (CheckEnd()) return;
 
             // Astral refuge: out of play, the creature can only spend a healing surge each round.
-            bool away = c.IsInAstralRefuge;
-            if (away) AstralRefugeTurn(c);
+            bool away = c.IsInAstralRefuge || Banished(c);
+            if (c.IsInAstralRefuge) AstralRefugeTurn(c);
 
             if (!away && c.HitPoints.State == LifeState.Conscious && Encounter.Budget.CanAct)
             {
@@ -215,6 +217,7 @@ namespace DnD4e.Core.Play
                 foreach (var line in Stealth.ChameleonEndOfTurn(Grid, Combatants, c)) Say(line);
                 ZonesAtEndOfTurn(c);
                 PathTurnEnd(c);
+                BanishedTurnEnds(c);
                 EndTurnWithJusticiar(c);
                 c.Feature.StoodAt = Grid.IsPlaced(c) ? Grid.PositionOf(c) : (GridPos?)null;
                 OfferReversals();
@@ -390,6 +393,7 @@ namespace DnD4e.Core.Play
                     foreach (var line in ClassFeatures.ActionPointSpent(Grid, c, cmd.ExtraAction == ActionType.Standard, _random)) Say(line);
                     if (c.HasFeat("action-surge")) c.Feature.ActionSurgeFor = cmd.ExtraAction; // +3 to the attack rolls of the extra action
                     PathActionPoint(c);
+                    if (c.Has(ClassFeature.EternalAction)) c.Feature.ActionNextTurn = true;
                     ActionRecovery(c, cmd.ExtraAction);
                     OfferActionPointInterrupts(c);
                     return null;
@@ -586,11 +590,11 @@ namespace DnD4e.Core.Play
             if (ready.Count == 0) return $"{power.Name} can't be sustained yet, or already was this turn";
             var action = Encounter.ToActionType(power.SustainAction.Value);
             if (!Encounter.TakeAction(action)) return $"no {action.ToString().ToLowerInvariant()} action left";
-            foreach (var group in ready.GroupBy(x => x.Effect.CannotSeeId))
+            foreach (var group in ready.GroupBy(x => x.Effect.CannotSeeId ?? x.Holder.Id))
             {
                 var subject = Combatants.FirstOrDefault(x => x.Id == group.Key);
                 bool inRange = subject != null && IsUp(subject) && Grid.IsPlaced(subject) && Grid.IsPlaced(c)
-                    && Targeting.Range(Grid, Grid.SpaceOf(c), Grid.SpaceOf(subject)) <= Math.Max(1, power.Range.Distance);
+                    && Targeting.Range(Grid, Grid.SpaceOf(c), Grid.SpaceOf(subject)) <= Math.Max(1, Math.Max(power.Range.Distance, power.Range.Size));
                 if (!inRange)
                 {
                     Say($"{group.Key} is out of range: {power.Name} on it will lapse.");
@@ -598,6 +602,19 @@ namespace DnD4e.Core.Play
                 }
                 foreach (var x in group) TurnBoundaries.Sustain(x.Effect, c.Id);
                 Say($"{c.Id} sustains {power.Name} on {group.Key}.");
+                int cost = group.Max(x => x.Effect.SustainDamage);
+                if (cost > 0) Harm(c, cost, DamageTypes.None, power.Name);
+                if (power.Secondary != null && power.Secondary.OnSustain && IsUp(c))
+                {
+                    var again = new PowerDefinition
+                    {
+                        Id = power.Id, Name = power.Name, Owner = power.Owner, Kind = power.Kind, Usage = PowerUsage.AtWill, Action = PowerAction.Free,
+                        Keywords = power.Keywords, Range = power.Range, Target = power.Target, Attack = power.Secondary.Attack,
+                        Hit = power.Secondary.Hit, Miss = power.Secondary.Miss,
+                    };
+                    Report(c, PowerResolver.Resolve(Grid, c, again, new[] { subject }, _random, DecisionsFor(c), c.Id,
+                        new ResolveOptions { ChoicesFor = DecisionsFor, BeforeShift = BeforeShift }));
+                }
             }
             return null;
         }
@@ -829,6 +846,7 @@ namespace DnD4e.Core.Play
                 Encounter.Active?.Id, new ResolveOptions { OpportunityAttack = true, ChoicesFor = DecisionsFor });
             Report(attacker, outcome);
             bool hit = outcome.Targets.Any(t => t.Hit);
+            if (hit) TwoWeaponFlurry(attacker, mover);
             // Combat Superiority: an enemy struck by the fighter's opportunity attack stops moving (fighter.md PHB p. 76).
             return !IsUp(mover) || !CanKeepMoving(mover) || (hit && attacker.Has(ClassFeature.CombatSuperiority));
         }
@@ -1597,6 +1615,9 @@ namespace DnD4e.Core.Play
             ReactiveSaves();
             WeakenedParalysis(outcome);
             AttackHooks(user, outcome);
+            EpicAttackHooks(user, outcome);
+            if (user == Encounter.Active)
+                for (int i = 0; i < outcome.ExtraActions; i++) Encounter.Budget?.AddExtraAction(ActionType.Move);
             RechargesAfterUse(user, outcome);
             // Shadow form: no standard action for the rest of the turn.
             if (user == Encounter.Active && user.NoStandardActions) Encounter.Budget?.ForbidStandard();
@@ -1696,6 +1717,7 @@ namespace DnD4e.Core.Play
         /// </summary>
         private bool RegainInstead(Combatant c)
         {
+            if (ArcaneMastery(c)) return true;
             if (!c.Has(ClassFeature.SwordMarshalsAction) && !c.Has(ClassFeature.SpiralTowerAction) && !c.Has(ClassFeature.AstralRejuvenationAction))
                 return false;
             var budget = Encounter.Budget;
@@ -2060,6 +2082,12 @@ namespace DnD4e.Core.Play
             Result = partyUp ? CombatResult.PartyWins : CombatResult.MonstersWin;
             foreach (var away in Combatants.Where(x => x.IsInAstralRefuge).ToList())
                 ReturnFromAstralRefuge(away, away.Effects.First(x => x.AstralTurnsLeft > 0)); // astral refuge ends with the fight
+            foreach (var spirit in Combatants.Where(x => x.Feature.SpiritForm))
+            {
+                spirit.Feature.SpiritForm = false;
+                spirit.Phasing = false;
+            }
+            foreach (var gone in Combatants.Where(Banished).ToList()) ReturnFromBanishment(gone, gone.Effects.First(x => x.Banished));
             SustainLifeSparks();
             Encounter.End();
             Grid.Zones.Clear();

@@ -102,6 +102,7 @@ namespace DnD4e.Core.Content
 
         public HashSet<ClassFeature> Features { get; } = new HashSet<ClassFeature>();
         public ParagonPathDefinition ParagonPath { get; private set; }
+        public EpicDestinyDefinition EpicDestiny { get; private set; }
         /// <summary>Every feat the character has: chosen ones and bonus feats from race options and class features.</summary>
         public List<FeatPick> Feats { get; } = new List<FeatPick>();
         public List<FeatDefinition> FeatDefinitions { get; } = new List<FeatDefinition>();
@@ -214,6 +215,10 @@ namespace DnD4e.Core.Content
             foreach (var a in _history.Increases) Scores[a] += 1;
             int all = _lib.Advancement?.AllAbilityLevels.Count(l => l <= Level) ?? 0;
             foreach (Ability a in Enum.GetValues(typeof(Ability))) Scores[a] += all;
+            // Divine Spark: "increase two ability scores of your choice by 2 each" (Demigod, PHB p. 174).
+            if (_history.EpicDestiny == "demigod")
+                foreach (var id in new[] { "divine-spark-1", "divine-spark-2" })
+                    if (_history.PathChoices.TryGetValue(id, out var picked) && Enum.TryParse(picked, out Ability spark)) Scores[spark] += 2;
             if (Race == null) return;
             // Racial ability bonuses: +2 to the fixed ability and +2 to the chosen one (01a_races.md "Race Summary Table", 08/2012 errata).
             if (Race.FixedAbility != null) Scores[Race.FixedAbility.Value] += 2;
@@ -252,6 +257,18 @@ namespace DnD4e.Core.Content
             {
                 foreach (var f in ParagonPath.Features.Where(f => f.Level <= Level)) Features.Add(f.Feature);
                 Powers.AddRange(_lib.Powers.Where(p => p.Owner == ParagonPath.Id && p.Level <= Level)
+                    .OrderBy(p => p.Level).Select(p => p.Id));
+            }
+            // An epic destiny's features at 21st, 24th, 26th and 30th level and its powers at their own levels (PHB p. 172).
+            EpicDestiny = _lib.TryEpicDestiny(_history.EpicDestiny);
+            if (EpicDestiny != null)
+            {
+                foreach (var f in EpicDestiny.Features.Where(f => f.Level <= Level)) Features.Add(f.Feature);
+                // Seeking Destiny: the 24th-level feature of another destiny (Eternal Seeker, PHB p. 175).
+                if (Features.Contains(ClassFeature.SeekingDestiny) && _history.PathChoices.TryGetValue("seeking-destiny", out var other)
+                    && _lib.TryEpicDestiny(other) is EpicDestinyDefinition sought)
+                    foreach (var f in sought.Features.Where(f => f.Level == 24)) Features.Add(f.Feature);
+                Powers.AddRange(_lib.Powers.Where(p => p.Owner == EpicDestiny.Id && p.Level <= Level)
                     .OrderBy(p => p.Level).Select(p => p.Id));
             }
             foreach (var f in _history.Feats) Feats.Add(f);
@@ -753,7 +770,14 @@ namespace DnD4e.Core.Content
         /// <summary>Null if the character qualifies for the path, otherwise what is missing.</summary>
         public static string Unmet(ParagonPathDefinition path, CharacterSheet sheet, ContentLibrary lib)
         {
-            if (path.Class != sheet.Build.Class) return $"needs the {path.Class} class";
+            if (path.Class != null && path.Class != sheet.Build.Class) return $"needs the {path.Class} class";
+            if (path is EpicDestinyDefinition epic)
+            {
+                if (epic.AnyAbility.Count > 0 && !epic.AnyAbility.Any(kv => sheet.Scores[kv.Key] >= kv.Value))
+                    return $"needs {string.Join(" or ", epic.AnyAbility.Select(kv => $"{kv.Key} {kv.Value}"))}";
+                if (epic.AnyTrainedSkill.Count > 0 && !epic.AnyTrainedSkill.Any(sheet.TrainedSkills.Contains))
+                    return $"needs training in {string.Join(" or ", epic.AnyTrainedSkill)}";
+            }
             foreach (var f in path.RequiredFeatures)
                 if (!sheet.Features.Contains(f)) return $"needs {f}";
             if (path.RequiredWeapon != null && lib.TryWeapon(path.RequiredWeapon) is WeaponDefinition w && !sheet.IsProficientWith(w))
@@ -768,11 +792,30 @@ namespace DnD4e.Core.Content
         private static bool InGroup(WeaponDefinition w, string group) =>
             w.Groups.Any(g => string.Equals(g, group, StringComparison.OrdinalIgnoreCase));
 
-        /// <summary>The answers a path choice allows.</summary>
-        public static List<string> Options(ParagonChoice choice, ContentLibrary lib) =>
-            choice.Weapons == null ? choice.Options.ToList()
+        /// <summary>The destiny choices asked at <paramref name="level"/> (those with no level are asked at 21st).</summary>
+        public static IEnumerable<ParagonChoice> DueChoices(EpicDestinyDefinition destiny, int level) =>
+            destiny.Choices.Where(c => (c.Level == 0 ? LevelUpPlan.EpicLevel : c.Level) == level);
+
+        /// <summary>The answers a path choice allows. <paramref name="sheet"/> is needed for choices that depend on the hero.</summary>
+        public static List<string> Options(ParagonChoice choice, ContentLibrary lib, CharacterSheet sheet = null)
+        {
+            switch (choice.From)
+            {
+                case ParagonChoice.FromAbilities:
+                    return Enum.GetNames(typeof(Ability)).ToList();
+                case ParagonChoice.FromDailyAttacks:
+                    return sheet == null ? new List<string>() : sheet.Powers.Select(lib.TryPower)
+                        .Where(p => p != null && p.Kind == PowerKind.Attack && p.Usage == Combat.PowerUsage.Daily && p.Unsupported == null)
+                        .OrderByDescending(p => p.Level).ThenBy(p => p.Name, StringComparer.Ordinal).Select(p => p.Id).ToList();
+                case ParagonChoice.FromDestinyFeatures:
+                    return sheet == null ? new List<string>() : lib.EpicDestinies
+                        .Where(d => d.Id != sheet.EpicDestiny?.Id && d.Features.Any(f => f.Level == 24) && Unmet(d, sheet, lib) == null)
+                        .Select(d => d.Id).OrderBy(id => id, StringComparer.Ordinal).ToList();
+            }
+            return choice.Weapons == null ? choice.Options.ToList()
                 : lib.Weapons.Where(w => !w.Ranged && (choice.Weapons == "Melee" || InGroup(w, choice.Weapons)))
                     .Select(w => w.Id).OrderBy(id => id, StringComparer.Ordinal).ToList();
+        }
 
         /// <summary>A default answer: the weapon the hero holds if it is allowed, else the first option.</summary>
         public static string Default(ParagonChoice choice, CharacterSheet sheet, ContentLibrary lib)

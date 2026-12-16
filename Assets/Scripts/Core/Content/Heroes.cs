@@ -87,6 +87,7 @@ namespace DnD4e.Core.Content
             foreach (var kv in build.PowerChoices) c.PowerChoices[kv.Key] = kv.Value;
 
             RegisterPowers(c, build, sheet, library);
+            DestinyFeatures.Register(c);
             return c;
         }
 
@@ -123,6 +124,7 @@ namespace DnD4e.Core.Content
             foreach (var kv in fresh.PathChoices) c.PathChoices[kv.Key] = kv.Value;
             c.PowerDefinitions.Clear();
             RegisterPowers(c, build, sheet, library);
+            DestinyFeatures.Register(c);
         }
 
         /// <summary>
@@ -210,8 +212,12 @@ namespace DnD4e.Core.Content
             {
                 var p = library.TryPower(id);
                 if (p == null || p.Unsupported != null) continue; // powers the engine can't run yet stay off the power bar (Brief 07 §6.3)
-                var usage = id == build.DilettantePower ? PowerUsage.Encounter : p.Usage;
-                c.PowerDefinitions.Add(p);
+                // Archspell: the chosen daily attack spell is cast as an encounter spell (Archmage, PHB p. 174).
+                var usage = id == build.DilettantePower
+                            || (sheet.Features.Contains(ClassFeature.Archspell)
+                                && CharacterHistory.Of(build).PathChoices.TryGetValue("archspell", out var arch) && arch == id)
+                    ? PowerUsage.Encounter : p.Usage;
+                c.PowerDefinitions.Add(p.ForLevel(c.Level));
                 if (c.Powers.IsRegistered(p.Id))
                 {
                     // A level-up may have raised the ability that counts the uses.

@@ -167,10 +167,22 @@ namespace DnD4e.Core.Combat
             effect.NextSaveModifier = 0;
             var fateEnded = target.CountFateInstance();
             if (fateEnded != null) log?.Add(fateEnded);
-            bool saved = total >= 10;
+            bool saved = total >= 10 && !effect.FailNextSave;
+            if (effect.FailNextSave) { effect.FailNextSave = false; log?.Add($"{target.Id}'s save against {effect.Name} fails (warlord's doom)."); }
             // Sehanine's Reversal feat: a natural 20 on a saving throw (the session offers the power once the roll is done).
             if (natural == 20 && target.HasFeat("sehanines-reversal") && effect.Conditions.Count > 0) target.ReversalPending.Add(effect);
             log?.Add($"{target.Id} saves against {effect.Name}: d20 {natural} = {total}: {(saved ? "success" : "failure")}.");
+            // Sly Fortune's Favor (Deadly Trickster, PHB p. 174): a failed saving throw rolled again.
+            if (!saved && !effect.FailNextSave)
+            {
+                int? again = DestinyFeatures.RerollSave(target, total, effect.Name, () => Dice.RollD20(target.DeathRandom), ask);
+                if (again != null && target.DeathRandom != null)
+                {
+                    total += again.Value - natural;
+                    saved = total >= 10;
+                    log?.Add($"{target.Id} rerolls (Sly Fortune's Favor): {total}: {(saved ? "success" : "failure")}.");
+                }
+            }
             // Heroic effort: +4 to a failed saving throw (01a_races.md, HOFL p. 272).
             int effort = saved ? 0 : RollReactions.SaveBonus(target, total, effect.Name, ask);
             if (effort > 0)

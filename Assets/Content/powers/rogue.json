@@ -3472,6 +3472,937 @@
         "heading": "Snake's Retreat — Rogue Attack 19 (PHB p. 124)",
         "book": "PHB"
       }
+    },
+    {
+      "id": "rogue-cloud-jump",
+      "name": "Cloud Jump",
+      "owner": "rogue",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Martial · Move Action · Personal",
+        "Prerequisite: You must be trained in Athletics.",
+        "Effect: Make two consecutive Athletics checks to jump, with a +5 power bonus to each. You don't have to land between the jumps and can exceed your normal movement."
+      ],
+      "requiresTrained": "Athletics",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Cloud Jump — Rogue Utility 22 (PHB p. 125)",
+        "book": "PHB"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "Jump",
+          "applies": "User",
+          "amount": 5
+        },
+        {
+          "kind": "Jump",
+          "applies": "User",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "rogue-dazzling-acrobatics",
+      "name": "Dazzling Acrobatics",
+      "owner": "rogue",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Martial · Move Action · Personal",
+        "Prerequisite: You must be trained in Acrobatics.",
+        "Effect: You can shift twice your speed. You can climb at full speed as part of this move. If an enemy attacks you while you shift, you gain a +4 bonus to AC against that attack."
+      ],
+      "requiresTrained": "Acrobatics",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Dazzling Acrobatics — Rogue Utility 22 (PHB p. 125)",
+        "book": "PHB"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "speedTimes": 2
+        }
+      ]
+    },
+    {
+      "id": "rogue-hide-from-the-light",
+      "name": "Hide from the Light",
+      "owner": "rogue",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Daily",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "Hidden",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Martial · Minor Action · Personal",
+        "Prerequisite: You must be trained in Stealth.",
+        "Effect: You must already be hidden to use this power. You are invisible until the end of the encounter or until you end the effect by moving more than 2 squares in a turn or by making any attack other than a basic attack or an at-will attack."
+      ],
+      "requiresTrained": "Stealth",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Hide from the Light — Rogue Utility 22 (PHB p. 125)",
+        "book": "PHB"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "Invisible",
+          "applies": "User",
+          "duration": "EndOfEncounter"
+        }
+      ]
+    },
+    {
+      "id": "rogue-knaves-gambit",
+      "name": "Knave's Gambit",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "CrossbowLightBladeOrSling",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "weaponDice": 4,
+          "ability": "Dexterity"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
+        "Target: One creature",
+        "Attack: Dexterity vs. AC",
+        "Hit: 4[W] + Dexterity modifier damage.",
+        "Miss: The target makes a melee basic attack as a free action against an adjacent target other than you. You choose the target of its attack.",
+        "Artful Dodger: The attack you cause with a miss gains a bonus to the attack roll and the damage roll equal to your Charisma modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Knave's Gambit — Rogue Attack 23 (PHB p. 125)",
+        "book": "PHB"
+      },
+      "handAuthored": true,
+      "miss": [
+        {
+          "kind": "ForcedBasicAttack",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "rogue-scorpion-strike",
+      "name": "Scorpion Strike",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "Melee",
+        "distance": 1,
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "LightBlade",
+      "trigger": "AllyDamagesAdjacentEnemy",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "weaponDice": 2,
+          "ability": "Dexterity"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Immediate Reaction · Melee 1",
+        "Trigger: An ally damages a creature adjacent to you",
+        "Requirement: You must be wielding a light blade.",
+        "Target: The creature your ally damaged",
+        "Attack: Dexterity vs. AC",
+        "Hit: 2[W] + Dexterity modifier damage.",
+        "Brutal Scoundrel: Shift a number of squares equal to your Strength modifier after this attack, whether or not you hit."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Scorpion Strike — Rogue Attack 23 (PHB p. 125)",
+        "book": "PHB"
+      },
+      "isTriggered": true,
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "Conditional",
+          "when": "UserHasRiderFeature",
+          "steps": [
+            {
+              "kind": "Shift",
+              "applies": "User",
+              "distanceAbility": "Strength",
+              "optional": true
+            }
+          ],
+          "rider": {
+            "feature": "BrutalScoundrel"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rogue-steel-entrapment",
+      "name": "Steel Entrapment",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "CrossbowLightThrownOrSling",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Close blast 5",
+        "Requirement: You must be wielding a crossbow, a light thrown weapon, or a sling.",
+        "Target: Each enemy in blast you can see",
+        "Attack: Dexterity vs. Fortitude",
+        "Hit: 3[W] + Dexterity modifier damage, and the target is immobilized until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Steel Entrapment — Rogue Attack 23 (PHB p. 125)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "rogue-biting-assault",
+      "name": "Biting Assault",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "CrossbowLightBladeOrSling",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 10,
+          "conditions": [
+            "Weakened"
+          ],
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 10,
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
+        "Target: One creature",
+        "Attack: Dexterity vs. Fortitude",
+        "Hit: 3[W] + Dexterity modifier damage, and the target takes ongoing 10 damage and is weakened (save ends both).",
+        "Miss: Half damage, and the target takes ongoing 10 damage (save ends)."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Biting Assault — Rogue Attack 25 (PHB p. 125)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "rogue-ghost-on-the-wind",
+      "name": "Ghost on the Wind",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "LightBlade",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "weaponDice": 6,
+          "ability": "Dexterity"
+        },
+        {
+          "kind": "Invisible",
+          "applies": "User",
+          "duration": "StartOfNextTurn"
+        },
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "distance": 5,
+          "optional": true
+        },
+        {
+          "kind": "Condition",
+          "conditions": [],
+          "duration": "EndOfNextTurn",
+          "grantsCombatAdvantage": true
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be wielding a light blade.",
+        "Target: One creature",
+        "Attack: Dexterity vs. Will",
+        "Hit: 6[W] + Dexterity modifier damage, and you become invisible. You shift up to 5 squares into any square adjacent to the target and reappear at the start of your next turn. You have combat advantage against the target until the end of your next turn.",
+        "Miss: Half damage, you can shift 1 square to another square adjacent to the target, and you have combat advantage against the target until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Ghost on the Wind — Rogue Attack 25 (PHB p. 125)",
+        "book": "PHB"
+      },
+      "handAuthored": true,
+      "miss": [
+        {
+          "kind": "HalfDamage"
+        },
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "distance": 1,
+          "optional": true
+        },
+        {
+          "kind": "Condition",
+          "conditions": [],
+          "duration": "EndOfNextTurn",
+          "combatAdvantageToUser": true
+        }
+      ]
+    },
+    {
+      "id": "rogue-hamstring",
+      "name": "Hamstring",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "CrossbowLightBladeOrSling",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 10,
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 5,
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
+        "Target: One creature",
+        "Attack: Dexterity vs. AC",
+        "Hit: 4[W] + Dexterity modifier damage, and the target takes ongoing 10 damage and is slowed (save ends both).",
+        "Miss: Half damage, and the target takes ongoing 5 damage and is slowed (save ends both)."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Hamstring — Rogue Attack 25 (PHB p. 126)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "rogue-dance-of-death",
+      "name": "Dance of Death",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "LightBlade",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "weaponDice": 3,
+          "ability": "Dexterity"
+        },
+        {
+          "kind": "MisdirectMelee",
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Close burst 1",
+        "Requirement: You must be wielding a light blade.",
+        "Target: Each enemy in burst you can see",
+        "Attack: Dexterity vs. AC",
+        "Hit: 3[W] + Dexterity modifier damage. If the target makes a melee attack against you before the end of your next turn, you can make it attack another creature of your choice instead, including itself.",
+        "Artful Dodger: The targets gain a bonus to the attack rolls provoked by this power equal to your Charisma modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Dance of Death — Rogue Attack 27 (PHB p. 126)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "rogue-hurricane-of-blood",
+      "name": "Hurricane of Blood",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "LightBlade",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC",
+        "conditionalBonus": {
+          "feature": "BrutalScoundrel",
+          "ability": "Strength"
+        }
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "weaponDice": 5,
+          "ability": "Dexterity"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be wielding a light blade.",
+        "Target: One creature",
+        "Attack: Dexterity vs. AC",
+        "Brutal Scoundrel: The attack gains a bonus to the attack roll equal to your Strength modifier.",
+        "Hit: 5[W] + Dexterity modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Hurricane of Blood — Rogue Attack 27 (PHB p. 126)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "rogue-perfect-strike",
+      "name": "Perfect Strike",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "CrossbowLightBladeOrSling",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC",
+        "alsoDefenses": [
+          "Fortitude",
+          "Reflex"
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "weaponDice": 4,
+          "ability": "Dexterity"
+        },
+        {
+          "kind": "Conditional",
+          "when": "TwoDefensesHit",
+          "steps": [
+            {
+              "kind": "Damage",
+              "weaponDice": 1
+            }
+          ]
+        },
+        {
+          "kind": "Conditional",
+          "when": "ThreeDefensesHit",
+          "steps": [
+            {
+              "kind": "Condition",
+              "conditions": [
+                "Stunned"
+              ],
+              "duration": "EndOfNextTurn"
+            }
+          ]
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
+        "Target: One creature",
+        "Attack: Dexterity vs. AC, Fortitude, Reflex",
+        "Special: You make one attack roll, and you hit if the roll equals or exceeds any of the three defenses.",
+        "Hit: 4[W] + Dexterity modifier damage. Add an extra 1[W] damage if the attack hits two defenses. The target is also stunned until the end of your next turn if the attack hits all three defenses."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Perfect Strike — Rogue Attack 27 (PHB p. 126)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "rogue-assassins-point",
+      "name": "Assassin's Point",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "CrossbowLightBladeOrSling",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC",
+        "doubleExtraWithAdvantage": true
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "weaponDice": 7,
+          "ability": "Dexterity"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
+        "Target: One creature",
+        "Attack: Dexterity vs. AC",
+        "Hit: 7[W] + Dexterity modifier damage.",
+        "Miss: Half damage.",
+        "Special: If you have combat advantage against the target, double any extra damage from Sneak Attack or a critical hit."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Assassin's Point — Rogue Attack 29 (PHB p. 126)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "rogue-immobilizing-strike",
+      "name": "Immobilizing Strike",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "CrossbowLightBladeOrSling",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "weaponDice": 5,
+          "ability": "Dexterity"
+        },
+        {
+          "kind": "Condition",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "SaveEnds",
+          "savePenalty": 5,
+          "afterSaveConditions": [
+            "Slowed"
+          ]
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage"
+        },
+        {
+          "kind": "Condition",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "SaveEnds",
+          "savePenalty": 5
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
+        "Target: One creature",
+        "Attack: Dexterity vs. Fortitude",
+        "Hit: 5[W] + Dexterity modifier damage, and the target is immobilized (save ends). If the target succeeds on its saving throw, it is slowed (save ends). Saving throws against these effects take a –5 penalty.",
+        "Miss: Half damage, and the target is slowed (save ends). Saving throws against this effect take a –5 penalty."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Immobilizing Strike — Rogue Attack 29 (PHB p. 126)",
+        "book": "PHB"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "rogue-moving-target",
+      "name": "Moving Target",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Enemy",
+        "count": 1
+      },
+      "requirement": "CrossbowLightBladeOrSling",
+      "trigger": "CounterAttacked",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "text": [
+        "Daily ✦ Martial · Immediate Interrupt · Melee or Ranged weapon",
+        "Trigger: A creature makes a melee attack or a ranged attack against you",
+        "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
+        "Target: The attacking creature",
+        "Attack: Charisma vs. Will",
+        "Hit: Instead of attacking you, the target attacks a creature you choose within 2 squares of you. You must choose a creature that the target can attack.",
+        "Miss: The target's attack is made against you as normal, but deals half damage if it hits."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Moving Target — Rogue Attack 29 (PHB p. 126)",
+        "book": "PHB"
+      },
+      "isTriggered": true,
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "AttackInterrupt",
+          "applies": "User",
+          "interrupt": "Redirect"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "AttackInterrupt",
+          "applies": "User",
+          "interrupt": "HalveDamageOnMiss"
+        }
+      ]
     }
   ]
 }
