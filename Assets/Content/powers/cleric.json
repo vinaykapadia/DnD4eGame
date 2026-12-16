@@ -2668,6 +2668,8 @@
           "kind": "Creature",
           "count": 1
         },
+        "otherThanPrimary": true,
+        "withinOfUser": 3,
         "attack": {
           "ability": "Strength",
           "defense": "AC"
@@ -2702,6 +2704,7 @@
           "duration": "SaveEnds"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Divine, Lightning, Weapon · Standard Action · Melee weapon",
         "Primary Target: One creature",
@@ -2711,7 +2714,6 @@
         "Secondary Attack: Strength vs. AC",
         "Hit: 1[W] + Strength modifier lightning damage."
       ],
-      "unsupported": "secondary target: 'One creature within 3 squares of you'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Arc of the Righteous — Cleric Attack 13 (PHB p. 67–68)",
@@ -3109,14 +3111,17 @@
           "zone": {
             "lasts": "Sustained",
             "sustainAction": "Minor",
+            "difficultTerrain": true,
             "moveAction": "Move",
             "obscured": "None",
-            "anchor": "None"
+            "anchor": "None",
+            "coverForAllies": true
           },
           "types": "None",
           "duration": "SaveEnds"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine, Implement, Radiant, Zone · Standard Action · Close burst 3",
         "Target: Each enemy in burst",
@@ -3126,7 +3131,6 @@
         "Effect: The burst creates a zone of difficult terrain that grants cover to you and your allies against ranged attacks until the end of your next turn.",
         "Sustain Minor: The zone persists."
       ],
-      "unsupported": "effect: 'The burst creates a zone of difficult terrain that grants cover to you and your allies against ranged attacks until the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Seal of Warding — Cleric Attack 15 (PHB p. 68)",
@@ -3664,13 +3668,25 @@
             "lasts": "Sustained",
             "sustainAction": "Minor",
             "moveAction": "Move",
+            "enterOrStartDamage": {
+              "kind": "Damage",
+              "applies": "Target",
+              "dice": "1d10",
+              "ability": "Wisdom",
+              "hook": "None",
+              "types": "Fire",
+              "duration": "SaveEnds"
+            },
             "obscured": "None",
+            "damageAtEndOfTurn": true,
+            "damageEnemiesOnly": true,
             "anchor": "None"
           },
           "types": "None",
           "duration": "SaveEnds"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine, Fire, Implement, Zone · Standard Action · Area burst 3 within 10 squares",
         "Target: Each enemy in burst",
@@ -3680,7 +3696,6 @@
         "Effect: The burst creates a zone of fire that lasts until the end of your next turn. Enemies that end their turn in this zone take 1d10 + Wisdom modifier fire damage.",
         "Sustain Minor: The zone persists."
       ],
-      "unsupported": "effect: 'Enemies that end their turn in this zone take 1d10 + Wisdom modifier fire damage'",
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
         "heading": "Fire Storm — Cleric Attack 19 (PHB p. 69)",

@@ -3022,14 +3022,25 @@
           "zone": {
             "lasts": "EndOfYourNextTurn",
             "dismissAsMinor": true,
+            "difficultTerrain": true,
             "moveAction": "Move",
+            "enterOrStartDamage": {
+              "kind": "Damage",
+              "applies": "Target",
+              "flat": 5,
+              "hook": "None",
+              "types": "Cold, Fire",
+              "duration": "SaveEnds"
+            },
             "obscured": "None",
+            "damageAtStartOnly": true,
             "anchor": "None"
           },
           "types": "None",
           "duration": "SaveEnds"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Arcane, Cold, Fire, Implement, Zone · Standard Action · Area burst 2 within 20 squares",
         "Target: Each creature in burst",
@@ -3037,7 +3048,6 @@
         "Hit: 3d6 + Intelligence modifier cold and fire damage.",
         "Effect: The burst creates a zone of difficult terrain that lasts until the end of your next turn or until you dismiss it as a minor action. Any creature that starts its turn in the area takes 5 cold and fire damage. You can dismiss the effect as a minor action."
       ],
-      "unsupported": "hit: '3d6 + Intelligence modifier cold and fire damage'; effect: 'Any creature that starts its turn in the area takes 5 cold and fire damage'; effect: 'You can dismiss the effect as a minor action'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Frostburn — Wizard Attack 13 (PHB p. 164)",
@@ -3071,7 +3081,8 @@
       "trigger": "None",
       "attack": {
         "ability": "Intelligence",
-        "defense": "Will"
+        "defense": "Will",
+        "singleTargetBonus": 4
       },
       "hit": [
         {
@@ -3106,6 +3117,7 @@
           "duration": "EndOfNextTurn"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Arcane, Charm, Implement, Psychic · Standard Action · Ranged 10",
         "Targets: One, two, or three creatures",
@@ -3114,7 +3126,6 @@
         "Hit: 2d6 + Intelligence modifier psychic damage, and the target is immobilized until the end of your next turn.",
         "Miss: The target is slowed until the end of your next turn."
       ],
-      "unsupported": "special: 'If you target only one creature with this power, you gain a +4 power bonus to the attack roll'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Mesmeric Hold — Wizard Attack 13 (PHB p. 164)",
@@ -3606,12 +3617,23 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "sustainAction": "Move",
+      "effect": [
+        {
+          "kind": "Flight",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 8,
+          "duration": "Sustain"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane · Standard Action · Personal",
         "Effect: You gain a speed of fly 8 until the end of your next turn.",
         "Sustain Minor: You can sustain this power until the end of the encounter or for 5 minutes. If you don't sustain it, you float to the ground without taking falling damage."
       ],
-      "unsupported": "effect: 'You gain a speed of fly 8 until the end of your next turn'; sustain; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Fly — Wizard Utility 16 (PHB p. 165)",
@@ -3651,13 +3673,13 @@
           "duration": "Sustain"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane, Illusion · Standard Action · Ranged 20",
         "Target: You or one creature",
         "Effect: The target is invisible until the end of your next turn. If the target attacks, the power ends.",
         "Sustain Minor: If the target is within range, you can sustain the effect."
       ],
-      "unsupported": "effect: 'If the target attacks, the power ends'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Greater Invisibility — Wizard Utility 16 (PHB p. 165)",
@@ -3828,14 +3850,17 @@
           "zone": {
             "lasts": "EndOfYourNextTurn",
             "dismissAsMinor": true,
+            "difficultTerrain": true,
             "moveAction": "Move",
             "obscured": "None",
+            "extraMoveCost": 4,
             "anchor": "None"
           },
           "types": "None",
           "duration": "SaveEnds"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Arcane, Force, Implement, Zone · Standard Action · Area burst 2 within 20 squares",
         "Target: Each creature in burst",
@@ -3843,7 +3868,6 @@
         "Hit: 3d8 + Intelligence modifier force damage, and the target is immobilized until the end of your next turn.",
         "Effect: The burst creates a zone of difficult terrain that lasts until the end of your next turn or until you dismiss it as a minor action. Each square of movement that includes one or more squares of the zone costs 4 extra squares of movement."
       ],
-      "unsupported": "effect: 'Each square of movement that includes one or more squares of the zone costs 4 extra squares of movement'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Crushing Titan's Fist — Wizard Attack 17 (PHB p. 166)",
@@ -3876,7 +3900,8 @@
       "trigger": "None",
       "attack": {
         "ability": "Intelligence",
-        "defense": "Reflex"
+        "defense": "Reflex",
+        "singleTargetBonus": 4
       },
       "hit": [
         {
@@ -3899,6 +3924,7 @@
           "duration": "EndOfNextTurn"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Arcane, Force, Implement · Standard Action · Ranged 20",
         "Targets: One, two, or three creatures",
@@ -3906,7 +3932,6 @@
         "Special: If you target only one creature with this power, you gain a +4 power bonus to the attack roll.",
         "Hit: 3d6 + Intelligence modifier force damage, and the target is dazed until the end of your next turn."
       ],
-      "unsupported": "special: 'If you target only one creature with this power, you gain a +4 power bonus to the attack roll'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Force Volley — Wizard Attack 17 (PHB p. 166)",

@@ -270,6 +270,8 @@ namespace DnD4e.Core.Content
         public bool InZone { get; set; }
         /// <summary>"Area burst N centered on the primary target"; null when the secondary attack uses the power's own range.</summary>
         public int? BurstOnPrimary { get; set; }
+        /// <summary>"One creature within N squares of you" instead of the power's range; 0 for the power's range.</summary>
+        public int WithinOfUser { get; set; }
         public AttackDefinition Attack { get; set; }
         public List<EffectStep> Hit { get; set; } = new List<EffectStep>();
         public List<EffectStep> Miss { get; set; } = new List<EffectStep>();
@@ -286,6 +288,8 @@ namespace DnD4e.Core.Content
         public int WithinEachOther { get; set; }
         /// <summary>"One creature of size Large or smaller": the largest size a target can be.</summary>
         public CreatureSize? MaxSize { get; set; }
+        /// <summary>"One creature of your size or smaller".</summary>
+        public bool NoLargerThanUser { get; set; }
         /// <summary>"One creature adjacent to the flaming sphere": the target must be adjacent to the power's conjuration.</summary>
         public bool AdjacentToConjuration { get; set; }
         /// <summary>"One beast or magical beast ally": the target must have one of these keywords (origin, type or keyword).</summary>
@@ -506,6 +510,16 @@ namespace DnD4e.Core.Content
         public bool SameWeapon { get; set; }
         /// <summary>"If you're wielding a flail, a light blade, or a spear and have Dexterity 15 or higher, make the attack a third time" (rain of blows).</summary>
         public ExtraAttackRule ExtraAttack { get; set; }
+        /// <summary>"If the first attack hits, you gain a +N bonus to the attack roll for the second attack" (two-in-one shot).</summary>
+        public int BonusIfFirstHit { get; set; }
+        /// <summary>"If you target only one creature with this power, you gain a +N power bonus to the attack roll" (force volley).</summary>
+        public int SingleTargetBonus { get; set; }
+        /// <summary>"Until you miss or until you make five attacks" (blade cascade): a miss ends the attacks.</summary>
+        public bool StopOnMiss { get; set; }
+        /// <summary><see cref="Attacks"/> attacks against every target (wounding whirlwind), not spread over them.</summary>
+        public bool AttacksPerTarget { get; set; }
+        /// <summary>The lowest critical roll against a bloodied target (slaying strike); 0 for none.</summary>
+        public int CriticalMinIfTargetBloodied { get; set; }
     }
 
     /// <summary>A weapon-and-ability condition under which a power's attack is made once more (rain of blows).</summary>
@@ -826,6 +840,15 @@ namespace DnD4e.Core.Content
         /// (its miss): the recipient can't make attacks (or can't attack the user).
         /// </summary>
         CannotAttack,
+        /// <summary>"The target doesn't get a standard action on its turns".</summary>
+        ForbidStandardActions,
+        /// <summary>"Vulnerability N to all attacks".</summary>
+        AllVulnerability,
+        /// <summary>A fly speed: <see cref="EffectStep.Amount"/> squares, or the creature's speed plus <see cref="EffectStep.Flat"/>.</summary>
+        Flight,
+        Insubstantial,
+        /// <summary>"Your attacks can score a critical hit on a roll of N-20".</summary>
+        CriticalRangeOwn,
         /// <summary>
         /// "All attacks made with the weapon deal an extra 1d6 radiant damage ... the enemy takes a -2 penalty to AC" (weapon of the gods):
         /// the target's held weapon (<see cref="EffectStep.Dice"/>, <see cref="EffectStep.Types"/>, <see cref="EffectStep.Amount"/> = the AC penalty).
@@ -897,6 +920,8 @@ namespace DnD4e.Core.Content
         TriggerSubject,
         /// <summary>"Each of your enemies adjacent to the target" (curse of the bloody fangs): the target itself aside.</summary>
         EnemiesAdjacentToTarget,
+        /// <summary>"All of your enemies within N squares of the target".</summary>
+        EnemiesWithinOfTarget,
         /// <summary>One ally (other than the user) in the area of the attack (MM3 Gnoll Pack Lord's feed on the weak).</summary>
         OneAllyInArea,
         /// <summary>One enemy of the user within the step's <see cref="EffectStep.Within"/> squares of the target, other than the target (MV Orc Storm Shaman's lightning strike).</summary>
@@ -945,6 +970,10 @@ namespace DnD4e.Core.Content
         UserHasFewerThanTwoGrabbed,
         /// <summary>"Any enemy that has two or more of the gnoll's allies adjacent to it" (MV gnolls' pack attack): the target has two or more of the user's allies next to it.</summary>
         TargetAdjacentToTwoUserAllies,
+        /// <summary>The third of a power's attacks (cruel cage of steel).</summary>
+        ThirdAttack,
+        TargetBloodied,
+        TargetNotLargerThanUser,
     }
 
     /// <summary>
@@ -1088,6 +1117,9 @@ namespace DnD4e.Core.Content
         public bool NotAdjacentToTrigger { get; set; }
         /// <summary>With <see cref="StepKind.CannotAttack"/>: the recipient can't attack the user only.</summary>
         public bool AgainstUser { get; set; }
+        /// <summary>With <see cref="StepKind.CannotAttack"/>: the user picks one ally within <see cref="Within"/> squares; the
+        /// recipient can't attack that ally.</summary>
+        public bool ProtectOneAlly { get; set; }
 
         // Bonuses and penalties (attack, defense and damage modifiers)
         /// <summary>A power bonus (bonuses of the same type don't stack); otherwise untyped.</summary>

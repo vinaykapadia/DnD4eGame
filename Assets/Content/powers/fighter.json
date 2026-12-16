@@ -3508,6 +3508,17 @@
           "distance": 2
         }
       ],
+      "effect": [
+        {
+          "kind": "Mark",
+          "applies": "EnemiesWithinOfTarget",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "within": 2
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -3515,7 +3526,6 @@
         "Hit: 3[W] + Strength modifier damage, and you push the target 2 squares.",
         "Special: All of your enemies within 2 squares of the target are marked until the end of your next turn."
       ],
-      "unsupported": "special: 'All of your enemies within 2 squares of the target are marked until the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
         "heading": "Warrior's Challenge — Fighter Attack 17 (PHB p. 83)",

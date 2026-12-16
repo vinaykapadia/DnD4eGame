@@ -2839,6 +2839,13 @@
           "hook": "None",
           "types": "Psychic",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "ForbidStandardActions",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
         }
       ],
       "miss": [
@@ -2848,8 +2855,17 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "ForbidStandardActions",
+          "applies": "Target",
+          "hook": "None",
+          "targetsTurn": true,
+          "types": "None",
+          "duration": "EndOfNextTurn"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane, Charm, Implement · Standard Action · Ranged 10",
         "Target: One creature",
@@ -2857,7 +2873,6 @@
         "Hit: 2d6 + Charisma modifier psychic damage, and the target doesn't get a standard action on its turns (save ends).",
         "Miss: Half damage, and the target doesn't get a standard action on its next turn."
       ],
-      "unsupported": "hit: 'the target doesn't get a standard action on its turns (save ends)'; miss: 'the target doesn't get a standard action on its next turn'",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Curse of the Golden Mist — Warlock (Fey) Attack 15 (PHB p. 136)",
@@ -3084,11 +3099,43 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "Flight",
+          "applies": "User",
+          "flat": 2,
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "Insubstantial",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "CannotAttack",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "FreeMove",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 8
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Arcane · Move Action · Personal",
         "Effect: Fly a number of squares equal to your speed + 2. If you don't land at the end of this move, you fall. Until the end of your next turn, you are insubstantial, and you cannot affect, attack, or use powers on creatures or objects."
       ],
-      "unsupported": "effect: 'Fly a number of squares equal to your speed + 2'; effect: 'If you don't land at the end of this move, you fall'; effect: 'you are insubstantial'; effect: 'you cannot affect, attack, or use powers on creatures or objects Until the end of your next turn'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Cloak of Shadow — Warlock (Infernal) Utility 16 (PHB p. 137)",
@@ -3217,8 +3264,21 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "AllVulnerability",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 10,
+          "duration": "EndOfNextTurn",
+          "rider": {
+            "feature": "StarPact",
+            "extraAbility": "Intelligence"
+          }
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Arcane, Implement · Standard Action · Ranged 10",
         "Target: One creature",
@@ -3226,7 +3286,6 @@
         "Hit: 1d8 + Charisma modifier damage, and the target gains vulnerability 10 to all attacks until the end of your next turn.",
         "Star Pact: The vulnerability increases to 10 + your Intelligence modifier."
       ],
-      "unsupported": "hit: 'the target gains vulnerability 10 to all attacks until the end of your next turn'; star pact rider",
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/warlock.md",
         "heading": "Strand of Fate — Warlock (Star) Attack 17 (PHB p. 137)",

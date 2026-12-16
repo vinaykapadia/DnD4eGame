@@ -268,7 +268,9 @@ namespace DnD4e.Core.Content
             // first attack uses the main weapon and the second the off-hand weapon (ranger.md "Twin Strike").
             int attacks = Math.Max(1, a?.Attacks ?? 1);
             var order = new List<Combatant>();
-            if (attacks > 1 && targets.Count < attacks)
+            if (a != null && a.AttacksPerTarget)
+                foreach (var t in targets) for (int i = 0; i < attacks; i++) order.Add(t);
+            else if (attacks > 1 && targets.Count < attacks)
                 for (int i = 0; i < attacks; i++) order.Add(targets[Math.Min(i, targets.Count - 1)]);
             else order.AddRange(targets);
             var results = new Dictionary<Combatant, TargetResult>();
@@ -276,6 +278,7 @@ namespace DnD4e.Core.Content
             // Rain of blows: "make the attack a third time against either the target or a different creature".
             bool extraAttack = a?.ExtraAttack != null && !ranged && ExtraAttackAllowed(user, a.ExtraAttack);
             int attackCount = order.Count + (extraAttack ? 1 : 0);
+            ctx.TargetsChosen = targets.Count;
             for (int i = 0; i < attackCount; i++)
             {
                 if (i == order.Count)
@@ -292,13 +295,15 @@ namespace DnD4e.Core.Content
                 outcome.Targets.Add(tr);
                 if (a != null)
                 {
-                    bool offHand = a.OffHand || (attacks > 1 && i == 1 && !ranged && !a.SameWeapon);
-                    ctx.AttackTarget(target, tr, a, power.Hit, power.Miss, kind, origin: attackFrom?.Area, offHand: offHand, natural: natural, attackIndex: i);
+                    bool offHand = a.OffHand || (attacks > 1 && (a.AttacksPerTarget ? i % attacks : i) % 2 == 1 && !ranged && !a.SameWeapon);
+                    ctx.AttackTarget(target, tr, a, power.Hit, power.Miss, kind, origin: attackFrom?.Area, offHand: offHand, natural: natural,
+                        attackIndex: a.AttacksPerTarget ? i % attacks : i);
                     // "After the first or the second attack, you can shift..." (cut and run).
                     if (power.AfterEachAttack.Count > 0 && user.HitPoints.State != LifeState.Dead)
                         ctx.Apply(power.AfterEachAttack, target, crit: false, fromMiss: false, result: tr);
                 }
                 results[target] = tr;
+                if (a != null && a.StopOnMiss && !tr.Hit) break;
             }
             if (power.ByHits.Count > 0)
                 foreach (var target in targets)
@@ -683,6 +688,8 @@ namespace DnD4e.Core.Content
                 return "the target must be your quarry";
             if (power.Target.MaxSize != null && targets.Any(t => t.Size.Category() > power.Target.MaxSize.Value.Category()))
                 return $"the target must be {power.Target.MaxSize.Value.ToString().ToLowerInvariant()} or smaller";
+            if (power.Target.NoLargerThanUser && targets.Any(t => t.Size.Category() > user.Size.Category()))
+                return "the target must be your size or smaller";
             if (targets.Distinct().Count() != targets.Count) return "the same creature twice";
             if (power.Target.WithinEachOther > 0)
                 foreach (var t1 in targets)
@@ -1018,10 +1025,15 @@ namespace DnD4e.Core.Content
                 if (min < 2) min = AttackRolls.DefaultCriticalRangeMin;
                 // Thunder smite: "If the target is marked by you, the attack can score a critical hit on a roll of 19-20."
                 if (_critIfMarked >= 2 && target.MarkedBy == _user.Id) min = Math.Min(min, _critIfMarked);
+                if (_critIfBloodied >= 2 && target.HitPoints.IsBloodied) min = Math.Min(min, _critIfBloodied);
+                foreach (var e in _user.Effects.Where(e => e.CritMinOwn >= 2)) min = Math.Min(min, e.CritMinOwn);
                 return Math.Min(min, AttackRolls.DefaultCriticalRangeMin);
             }
 
             private int _critIfMarked;
+            private int _critIfBloodied;
+            /// <summary>How many creatures the use of the power was aimed at.</summary>
+            public int TargetsChosen;
             private int _actionPointDamage;
             private AttackKind _attackKind;
             /// <summary>Action Surge for this use of the power: null until its first attack, then whether the bonus applies to all of them.</summary>
@@ -1044,6 +1056,7 @@ namespace DnD4e.Core.Content
                 _weapon = weapon;
                 _attackIndex = attackIndex;
                 _critIfMarked = attack.CriticalMinIfMarkedByUser;
+                _critIfBloodied = attack.CriticalMinIfTargetBloodied;
                 bool rangedWeaponAttack = kind == AttackKind.Ranged && _power.HasKeyword("Weapon");
                 bool longRange = rangedWeaponAttack && weapon?.NormalRange != null
                     && Targeting.Range(_grid, _grid.SpaceOf(_user), _grid.SpaceOf(target)) > FeatsInCombat.NormalRange(_user, weapon);
@@ -1109,6 +1122,8 @@ namespace DnD4e.Core.Content
                     _actionPointDamage = _user.Feature.ActionPointDamageBonus; // Tactical Assault: the extra attack's damage roll
                     _user.Feature.ActionPointDamageBonus = 0;
                 }
+                if (attack.SingleTargetBonus != 0 && TargetsChosen == 1) tr.AttackBonus += attack.SingleTargetBonus;
+                if (attack.BonusIfFirstHit != 0 && attackIndex > 0 && _firstAttackHit) tr.AttackBonus += attack.BonusIfFirstHit;
                 // Divine fortune, Fate of the Void: a bonus to the next attack roll or saving throw.
                 tr.AttackBonus += _user.UseNextRollBonus();
                 // Divine strength: extra damage on the next attack this turn, used up by the attack.
@@ -1693,7 +1708,9 @@ namespace DnD4e.Core.Content
                 else
                 {
                     var candidates = _grid.Combatants.Where(c => Alive(c) && c != _user && !(sec.OtherThanPrimary && c == primary)
-                        && TargetKindAllows(sec.Target.Kind, _user, c) && InRange(_grid, _user, _power, c) == null).ToList();
+                        && TargetKindAllows(sec.Target.Kind, _user, c) && (sec.WithinOfUser > 0
+                            ? _grid.IsPlaced(c) && Targeting.Range(_grid, _grid.SpaceOf(_user), _grid.SpaceOf(c)) <= sec.WithinOfUser
+                            : InRange(_grid, _user, _power, c) == null)).ToList();
                     var pick = candidates.Count == 0 ? null : _choices?.ChooseCreature(_user, candidates);
                     if (pick != null) targets.Add(pick);
                 }
@@ -1752,6 +1769,14 @@ namespace DnD4e.Core.Content
                     case StepTarget.Allies:
                     case StepTarget.AlliesNearNotUser:
                         list.AddRange(AlliesNear(step));
+                        break;
+                    case StepTarget.EnemiesWithinOfTarget:
+                        if (target != null && _grid.IsPlaced(target))
+                        {
+                            var at = _grid.SpaceOf(target);
+                            list.AddRange(_grid.Combatants.Where(c => c != target && !c.IsAllyOf(_user) && c.HitPoints.State != LifeState.Dead
+                                && _grid.IsPlaced(c) && Targeting.Range(_grid, at, _grid.SpaceOf(c)) <= step.Within));
+                        }
                         break;
                     case StepTarget.CreaturesAdjacentToTarget:
                         if (target != null && _grid.IsPlaced(target))
@@ -2121,7 +2146,7 @@ namespace DnD4e.Core.Content
                             break;
                         case StepKind.HalfDamage:
                             if (target == null) break;
-                            foreach (var hit in (_hitSteps ?? _power.Hit).Where(s => s.Kind == StepKind.Damage && s.Applies == StepTarget.Target))
+                            foreach (var hit in DamageSteps(_hitSteps ?? _power.Hit, target))
                                 AddDamage(damage, target, RollDamage(hit, false), TypesOf(hit), half: true);
                             break;
                         case StepKind.AttackInterrupt:
@@ -2152,6 +2177,15 @@ namespace DnD4e.Core.Content
                             break;
                     }
                 }
+            }
+
+            /// <summary>The Hit line's damage to the target, following its conditions ("half damage per attack").</summary>
+            private IEnumerable<EffectStep> DamageSteps(List<EffectStep> steps, Combatant target)
+            {
+                foreach (var s in steps)
+                    if (s.Kind == StepKind.Damage && s.Applies == StepTarget.Target) yield return s;
+                    else if (s.Kind == StepKind.Conditional)
+                        foreach (var x in DamageSteps(Holds(s, target) ? s.Steps : s.Otherwise, target)) yield return x;
             }
 
             private static void AddDamage(Dictionary<Combatant, (int amount, DamageTypes types, bool half)> damage,
@@ -2223,6 +2257,12 @@ namespace DnD4e.Core.Content
                         return target != null && target.HitPoints.State != LifeState.Conscious;
                     case StepCondition.FirstAttack:
                         return _attackIndex == 0;
+                    case StepCondition.ThirdAttack:
+                        return _attackIndex == 2;
+                    case StepCondition.TargetBloodied:
+                        return target != null && target.HitPoints.IsBloodied;
+                    case StepCondition.TargetNotLargerThanUser:
+                        return target != null && target.Size.Category() <= _user.Size.Category();
                     case StepCondition.UserUsingShield:
                         return _user.Shield != null;
                     case StepCondition.UserBloodied:
@@ -2605,6 +2645,50 @@ namespace DnD4e.Core.Content
                         int squares = Math.Max(0, step.Distance + (step.DistanceAbility != null ? _user.AbilityModifier(step.DistanceAbility.Value) : 0));
                         if (squares <= 0 || (step.Optional && !_choices.TakeOptional(_user, step))) break;
                         _outcome.AllyMoves.Add(new AllyMoveOrder { Mover = who, Squares = squares, NotAdjacentTo = step.NotAdjacentToTrigger ? _options?.TriggeringCreature : null });
+                        break;
+                    }
+                    case StepKind.ForbidStandardActions:
+                        if (who == null) break;
+                        who.AddEffect(new Effect(EffectName("no standard actions"), _user.Id, step.Duration, Holder(step, who)) { NoStandardActions = true }, _turnId);
+                        Log.Add($"{who.Id} can't take standard actions ({step.Duration}).");
+                        break;
+                    case StepKind.AllVulnerability:
+                    {
+                        if (who == null) break;
+                        int vulnerable = step.Amount + StepAbilityModifier(step)
+                            + (step.Rider?.ExtraAbility != null && _user.Has(step.Rider.Feature) ? _user.AbilityModifier(step.Rider.ExtraAbility.Value) : 0);
+                        who.AddEffect(new Effect(EffectName($"vulnerable {vulnerable} to all damage"), _user.Id, step.Duration, Holder(step, who))
+                            { AllDamageVulnerability = vulnerable }, _turnId);
+                        Log.Add($"{who.Id} gains vulnerability {vulnerable} to all damage ({step.Duration}).");
+                        break;
+                    }
+                    case StepKind.Flight:
+                    {
+                        if (who == null) break;
+                        int fly = step.Amount > 0 ? step.Amount : who.Speed + step.Flat;
+                        who.AddEffect(new Effect(EffectName($"fly {fly}"), _user.Id, step.Duration, Holder(step, who)) { FlySpeed = fly, Beneficial = true }, _turnId);
+                        Log.Add($"{who.Id} gains a fly speed of {fly} ({step.Duration}).");
+                        break;
+                    }
+                    case StepKind.Insubstantial:
+                        if (who == null) break;
+                        who.AddEffect(new Effect(EffectName("insubstantial"), _user.Id, step.Duration, Holder(step, who)) { Insubstantial = true, Beneficial = true }, _turnId);
+                        Log.Add($"{who.Id} is insubstantial ({step.Duration}).");
+                        break;
+                    case StepKind.CriticalRangeOwn:
+                        if (who == null) break;
+                        who.AddEffect(new Effect(EffectName($"crits on {step.Amount}-20"), _user.Id, step.Duration, Holder(step, who)) { CritMinOwn = step.Amount, Beneficial = true }, _turnId);
+                        Log.Add($"{who.Id}'s attacks are critical hits on {step.Amount}-20 ({step.Duration}).");
+                        break;
+                    case StepKind.CannotAttack when step.ProtectOneAlly:
+                    {
+                        if (who == null || !_grid.IsPlaced(_user)) break;
+                        var allies = _grid.Combatants.Where(c => c != _user && c.IsAllyOf(_user) && c.HitPoints.State != LifeState.Dead && _grid.IsPlaced(c)
+                            && Targeting.Range(_grid, _grid.SpaceOf(_user), _grid.SpaceOf(c)) <= step.Within).ToList();
+                        var ally = allies.Count == 0 ? null : allies.Count == 1 ? allies[0] : _choices?.ChooseCreature(_user, allies);
+                        if (ally == null) break;
+                        who.AddEffect(new Effect(EffectName($"can't attack {ally.Id}"), _user.Id, step.Duration, Holder(step, who)) { CannotAttackId = ally.Id }, _turnId);
+                        Log.Add($"{who.Id} cannot attack {ally.Id} ({step.Duration}).");
                         break;
                     }
                     case StepKind.CannotAttack:
@@ -3156,7 +3240,13 @@ namespace DnD4e.Core.Content
                         Usage = PowerUsage.AtWill, Action = PowerAction.ImmediateInterrupt, Keywords = _power.Keywords.ToList(),
                         Range = _power.Range, Requirement = _power.Requirement,
                         Target = new TargetDefinition { Kind = TargetKind.Creature, Count = 1 },
-                        Attack = new AttackDefinition { Ability = step.Ability, Defense = step.Defense ?? DefenseKind.AC },
+                        // "The attack you make as an immediate interrupt gains a bonus ... equal to your Strength modifier" (dragon tail strike).
+                        Attack = new AttackDefinition
+                        {
+                            Ability = step.Ability, Defense = step.Defense ?? DefenseKind.AC,
+                            ConditionalBonus = step.ExtraAbility == null ? null
+                                : new ConditionalAttackBonus { Feature = ClassFeature.BrutalScoundrel, Ability = step.ExtraAbility.Value },
+                        },
                         Hit = { new EffectStep { Kind = StepKind.Damage, WeaponDice = Math.Max(1, step.WeaponDice), Ability = step.Ability } },
                         Source = _power.Source,
                     };

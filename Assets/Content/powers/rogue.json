@@ -2639,17 +2639,40 @@
       "trigger": "None",
       "attack": {
         "ability": "Dexterity",
-        "defense": "AC"
+        "defense": "AC",
+        "criticalMinIfTargetBloodied": 17
       },
       "hit": [
         {
-          "kind": "Damage",
+          "kind": "Conditional",
           "applies": "Target",
-          "weaponDice": 3,
-          "ability": "Dexterity",
           "hook": "None",
           "types": "None",
-          "duration": "SaveEnds"
+          "duration": "SaveEnds",
+          "when": "TargetBloodied",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "weaponDice": 5,
+              "ability": "Dexterity",
+              "extraAbility": "Strength",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds"
+            }
+          ],
+          "otherwise": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "weaponDice": 3,
+              "ability": "Dexterity",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds"
+            }
+          ]
         }
       ],
       "miss": [
@@ -2661,6 +2684,7 @@
           "duration": "SaveEnds"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
         "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
@@ -2670,7 +2694,6 @@
         "Miss: Half damage.",
         "Special: If the target is bloodied, this attack does 5[W] + Dexterity modifier + Strength modifier damage on a hit (half damage on a miss) and can score a critical hit on a roll of 17-20."
       ],
-      "unsupported": "special: 'If the target is bloodied, this attack does 5[W] + Dexterity modifier + Strength modifier damage on a hit (half damage on a miss) and can score a critical hit on a roll of 17-20'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Slaying Strike — Rogue Attack 15 (PHB p. 123)",
@@ -2807,12 +2830,30 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "CriticalRangeOwn",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 17,
+          "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "CriticalRangeAgainst",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 19,
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial · Minor Action · Personal",
         "Prerequisite: You must be trained in Bluff.",
         "Effect: Until the end of your next turn, any of your attacks can score a critical hit on a roll of 17-20, and any attack against you can score a critical hit on a roll of 19-20."
       ],
-      "unsupported": "effect: 'any of your attacks can score a critical hit on a roll of 17-20'; effect: 'any attack against you can score a critical hit on a roll of 19-20 Until the end of your next turn'; no attack or effect read",
       "requiresTrained": "bluff",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
@@ -2855,8 +2896,20 @@
           "hook": "None",
           "types": "None",
           "duration": "SaveEnds"
+        },
+        {
+          "kind": "Hook",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Dexterity",
+          "extraAbility": "Strength",
+          "hook": "Riposte",
+          "types": "None",
+          "duration": "StartOfNextTurn",
+          "defense": "Fortitude"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
         "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
@@ -2865,7 +2918,6 @@
         "Hit: 3[W] + Dexterity modifier damage. If the target attacks you before the start of your next turn, you can attack it again as an immediate interrupt and deal 2[W] + Dexterity modifier damage if you hit.",
         "Brutal Scoundrel: The attack you make as an immediate interrupt gains a bonus to the attack roll equal to your Strength modifier."
       ],
-      "unsupported": "hit: 'If the target attacks you before the start of your next turn, you can attack it again as an immediate interrupt and deal 2[W] + Dexterity modifier damage if you hit'; brutal scoundrel rider",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
         "heading": "Dragon Tail Strike — Rogue Attack 17 (PHB p. 124)",

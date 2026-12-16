@@ -2418,6 +2418,18 @@
           "duration": "SaveEnds"
         }
       ],
+      "effect": [
+        {
+          "kind": "CannotAttack",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "protectOneAlly": true,
+          "within": 5
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -2425,7 +2437,6 @@
         "Hit: 3[W] + Strength modifier damage.",
         "Effect: Choose one ally within 5 squares of you. The target cannot attack that ally with melee attacks or ranged attacks until the end of your next turn."
       ],
-      "unsupported": "effect: 'The target cannot attack that ally with melee attacks or ranged attacks until the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/warlord.md",
         "heading": "Denying Smite — Warlord Attack 13 (PHB p. 149)",

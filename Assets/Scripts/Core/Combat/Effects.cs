@@ -233,6 +233,8 @@ namespace DnD4e.Core.Combat
         public DamageTypes MoveDamageTypes { get; set; }
         public bool MoveDamageUsed { get; set; }
         /// <summary>Sunder armor: attack rolls against the holder score a critical hit on this natural roll or higher (0: no change).</summary>
+        /// <summary>The holder's own attacks are critical hits from this natural roll (raise the stakes).</summary>
+        public int CritMinOwn { get; set; }
         public int CritMinAgainst { get; set; }
         /// <summary>Hold the line: the holder can't be pulled, pushed or slid.</summary>
         public bool CannotBeForceMoved { get; set; }

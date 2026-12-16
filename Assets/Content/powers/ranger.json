@@ -2375,6 +2375,40 @@
           "duration": "SaveEnds"
         }
       ],
+      "byHits": [
+        {
+          "hits": 1,
+          "steps": [
+            {
+              "kind": "DefenseModifier",
+              "applies": "Target",
+              "ability": "Wisdom",
+              "hook": "None",
+              "types": "None",
+              "duration": "EndOfNextTurn",
+              "defense": "AC",
+              "penalty": true
+            }
+          ]
+        },
+        {
+          "hits": 2,
+          "steps": [
+            {
+              "kind": "DefenseModifier",
+              "applies": "Target",
+              "ability": "Wisdom",
+              "hook": "None",
+              "types": "None",
+              "amount": -2,
+              "duration": "EndOfNextTurn",
+              "defense": "AC",
+              "penalty": true
+            }
+          ]
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Requirement: You must be wielding two melee weapons.",
@@ -2382,7 +2416,6 @@
         "Attack: Strength vs. AC (main weapon and off-hand weapon), two attacks",
         "Hit: 1[W] + Strength modifier damage per attack. If one attack hits, the target takes a penalty to AC equal to your Wisdom modifier until the end of your next turn. If both attacks hit, the target takes a penalty to AC equal to 2 + your Wisdom modifier until the end of your next turn."
       ],
-      "unsupported": "hit: 'If one attack hits, the target takes a penalty to AC equal to your Wisdom modifier until the end of your next turn'; hit: 'If both attacks hit, the target takes a penalty to AC equal to 2 + your Wisdom modifier until the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Armor Splinter — Ranger Attack 13 (PHB p. 109)",
@@ -2407,7 +2440,8 @@
       },
       "target": {
         "kind": "Creature",
-        "count": 1
+        "count": 1,
+        "noLargerThanUser": true
       },
       "requirement": "None",
       "trigger": "None",
@@ -2436,13 +2470,13 @@
           "duration": "UntilRemoved"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Ranged weapon",
         "Target: One creature of your size or smaller",
         "Attack: Dexterity vs. Reflex",
         "Hit: 2[W] + Dexterity modifier damage, and the target is knocked prone."
       ],
-      "unsupported": "target: 'One creature of your size or smaller'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Knockdown Shot — Ranger Attack 13 (PHB p. 109)",
@@ -2487,6 +2521,25 @@
           "duration": "SaveEnds"
         }
       ],
+      "byHits": [
+        {
+          "hits": 1,
+          "steps": [
+            {
+              "kind": "DefenseModifier",
+              "applies": "User",
+              "ability": "Wisdom",
+              "hook": "None",
+              "types": "None",
+              "amount": 2,
+              "duration": "EndOfNextTurn",
+              "defense": "AC",
+              "powerBonus": true
+            }
+          ]
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Requirement: You must be wielding two melee weapons.",
@@ -2494,7 +2547,6 @@
         "Attack: Strength vs. AC (main weapon and off-hand weapon), two attacks",
         "Hit: 1[W] + Strength modifier damage per attack. If you hit with either attack, you gain a power bonus to AC equal to 2 + your Wisdom modifier until the end of your next turn."
       ],
-      "unsupported": "hit: 'If you hit with either attack, you gain a power bonus to AC equal to 2 + your Wisdom modifier until the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Nimble Defense — Ranger Attack 13 (PHB p. 109)",
@@ -2582,12 +2634,15 @@
       },
       "target": {
         "kind": "Creature",
-        "count": 1
+        "count": 5
       },
       "requirement": "TwoMeleeWeapons",
       "trigger": "None",
       "attack": {
-        "defense": "AC"
+        "ability": "Strength",
+        "defense": "AC",
+        "attacks": 5,
+        "stopOnMiss": true
       },
       "hit": [
         {
@@ -2600,6 +2655,7 @@
           "duration": "SaveEnds"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Requirement: You must be wielding two melee weapons.",
@@ -2607,7 +2663,6 @@
         "Attack: Strength vs. AC. Alternate main and off-hand weapon attacks until you miss or until you make five attacks.",
         "Hit: 2[W] + Strength modifier damage per attack."
       ],
-      "unsupported": "target: 'One or more creatures'; attack: 'Strength vs. AC. Alternate main and off-hand weapon attacks until you miss or until you make five attacks.'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Blade Cascade — Ranger Attack 15 (PHB p. 109)",
@@ -2637,7 +2692,9 @@
       "requirement": "None",
       "trigger": "None",
       "attack": {
-        "defense": "AC"
+        "ability": "Dexterity",
+        "defense": "AC",
+        "attacks": 3
       },
       "hit": [
         {
@@ -2667,6 +2724,35 @@
           "duration": "SaveEnds"
         }
       ],
+      "byHits": [
+        {
+          "hits": 2,
+          "steps": [
+            {
+              "kind": "OngoingDamage",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "amount": 10,
+              "duration": "SaveEnds"
+            }
+          ]
+        },
+        {
+          "hits": 3,
+          "steps": [
+            {
+              "kind": "OngoingDamage",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "amount": 15,
+              "duration": "SaveEnds"
+            }
+          ]
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Ranged weapon",
         "Targets: One, two, or three creatures",
@@ -2674,7 +2760,6 @@
         "Hit: 1[W] + Dexterity modifier damage per attack, and ongoing 5 damage (save ends). A target hit twice takes ongoing 10 damage (save ends). A target hit three times takes ongoing 15 damage (save ends).",
         "Miss: Half damage per attack, and no ongoing damage."
       ],
-      "unsupported": "attack: 'Dexterity vs. AC, three attacks'; hit: 'A target hit twice takes ongoing 10 damage (save ends)'; hit: 'A target hit three times takes ongoing 15 damage (save ends)'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Bleeding Wounds — Ranger Attack 15 (PHB p. 109)",
@@ -2704,7 +2789,9 @@
       "requirement": "None",
       "trigger": "None",
       "attack": {
-        "defense": "AC"
+        "ability": "Dexterity",
+        "defense": "AC",
+        "attacks": 3
       },
       "hit": [
         {
@@ -2729,6 +2816,62 @@
           "duration": "SaveEnds"
         }
       ],
+      "byHits": [
+        {
+          "hits": 1,
+          "steps": [
+            {
+              "kind": "Condition",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "conditions": [
+                "Dazed"
+              ],
+              "duration": "SaveEnds"
+            }
+          ]
+        },
+        {
+          "hits": 2,
+          "steps": [
+            {
+              "kind": "Condition",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "conditions": [
+                "Stunned"
+              ],
+              "duration": "SaveEnds"
+            }
+          ]
+        },
+        {
+          "hits": 3,
+          "steps": [
+            {
+              "kind": "Condition",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "conditions": [
+                "Stunned"
+              ],
+              "duration": "SaveEnds"
+            },
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "weaponDice": 2,
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds"
+            }
+          ]
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Ranged weapon",
         "Targets: One, two, or three creatures",
@@ -2736,7 +2879,6 @@
         "Hit: 1[W] + Dexterity modifier damage per attack. A target hit once is dazed (save ends). A target hit twice is stunned (save ends). A target hit three times is stunned (save ends) and takes +2[W] damage.",
         "Miss: The target is dazed (save ends)."
       ],
-      "unsupported": "attack: 'Dexterity vs. AC, three attacks'; hit: 'A target hit once is dazed (save ends)'; hit: 'A target hit twice is stunned (save ends)'; hit: 'A target hit three times is stunned (save ends) and takes +2[W] damage'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Confounding Arrows — Ranger Attack 15 (PHB p. 109)",
@@ -2790,6 +2932,40 @@
           "duration": "SaveEnds"
         }
       ],
+      "byHits": [
+        {
+          "hits": 1,
+          "steps": [
+            {
+              "kind": "Condition",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "conditions": [
+                "Immobilized"
+              ],
+              "duration": "SaveEnds"
+            }
+          ]
+        },
+        {
+          "hits": 2,
+          "steps": [
+            {
+              "kind": "Condition",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "conditions": [
+                "Stunned",
+                "Immobilized"
+              ],
+              "duration": "SaveEnds"
+            }
+          ]
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Requirement: You must be wielding two melee weapons.",
@@ -2798,7 +2974,6 @@
         "Hit: 1[W] + Strength modifier damage per attack. If one attack hits, the target is immobilized (save ends). If both attacks hit, the target is stunned and immobilized (save ends both).",
         "Miss: Half damage per attack, and the target is not stunned or immobilized."
       ],
-      "unsupported": "hit: 'If one attack hits, the target is immobilized (save ends)'; hit: 'If both attacks hit, the target is stunned and immobilized (save ends both)'; miss: 'the target is not stunned or immobilized'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Stunning Steel — Ranger Attack 15 (PHB p. 110)",
@@ -3164,6 +3339,32 @@
           "duration": "SaveEnds"
         }
       ],
+      "byHits": [
+        {
+          "hits": 2,
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "dice": "1d10",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds"
+            },
+            {
+              "kind": "Condition",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "conditions": [
+                "Weakened"
+              ],
+              "duration": "EndOfNextTurn"
+            }
+          ]
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Requirement: You must be wielding two melee weapons.",
@@ -3171,7 +3372,6 @@
         "Attack: Strength vs. AC (main weapon and off-hand weapon), two attacks",
         "Hit: 1[W] + Strength modifier damage per attack. If both attacks hit, the target takes an extra 1d10 damage and is weakened until the end of your next turn."
       ],
-      "unsupported": "hit: 'If both attacks hit, the target takes an extra 1d10 damage and is weakened until the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Two-Weapon Eviscerate — Ranger Attack 17 (PHB p. 111)",
@@ -3201,8 +3401,64 @@
       "requirement": "TwoMeleeWeapons",
       "trigger": "None",
       "attack": {
-        "defense": "AC"
+        "ability": "Strength",
+        "powerBonus": 2,
+        "defense": "AC",
+        "attacks": 3
       },
+      "afterEachAttack": [
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "when": "ThirdAttack",
+          "otherwise": [
+            {
+              "kind": "Shift",
+              "applies": "User",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds",
+              "distance": 1,
+              "optional": true
+            }
+          ]
+        }
+      ],
+      "hit": [
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "when": "ThirdAttack",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "weaponDice": 1,
+              "ability": "Strength",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds"
+            }
+          ],
+          "otherwise": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "weaponDice": 2,
+              "ability": "Strength",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds"
+            }
+          ]
+        }
+      ],
       "miss": [
         {
           "kind": "HalfDamage",
@@ -3212,6 +3468,55 @@
           "duration": "SaveEnds"
         }
       ],
+      "byHits": [
+        {
+          "hits": 1,
+          "steps": [
+            {
+              "kind": "Condition",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "conditions": [
+                "Dazed"
+              ],
+              "duration": "EndOfNextTurn"
+            }
+          ]
+        },
+        {
+          "hits": 2,
+          "steps": [
+            {
+              "kind": "Condition",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "conditions": [
+                "Stunned"
+              ],
+              "duration": "EndOfNextTurn"
+            }
+          ]
+        },
+        {
+          "hits": 3,
+          "steps": [
+            {
+              "kind": "Condition",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "conditions": [
+                "Weakened",
+                "Stunned"
+              ],
+              "duration": "EndOfNextTurn"
+            }
+          ]
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
         "Requirement: You must be wielding two melee weapons.",
@@ -3221,7 +3526,6 @@
         "Miss: Half damage per attack, and the target is not dazed, stunned, or weakened.",
         "Effect: After the first attack and after the second attack, you can shift 1 square."
       ],
-      "unsupported": "attack: 'Strength + 2 vs. AC, three attacks'; hit: '2[W] + Strength modifier damage (first attack'; hit: 'main), 2[W] + Strength modifier damage (second attack'; hit: 'off-hand)'; hit: '1[W] + Strength modifier (third attack'; hit: 'main)'; hit: 'A target hit once is dazed until the end of your next turn'; hit: 'A target hit twice is stunned until the end of your next turn'; hit: 'A target hit three times is weakened and stunned until the end of your next turn'; miss: 'the target is not dazed, stunned, or weakened'; effect: 'After the first attack and after the second attack, you can shift 1 square'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Cruel Cage of Steel — Ranger Attack 19 (PHB p. 111)",
@@ -3347,7 +3651,10 @@
       "requirement": "None",
       "trigger": "None",
       "attack": {
-        "defense": "AC"
+        "ability": "Dexterity",
+        "defense": "AC",
+        "attacks": 2,
+        "bonusIfFirstHit": 5
       },
       "hit": [
         {
@@ -3369,6 +3676,7 @@
           "duration": "SaveEnds"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Ranged weapon",
         "Target: One creature",
@@ -3376,7 +3684,6 @@
         "Hit: 2[W] + Dexterity modifier damage per attack.",
         "Miss: Half damage per attack."
       ],
-      "unsupported": "attack: 'Dexterity vs. AC, two attacks. If the first attack hits, you gain a +5 bonus to the attack roll for the second attack. If the first attack misses, make the second attack normally.'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Two-in-One Shot — Ranger Attack 19 (PHB p. 111)",
@@ -3407,7 +3714,10 @@
       "requirement": "None",
       "trigger": "None",
       "attack": {
-        "defense": "AC"
+        "ability": "Strength",
+        "defense": "AC",
+        "attacks": 2,
+        "attacksPerTarget": true
       },
       "hit": [
         {
@@ -3429,6 +3739,35 @@
           "duration": "SaveEnds"
         }
       ],
+      "byHits": [
+        {
+          "hits": 1,
+          "steps": [
+            {
+              "kind": "OngoingDamage",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "amount": 5,
+              "duration": "SaveEnds"
+            }
+          ]
+        },
+        {
+          "hits": 2,
+          "steps": [
+            {
+              "kind": "OngoingDamage",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "amount": 10,
+              "duration": "SaveEnds"
+            }
+          ]
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Martial, Weapon · Standard Action · Close burst 1",
         "Target: Each enemy in burst you can see",
@@ -3436,7 +3775,6 @@
         "Hit: 1[W] + Strength modifier damage per attack. If you hit a target with one weapon, it takes ongoing 5 damage (save ends). If you hit a target with both weapons, it takes ongoing 10 damage (save ends).",
         "Miss: Half damage per attack, and no ongoing damage."
       ],
-      "unsupported": "attack: 'Strength vs. AC (main weapon and off-hand weapon), two attacks per target'; hit: 'If you hit a target with one weapon, it takes ongoing 5 damage (save ends)'; hit: 'If you hit a target with both weapons, it takes ongoing 10 damage (save ends)'",
       "source": {
         "file": "04_character_creation_and_classes/02_classes_martial/ranger.md",
         "heading": "Wounding Whirlwind — Ranger Attack 19 (PHB p. 111)",
