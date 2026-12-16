@@ -637,7 +637,7 @@ namespace DnD4e.Presentation.Combat
             if (_world.State == ExplorationState.Defeated)
             {
                 _hud.ShowBanner("The party has fallen.");
-                _hud.ShowPrompt("The party has fallen.", ("Restart the level", () => StartWorld(_worldParty, _worldLevel)), ("Choose another party", ShowHeroSelect));
+                _hud.ShowPrompt("The party has fallen.", ("Restart the level", () => StartWorld(_worldParty, _worldLevel)), ("Choose another party", ShowHeroSelect), ("Main menu", ShowMainMenu));
             }
             else Autosave();
             _worldBarDirty = true;
@@ -696,13 +696,14 @@ namespace DnD4e.Presentation.Combat
             {
                 var save = GameSaveStore.Load(slot);
                 _select.Hide();
+                _mainMenu.Hide();
                 _party = save.Heroes.Select(h => h.Build).ToList();
                 StartWorld(null, save.LevelId, save);
             }
             catch (Exception e)
             {
                 _hud.SetHint("Couldn't load: " + e.Message);
-                ShowHeroSelect();
+                ShowMainMenu();
             }
         }
     }

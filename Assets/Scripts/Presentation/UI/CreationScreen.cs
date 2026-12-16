@@ -932,6 +932,8 @@ namespace DnD4e.Presentation.UI
         public Action<CharacterBuild> Edit;
         public Action Create;
         public Action Quit;
+        /// <summary>Back to the main menu.</summary>
+        public Action Back;
 
         private VisualElement _root;
         private ContentLibrary _lib;
@@ -1004,8 +1006,14 @@ namespace DnD4e.Presentation.UI
             foreach (var h in saved) _list.Add(HeroButton(h));
             _list.Add(Ui.Heading("Examples", 14));
             foreach (var h in _lib.Heroes) _list.Add(HeroButton(h));
+            if (Back != null)
+            {
+                var back = Ui.Choice("Main menu", false, true, () => { HeroStore.SaveParty(_party.Select(h => h.Id)); Back(); });
+                back.style.marginTop = 12;
+                _list.Add(back);
+            }
             var quit = Ui.Choice("Quit", false, true, () => Quit?.Invoke());
-            quit.style.marginTop = 12;
+            quit.style.marginTop = Back != null ? 4 : 12;
             _list.Add(quit);
             Detail();
         }
@@ -1128,7 +1136,7 @@ namespace DnD4e.Presentation.UI
             // Brief 11: walk a level with the party; fights start where the monsters notice you.
             if (_lib.Levels.Any())
             {
-                _detail.Add(Ui.Heading("Explore", 14));
+                _detail.Add(Ui.Heading("Adventure", 14));
                 var levels = Ui.Wrap();
                 bool ready = _party.Count > 0 && !_party.Any(h => CharacterRules.Validate(h, _lib).Count > 0);
                 // A party shares one level (Brief 12 §6 L12).
@@ -1143,11 +1151,14 @@ namespace DnD4e.Presentation.UI
                         Refresh();
                     }));
                 }
+                bool firstLevel = true;
                 foreach (var l in _lib.Levels)
                 {
                     var id = l.Id;
                     bool fits = _party.Count <= l.Start.Count;
-                    levels.Add(Ui.Choice($"Explore {l.Name}", false, ready && fits, () =>
+                    string label = firstLevel ? $"Begin the adventure: {l.Name}" : $"Explore {l.Name}";
+                    firstLevel = false;
+                    levels.Add(Ui.Choice(label, false, ready && fits, () =>
                     {
                         HeroStore.SaveParty(_party.Select(h => h.Id));
                         Explore?.Invoke(_party.ToList(), id);

@@ -14,6 +14,8 @@ namespace DnD4e.Data
         /// <summary>The summary line, or why the file can't be read.</summary>
         public string Text { get; set; }
         public bool Damaged { get; set; }
+        /// <summary>When it was written (sortable text), or null.</summary>
+        public string SavedAt { get; set; }
     }
 
     /// <summary>
@@ -48,6 +50,18 @@ namespace DnD4e.Data
             return GameSaveFile.Parse(File.ReadAllText(path));
         }
 
+        /// <summary>The most recently written save that can be read (what Continue loads), or null when there is none.</summary>
+        public static SaveSlotInfo Latest()
+        {
+            SaveSlotInfo best = null;
+            foreach (var s in List())
+            {
+                if (!s.HasSave || s.Damaged) continue;
+                if (best == null || string.CompareOrdinal(s.SavedAt ?? "", best.SavedAt ?? "") > 0) best = s;
+            }
+            return best;
+        }
+
         public static List<SaveSlotInfo> List()
         {
             var list = new List<SaveSlotInfo>();
@@ -60,6 +74,7 @@ namespace DnD4e.Data
                     try
                     {
                         var save = Load(slot);
+                        info.SavedAt = save.SavedAt;
                         info.Text = (save.SavedAt != null ? save.SavedAt + " · " : "") + save.Summary();
                     }
                     catch (Exception e)

@@ -78,6 +78,7 @@ namespace DnD4e.Presentation.Combat
         private List<CharacterBuild> _party;
         private string _heroArg;
         private readonly HeroSelectScreen _select = new HeroSelectScreen();
+        private readonly MainMenuScreen _mainMenu = new MainMenuScreen();
         private readonly CreationScreen _creation = new CreationScreen();
 
         private BattleGrid Grid => _scenario?.Grid;
@@ -117,7 +118,7 @@ namespace DnD4e.Presentation.Combat
             bool first = _uiVersion == 0;
             _uiVersion = version;
             _uiRoot = root;
-            _hud = new CombatHud { Restart = () => { if (_worldLevel != null) StartWorld(_worldParty, _worldLevel); else Setup(EncounterId); }, Quit = QuitGame, ChangeHero = ShowHeroSelect };
+            _hud = new CombatHud { Restart = () => { if (_worldLevel != null) StartWorld(_worldParty, _worldLevel); else Setup(EncounterId); }, Quit = QuitGame, ChangeHero = ShowHeroSelect, MainMenu = ShowMainMenu };
             _hud.Build(root);
             _hud.GridToggle.RegisterValueChangedCallback(e => { if (_board != null) _board.GridVisible = e.newValue; });
             _hud.ManualMonstersToggle.RegisterValueChangedCallback(e => { if (_monsterDecisions != null) _monsterDecisions.Manual = e.newValue; });
@@ -141,6 +142,12 @@ namespace DnD4e.Presentation.Combat
             };
             _select.Edit = OpenCreation;
             _select.Quit = QuitGame;
+            _select.Back = ShowMainMenu;
+            _mainMenu.NewGame = ShowHeroSelect;
+            _mainMenu.Party = ShowHeroSelect;
+            _mainMenu.Sandbox = ShowHeroSelect;
+            _mainMenu.LoadGame = LoadFromHeroScreen;
+            _mainMenu.Quit = QuitGame;
             _creation.Saved = hero => { _creation.Hide(); ShowHeroSelect(hero.Id); };
             _creation.Cancelled = () => { _creation.Hide(); ShowHeroSelect(); };
             // -encounter or -autoplay go straight into the fight with the encounter's own hero; otherwise the hero list comes first.
@@ -149,7 +156,7 @@ namespace DnD4e.Presentation.Combat
             var levelArg = CommandLineArg("-level");
             if (levelArg != null) StartWorld(_party ?? new List<CharacterBuild> { _library.Hero("example-fighter") }, levelArg);
             else if (direct) Setup(EncounterId);
-            else ShowHeroSelect();
+            else ShowMainMenu();
             if (_clicks != null) StartCoroutine(Clicks(_clicks));
             if (_screenshot != null) StartCoroutine(Screenshot(_screenshot, _screenshotAfter));
         }
@@ -215,11 +222,21 @@ namespace DnD4e.Presentation.Combat
             Application.Quit();
         }
 
+        /// <summary>The first screen and the way back from a game: leaves any fight or level running.</summary>
+        private void ShowMainMenu()
+        {
+            Teardown();
+            _select.Hide();
+            _hud.SetActionBar("", Array.Empty<HudButton>());
+            _mainMenu.Show(_uiRoot);
+        }
+
         private void ShowHeroSelect() => ShowHeroSelect(_party?.FirstOrDefault()?.Id);
 
         private void ShowHeroSelect(string selectedId)
         {
             Teardown();
+            _mainMenu.Hide();
             _hud.SetActionBar("", Array.Empty<HudButton>());
             _select.Show(_uiRoot, _library, EncounterId, selectedId);
         }
