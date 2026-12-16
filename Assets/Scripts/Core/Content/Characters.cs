@@ -429,6 +429,8 @@ namespace DnD4e.Core.Content
         public List<string> ArmorProficiencies { get; set; } = new List<string>();
         /// <summary>Proficient with any of these shield kinds.</summary>
         public List<string> ShieldProficiencies { get; set; } = new List<string>();
+        /// <summary>The lowest level that can take it (11 for paragon tier feats).</summary>
+        public int MinLevel { get; set; }
         /// <summary>Worships this deity.</summary>
         public string Deity { get; set; }
     }
@@ -503,6 +505,8 @@ namespace DnD4e.Core.Content
         Skill,
         /// <summary>A skill the character is trained in.</summary>
         TrainedSkill,
+        /// <summary>A second Arcane Implement Mastery option (Second Implement).</summary>
+        ImplementMastery,
     }
 
     /// <summary>Ref: 05_feats_and_rituals/02_feats_heroic_part*.md (the current printing of each feat).</summary>

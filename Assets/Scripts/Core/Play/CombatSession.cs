@@ -97,6 +97,8 @@ namespace DnD4e.Core.Play
             if (Surprised != null && Grid != null)
                 Surprised = Surprised.Where(s => !Combatants.Any(o => o.Has(ClassFeature.Foresight) && o.IsAllyOf(s) && IsUp(o)
                     && Grid.IsPlaced(o) && Grid.IsPlaced(s) && Targeting.Range(Grid, Grid.SpaceOf(o), Grid.SpaceOf(s)) <= 5)).ToList();
+            Grid.InitiativeOf = c => Encounter.Initiative.InitiativeOf(c);
+            foreach (var c in Combatants) c.Feature.StoodAt = Grid.IsPlaced(c) ? Grid.PositionOf(c) : (GridPos?)null;
             Encounter.Start(Surprised);
             OfferInitiativePowers();
             _roundSeen = Encounter.Round;
@@ -210,6 +212,7 @@ namespace DnD4e.Core.Play
                 ZonesAtEndOfTurn(c);
                 PathTurnEnd(c);
                 EndTurnWithJusticiar(c);
+                c.Feature.StoodAt = Grid.IsPlaced(c) ? Grid.PositionOf(c) : (GridPos?)null;
                 OfferReversals();
                 Announce();
             }
@@ -383,6 +386,7 @@ namespace DnD4e.Core.Play
                     foreach (var line in ClassFeatures.ActionPointSpent(Grid, c, cmd.ExtraAction == ActionType.Standard, _random)) Say(line);
                     if (c.HasFeat("action-surge")) c.Feature.ActionSurgeFor = cmd.ExtraAction; // +3 to the attack rolls of the extra action
                     PathActionPoint(c);
+                    ActionRecovery(c, cmd.ExtraAction);
                     OfferActionPointInterrupts(c);
                     return null;
                 case CommandKind.HuntersQuarry:
@@ -621,6 +625,7 @@ namespace DnD4e.Core.Play
             {
                 ClassFeatures.Curse(c, target);
                 Say($"{c.Id} places a Warlock's Curse on {target.Id}.");
+                TwofoldCurse(c, target);
             }
             return null;
         }
@@ -753,6 +758,7 @@ namespace DnD4e.Core.Play
 
         private void EmitMove(Combatant c, GridPos start, IReadOnlyList<GridPos> path, MoveResult result)
         {
+            PolearmGamble(c, start, path);
             int steps = path.ToList().IndexOf(result.End) + 1;
             if (result.End == start) steps = 0;
             var taken = path.Take(Math.Max(0, steps)).ToList();
@@ -794,6 +800,7 @@ namespace DnD4e.Core.Play
                 return null;
             }
             var mba = attacker.Has(ClassFeature.ArcaneRiposte) ? ArcaneRiposte(attacker) : attacker.MeleeBasicAttack;
+            mba = HeavyBladeAttack(attacker, mover, mba);
             if (mba == null || PowerResolver.CheckUse(Grid, attacker, mba, new[] { mover }) != null) return null;
             if (!DecisionsFor(attacker).TakeOpportunityAttack(this, attacker, mover)) return null;
             // Intercepting swat (MV Orc Pummeler): "An enemy makes an opportunity attack against the orc": it uses its power against that enemy first (free action).

@@ -272,7 +272,10 @@ namespace DnD4e.Core.Grid
                       || (attacker.Has(Content.ClassFeature.FirstStrike) && !target.HasActed)
                       || (attacker.PackHarrier && PackHarried(grid, attacker, target))
                       || !target.CanSeeCreature(attacker) // invisible to the target (02 §6 "Invisible")
-                      || Zones.GrantsCombatAdvantage(grid, attacker, target); // spiritual weapon
+                      || Zones.GrantsCombatAdvantage(grid, attacker, target) // spiritual weapon
+                      // Seize the Moment: in the first round and surprise rounds, against a foe that rolled lower initiative.
+                      || (attacker.HasFeat("seize-the-moment") && grid.InitiativeOf != null && (grid.SurpriseRound || grid.CombatRound == 1)
+                          && grid.InitiativeOf(attacker) > grid.InitiativeOf(target));
             return ca && attacker.CanSeeCreature(target) && GridGeometry.LineOfSight(grid, grid.SpaceOf(attacker), grid.SpaceOf(target));
         }
 
@@ -292,13 +295,19 @@ namespace DnD4e.Core.Grid
             var from = origin ?? grid.SpaceOf(attacker);
 
             bool melee = kind == AttackKind.Melee;
-            if (HasCombatAdvantage(grid, attacker, target, kind, extraCombatAdvantage))
+            // Uncanny Dodge: enemies don't gain the +2 for combat advantage.
+            if (!target.HasFeat("uncanny-dodge") && HasCombatAdvantage(grid, attacker, target, kind, extraCombatAdvantage))
                 set.Add(AttackRolls.Situational.CombatAdvantage, BonusType.Untyped, "combat advantage");
+
+            // Point-Blank Shot: a ranged attack within 5 squares ignores cover and concealment, but not total concealment.
+            bool pointBlank = kind == AttackKind.Ranged && attacker.HasFeat("point-blank-shot")
+                && Targeting.Range(grid, grid.SpaceOf(attacker), grid.SpaceOf(target)) <= 5;
+            if (pointBlank) ignoreCover = true;
 
             switch (Targeting.Cover(grid, attacker, from, target, kind))
             {
                 case CoverLevel.Partial: if (!ignoreCover) set.Add(AttackRolls.Situational.PartialCover, BonusType.Untyped, "cover"); break;
-                case CoverLevel.Superior: set.Add(AttackRolls.Situational.SuperiorCover, BonusType.Untyped, "cover"); break;
+                case CoverLevel.Superior: if (!pointBlank) set.Add(AttackRolls.Situational.SuperiorCover, BonusType.Untyped, "cover"); break;
             }
             switch (ignoreConcealment ? ConcealmentLevel.None : Targeting.Concealment(grid, attacker, target, kind))
             {
@@ -312,6 +321,9 @@ namespace DnD4e.Core.Grid
 
             int own = attacker.AttackRollModifier(attackIncludesMarker, target, melee);
             if (own != 0) set.Add(own, BonusType.Untyped, "conditions and effects");
+            // Running Shot: no penalty to ranged attacks after running.
+            if (kind == AttackKind.Ranged && attacker.HasFeat("running-shot") && attacker.Effects.Any(e => e.Name == Encounter.RunningEffectName))
+                set.Add(5, BonusType.Untyped, "Running Shot");
             return set;
         }
     }

@@ -237,6 +237,10 @@ namespace DnD4e.Core.Content
             }
             foreach (var f in _history.Feats) Feats.Add(f);
             foreach (var f in Feats) FeatDefinitions.Add(_lib.TryFeat(f.Id));
+            // Second Implement: "you gain a second Arcane Implement Mastery class feature".
+            var second = Feats.FirstOrDefault(f => f.Id == "second-implement");
+            var mastery = second == null ? null : FeatRules.ImplementChoices(this).FirstOrDefault(o => o.Id == second.Choice);
+            if (mastery != null) foreach (var f in mastery.Features) Features.Add(f);
             foreach (var p in _history.Powers)
                 if (!Powers.Contains(p)) Powers.Add(p);
         }
@@ -331,7 +335,12 @@ namespace DnD4e.Core.Content
         }
 
         /// <summary>The armor check penalty of the armor and shield worn (RC p. 123; both are negative numbers).</summary>
-        public int ArmorCheckPenalty => (Armor?.CheckPenalty ?? 0) + (Shield?.CheckPenalty ?? 0);
+        public int ArmorCheckPenalty =>
+            // Armor Specialization (chainmail, hide): the armor's check penalty is 1 less.
+            Math.Min(0, (Armor?.CheckPenalty ?? 0) + (ArmorSpecialized("chain") || ArmorSpecialized("hide") ? 1 : 0)) + (Shield?.CheckPenalty ?? 0);
+
+        private bool ArmorSpecialized(string kind) =>
+            Armor != null && Armor.Kind == kind && HasFeat("armor-specialization-" + (kind == "chain" ? "chainmail" : kind));
 
         private void ComputeSkills()
         {
@@ -381,6 +390,8 @@ namespace DnD4e.Core.Content
                 HealingSurges.Add(1, BonusType.Untyped, "Tough as Nails");
                 SurgeValueBonus += conMod;
             }
+            // Dwarven Durability: the surges come from the feat's effect; the surge value gains the Constitution modifier.
+            if (HasFeat("dwarven-durability")) SurgeValueBonus += conMod;
 
             // Defenses (RC p. 79): 10 + ½ level + the better ability of each pair + armor, shield, class, racial, feat.
             bool lightOrNone = Armor == null || !Armor.Heavy;
@@ -398,6 +409,8 @@ namespace DnD4e.Core.Content
             if (Features.Contains(ClassFeature.ArmorOptimization) && Armor != null) ac.Add(1, BonusType.Untyped, "Armor Optimization");
             if (Features.Contains(ClassFeature.WarpriestsTraining) && Armor != null && Armor.Heavy)
                 ac.Add(1, BonusType.Untyped, "Warpriest's Training");
+            if (ArmorSpecialized("chain") || ArmorSpecialized("hide") || ArmorSpecialized("plate") || ArmorSpecialized("scale"))
+                ac.Add(1, BonusType.Feat, "Armor Specialization");
             Defenses[DefenseKind.AC] = ac;
             Defenses[DefenseKind.Fortitude] = new SheetValue(10 + HalfLevel, "10 + ½ level")
                 .Add(Better(Ability.Strength, Ability.Constitution), BonusType.Untyped, "Strength or Constitution");
@@ -406,6 +419,12 @@ namespace DnD4e.Core.Content
                 .Add(shieldBonus, BonusType.Shield, Shield?.Name);
             Defenses[DefenseKind.Will] = new SheetValue(10 + HalfLevel, "10 + ½ level")
                 .Add(Better(Ability.Wisdom, Ability.Charisma), BonusType.Untyped, "Wisdom or Charisma");
+            // Shield Specialization: +1 to AC and Reflex with a shield you are proficient with.
+            if (Shield != null && HasFeat("shield-specialization") && ShieldProficiencies.Contains(Shield.Heavy ? "heavy" : "light"))
+            {
+                ac.Add(1, BonusType.Feat, "Shield Specialization");
+                Defenses[DefenseKind.Reflex].Add(1, BonusType.Feat, "Shield Specialization");
+            }
             foreach (var kv in Defenses)
             {
                 if (Class != null && Class.DefenseBonuses.TryGetValue(kv.Key, out var cb)) kv.Value.Add(cb, BonusType.Untyped, Class.Name);
@@ -418,7 +437,8 @@ namespace DnD4e.Core.Content
 
             // Speed: the race's speed, minus the armor's speed penalty (dwarves ignore it: Encumbered Speed).
             Speed = new SheetValue(Race?.Speed ?? 6, Race?.Name ?? "no race");
-            if (Armor != null && Armor.SpeedPenalty != 0 && !(Race?.Has(RaceTrait.EncumberedSpeed) ?? false))
+            if (HasFeat("fleet-footed")) Speed.Add(1, BonusType.Feat, "Fleet-Footed");
+            if (Armor != null && Armor.SpeedPenalty != 0 && !(Race?.Has(RaceTrait.EncumberedSpeed) ?? false) && !ArmorSpecialized("scale"))
                 Speed.Add(Armor.SpeedPenalty, BonusType.Untyped, Armor.Name);
 
             // Magic armor adds its enhancement bonus to AC, a neck item to Fortitude, Reflex and Will (RC pp. 281–284).
@@ -737,6 +757,7 @@ namespace DnD4e.Core.Content
         public static string Unmet(FeatDefinition feat, FeatPick pick, CharacterSheet sheet, ContentLibrary lib)
         {
             var pre = feat.Prerequisites ?? new FeatPrerequisites();
+            if (sheet.Level < pre.MinLevel) return $"needs level {pre.MinLevel}";
             if (pre.Races.Count > 0)
             {
                 var race = sheet.Build.Race;
@@ -778,6 +799,9 @@ namespace DnD4e.Core.Content
                 case FeatChoiceKind.TrainedSkill:
                     if (pick.Choice == null || !sheet.TrainedSkills.Contains(pick.Choice)) return "choose a skill you are trained in";
                     break;
+                case FeatChoiceKind.ImplementMastery:
+                    if (!ImplementChoices(sheet).Any(o => o.Id == pick.Choice)) return "choose a second implement mastery";
+                    break;
                 case FeatChoiceKind.Weapon:
                     if (lib.Weapons.All(w => w.Id != pick.Choice)) return "choose a weapon";
                     break;
@@ -788,6 +812,12 @@ namespace DnD4e.Core.Content
             }
             return null;
         }
+
+        /// <summary>The implement masteries a wizard didn't take at 1st level.</summary>
+        public static IEnumerable<FeatureOption> ImplementChoices(CharacterSheet sheet) =>
+            sheet.Class?.FeatureChoices.Where(c => c.Id == "implement-mastery")
+                .SelectMany(c => c.Options.Where(o => !sheet.Build.ClassOptions.TryGetValue(c.Id, out var taken) || taken != o.Id))
+            ?? Enumerable.Empty<FeatureOption>();
 
         /// <summary>Whether every effect of the feat is one the engine implements (Brief 07 D5).</summary>
         public static bool Supported(FeatDefinition feat) => feat.Unsupported == null;

@@ -186,6 +186,9 @@ namespace DnD4e.Core.Grid
                         if (enemy.IsAllyOf(mover) && !enemy.Effects.Any(e => e.AttacksEveryone)) continue; // bewitching whispers
                         if (!CanMakeOpportunityAttacks(enemy) || !enemy.CanSeeCreature(mover)) continue; // invisible: 02 §6
                         if (!left.Any(sq => Threatens(grid, enemy, GridRect.Square(sq)))) continue;
+                        // Underfoot: going into or out of a large creature's space doesn't provoke from that creature.
+                        if (mover.HasFeat("underfoot") && enemy.Size >= CreatureSize.Large
+                            && (newSpace.Overlaps(grid.SpaceOf(enemy)) || oldSpace.Overlaps(grid.SpaceOf(enemy)))) continue;
                         alreadyProvoked.Add(enemy);
                         provoked.Add(new ProvokedAttack(enemy, i));
                     }
@@ -242,6 +245,7 @@ namespace DnD4e.Core.Grid
         public static bool CanEnterEnemySpace(Combatant mover, Combatant enemy) =>
             mover.Phasing
             || mover.SharesSpaceWith(enemy)
+            || (mover.HasFeat("underfoot") && enemy.Size >= CreatureSize.Large)
             || enemy.Conditions.Has(Condition.Helpless)
             || Math.Abs(mover.Size.Category() - enemy.Size.Category()) >= 2;
 

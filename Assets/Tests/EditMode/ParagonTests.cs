@@ -116,6 +116,72 @@ namespace DnD4e.Tests.EditMode
             }
         }
 
+        private static void Give(Combatant c, string id)
+        {
+            c.Feats.Add(new FeatPick { Id = id });
+            c.FeatDefinitions.Add(Library.Feat(id));
+        }
+
+        [Test]
+        public void ThePhbParagonFeatsNeedEleventhLevel()
+        {
+            var paragon = Library.Feats.Where(f => f.Prerequisites.MinLevel == 11).ToList();
+            Assert.AreEqual(49, paragon.Count);
+            Assert.IsTrue(paragon.All(f => f.Source.Book == "PHB" && FeatRules.Supported(f)));
+            var fighter = CharacterSheet.Compute(Library.Heroes.First(h => h.Class == "fighter"), Library);
+            Assert.AreEqual("needs level 11", FeatRules.Unmet(Library.Feat("blood-thirst"), new FeatPick { Id = "blood-thirst" }, fighter, Library));
+        }
+
+        [Test]
+        public void BloodThirstAndDevastatingCriticalAddDamage()
+        {
+            int Dealt(int d20, params string[] feats)
+            {
+                var g = new BattleGrid(12, 12);
+                var fighter = Hero(g, "example-fighter", "F", 2, 2);
+                foreach (var f in feats) Give(fighter, f);
+                var kobold = Kobold(g, "K", 3, 2);
+                kobold.TakeDamage(new DamageInstance(kobold.HitPoints.Maximum / 2 + 1, DamageTypes.None));
+                var o = PowerResolver.Resolve(g, fighter, Library.Power("melee-basic-attack"), new[] { kobold }, new Flat(d20), new TestChoices(), fighter.Id);
+                return o.Targets[0].Damage.Sum(d => d.Rolled);
+            }
+            Assert.AreEqual(Dealt(19) + 2, Dealt(19, "blood-thirst"));
+            Assert.AreEqual(Dealt(20) + 4, Dealt(20, "devastating-critical"), "the flat die shows 4");
+        }
+
+        [Test]
+        public void EvasionTakesNothingFromACloseMiss_AndCombatAnticipationRaisesDefense()
+        {
+            var g = new BattleGrid(12, 12);
+            var wizard = Hero(g, "example-wizard", "W", 2, 2);
+            var rogue = Hero(g, "example-rogue", "R", 3, 2);
+            Give(rogue, "evasion");
+            Assert.AreEqual(1, FeatsInCombat.DefenseBonuses(g, Anticipating(g), wizard, DefenseKind.AC, null, AttackKind.Area).Count());
+            var fighter = Hero(g, "example-fighter", "F", 6, 6);
+            Give(fighter, "second-implement");
+            Assert.IsFalse(FeatsInCombat.DefenseBonuses(g, fighter, wizard, DefenseKind.AC, null).Any());
+        }
+
+        private static Combatant Anticipating(BattleGrid g)
+        {
+            var c = Hero(g, "example-cleric", "C", 9, 9);
+            Give(c, "combat-anticipation");
+            return c;
+        }
+
+        [Test]
+        public void ArcaneReachAndResoundingThunderWidenCloseAttacks()
+        {
+            var g = new BattleGrid(20, 20);
+            var wizard = Hero(g, "example-wizard", "W", 10, 10);
+            var blast = Library.Power("wizard-thunderwave");
+            int before = PowerResolver.AreaChoices(g, wizard, blast).Count;
+            Give(wizard, "arcane-reach");
+            Assert.Greater(PowerResolver.AreaChoices(g, wizard, blast).Count, before);
+            Give(wizard, "resounding-thunder");
+            Assert.AreEqual(blast.Range.Size + 1, FeatsInCombat.BlastSize(wizard, blast));
+        }
+
         [Test]
         public void ExampleHeroesLevelTo20WithALegalPath()
         {

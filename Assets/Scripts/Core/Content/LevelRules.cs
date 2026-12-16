@@ -59,6 +59,7 @@ namespace DnD4e.Core.Content
                 case FeatChoiceKind.None: return new string[] { null };
                 case FeatChoiceKind.Skill: return lib.Skills.Select(s => s.Id).OrderBy(s => s, StringComparer.Ordinal);
                 case FeatChoiceKind.TrainedSkill: return sheet.TrainedSkills.OrderBy(s => s, StringComparer.Ordinal);
+                case FeatChoiceKind.ImplementMastery: return FeatRules.ImplementChoices(sheet).Select(o => o.Id);
                 case FeatChoiceKind.Weapon: return lib.Weapons.Where(w => w.PriceGp != null).Select(w => w.Id);
                 default: return lib.Weapons.SelectMany(w => w.Groups).Distinct().OrderBy(g => g, StringComparer.Ordinal);
             }

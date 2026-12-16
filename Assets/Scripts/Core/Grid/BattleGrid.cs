@@ -183,6 +183,8 @@ namespace DnD4e.Core.Grid
         /// <summary>The creatures that have scored a critical hit this encounter (rule of order).</summary>
         public HashSet<string> HasCritted { get; } = new HashSet<string>();
         /// <summary>The fight's current round and whether it is the surprise round, kept by the session.</summary>
+        /// <summary>A creature's initiative result, once a fight has rolled it (Seize the Moment).</summary>
+        public System.Func<DnD4e.Core.Combat.Combatant, int> InitiativeOf { get; set; }
         public int CombatRound { get; set; } = 1;
         public bool SurpriseRound { get; set; }
         public List<Combat.PowerZone> Zones { get; } = new List<Combat.PowerZone>();

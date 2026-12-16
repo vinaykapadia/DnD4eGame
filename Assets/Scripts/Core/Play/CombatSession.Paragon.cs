@@ -357,6 +357,61 @@ namespace DnD4e.Core.Play
             _lifeSparks.Clear();
         }
 
+        /// <summary>Action Recovery: a saving throw against each save-ends effect with a condition, after an extra standard action.</summary>
+        private void ActionRecovery(Combatant c, ActionType extra)
+        {
+            if (extra != ActionType.Standard || !c.HasFeat("action-recovery")) return;
+            foreach (var e in c.Effects.Where(e => e.Duration == DurationKind.SaveEnds && e.Conditions.Count > 0).ToList())
+            {
+                var log = new TurnLog();
+                TurnBoundaries.MakeSavingThrow(c, e, Dice.RollD20(_random), log, endOfTurn: false);
+                foreach (var line in log.Lines) Say($"Action Recovery: {line}");
+            }
+        }
+
+        /// <summary>Heavy Blade Opportunity: an at-will weapon power in place of the basic attack, with a heavy blade.</summary>
+        private PowerDefinition HeavyBladeAttack(Combatant attacker, Combatant mover, PowerDefinition basic)
+        {
+            if (!attacker.HasFeat("heavy-blade-opportunity") || attacker.MainWeapon == null
+                || !attacker.MainWeapon.Groups.Any(g => string.Equals(g, "Heavy blade", StringComparison.OrdinalIgnoreCase))) return basic;
+            var others = attacker.PowerDefinitions.Where(p => p.Usage == PowerUsage.AtWill && p.Attack != null && p.HasKeyword("Weapon")
+                && p.Id != basic?.Id && p.Range?.AttackKind == AttackKind.Melee && p.Maneuver == null
+                && PowerResolver.CheckUse(Grid, attacker, p, new[] { mover }) == null).ToList();
+            if (others.Count == 0) return basic;
+            var names = new[] { "Basic attack" }.Concat(others.Select(p => p.Name)).ToList();
+            int pick = DecisionsFor(attacker).ChooseOption(attacker, "Heavy Blade Opportunity: which attack?", names);
+            return pick > 0 && pick <= others.Count ? others[pick - 1] : basic;
+        }
+
+        /// <summary>
+        /// Polearm Gamble: an enemy that wasn't adjacent enters a square adjacent to the holder, who may make an opportunity
+        /// attack with the polearm and then grants it combat advantage. The attack is made once the move is over.
+        /// </summary>
+        private void PolearmGamble(Combatant mover, GridPos start, IReadOnlyList<GridPos> path)
+        {
+            if (path == null || path.Count == 0 || !IsUp(mover) || !Grid.IsPlaced(mover)) return;
+            foreach (var holder in Placed(h => !h.IsAllyOf(mover) && h.HasFeat("polearm-gamble") && IsUp(h) && Armed(h)
+                         && h.MainWeapon.Groups.Any(g => string.Equals(g, "Polearm", StringComparison.OrdinalIgnoreCase))))
+            {
+                var here = Grid.SpaceOf(holder);
+                if (GridGeometry.Adjacent(here, BattleGrid.SpaceAt(mover, start))
+                    || !GridGeometry.Adjacent(here, Grid.SpaceOf(mover))) continue;
+                if (OpportunityAttack(new ProvokedAttack(holder, 0), mover) == null) continue;
+                holder.AddEffect(new Effect("Polearm Gamble", holder.Id, DurationKind.EndOfTurn, mover.Id) { GrantsCombatAdvantageTo = mover.Id }, mover.Id);
+                if (!IsUp(mover)) return;
+            }
+        }
+
+        /// <summary>Twofold Curse: the next nearest enemy is cursed as well.</summary>
+        private void TwofoldCurse(Combatant c, Combatant first)
+        {
+            if (!c.HasFeat("twofold-curse")) return;
+            var next = ClassFeatures.NearestVisibleEnemies(Grid, c, e => e != first && e.CursedBy != c.Id).FirstOrDefault();
+            if (next == null) return;
+            ClassFeatures.Curse(c, next);
+            Say($"{c.Id} also curses {next.Id} (Twofold Curse).");
+        }
+
         /// <summary>Steel Grace: "when you charge with a light blade, or a heavy blade that isn't a polearm".</summary>
         private static bool SteelGraceCharge(Combatant c, PowerDefinition p)
         {

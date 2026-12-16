@@ -95,7 +95,7 @@ namespace DnD4e.Core.Combat
             var log = new List<string>();
             if (!grid.IsPlaced(hider)) return log;
             int modifier = hider.Skill("Stealth");
-            int penalty = MovePenalty(squaresMoved, ran);
+            int penalty = !ran && hider.HasFeat("secret-stride") ? 0 : MovePenalty(squaresMoved, ran);
             int natural = random.NextInclusive(1, 20);
             int result = natural + modifier + penalty;
             var hiddenFrom = new List<string>();
@@ -205,7 +205,7 @@ namespace DnD4e.Core.Combat
             bool ran, IRandomProvider random)
         {
             var log = new List<string>();
-            if (MovePenalty(squaresMoved, ran) == 0) return log;
+            if (MovePenalty(squaresMoved, ran) == 0 || (!ran && hider.HasFeat("secret-stride"))) return log;
             var observers = HiddenFromWhom(everyone, hider).ToList();
             if (observers.Count == 0) return log;
             int modifier = hider.Skill("Stealth");

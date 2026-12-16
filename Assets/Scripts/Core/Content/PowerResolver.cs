@@ -348,6 +348,7 @@ namespace DnD4e.Core.Content
                 }
             // The Effect line applies once per target, after its attacks.
             foreach (var target in targets) ctx.Apply(power.Effect, target, crit: false, fromMiss: false, result: results[target]);
+            AfterPowerFeats(user, power, outcome, choices);
             // Ferocious Rebuke feat: infernal wrath "can push the target 1 square in addition to any damage you deal" (PHB p. 195).
             if (power.Id == "tiefling-infernal-wrath" && user.HasFeat("ferocious-rebuke"))
                 foreach (var target in targets.Where(t => t.HitPoints.State != LifeState.Dead && grid.IsPlaced(t)))
@@ -533,13 +534,19 @@ namespace DnD4e.Core.Content
             {
                 case RangeKind.CloseBurst:
                     list.Add(Targeting.CloseBurst(grid, user, n));
+                    if (FeatsInCombat.CloseOriginReach(user, p) is var far && far > 0)
+                        foreach (var q in OriginSquares(grid, user, far))
+                            if (!list.Any(a => SameRect(a, Targeting.AreaBurst(q, n)))) list.Add(Targeting.AreaBurst(q, n));
                     break;
                 case RangeKind.CloseBlast:
-                    for (int y = s.Y - n; y <= s.Y + s.Height; y++)
-                    for (int x = s.X - n; x <= s.X + s.Width; x++)
+                    int reach = FeatsInCombat.CloseOriginReach(user, p);
+                    for (int y = s.Y - n - reach; y <= s.Y + s.Height + reach; y++)
+                    for (int x = s.X - n - reach; x <= s.X + s.Width + reach; x++)
                     {
                         var r = new GridRect(x, y, n, n);
-                        if (Targeting.IsValidBlast(grid, user, r, n)) list.Add(r);
+                        if (Targeting.IsValidBlast(grid, user, r, n)
+                            || (reach > 0 && OriginSquares(grid, user, reach).Any(q => !r.Contains(q) && GridGeometry.Adjacent(r, GridRect.Square(q)))))
+                            list.Add(r);
                     }
                     break;
                 case RangeKind.AreaBurst:
@@ -564,6 +571,38 @@ namespace DnD4e.Core.Content
             return list;
         }
 
+        /// <summary>The squares within <paramref name="reach"/> of the user that it has line of effect to (Arcane Reach).</summary>
+        private static IEnumerable<GridPos> OriginSquares(BattleGrid grid, Combatant user, int reach)
+        {
+            var s = grid.SpaceOf(user);
+            for (int y = s.Y - reach; y < s.Y + s.Height + reach; y++)
+            for (int x = s.X - reach; x < s.X + s.Width + reach; x++)
+            {
+                var q = new GridPos(x, y);
+                if (grid.InBounds(GridRect.Square(q)) && !grid[q].Blocking && GridGeometry.LineOfEffect(grid, s, GridRect.Square(q))) yield return q;
+            }
+        }
+
+        /// <summary>Spell Focus, Feywild Protection and Solid Sound.</summary>
+        private static void AfterPowerFeats(Combatant user, PowerDefinition power, PowerOutcome outcome, IPowerChoices choices)
+        {
+            if (user.Feats.Count == 0) return;
+            if (user.HasFeat("spell-focus") && power.Owner == "wizard")
+                foreach (var t in outcome.Targets)
+                    foreach (var e in t.Target.Effects.Where(e => e.SourceId == user.Id && e.Duration == DurationKind.SaveEnds))
+                        e.OwnSavePenalty = Math.Max(e.OwnSavePenalty, 2);
+            // Solid Sound: +2 to Fortitude, Reflex or Will until the end of your next turn after a thunder or force power.
+            if (user.HasFeat("solid-sound") && (power.HasKeyword("Thunder") || power.HasKeyword("Force")))
+            {
+                var defenses = new[] { DefenseKind.Fortitude, DefenseKind.Reflex, DefenseKind.Will };
+                int pick = choices?.ChooseOption(user, "Solid Sound: +2 to which defense?", defenses.Select(d => d.ToString()).ToList()) ?? 0;
+                user.AddEffect(new Effect("Solid Sound", user.Id, DurationKind.EndOfNextTurn, user.Id)
+                    { DefenseModifier = 2, DefenseOnly = defenses[pick >= 0 && pick < 3 ? pick : 0], Beneficial = true }, user.Id);
+            }
+            if (power.Id == "eladrin-fey-step" && user.HasFeat("feywild-protection"))
+                user.AddEffect(new Effect("Feywild Protection", user.Id, DurationKind.EndOfNextTurn, user.Id) { DefenseModifier = 2, Beneficial = true }, user.Id);
+        }
+
         private static bool SameRect(GridRect a, GridRect b) => a.X == b.X && a.Y == b.Y && a.Width == b.Width && a.Height == b.Height;
 
         /// <summary>The origin square of an area: the user's space for close powers, the centre square for an area burst.</summary>
@@ -575,7 +614,19 @@ namespace DnD4e.Core.Content
                 var s = grid.SpaceOf(user);
                 return GridRect.Square(area.Squares().OrderBy(q => Targeting.Range(grid, s, GridRect.Square(q))).First());
             }
-            return p.Range.Kind == RangeKind.AreaBurst ? GridRect.Square(new GridPos(area.X + p.Range.Size, area.Y + p.Range.Size)) : grid.SpaceOf(user);
+            if (p.Range.Kind == RangeKind.AreaBurst) return GridRect.Square(new GridPos(area.X + p.Range.Size, area.Y + p.Range.Size));
+            if (FeatsInCombat.CloseOriginReach(user, p) is var reach && reach > 0)
+            {
+                int n = FeatsInCombat.BlastSize(user, p);
+                if (p.Range.Kind == RangeKind.CloseBurst)
+                {
+                    if (!SameRect(area, Targeting.CloseBurst(grid, user, n))) return GridRect.Square(new GridPos(area.X + n, area.Y + n));
+                }
+                else if (!Targeting.IsValidBlast(grid, user, area, n))
+                    foreach (var q in OriginSquares(grid, user, reach))
+                        if (!area.Contains(q) && GridGeometry.Adjacent(area, GridRect.Square(q))) return GridRect.Square(q);
+            }
+            return grid.SpaceOf(user);
         }
 
         /// <summary>
@@ -763,7 +814,8 @@ namespace DnD4e.Core.Content
             }
             if (each && power.Range.Kind == RangeKind.CloseBurst)
             {
-                var all = AreaTargets(grid, user, power, Targeting.CloseBurst(grid, user, power.Range.Size));
+                var all = AreaTargets(grid, user, power, FeatsInCombat.CloseOriginReach(user, power) > 0 && area != null
+                    ? area.Value : Targeting.CloseBurst(grid, user, FeatsInCombat.BlastSize(user, power)));
                 if (!all.All(targets.Contains)) return "each creature in the burst must be a target";
             }
             return null;
@@ -838,7 +890,8 @@ namespace DnD4e.Core.Content
                     if (!user.Conditions.CanSee || !GridGeometry.LineOfSight(grid, from, to)) return $"can't see {target.Id}";
                     return GridGeometry.LineOfEffect(grid, from, to) ? null : $"no line of effect to {target.Id}";
                 case RangeKind.CloseBurst:
-                    if (!Targeting.CloseBurst(grid, user, power.Range.Size).Overlaps(to)) return $"{target.Id} isn't in the burst";
+                    if (!Targeting.CloseBurst(grid, user, FeatsInCombat.BlastSize(user, power) + FeatsInCombat.CloseOriginReach(user, power)).Overlaps(to))
+                        return $"{target.Id} isn't in the burst";
                     return GridGeometry.LineOfEffect(grid, from, to) ? null : $"no line of effect to {target.Id}";
                 default:
                     return $"{power.Range.Kind} targeting isn't supported yet";
@@ -1099,6 +1152,7 @@ namespace DnD4e.Core.Content
             public int TargetsChosen;
             private int _actionPointDamage;
             private AttackKind _attackKind;
+            private DefenseKind _attackDefense;
             /// <summary>Action Surge for this use of the power: null until its first attack, then whether the bonus applies to all of them.</summary>
             private bool? _actionSurge;
 
@@ -1122,7 +1176,8 @@ namespace DnD4e.Core.Content
                 _critIfBloodied = attack.CriticalMinIfTargetBloodied;
                 bool rangedWeaponAttack = kind == AttackKind.Ranged && _power.HasKeyword("Weapon");
                 bool longRange = rangedWeaponAttack && weapon?.NormalRange != null
-                    && Targeting.Range(_grid, _grid.SpaceOf(_user), _grid.SpaceOf(target)) > FeatsInCombat.NormalRange(_user, weapon);
+                    && Targeting.Range(_grid, _grid.SpaceOf(_user), _grid.SpaceOf(target)) > FeatsInCombat.NormalRange(_user, weapon)
+                    && !_user.HasFeat("distant-shot");
                 bool wintertouched = FeatsInCombat.Wintertouched(_user, target, _power);
                 var mods = AttackContext.Build(_grid, _user, target, kind, origin, longRange: longRange,
                     attackIncludesMarker: _user.MarkedBy != null && _user.MarkedBy == target.Id, ignoreCover: attack.IgnoreCover, ignoreConcealment: attack.IgnoreConcealment,
@@ -1133,6 +1188,8 @@ namespace DnD4e.Core.Content
                 if (mods.All.Sum(m => m.Value) == mods.Total) parts.AddRange(mods.All.Where(m => m.Value != 0).Select(m => (m.Value, m.Source ?? "situational")));
                 else if (mods.Total != 0) parts.Add((mods.Total, "situational"));
                 tr.AttackBonus += ParagonFeatures.AttackBonus(_grid, _user, target, weapon, _power, parts);
+                tr.AttackBonus += FeatsInCombat.TargetAttackBonus(_grid, _user, target, weapon, kind == AttackKind.Melee, parts);
+                _attackDefense = attack.Defense;
                 _combatAdvantage = AttackContext.HasCombatAdvantage(_grid, _user, target, kind, wintertouched);
                 _attackKind = kind;
                 if (_combatAdvantage && FeatsInCombat.NimbleBlade(_user, weapon, true) != 0)
@@ -1234,7 +1291,7 @@ namespace DnD4e.Core.Content
                 if (_options != null && _options.OpportunityAttack && attack.Defense == DefenseKind.AC && target.Has(ClassFeature.ArtfulDodger))
                     tr.Defense += Math.Max(0, target.AbilityModifier(Ability.Charisma));
                 // Feats: Two-Weapon Defense, Defensive Mobility, Dodge Giants, Lost in the Crowd.
-                foreach (var (amount, type, source) in FeatsInCombat.DefenseBonuses(_grid, target, _user, attack.Defense, _options))
+                foreach (var (amount, type, source) in FeatsInCombat.DefenseBonuses(_grid, target, _user, attack.Defense, _options, kind))
                     tr.Defense += target.ExtraDefenseModifier(amount, type, source, attack.Defense);
                 // Sacred circle, hallowed circle: a power bonus to defenses for the owner and allies in the zone.
                 var (zoneBonus, zoneName) = Zones.DefenseBonus(_grid, target, attack.Defense);
@@ -1671,6 +1728,9 @@ namespace DnD4e.Core.Content
                     }
                 }
                 if (crit) _grid.HasCritted.Add(_user.Id);
+                bool arc = crit && _user.HasFeat("lightning-arc") && _power.HasKeyword("Lightning") && _choices != null
+                           && _choices.UseFeature(_user, $"Lightning Arc: make it a normal hit and deal the same damage to another creature?");
+                if (arc) crit = false;
                 var previous = _hitSteps;
                 _hitSteps = hit;
                 if (roll.IsHit)
@@ -1689,9 +1749,14 @@ namespace DnD4e.Core.Content
                     Apply(hit, target, crit, fromMiss: false, result: tr);
                     if (punish != null && target.HitPoints.State != LifeState.Dead) target.SetProne(true);
                     FeatRiders(target, crit, kind);
+                    if (arc) LightningArc(target, tr);
                     WeaponBlessingOnHit(target, hit, crit, tr, offHand || attack.OffHand);
                 }
-                else Apply(miss, target, crit: false, fromMiss: true, result: tr);
+                else
+                {
+                    Apply(miss, target, crit: false, fromMiss: true, result: tr);
+                    WeaponRhythm(target, kind, tr);
+                }
                 _hitSteps = previous;
                 _user.AttackMade(target); // "his or her next attack against the target" bonuses are used up
 
@@ -1830,9 +1895,52 @@ namespace DnD4e.Core.Content
             /// on a Combat Challenge hit Distracting Shield (-2 to the target's attacks) and Shield Push (a 1-square push), both with a shield.
             /// Ref: Docs/RulesCorpus/05_feats_and_rituals/02_feats_heroic_part1of3.md, part2of3.md, part3of3.md.
             /// </summary>
+            /// <summary>Hammer Rhythm and Scimitar Dance: ability damage on a miss that would deal none.</summary>
+            private void WeaponRhythm(Combatant target, AttackKind kind, TargetResult tr)
+            {
+                if (kind != AttackKind.Melee || _weapon == null || tr.Damage.Count > 0 || target.HitPoints.State == LifeState.Dead) return;
+                Ability? ability = null;
+                string why = null;
+                if (_user.HasFeat("hammer-rhythm") && (InWeaponGroup("Hammer") || InWeaponGroup("Mace"))) (ability, why) = (Ability.Constitution, "Hammer Rhythm");
+                else if (_user.HasFeat("scimitar-dance") && _weapon.Id == "scimitar") (ability, why) = (Ability.Dexterity, "Scimitar Dance");
+                if (ability == null) return;
+                var taken = target.TakeDamage(new DamageInstance(Math.Max(0, _user.AbilityModifier(ability.Value))) { FromMiss = true });
+                tr.Damage.Add(taken);
+                Log.Add($"{why}: {target.Id} takes {taken.Final} damage.");
+            }
+
+            private bool InWeaponGroup(string group) =>
+                _weapon != null && _weapon.Groups.Any(g => string.Equals(g, group, StringComparison.OrdinalIgnoreCase));
+
+            private void LightningArc(Combatant first, TargetResult tr)
+            {
+                int total = tr.Damage.Sum(d => d.Final);
+                if (total <= 0 || !_grid.IsPlaced(first)) return;
+                var others = _grid.Combatants.Where(c => c != first && !c.IsAllyOf(_user) && c.HitPoints.State != LifeState.Dead && _grid.IsPlaced(c)
+                    && Targeting.Range(_grid, _grid.SpaceOf(first), _grid.SpaceOf(c)) <= 10).ToList();
+                if (others.Count == 0 || _choices == null) return;
+                var next = _choices.ChooseCreature(_user, others);
+                if (next == null) return;
+                var taken = next.TakeDamage(new DamageInstance(total, DamageTypes.Lightning));
+                Log.Add($"Lightning Arc: {next.Id} takes {taken.Final} lightning damage.");
+            }
+
             private void FeatRiders(Combatant target, bool crit, AttackKind kind)
             {
                 if (_user.Feats.Count == 0 || target == null || target.IsAllyOf(_user) || target.HitPoints.State == LifeState.Dead) return;
+                if (_user.HasFeat("psychic-lock") && _power.HasKeyword("Psychic"))
+                {
+                    target.AddEffect(new Effect("Psychic Lock", _user.Id, DurationKind.EndOfEncounter, _user.Id)
+                        { AttackModifier = -2, EndsAfterAttackRoll = true }, _turnId);
+                    Log.Add($"{target.Id} takes -2 to its next attack roll (Psychic Lock).");
+                }
+                if (_user.HasFeat("lasting-frost") && _power.HasKeyword("Cold") && !_user.Feature.LastingFrostThisTurn)
+                {
+                    _user.Feature.LastingFrostThisTurn = true;
+                    target.AddEffect(new Effect("Lasting Frost", _user.Id, DurationKind.EndOfNextTurn, _user.Id)
+                        { TypeVulnerability = 5, TypeVulnerabilityTypes = DamageTypes.Cold }, _turnId);
+                    Log.Add($"{target.Id} gains vulnerable cold 5 (Lasting Frost).");
+                }
                 if (crit)
                 {
                     if (_combatAdvantage && _user.HasFeat("press-the-advantage"))
@@ -2306,6 +2414,12 @@ namespace DnD4e.Core.Content
                         foreach (var (featAmount, featSource) in FeatsInCombat.DamageBonuses(_user, _power, _weapon, _options,
                                      _attackKind == AttackKind.Melee, !fromMiss && result.Roll.Value.IsHit))
                             feats += featAmount;
+                        foreach (var (featAmount, featSource) in FeatsInCombat.TargetDamageBonuses(_grid, _user, kv.Key, _power, _weapon,
+                                     _attackKind == AttackKind.Melee))
+                        {
+                            feats += featAmount;
+                            Log.Add($"{featSource} +{featAmount}.");
+                        }
                         amount = Math.Max(0, amount + _user.DamageRollModifier(target) + (fromMiss ? 0 : _options?.DamageBonus ?? 0)
                                              + enhancement + feats + (fromMiss ? 0 : _actionPointDamage));
                     }
@@ -2320,6 +2434,25 @@ namespace DnD4e.Core.Content
                         {
                             amount += critDice;
                             critDice = 0;
+                        }
+                    }
+                    // High crit weapons (and every axe with Deadly Axe): +1[W]/2[W]/3[W] by tier; Devastating Critical: +1d10.
+                    if (crit && !fromMiss && result?.Roll != null && kv.Key == target)
+                    {
+                        if (_weapon != null && _power.HasKeyword("Weapon")
+                            && (_weapon.HasProperty("High crit") || (_user.HasFeat("deadly-axe") && InWeaponGroup("Axe"))))
+                        {
+                            var die = DiceExpression.Parse(ClassFeatures.WeaponDamage(_user, _weapon));
+                            int high = 0;
+                            for (int i = 0; i < (_user.Level >= 21 ? 3 : _user.Level >= 11 ? 2 : 1); i++) high += die.Roll(_random).Total;
+                            amount += high;
+                            Log.Add($"High crit +{high}.");
+                        }
+                        if (_user.HasFeat("devastating-critical"))
+                        {
+                            int more = _random.NextInclusive(1, 10);
+                            amount += more;
+                            Log.Add($"Devastating Critical +{more}.");
                         }
                     }
                     // Hunter's Quarry, Warlock's Curse, Sneak Attack: extra damage on a hit that deals damage, with the
@@ -2365,8 +2498,24 @@ namespace DnD4e.Core.Content
                         if (_noDamage) amount = 0;
                         else if (_damageCut > 0) amount = Math.Max(0, amount - _damageCut);
                     }
+                    if (_power.Id == "tiefling-infernal-wrath" && kv.Key == target && _user.HasFeat("fiery-rebuke")) amount += 5;
+                    // Evasion and Mettle: no damage from a close or area attack that misses.
+                    if (fromMiss && kv.Key == target && (_attackKind == AttackKind.Close || _attackKind == AttackKind.Area) && result?.Roll != null)
+                    {
+                        bool evaded = (_attackDefense == DefenseKind.AC || _attackDefense == DefenseKind.Reflex) && kv.Key.HasFeat("evasion")
+                            || (_attackDefense == DefenseKind.Fortitude || _attackDefense == DefenseKind.Will) && kv.Key.HasFeat("mettle");
+                        if (evaded)
+                        {
+                            Log.Add($"{kv.Key.Id} takes no damage from the miss.");
+                            continue;
+                        }
+                    }
+                    // Inescapable Force: full damage against insubstantial creatures, and 1d10 more.
+                    bool inescapable = _user.HasFeat("inescapable-force") && _power.HasKeyword("Force") && kv.Key.IsInsubstantial;
+                    if (inescapable) amount += _random.NextInclusive(1, 10);
                     var inst = new DamageInstance(amount, kv.Value.types)
                     {
+                        IgnoreInsubstantial = inescapable,
                         FromMiss = fromMiss,
                         HalfDamage = kv.Value.half || (_noble != null && kv.Key == target && kv.Key != _noble && kv.Key.IsAllyOf(_noble) && !fromMiss),
                         AttackerWeakened = _user.Conditions.IsWeakened && _power.Attack != null,
@@ -2684,6 +2833,8 @@ namespace DnD4e.Core.Content
                 if (!string.IsNullOrEmpty(dice) && step == _power.Hit.Concat(_power.Effect).FirstOrDefault(s => s.Kind == StepKind.Damage && s.Dice != null))
                     foreach (var sc in _power.Scaling.Where(s => s.Dice != null && _user.Level >= s.Level).OrderBy(s => s.Level))
                         dice = sc.Dice;
+                // Empowered Dragon Breath: d10s instead of d6s.
+                if (dice != null && _power.Id == "dragonborn-dragon-breath" && _user.HasFeat("empowered-dragon-breath")) dice = dice.Replace("d6", "d10");
                 if (!string.IsNullOrEmpty(dice))
                 {
                     var e = DiceExpression.Parse(dice);
@@ -4221,6 +4372,9 @@ namespace DnD4e.Core.Content
                     : step.Kind == StepKind.Pull ? ForcedMoveKind.Pull : ForcedMoveKind.Slide;
                 var start = _grid.PositionOf(who);
                 int distance = step.Distance + (step.DistanceAbility != null ? _user.AbilityModifier(step.DistanceAbility.Value) : 0);
+                // Spear Push: one more square when pushing with a spear or polearm attack.
+                if (kind == ForcedMoveKind.Push && _user.HasFeat("spear-push") && _power.HasKeyword("Weapon") && (InWeaponGroup("Spear") || InWeaponGroup("Polearm")))
+                    distance++;
                 if (who.Has(ClassFeature.BodyControl)) distance--; // "reduce the distance you move by 1 square"
                 if (distance < 1) return;
                 var path = _choices.ForcedMovePath(_user, who, kind, distance) ?? Array.Empty<GridPos>();

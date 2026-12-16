@@ -382,6 +382,7 @@ namespace DnD4e.Core.Combat
         public static void ApplySecondWind(Combatant c, bool defenseBonus = true)
         {
             c.HitPoints.HealWithSurge();
+            if (c.HasFeat("improved-second-wind")) c.Heal(5);
             c.SecondWindUsed = true;
             // Granted by first aid, second wind gives no defense bonus (01 §3 Heal, Brief 09).
             if (defenseBonus) c.AddEffect(new Effect(SecondWindEffectName, c.Id, DurationKind.StartOfNextTurn)

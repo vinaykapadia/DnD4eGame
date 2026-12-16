@@ -75,6 +75,8 @@ namespace DnD4e.Core.Combat
         public bool Critical { get; set; }
         /// <summary>The target's resistances don't apply (champion's hammer).</summary>
         public bool IgnoreResistance { get; set; }
+        /// <summary>An insubstantial target takes full damage (Inescapable Force).</summary>
+        public bool IgnoreInsubstantial { get; set; }
 
         public DamageInstance() { }
 
@@ -246,7 +248,7 @@ namespace DnD4e.Core.Combat
             // Ref: 02 §8 Weakened: attacks deal half damage (not ongoing damage or damage not from an attack roll).
             if (damage.AttackerWeakened && damage.Source == DamageSource.Attack) halvings++;
             // Ref: 02 §7 Insubstantial: half damage from attacks and from ongoing damage.
-            if (targetIsInsubstantial && damage.Source != DamageSource.Other) halvings++;
+            if (targetIsInsubstantial && !damage.IgnoreInsubstantial && damage.Source != DamageSource.Other) halvings++;
             for (int i = 0; i < halvings; i++) amount /= 2; // amount ≥ 0, so this rounds down
             r.Halvings = halvings;
 

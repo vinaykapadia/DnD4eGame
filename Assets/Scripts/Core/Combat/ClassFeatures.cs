@@ -24,6 +24,10 @@ namespace DnD4e.Core.Combat
         public (int Amount, DamageTypes Types)? NextHitOngoing { get; set; }
         /// <summary>Action Shift: after spending an action point, shifting is a minor action until the encounter ends.</summary>
         public bool ShiftAsMinor { get; set; }
+        /// <summary>Where the creature stood when its last turn ended (Steady Shooter).</summary>
+        public DnD4e.Core.Grid.GridPos? StoodAt { get; set; }
+        /// <summary>Lasting Frost has made a creature vulnerable this turn.</summary>
+        public bool LastingFrostThisTurn { get; set; }
         /// <summary>Warpriest's Strategy used this encounter.</summary>
         public bool StrategyUsed { get; set; }
         /// <summary>Slashing Wake dealt its damage this turn.</summary>
@@ -77,6 +81,7 @@ namespace DnD4e.Core.Combat
             CurseDesignatedThisTurn = false;
             CurseDamageThisTurn = false;
             SneakAttackThisTurn = false;
+            LastingFrostThisTurn = false;
             SlashingWakeThisTurn = false;
             ActionSurgeFor = null;
             ActionPointDamageBonus = 0;
@@ -441,10 +446,12 @@ namespace DnD4e.Core.Combat
         public static int CombatLeaderBonus(BattleGrid grid, Combatant c)
         {
             if (grid == null || !grid.IsPlaced(c)) return 0;
-            bool any = grid.Combatants.Any(w => w.Has(ClassFeature.CombatLeader) && w.IsAllyOf(c)
-                && (w == c || (Targeting.Range(grid, grid.SpaceOf(w), grid.SpaceOf(c)) <= 10
-                               && c.Conditions.CanSee && GridGeometry.LineOfSight(grid, grid.SpaceOf(c), grid.SpaceOf(w)))));
-            return any ? 2 : 0;
+            // Combat Commander: the bonus is the warlord's Charisma or Intelligence modifier instead, whichever is higher.
+            return grid.Combatants.Where(w => w.Has(ClassFeature.CombatLeader) && w.IsAllyOf(c)
+                    && (w == c || (Targeting.Range(grid, grid.SpaceOf(w), grid.SpaceOf(c)) <= 10
+                                   && c.Conditions.CanSee && GridGeometry.LineOfSight(grid, grid.SpaceOf(c), grid.SpaceOf(w)))))
+                .Select(w => w.HasFeat("combat-commander") ? Math.Max(w.AbilityModifier(Ability.Charisma), w.AbilityModifier(Ability.Intelligence)) : 2)
+                .DefaultIfEmpty(0).Max();
         }
 
         /// <summary>

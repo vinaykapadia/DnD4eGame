@@ -523,7 +523,7 @@ namespace DnD4e.Presentation.UI
 
         private static string Describe(FeatChoiceKind k) =>
             k == FeatChoiceKind.Weapon ? "a weapon" : k == FeatChoiceKind.WeaponGroup ? "a weapon group"
-            : k == FeatChoiceKind.TrainedSkill ? "a trained skill" : "a skill";
+            : k == FeatChoiceKind.TrainedSkill ? "a trained skill" : k == FeatChoiceKind.ImplementMastery ? "an implement mastery" : "a skill";
 
         private IEnumerable<(string id, string label)> ChoiceOptions(FeatChoiceKind kind, CharacterSheet sheet)
         {
@@ -533,6 +533,8 @@ namespace DnD4e.Presentation.UI
                     return _lib.Skills.Select(s => (s.Id, s.Name));
                 case FeatChoiceKind.TrainedSkill:
                     return _lib.Skills.Where(s => sheet.TrainedSkills.Contains(s.Id)).Select(s => (s.Id, s.Name));
+                case FeatChoiceKind.ImplementMastery:
+                    return FeatRules.ImplementChoices(sheet).Select(o => (o.Id, o.Name));
                 case FeatChoiceKind.Weapon:
                     return _lib.Weapons.Where(w => w.PriceGp != null).Select(w => (w.Id, w.Name));
                 case FeatChoiceKind.WeaponGroup:

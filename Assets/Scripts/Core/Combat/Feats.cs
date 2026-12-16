@@ -121,6 +121,52 @@ namespace DnD4e.Core.Combat
             }
         }
 
+        /// <summary>Back to the Wall and Sweeping Flail: attack bonuses that depend on the square or the target.</summary>
+        public static int TargetAttackBonus(BattleGrid grid, Combatant user, Combatant target, WeaponDefinition weapon, bool melee,
+            List<(int Value, string Why)> parts)
+        {
+            int total = 0;
+            void Add(int n, string why) { total += n; parts.Add((n, why)); }
+            if (user.Feats.Count == 0 || !melee) return 0;
+            if (user.HasFeat("back-to-the-wall") && NextToWall(grid, user)) Add(1, "Back to the Wall");
+            if (user.HasFeat("sweeping-flail") && weapon != null && InGroup(weapon, "Flail") && target.Shield != null) Add(2, "Sweeping Flail");
+            return total;
+        }
+
+        /// <summary>Adjacent to a wall: a square of blocking terrain touching the creature's space.</summary>
+        public static bool NextToWall(BattleGrid grid, Combatant c)
+        {
+            if (grid == null || !grid.IsPlaced(c)) return false;
+            var s = grid.SpaceOf(c);
+            for (int y = s.Y - 1; y <= s.Y + s.Height; y++)
+            for (int x = s.X - 1; x <= s.X + s.Width; x++)
+            {
+                var p = new GridPos(x, y);
+                if (!s.Contains(p) && grid.InBounds(GridRect.Square(p)) && grid[p].Blocking) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Damage bonuses that depend on the target or on where the attacker stands.</summary>
+        public static IEnumerable<(int amount, string source)> TargetDamageBonuses(BattleGrid grid, Combatant user, Combatant target,
+            PowerDefinition power, WeaponDefinition weapon, bool melee)
+        {
+            if (user.Feats.Count == 0) yield break;
+            bool weaponAttack = power.HasKeyword("Weapon") && weapon != null;
+            if (melee && target.HitPoints.IsBloodied && user.HasFeat("blood-thirst")) yield return (2, "Blood Thirst");
+            if (melee && user.HasFeat("back-to-the-wall") && NextToWall(grid, user)) yield return (1, "Back to the Wall");
+            if (weaponAttack && target.Size >= CreatureSize.Large && InGroup(weapon, "Light blade") && user.HasFeat("light-blade-precision"))
+                yield return (2, "Light Blade Precision");
+            // Sly Hunter: a bow against a target with no creature within 3 squares of it.
+            if (weaponAttack && InGroup(weapon, "Bow") && user.HasFeat("sly-hunter") && grid.IsPlaced(target)
+                && !grid.Combatants.Any(c => c != target && c.HitPoints.State != LifeState.Dead && grid.IsPlaced(c)
+                    && Targeting.Range(grid, grid.SpaceOf(target), grid.SpaceOf(c)) <= 3))
+                yield return (3, "Sly Hunter");
+            if (weaponAttack && InGroup(weapon, "Crossbow") && user.HasFeat("steady-shooter") && grid.IsPlaced(user)
+                && user.Feature.StoodAt is GridPos stood && stood.Equals(grid.PositionOf(user)))
+                yield return (3, "Steady Shooter");
+        }
+
         /// <summary>A melee weapon in each hand (Two-Weapon Fighting and Defense).</summary>
         public static bool WieldsTwoMeleeWeapons(Combatant c) =>
             c.MainWeapon != null && c.OffHandWeapon != null && !c.MainWeapon.Ranged && !c.OffHandWeapon.Ranged;
@@ -133,9 +179,15 @@ namespace DnD4e.Core.Combat
         /// the Crowd (+2 to AC next to two or more larger enemies). Each is a separate bonus, so they add.
         /// </summary>
         public static IEnumerable<(int amount, BonusType type, string source)> DefenseBonuses(BattleGrid grid, Combatant defender, Combatant attacker,
-            DefenseKind defense, ResolveOptions options)
+            DefenseKind defense, ResolveOptions options, AttackKind kind = AttackKind.Melee)
         {
             if (defender.Feats.Count == 0) yield break;
+            // Combat Anticipation: +1 feat bonus to all defenses against ranged, area and close attacks.
+            if (kind != AttackKind.Melee && defender.HasFeat("combat-anticipation")) yield return (1, BonusType.Feat, "Combat Anticipation");
+            // Defensive Advantage: +2 to AC against an enemy you have combat advantage against.
+            if (defense == DefenseKind.AC && attacker != null && defender.HasFeat("defensive-advantage") && grid != null && grid.IsPlaced(defender)
+                && grid.IsPlaced(attacker) && AttackContext.HasCombatAdvantage(grid, defender, attacker, AttackKind.Melee))
+                yield return (2, BonusType.Untyped, "Defensive Advantage");
             bool acOrReflex = defense == DefenseKind.AC || defense == DefenseKind.Reflex;
             if (acOrReflex && defender.HasFeat("two-weapon-defense") && WieldsTwoMeleeWeapons(defender)) yield return (1, BonusType.Shield, "Two-Weapon Defense");
             if (defense == DefenseKind.AC && options != null && options.OpportunityAttack && defender.HasFeat("defensive-mobility"))
@@ -158,7 +210,14 @@ namespace DnD4e.Core.Combat
         /// Other close blasts and bursts keep their printed size. Ref: PHB p. 195.
         /// </summary>
         public static int BlastSize(Combatant user, PowerDefinition p) =>
-            p.Id == "dragonborn-dragon-breath" && user.EnlargedBreathOn && user.HasFeat("enlarged-dragon-breath") ? 5 : p.Range.Size;
+            (p.Id == "dragonborn-dragon-breath" && user.EnlargedBreathOn && user.HasFeat("enlarged-dragon-breath") ? 5 : p.Range.Size)
+            // Resounding Thunder: +1 to the size of a thunder blast or burst.
+            + (user.HasFeat("resounding-thunder") && p.HasKeyword("Thunder") && p.Range.Kind != RangeKind.AreaWall ? 1 : 0);
+
+        /// <summary>Arcane Reach: how far from its own square a close arcane attack may start.</summary>
+        public static int CloseOriginReach(Combatant user, PowerDefinition p) =>
+            user.HasFeat("arcane-reach") && p.Attack != null && p.HasKeyword("Arcane")
+            && (p.Range.Kind == RangeKind.CloseBlast || p.Range.Kind == RangeKind.CloseBurst) ? 2 : 0;
 
         /// <summary>
         /// Group Insight: a half-elf with the feat grants allies within 10 squares +1 to initiative checks; as a racial bonus it

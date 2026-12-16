@@ -85,7 +85,7 @@ namespace DnD4e.Core.Combat
                     var members = g.ToList();
                     var first = members[0];
                     int natural = Dice.RollD20(random);
-                    if (first.Has(Content.ClassFeature.Foresight)) natural = Math.Max(natural, Dice.RollD20(random));
+                    if (first.Has(Content.ClassFeature.Foresight) || first.HasFeat("danger-sense")) natural = Math.Max(natural, Dice.RollD20(random));
                     var roll = new InitiativeRoll(g.Key, natural, first.InitiativeModifier - first.DeathPenalty);
                     _rolls.Add(roll);
                     return new RolledGroup { Members = members, Total = roll.Total, Dexterity = first.DexterityScore };
