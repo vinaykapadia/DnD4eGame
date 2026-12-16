@@ -25,6 +25,8 @@ namespace DnD4e.Core.Exploration
         public long? EncounterOpenUntil { get; set; }
         public long? LastExtendedRestStart { get; set; }
         public bool Sneaking { get; set; }
+        /// <summary>Which reactions the player answers; null in older saves (all of them).</summary>
+        public DnD4e.Core.Play.ReactionSettings Reactions { get; set; }
         public Dictionary<string, int> Knowledge { get; set; } = new Dictionary<string, int>();
         public List<string> KnowledgeChecked { get; set; } = new List<string>();
         public List<CreatureSave> Heroes { get; set; } = new List<CreatureSave>();

@@ -53,6 +53,8 @@ namespace DnD4e.Presentation.Combat
         private SwitchableDecisions _monsterDecisions;
         /// <summary>The heroes: the player's, except any handed to the computer (Brief 09 P7).</summary>
         private SwitchableDecisions _partyDecisions;
+        /// <summary>Which reactions the player answers for their heroes (the screen's toggles); kept in saves.</summary>
+        private readonly ReactionSettings _reactions = new ReactionSettings();
         private Scenario _scenario;
         private bool _autoplay;
         private bool _playing;
@@ -123,6 +125,9 @@ namespace DnD4e.Presentation.Combat
             _hud.GridToggle.RegisterValueChangedCallback(e => { if (_board != null) _board.GridVisible = e.newValue; });
             _hud.ManualMonstersToggle.RegisterValueChangedCallback(e => { if (_monsterDecisions != null) _monsterDecisions.Manual = e.newValue; });
             _hud.RevealToggle.RegisterValueChangedCallback(_ => _barDirty = true);
+            _hud.OpportunityToggle.RegisterValueChangedCallback(e => _reactions.AutoOpportunityAttacks = !e.newValue);
+            _hud.InterruptToggle.RegisterValueChangedCallback(e => _reactions.AutoInterrupts = !e.newValue);
+            _hud.ReactionToggle.RegisterValueChangedCallback(e => _reactions.AutoReactions = !e.newValue);
             _hud.FudgeToggle.RegisterValueChangedCallback(e => { if (_fudge != null) _fudge.Enabled = e.newValue; });
             if (!first) return;
 
@@ -275,7 +280,7 @@ namespace DnD4e.Presentation.Combat
             // The bridge needs the session and the player's decisions need the bridge: build in two steps.
             var holder = new BridgeHolder();
             var player = new DeferredPlayer(holder);
-            _partyDecisions = new SwitchableDecisions(new TacticalAI(), player) { Manual = !_autoplay };
+            _partyDecisions = new SwitchableDecisions(new TacticalAI(), player) { Manual = !_autoplay, Reactions = _reactions };
             party = _partyDecisions;
             _monsterDecisions = new SwitchableDecisions(new TacticalAI(), player) { Manual = _hud.ManualMonstersToggle.value };
             session = CombatSession.FromScenario(_scenario, random, party, _monsterDecisions);

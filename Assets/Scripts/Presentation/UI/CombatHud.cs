@@ -75,6 +75,10 @@ namespace DnD4e.Presentation.UI
         public Toggle ManualMonstersToggle { get; private set; }
         public Toggle RevealToggle { get; private set; }
         public Toggle FudgeToggle { get; private set; }
+        /// <summary>Whether the player answers each kind of reaction for their heroes; off: the computer decides.</summary>
+        public Toggle OpportunityToggle { get; private set; }
+        public Toggle InterruptToggle { get; private set; }
+        public Toggle ReactionToggle { get; private set; }
         public Action Restart;
         public Action Quit;
         public Action ChangeHero;
@@ -122,8 +126,16 @@ namespace DnD4e.Presentation.UI
             FudgeToggle = AddToggle(settings, "Choose dice (test)", false);
             settings.Add(new Button(() => SetMenu(true)) { text = "Menu (Esc)" });
 
+            // Which reactions the player answers; the computer decides the rest.
+            var reactions = Box(root, 52, null, 12, null, 0);
+            reactions.style.flexDirection = FlexDirection.Row;
+            reactions.Add(new Label("I handle:") { style = { color = Text, marginRight = 8, unityTextAlign = TextAnchor.MiddleLeft } });
+            OpportunityToggle = AddToggle(reactions, "Opportunity attacks", true);
+            InterruptToggle = AddToggle(reactions, "Interrupts", true);
+            ReactionToggle = AddToggle(reactions, "Reactions", true);
+
             // Combat log, right.
-            var logBox = Box(root, 56, 130, 12, null, 380);
+            var logBox = Box(root, 96, 130, 12, null, 380);
             logBox.Add(Title("Combat log"));
             _log = new ScrollView(ScrollViewMode.Vertical);
             _log.style.flexGrow = 1;

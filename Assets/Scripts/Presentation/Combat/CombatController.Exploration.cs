@@ -68,6 +68,17 @@ namespace DnD4e.Presentation.Combat
                 var saved = HeroStore.LoadProgress(_library.Advancement, heroes.Max(h => h.Level));
                 _world = new ExplorationSession(_library, levelId, heroes, random, null, saved);
             }
+            if (load != null) // a loaded game brings its own reaction settings
+            {
+                var saved = _world.Reactions ?? new ReactionSettings();
+                _hud.OpportunityToggle.SetValueWithoutNotify(!saved.AutoOpportunityAttacks);
+                _hud.InterruptToggle.SetValueWithoutNotify(!saved.AutoInterrupts);
+                _hud.ReactionToggle.SetValueWithoutNotify(!saved.AutoReactions);
+                _reactions.AutoOpportunityAttacks = saved.AutoOpportunityAttacks;
+                _reactions.AutoInterrupts = saved.AutoInterrupts;
+                _reactions.AutoReactions = saved.AutoReactions;
+            }
+            _world.Reactions = _reactions; // saves and level travel carry what the screen shows
             var progress = _world.Progress;
             progress.Changed += () => HeroStore.SaveProgress(progress); // the XP bank survives between runs
             if (load != null) HeroStore.SaveProgress(progress);
@@ -590,7 +601,7 @@ namespace DnD4e.Presentation.Combat
 
             var holder = new BridgeHolder();
             var player = new DeferredPlayer(holder);
-            _partyDecisions = new SwitchableDecisions(new TacticalAI(), player) { Manual = !_autoplay };
+            _partyDecisions = new SwitchableDecisions(new TacticalAI(), player) { Manual = !_autoplay, Reactions = _reactions };
             _monsterDecisions = new SwitchableDecisions(new TacticalAI(), player) { Manual = _hud.ManualMonstersToggle.value };
             var session = new CombatSession(_fight.Grid, _fight.Combatants, _fudge, new Dictionary<string, ICombatDecisions>
             {

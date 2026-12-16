@@ -136,6 +136,8 @@ namespace DnD4e.Core.Exploration
         /// <summary>Encounters since the last extended rest: every second one is a milestone (RC pp. 21–22).</summary>
         public int EncountersSinceExtendedRest { get; private set; }
         public bool Sneaking { get; set; }
+        /// <summary>Which reactions the player answers themselves (kept in saves); the screen hands it to the party's decisions.</summary>
+        public DnD4e.Core.Play.ReactionSettings Reactions { get; set; } = new DnD4e.Core.Play.ReactionSettings();
         /// <summary>Stops the clock (Brief 11 §6 E1). Movement is stopped by the screen while paused.</summary>
         public bool Paused { get; set; }
         public FightStart PendingFight { get; private set; }

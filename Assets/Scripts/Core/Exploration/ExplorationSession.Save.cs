@@ -95,6 +95,7 @@ namespace DnD4e.Core.Exploration
                 EncounterOpenUntil = _encounterOpenUntil,
                 LastExtendedRestStart = _lastExtendedRestStart,
                 Sneaking = Sneaking,
+                Reactions = Reactions?.Clone(),
                 Knowledge = new Dictionary<string, int>(Knowledge),
                 KnowledgeChecked = _knowledgeChecked.OrderBy(k => k, StringComparer.Ordinal).ToList(),
             };
@@ -181,6 +182,7 @@ namespace DnD4e.Core.Exploration
             _encounterOpenUntil = save.EncounterOpenUntil;
             _lastExtendedRestStart = save.LastExtendedRestStart;
             Sneaking = save.Sneaking;
+            Reactions = save.Reactions?.Clone() ?? new DnD4e.Core.Play.ReactionSettings();
             foreach (var kv in save.Knowledge ?? new Dictionary<string, int>()) Knowledge[kv.Key] = kv.Value;
             foreach (var k in save.KnowledgeChecked ?? new List<string>()) _knowledgeChecked.Add(k);
 
