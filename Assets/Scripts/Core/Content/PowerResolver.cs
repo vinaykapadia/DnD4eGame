@@ -621,6 +621,10 @@ namespace DnD4e.Core.Content
                 return $"the target must be {string.Join(" or ", power.Target.Keywords)}";
             if (power.Target.RequiresAnyCondition.Count > 0 && targets.Any(t => !power.Target.RequiresAnyCondition.Any(c => t.Conditions.Has(c))))
                 return $"the target must be {string.Join(", ", power.Target.RequiresAnyCondition.Select(c => c.ToString().ToLowerInvariant()))}";
+            if (power.Target.GrantingCombatAdvantage && targets.Any(t => !AttackContext.HasCombatAdvantage(grid, user, t, power.Range.AttackKind)))
+                return "the target must grant combat advantage";
+            if (power.OnlyAgainstGrabbed && grid.Combatants.Any(g => Grabs.GrabsOn(g).Any(e => e.SourceId == user.Id)) && targets.Any(t => !Grabs.GrabsOn(t).Any(e => e.SourceId == user.Id)))
+                return "it can use this only against the creature it is grabbing";
             if (power.Target.GrabbedByUser && targets.Any(t => !Grabs.GrabsOn(t).Any(e => e.SourceId == user.Id)))
                 return "the target must be grabbed by the user";
             if (power.Target.MarkedByUser && targets.Any(t => t.MarkedBy != user.Id))
@@ -1566,6 +1570,26 @@ namespace DnD4e.Core.Content
                         if (pick != null) list.Add(pick);
                         break;
                     }
+                    case StepTarget.OneAllyInArea:
+                    {
+                        // Feed on the weak: "One ally in the burst can make a basic attack" - once per power.
+                        if (_options?.Area == null || !_appliedOnce.Add(step)) break;
+                        var inBurst = AreaTargets(_grid, _user, _power, _options.Area.Value, includeAllies: true)
+                            .Where(c => c != _user && c.IsAllyOf(_user) && c.HitPoints.State == LifeState.Conscious).ToList();
+                        var chosen = inBurst.Count == 0 ? null : inBurst.Count == 1 ? inBurst[0] : _choices?.ChooseCreature(_user, inBurst) ?? inBurst[0];
+                        if (chosen != null) list.Add(chosen);
+                        break;
+                    }
+                    case StepTarget.OneEnemyWithinOfTarget:
+                    {
+                        // Lightning strike: "one enemy within 5 squares of the target takes 5 lightning damage".
+                        if (target == null || !_grid.IsPlaced(target)) break;
+                        var near = _grid.Combatants.Where(c => c != target && !c.IsAllyOf(_user) && c.HitPoints.State != LifeState.Dead && _grid.IsPlaced(c)
+                            && Targeting.Range(_grid, _grid.SpaceOf(target), _grid.SpaceOf(c)) <= step.Within).ToList();
+                        var chosen = near.Count == 0 ? null : near.Count == 1 ? near[0] : _choices?.ChooseCreature(_user, near) ?? near[0];
+                        if (chosen != null) list.Add(chosen);
+                        break;
+                    }
                     case StepTarget.AlliesInArea:
                         // Once per power, not once per target (divine glow's Effect line).
                         if (_options?.Area == null || !_appliedOnce.Add(step)) break;
@@ -1844,6 +1868,9 @@ namespace DnD4e.Core.Content
                 {
                     case StepTarget.User: return _user;
                     case StepTarget.TriggerSubject: return _options?.TriggerSubject;
+                    case StepTarget.OneEnemyWithinOfTarget:
+                    case StepTarget.OneAllyInArea:
+                        return Recipients(step, target).FirstOrDefault();
                     case StepTarget.AdjacentEnemyOtherThanTarget:
                     {
                         var userSpace = _grid.SpaceOf(_user);
@@ -2988,7 +3015,7 @@ namespace DnD4e.Core.Content
                 var basic = basics.First(b => CheckUse(_grid, ally, b, new[] { foe }) == null);
                 int bonus = step.Amount + (step.Ability != null ? Math.Max(0, _user.AbilityModifier(step.Ability.Value)) : 0);
                 var advantage = new Effect(EffectName("combat advantage"), _user.Id, DurationKind.UntilRemoved) { GrantsCombatAdvantageTo = ally.Id };
-                foe.AddEffect(advantage, _turnId);
+                if (!step.NoCombatAdvantage) foe.AddEffect(advantage, _turnId);
                 PowerOutcome sub;
                 try
                 {
@@ -2997,7 +3024,7 @@ namespace DnD4e.Core.Content
                 }
                 finally { foe.RemoveEffect(advantage); }
                 if (!sub.Used) return;
-                sub.Log.Insert(0, $"{ally.Id} makes a basic attack against {foe.Id} with combat advantage (free action" + (bonus > 0 ? $", +{bonus} to the attack roll)." : ")."));
+                sub.Log.Insert(0, $"{ally.Id} makes a basic attack against {foe.Id}{(step.NoCombatAdvantage ? "" : " with combat advantage")} (free action" + (bonus > 0 ? $", +{bonus} to the attack roll)." : ")."));
                 _outcome.FollowUps.Add(new FollowUpAttack { User = ally, Outcome = sub });
             }
 

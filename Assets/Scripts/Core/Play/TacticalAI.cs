@@ -468,6 +468,14 @@ namespace DnD4e.Core.Play
                     if (area.Width > 0 && PowerResolver.CheckUse(grid, me, p, PowerResolver.AreaTargets(grid, me, p, area), area) == null)
                         return CombatCommand.PowerInArea(p.Id, area);
                 }
+                else if (p.Effect.Any(st => st.Kind == StepKind.Hook && (st.Hook == EffectHook.DamagedWhenAttacks || st.Hook == EffectHook.DamagedWhenAttacksOthers)))
+                {
+                    // Warding curse, demonic challenge: put it on an enemy that doesn't carry it yet (the nearest one in range).
+                    var hook = p.Effect.First(st => st.Kind == StepKind.Hook).Hook;
+                    var foe = enemies.Where(e => !e.Effects.Any(x => x.Hook == hook && x.SourceId == me.Id) && PowerResolver.CheckUse(grid, me, p, new[] { e }) == null)
+                        .OrderBy(e => NearestFrom(grid, me, e)).ThenBy(e => e.Id, StringComparer.Ordinal).FirstOrDefault();
+                    if (foe != null) return CombatCommand.Power(p.Id, foe);
+                }
                 else if (p.Target.Kind == TargetKind.Ally && p.Effect.Any(st => st.Kind == StepKind.RegainHitPoints && st.Applies == StepTarget.User))
                 {
                     int heal = p.Effect.First(st => st.Kind == StepKind.RegainHitPoints).Amount;
@@ -480,6 +488,9 @@ namespace DnD4e.Core.Play
             }
             return null;
         }
+
+        private static int NearestFrom(BattleGrid grid, Combatant me, Combatant foe) =>
+            Targeting.Range(grid, grid.SpaceOf(me), grid.SpaceOf(foe));
 
         private CombatCommand Approach(CombatSession s, Combatant me, List<Combatant> enemies, bool artillery)
         {
@@ -693,7 +704,7 @@ namespace DnD4e.Core.Play
                     var trial = path.Concat(new[] { next }).ToList();
                     if (!ForcedMovement.Validate(grid, target, kind, source, distance, trial).Legal) continue;
                     int d = GridGeometry.PlainDistance(BattleGrid.SpaceAt(target, next), source);
-                    int score = kind == ForcedMoveKind.Pull ? -d : d;
+                    int score = kind == ForcedMoveKind.Pull || (kind == ForcedMoveKind.Slide && user.Side == Scenario.MonsterSide) ? -d : d; // a monster's slide keeps the target next to it (goring toss)
                     if (score > bestScore)
                     {
                         bestScore = score;

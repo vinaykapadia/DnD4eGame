@@ -292,7 +292,7 @@ namespace DnD4e.Core.Combat
             foreach (var z in grid.Zones.ToList())
             {
                 if (!Alive(active)) break;
-                if (z.Def.EnterOrStartDamage != null && me.Overlaps(z.Area) && CanBeDamagedNow(z, active) && Hurts(z, active))
+                if (z.Def.EnterOrStartDamage != null && !z.Def.DamageAtEndOfTurn && me.Overlaps(z.Area) && CanBeDamagedNow(z, active) && Hurts(z, active))
                 {
                     z.DamagedThisTurn.Add(active);
                     log.Add(Damage(z, z.Def.EnterOrStartDamage, active, random));
@@ -325,6 +325,18 @@ namespace DnD4e.Core.Combat
             return log;
         }
 
+        /// <summary>A creature's turn ends: it takes the damage of each zone it ends the turn in that hurts at the end of the turn.</summary>
+        public static List<string> TurnEnds(BattleGrid grid, Combatant active, IRandomProvider random)
+        {
+            var log = new List<string>();
+            if (!Alive(active) || !grid.IsPlaced(active)) return log;
+            var me = grid.SpaceOf(active);
+            foreach (var z in grid.Zones.ToList())
+                if (Alive(active) && z.Def.DamageAtEndOfTurn && z.Def.EnterOrStartDamage != null && me.Overlaps(z.Area) && Hurts(z, active))
+                    log.Add(Damage(z, z.Def.EnterOrStartDamage, active, random));
+            return log;
+        }
+
         /// <summary>
         /// "Any creature that enters the zone ... takes damage": every creature now in a zone it wasn't in before (or that
         /// passed through one along <paramref name="path"/>) takes the damage, at most once per turn.
@@ -340,7 +352,7 @@ namespace DnD4e.Core.Combat
                     bool entered = (inside || passed) && !z.Inside.Contains(c);
                     if (inside) z.Inside.Add(c);
                     else z.Inside.Remove(c);
-                    if (!entered || z.Def.EnterOrStartDamage == null || z.Def.DamageAtStartOnly || !Alive(c) || !CanBeDamagedNow(z, c) || !Hurts(z, c)) continue;
+                    if (!entered || z.Def.EnterOrStartDamage == null || z.Def.DamageAtStartOnly || z.Def.DamageAtEndOfTurn || !Alive(c) || !CanBeDamagedNow(z, c) || !Hurts(z, c)) continue;
                     z.DamagedThisTurn.Add(c);
                     log.Add(Damage(z, z.Def.EnterOrStartDamage, c, random));
                 }

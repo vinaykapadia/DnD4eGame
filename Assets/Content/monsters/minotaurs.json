@@ -47,7 +47,7 @@
           "kind": "None",
           "name": "Goring Toss slide",
           "text": "The minotaur slides the target up to 2 squares to a square adjacent to the minotaur.",
-          "note": "Not modelled: the slide is left out; the target stays where it shifted to."
+          "note": "Slide step on the hit, ending next to the minotaur (a monster's slide picks squares toward the sliding creature)."
         }
       ],
       "powers": [
@@ -149,6 +149,12 @@
                 "Immobilized"
               ],
               "duration": "EndOfTurn"
+            },
+            {
+              "kind": "Slide",
+              "applies": "Target",
+              "distance": 2,
+              "endsAdjacentToUser": true
             }
           ],
           "trigger": "AdjacentEnemyShifts",

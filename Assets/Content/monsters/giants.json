@@ -398,6 +398,145 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ogre-hunter",
+      "name": "Ogre Hunter",
+      "level": 7,
+      "role": "Skirmisher",
+      "size": "Large",
+      "origin": "natural",
+      "type": "humanoid",
+      "keywords": [
+        "giant"
+      ],
+      "xp": 300,
+      "hitPoints": 84,
+      "initiative": 8,
+      "defenses": {
+        "ac": 21,
+        "fortitude": 20,
+        "reflex": 18,
+        "will": 17
+      },
+      "perception": 5,
+      "speed": 8,
+      "senses": [],
+      "abilityScores": {
+        "Strength": 21,
+        "Dexterity": 16,
+        "Wisdom": 15,
+        "Constitution": 20,
+        "Intelligence": 4,
+        "Charisma": 7
+      },
+      "alignment": "chaotic evil",
+      "languages": [
+        "Giant"
+      ],
+      "equipment": [
+        "club",
+        "6 javelins"
+      ],
+      "mathEra": "MM3/MV",
+      "source": {
+        "file": "07_monsters_and_traps/10_heroic_part7of10.md",
+        "heading": "Ogre Hunter — Level 7 Skirmisher (MV p. 218) [MM3/MV Updated Math]"
+      },
+      "traits": [
+        {
+          "kind": "None",
+          "name": "Hurling Charge",
+          "text": "Recharge 4 5 6. The ogre uses javelin. If its attack hits, the ogre charges as a free action.",
+          "note": "Not modelled: only the javelin attack of hurling charge exists, as the javelin power itself; the free charge after a hit is left out."
+        }
+      ],
+      "powers": [
+        {
+          "id": "club",
+          "name": "Club",
+          "usage": "AtWill",
+          "keywords": [
+            "weapon"
+          ],
+          "action": "Standard",
+          "basicAttack": true,
+          "range": {
+            "kind": "Melee",
+            "distance": 2
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 12,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "2d8",
+              "flat": 6
+            }
+          ]
+        },
+        {
+          "id": "javelin",
+          "name": "Javelin",
+          "usage": "AtWill",
+          "keywords": [
+            "weapon"
+          ],
+          "action": "Standard",
+          "basicAttack": true,
+          "range": {
+            "kind": "Ranged",
+            "distance": 20
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 12,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "1d8",
+              "flat": 9
+            }
+          ]
+        },
+        {
+          "id": "clear-the-ground",
+          "name": "Clear the Ground",
+          "usage": "AtWill",
+          "action": "Move",
+          "range": {
+            "kind": "CloseBurst",
+            "size": 2
+          },
+          "target": {
+            "kind": "EachCreature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 10,
+            "defense": "Fortitude"
+          },
+          "hit": [
+            {
+              "kind": "Push",
+              "applies": "Target",
+              "distance": 2
+            }
+          ]
+        }
+      ],
+      "reach": 2
     }
   ]
 }

@@ -767,7 +767,7 @@
           "kind": "None",
           "name": "Bite restriction",
           "text": "If the tiger is grabbing a creature, it can make the bite attack only against that creature.",
-          "note": "Not enforced: the bite can be used on any creature; the AI gains nothing from the restriction."
+          "note": "Enforced: the bite power refuses any other target while the tiger holds a creature (PowerDefinition.OnlyAgainstGrabbed)."
         }
       ],
       "powers": [
@@ -810,7 +810,8 @@
               "kind": "Grab",
               "amount": 15
             }
-          ]
+          ],
+          "onlyAgainstGrabbed": true
         },
         {
           "id": "puncturing-fangs",

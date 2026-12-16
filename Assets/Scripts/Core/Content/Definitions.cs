@@ -253,6 +253,8 @@ namespace DnD4e.Core.Content
         public List<Condition> RequiresAnyCondition { get; set; } = new List<Condition>();
         /// <summary>"One creature grabbed by the raider" (DSCC Human Wasteland Raider's gutting dagger): the target must be grabbed by the user.</summary>
         public bool GrabbedByUser { get; set; }
+        /// <summary>"One creature granting combat advantage to the troglodyte" (MV Troglodyte Mauler's bite): the user must have combat advantage against the target.</summary>
+        public bool GrantingCombatAdvantage { get; set; }
         /// <summary>"Each creature marked by the gnoll in the burst" (MV Gnoll Blood Caller's blood call): every target must be marked by the user.</summary>
         public bool MarkedByUser { get; set; }
         /// <summary>"One creature that is your quarry" (shadow wasp strike): every target must be the user's quarry.</summary>
@@ -333,6 +335,8 @@ namespace DnD4e.Core.Content
         public bool BlocksSight { get; set; }
         /// <summary>The damage of <see cref="EnterOrStartDamage"/> is taken only at the start of the creature's turn, not on entering ("start their turns within the zone").</summary>
         public bool DamageAtStartOnly { get; set; }
+        /// <summary>The damage of <see cref="EnterOrStartDamage"/> is taken only by a creature that ends its turn in the zone (MV Orc Storm Shaman's vengeful whirlwind).</summary>
+        public bool DamageAtEndOfTurn { get; set; }
         /// <summary>Only enemies of the owner take <see cref="EnterOrStartDamage"/> ("Enemies that start their turns within the zone").</summary>
         public bool DamageEnemiesOnly { get; set; }
         /// <summary>Ongoing damage (save ends) a creature takes along with <see cref="EnterOrStartDamage"/> (blade barrier: "plus ongoing 5 damage (save ends)").</summary>
@@ -813,6 +817,10 @@ namespace DnD4e.Core.Content
         TriggerSubject,
         /// <summary>"Each of your enemies adjacent to the target" (curse of the bloody fangs): the target itself aside.</summary>
         EnemiesAdjacentToTarget,
+        /// <summary>One ally (other than the user) in the area of the attack (MM3 Gnoll Pack Lord's feed on the weak).</summary>
+        OneAllyInArea,
+        /// <summary>One enemy of the user within the step's <see cref="EffectStep.Within"/> squares of the target, other than the target (MV Orc Storm Shaman's lightning strike).</summary>
+        OneEnemyWithinOfTarget,
     }
 
     /// <summary>Conditions an effect step can test.</summary>
@@ -886,6 +894,8 @@ namespace DnD4e.Core.Content
         public StepTarget Applies { get; set; } = StepTarget.Target;
         /// <summary>For <see cref="StepKind.BasicAttack"/>: the id of the user's power to make the attack with ("use longbow"), not the first basic attack that reaches.</summary>
         public string UsePowerId { get; set; }
+        /// <summary>For <see cref="StepKind.AllyFreeBasicAttack"/>: the attack gets no combat advantage (only surprise attack has it).</summary>
+        public bool NoCombatAdvantage { get; set; }
 
         /// <summary>A shift of this many times the mover's speed (expeditious retreat); 0 to use <see cref="Distance"/>.</summary>
         public int SpeedTimes { get; set; }
@@ -1221,6 +1231,8 @@ namespace DnD4e.Core.Content
         public bool RechargeOnMiss { get; set; }
         /// <summary>"Only once per round" (healing word, inspiring word).</summary>
         public bool OncePerRound { get; set; }
+        /// <summary>"If the tiger is grabbing a creature, it can use this power only against that creature" (MV Sabertooth Tiger's bite).</summary>
+        public bool OnlyAgainstGrabbed { get; set; }
         /// <summary>"You can use this power only once per turn" (divine challenge).</summary>
         public bool OncePerTurn { get; set; }
         /// <summary>"A number of times per day equal to your Wisdom modifier (minimum 1)" (lay on hands; per encounter, Brief 08 G9).</summary>

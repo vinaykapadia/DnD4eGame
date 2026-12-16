@@ -57,7 +57,14 @@
           "kind": "None",
           "name": "Impetuous Spirit / Martial Recovery",
           "text": "At-Will interrupt: an enemy leaves a square adjacent to the dragonborn, and it uses longsword against it; martial recovery repeats a missed attack.",
-          "note": "Not modelled yet: the soldier gets only the ordinary opportunity attack."
+          "note": "Powers impetuous-spirit (immediate interrupt on any enemy leaving an adjacent square, shifts included) and martial-recovery (free action on a missed melee attack; recharges when impetuous spirit is used)."
+        },
+        {
+          "kind": "RechargeWhenPowerUsed",
+          "name": "Martial Recovery usage",
+          "text": "Recharge when the dragonborn uses impetuous spirit.",
+          "powerId": "martial-recovery",
+          "whenPowerId": "impetuous-spirit"
         }
       ],
       "powers": [
@@ -118,6 +125,55 @@
               "types": "Cold"
             }
           ]
+        },
+        {
+          "id": "impetuous-spirit",
+          "name": "Impetuous Spirit",
+          "usage": "AtWill",
+          "keywords": [
+            "weapon"
+          ],
+          "action": "ImmediateInterrupt",
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Enemy",
+            "count": 1
+          },
+          "effect": [
+            {
+              "kind": "BasicAttack",
+              "applies": "Target",
+              "usePowerId": "longsword"
+            }
+          ],
+          "trigger": "EnemyLeavesAdjacent",
+          "isTriggered": true
+        },
+        {
+          "id": "martial-recovery",
+          "name": "Martial Recovery",
+          "usage": "RechargeCondition",
+          "action": "Free",
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "effect": [
+            {
+              "kind": "BasicAttack",
+              "applies": "Target",
+              "usePowerId": "longsword"
+            }
+          ],
+          "trigger": "OwnMeleeMiss",
+          "isTriggered": true
         }
       ]
     }

@@ -535,6 +535,369 @@
           ]
         }
       ]
+    },
+    {
+      "id": "gnoll-pack-lord",
+      "name": "Gnoll Pack Lord",
+      "level": 8,
+      "role": "Controller (Leader)",
+      "size": "Medium",
+      "origin": "natural",
+      "type": "humanoid",
+      "keywords": [
+        "gnoll"
+      ],
+      "xp": 350,
+      "hitPoints": 90,
+      "initiative": 6,
+      "defenses": {
+        "ac": 22,
+        "fortitude": 21,
+        "reflex": 19,
+        "will": 22
+      },
+      "perception": 6,
+      "speed": 8,
+      "senses": [
+        "low-light vision"
+      ],
+      "abilityScores": {
+        "Strength": 17,
+        "Dexterity": 15,
+        "Wisdom": 15,
+        "Constitution": 18,
+        "Intelligence": 10,
+        "Charisma": 20
+      },
+      "alignment": "chaotic evil",
+      "languages": [
+        "Abyssal",
+        "Common"
+      ],
+      "equipment": [
+        "leather armor",
+        "flail"
+      ],
+      "mathEra": "MM3/MV",
+      "source": {
+        "file": "07_monsters_and_traps/10_heroic_part4of10.md",
+        "heading": "Gnoll Pack Lord — Level 8 Controller (Leader) (MV p. 147) [MM3/MV Updated Math]"
+      },
+      "traits": [
+        {
+          "kind": "None",
+          "name": "Pack Attack",
+          "text": "The gnoll's attacks deal 5 extra damage to any enemy that has two or more of the gnoll's allies adjacent to it.",
+          "note": "A conditional 5 extra damage on each attack (TargetAdjacentToTwoUserAllies)."
+        },
+        {
+          "kind": "RechargeWhenAllyDrops",
+          "name": "Demonic Frenzy usage",
+          "text": "Recharge when an ally drops to 0 hit points.",
+          "note": "Noticed after the command that dropped the ally (CombatSession.AllyDrops).",
+          "powerId": "demonic-frenzy"
+        }
+      ],
+      "powers": [
+        {
+          "id": "flail",
+          "name": "Flail",
+          "usage": "AtWill",
+          "keywords": [
+            "weapon"
+          ],
+          "action": "Standard",
+          "basicAttack": true,
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 13,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "1d10",
+              "flat": 11
+            },
+            {
+              "kind": "Conditional",
+              "when": "TargetAdjacentToTwoUserAllies",
+              "steps": [
+                {
+                  "kind": "Damage",
+                  "flat": 5
+                }
+              ],
+              "otherwise": []
+            }
+          ]
+        },
+        {
+          "id": "demonic-frenzy",
+          "name": "Demonic Frenzy",
+          "usage": "RechargeCondition",
+          "keywords": [
+            "charm"
+          ],
+          "action": "Standard",
+          "range": {
+            "kind": "Ranged",
+            "distance": 10
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 11,
+            "defense": "Will"
+          },
+          "hit": [
+            {
+              "kind": "AttackModifier",
+              "amount": -2,
+              "duration": "EndOfNextTurn",
+              "targetsTurn": true
+            },
+            {
+              "kind": "ForcedBasicAttack",
+              "applies": "Target",
+              "amount": 2
+            }
+          ],
+          "effect": [
+            {
+              "kind": "Condition",
+              "applies": "Target",
+              "conditions": [
+                "Dazed"
+              ],
+              "duration": "EndOfNextTurn",
+              "targetsTurn": true
+            }
+          ]
+        },
+        {
+          "id": "feed-on-the-weak",
+          "name": "Feed on the Weak",
+          "usage": "AtWill",
+          "action": "Standard",
+          "range": {
+            "kind": "AreaBurst",
+            "distance": 5,
+            "size": 1
+          },
+          "target": {
+            "kind": "EachEnemy",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 11,
+            "defense": "Will"
+          },
+          "hit": [
+            {
+              "kind": "Condition",
+              "applies": "Target",
+              "grantsCombatAdvantage": true,
+              "duration": "StartOfNextTurn",
+              "targetsTurn": true
+            }
+          ],
+          "effect": [
+            {
+              "kind": "AllyFreeBasicAttack",
+              "applies": "OneAllyInArea",
+              "noCombatAdvantage": true
+            }
+          ]
+        },
+        {
+          "id": "pack-cackle",
+          "name": "Pack Cackle",
+          "usage": "RechargeDice",
+          "action": "Minor",
+          "range": {
+            "kind": "Personal"
+          },
+          "target": {
+            "kind": "Self"
+          },
+          "effect": [
+            {
+              "kind": "Shift",
+              "applies": "Allies",
+              "distance": 2,
+              "within": 5
+            }
+          ],
+          "rechargeOn": [
+            5,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gnoll-war-fang",
+      "name": "Gnoll War Fang",
+      "level": 6,
+      "role": "Soldier (Leader)",
+      "size": "Medium",
+      "origin": "natural",
+      "type": "humanoid",
+      "keywords": [
+        "gnoll"
+      ],
+      "xp": 250,
+      "hitPoints": 72,
+      "initiative": 7,
+      "defenses": {
+        "ac": 22,
+        "fortitude": 17,
+        "reflex": 16,
+        "will": 20
+      },
+      "perception": 5,
+      "speed": 7,
+      "senses": [
+        "low-light vision"
+      ],
+      "skills": {
+        "Intimidate": 12
+      },
+      "abilityScores": {
+        "Strength": 19,
+        "Dexterity": 14,
+        "Wisdom": 15,
+        "Constitution": 16,
+        "Intelligence": 16,
+        "Charisma": 18
+      },
+      "alignment": "chaotic evil",
+      "languages": [
+        "Abyssal",
+        "Common"
+      ],
+      "equipment": [
+        "plate armor",
+        "longsword"
+      ],
+      "mathEra": "MM3/MV",
+      "source": {
+        "file": "07_monsters_and_traps/10_heroic_part4of10.md",
+        "heading": "Gnoll War Fang — Level 6 Soldier (Leader) (MM3 p. 105) [MM3/MV Updated Math]"
+      },
+      "traits": [
+        {
+          "kind": "AllyAcAura",
+          "name": "War Fang Defense",
+          "text": "Aura 1: allies within the aura gain a +2 bonus to AC.",
+          "note": "Counted when an attack against an ally in the aura is rolled (Auras.AllyAcBonus).",
+          "within": 1,
+          "amount": 2
+        },
+        {
+          "kind": "None",
+          "name": "Pack Attack",
+          "text": "The war fang's melee attacks deal 5 extra damage against an enemy that has two or more gnoll allies adjacent to it.",
+          "note": "A conditional 5 extra damage on each attack (TargetAdjacentToTwoUserAllies)."
+        },
+        {
+          "kind": "NoMercy",
+          "name": "No Mercy",
+          "text": "Trigger: an enemy misses the war fang with a melee attack. Immediate reaction: one ally adjacent to the triggering enemy can make a melee basic attack against it as a free action.",
+          "note": "The ally with the lowest id that can reach the enemy attacks (CombatSession.AttackHooks)."
+        }
+      ],
+      "powers": [
+        {
+          "id": "longsword",
+          "name": "Longsword",
+          "usage": "AtWill",
+          "keywords": [
+            "weapon"
+          ],
+          "action": "Standard",
+          "basicAttack": true,
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 13,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "1d8",
+              "flat": 6
+            },
+            {
+              "kind": "Conditional",
+              "when": "UserBloodied",
+              "steps": [
+                {
+                  "kind": "Damage",
+                  "flat": 4
+                }
+              ],
+              "otherwise": []
+            },
+            {
+              "kind": "Conditional",
+              "when": "TargetAdjacentToTwoUserAllies",
+              "steps": [
+                {
+                  "kind": "Damage",
+                  "flat": 5
+                }
+              ],
+              "otherwise": []
+            }
+          ]
+        },
+        {
+          "id": "demonic-challenge",
+          "name": "Demonic Challenge",
+          "usage": "AtWill",
+          "keywords": [
+            "fire"
+          ],
+          "action": "Minor",
+          "range": {
+            "kind": "Ranged",
+            "distance": 3
+          },
+          "target": {
+            "kind": "Enemy",
+            "count": 1
+          },
+          "effect": [
+            {
+              "kind": "Hook",
+              "applies": "Target",
+              "hook": "DamagedWhenAttacksOthers",
+              "flat": 10,
+              "types": "Fire",
+              "duration": "EndOfEncounter"
+            }
+          ],
+          "oncePerRound": true
+        }
+      ]
     }
   ]
 }

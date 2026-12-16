@@ -189,6 +189,7 @@ namespace DnD4e.Core.Play
             if (!_delayed)
             {
                 foreach (var line in EffectHooks.EndOfTurn(c, _random)) Say(line); // on pain of death
+                foreach (var line in Zones.TurnEnds(Grid, c, _random)) Say(line); // vengeful whirlwind
                 foreach (var line in Stealth.ChameleonEndOfTurn(Grid, Combatants, c)) Say(line);
                 ZonesAtEndOfTurn(c);
                 foreach (var line in Encounter.EndTurn().Lines) Say(line);
@@ -652,6 +653,15 @@ namespace DnD4e.Core.Play
             var mba = attacker.MeleeBasicAttack;
             if (mba == null || PowerResolver.CheckUse(Grid, attacker, mba, new[] { mover }) != null) return null;
             if (!DecisionsFor(attacker).TakeOpportunityAttack(this, attacker, mover)) return null;
+            // Intercepting swat (MV Orc Pummeler): "An enemy makes an opportunity attack against the orc": it uses its power against that enemy first (free action).
+            var swat = mover.PowerDefinitions.FirstOrDefault(p => p.Trigger == TriggerKind.OpportunityAttackedBy && mover.Powers.IsAvailable(p.Id));
+            if (swat != null && IsUp(mover) && PowerResolver.CheckUse(Grid, mover, swat, new[] { attacker }) == null && mover.Powers.TryUse(swat.Id))
+            {
+                Say($"{mover.Id} intercepts {attacker.Id}'s opportunity attack with {swat.Name} (free action).");
+                Report(mover, PowerResolver.Resolve(Grid, mover, swat, new[] { attacker }, _random, DecisionsFor(mover), Encounter.Active?.Id,
+                    new ResolveOptions { ChoicesFor = DecisionsFor, BeforeShift = BeforeShift }));
+                if (!IsUp(attacker)) return !IsUp(mover) || !CanKeepMoving(mover);
+            }
             Say($"{attacker.Id} makes an opportunity attack against {mover.Id}.");
             var outcome = PowerResolver.Resolve(Grid, attacker, mba, new[] { mover }, _random, DecisionsFor(attacker),
                 Encounter.Active?.Id, new ResolveOptions { OpportunityAttack = true, ChoicesFor = DecisionsFor });

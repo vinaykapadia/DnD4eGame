@@ -236,7 +236,7 @@
           "kind": "None",
           "name": "Intercepting Swat",
           "text": "Recharge 4 5 6. Trigger: An enemy makes an opportunity attack against the orc. Effect (free action): the orc uses stone maul against the triggering enemy.",
-          "note": "Not modelled: there is no trigger for an opportunity attack made against the monster yet."
+          "note": "Power intercepting-swat: triggered by an opportunity attack made against the orc (CombatSession.OpportunityAttack)."
         }
       ],
       "powers": [
@@ -315,6 +315,397 @@
               "types": "None",
               "duration": "UntilRemoved",
               "distance": 2
+            }
+          ]
+        },
+        {
+          "id": "intercepting-swat",
+          "name": "Intercepting Swat",
+          "usage": "RechargeDice",
+          "action": "Free",
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "effect": [
+            {
+              "kind": "BasicAttack",
+              "applies": "Target",
+              "usePowerId": "stone-maul"
+            }
+          ],
+          "trigger": "OpportunityAttackedBy",
+          "rechargeOn": [
+            4,
+            5,
+            6
+          ],
+          "isTriggered": true
+        }
+      ]
+    },
+    {
+      "id": "orc-rampager",
+      "name": "Orc Rampager",
+      "level": 6,
+      "role": "Brute",
+      "size": "Medium",
+      "origin": "natural",
+      "type": "humanoid",
+      "keywords": [],
+      "xp": 250,
+      "hitPoints": 90,
+      "initiative": 5,
+      "defenses": {
+        "ac": 18,
+        "fortitude": 20,
+        "reflex": 18,
+        "will": 16
+      },
+      "perception": 3,
+      "speed": 6,
+      "senses": [
+        "low-light vision"
+      ],
+      "abilityScores": {
+        "Strength": 21,
+        "Dexterity": 14,
+        "Wisdom": 10,
+        "Constitution": 20,
+        "Intelligence": 8,
+        "Charisma": 8
+      },
+      "alignment": "chaotic evil",
+      "languages": [
+        "Common",
+        "Giant"
+      ],
+      "equipment": [
+        "leather armor",
+        "4 handaxes",
+        "heavy flail"
+      ],
+      "mathEra": "MM3/MV",
+      "source": {
+        "file": "07_monsters_and_traps/10_heroic_part7of10.md",
+        "heading": "Orc Rampager — Level 6 Brute (MV p. 228) [MM3/MV Updated Math]"
+      },
+      "traits": [
+        {
+          "kind": "BerserkFlailing",
+          "name": "Berserk Flailing",
+          "text": "While the orc is bloodied and can take opportunity actions, any enemy that starts its turn adjacent to the orc takes 5 damage.",
+          "note": "Applied at the start of the enemy's turn (Encounter.BeginTurn).",
+          "amount": 5
+        },
+        {
+          "kind": "SavageDemise",
+          "name": "Savage Demise",
+          "text": "Encounter. Trigger: the orc drops to 0 hit points. Effect (free action): the orc takes a standard action.",
+          "note": "See the battletested orc (CombatSession.SavageDemise)."
+        }
+      ],
+      "powers": [
+        {
+          "id": "heavy-flail",
+          "name": "Heavy Flail",
+          "usage": "AtWill",
+          "keywords": [
+            "weapon"
+          ],
+          "action": "Standard",
+          "basicAttack": true,
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 11,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "2d6",
+              "flat": 6
+            }
+          ]
+        },
+        {
+          "id": "rampage",
+          "name": "Rampage",
+          "usage": "AtWill",
+          "keywords": [
+            "weapon"
+          ],
+          "action": "Standard",
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 3
+          },
+          "attack": {
+            "bonus": 11,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "2d6",
+              "flat": 6
+            }
+          ],
+          "maneuver": {
+            "shift": true,
+            "distance": 3,
+            "before": true
+          }
+        },
+        {
+          "id": "handaxe",
+          "name": "Handaxe",
+          "usage": "AtWill",
+          "keywords": [
+            "weapon"
+          ],
+          "action": "Standard",
+          "basicAttack": true,
+          "range": {
+            "kind": "Ranged",
+            "distance": 10
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 11,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "2d6",
+              "flat": 6
+            },
+            {
+              "kind": "Push",
+              "applies": "Target",
+              "distance": 1,
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orc-storm-shaman",
+      "name": "Orc Storm Shaman",
+      "level": 6,
+      "role": "Artillery",
+      "size": "Medium",
+      "origin": "natural",
+      "type": "humanoid",
+      "keywords": [],
+      "xp": 250,
+      "hitPoints": 54,
+      "initiative": 7,
+      "defenses": {
+        "ac": 20,
+        "fortitude": 16,
+        "reflex": 19,
+        "will": 18
+      },
+      "perception": 6,
+      "speed": 6,
+      "senses": [
+        "low-light vision"
+      ],
+      "abilityScores": {
+        "Strength": 16,
+        "Dexterity": 19,
+        "Wisdom": 16,
+        "Constitution": 12,
+        "Intelligence": 8,
+        "Charisma": 9
+      },
+      "alignment": "chaotic evil",
+      "languages": [
+        "Common",
+        "Giant"
+      ],
+      "equipment": [
+        "hide armor",
+        "scimitar"
+      ],
+      "mathEra": "MM3/MV",
+      "source": {
+        "file": "07_monsters_and_traps/10_heroic_part7of10.md",
+        "heading": "Orc Storm Shaman — Level 6 Artillery (MV p. 229) [MM3/MV Updated Math]"
+      },
+      "traits": [
+        {
+          "kind": "SavageDemise",
+          "name": "Savage Demise",
+          "text": "Encounter. Trigger: the orc drops to 0 hit points. Effect (free action): the orc takes a standard action.",
+          "note": "See the battletested orc (CombatSession.SavageDemise)."
+        },
+        {
+          "kind": "RechargeWhenFirstBloodied",
+          "name": "Vengeful Whirlwind usage",
+          "text": "Recharge when first bloodied.",
+          "note": "Noticed at the start of the shaman's next turn.",
+          "powerId": "vengeful-whirlwind"
+        },
+        {
+          "kind": "None",
+          "name": "Wind Walk",
+          "text": "Encounter. Trigger: the shaman is first bloodied. Effect (free action): until the end of the encounter it gains a fly speed of 8 but must land or fall at the end of each move.",
+          "note": "Not modelled: the game has no flying movement for monsters yet."
+        }
+      ],
+      "powers": [
+        {
+          "id": "scimitar",
+          "name": "Scimitar",
+          "usage": "AtWill",
+          "keywords": [
+            "weapon"
+          ],
+          "action": "Standard",
+          "basicAttack": true,
+          "range": {
+            "kind": "Melee",
+            "distance": 1
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 11,
+            "defense": "AC"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "1d8",
+              "flat": 8
+            }
+          ]
+        },
+        {
+          "id": "lightning-strike",
+          "name": "Lightning Strike",
+          "usage": "AtWill",
+          "keywords": [
+            "lightning"
+          ],
+          "action": "Standard",
+          "basicAttack": true,
+          "range": {
+            "kind": "Ranged",
+            "distance": 30
+          },
+          "target": {
+            "kind": "Creature",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 11,
+            "defense": "Reflex"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "1d10",
+              "flat": 8,
+              "types": "Lightning"
+            },
+            {
+              "kind": "Damage",
+              "applies": "OneEnemyWithinOfTarget",
+              "within": 5,
+              "flat": 5,
+              "types": "Lightning"
+            }
+          ]
+        },
+        {
+          "id": "vengeful-whirlwind",
+          "name": "Vengeful Whirlwind",
+          "usage": "RechargeCondition",
+          "keywords": [
+            "lightning",
+            "thunder",
+            "zone"
+          ],
+          "action": "Standard",
+          "range": {
+            "kind": "AreaBurst",
+            "distance": 10,
+            "size": 1
+          },
+          "target": {
+            "kind": "EachEnemy",
+            "count": 1
+          },
+          "attack": {
+            "bonus": 11,
+            "defense": "Fortitude"
+          },
+          "hit": [
+            {
+              "kind": "Damage",
+              "dice": "2d10",
+              "flat": 4,
+              "types": "Lightning, Thunder"
+            },
+            {
+              "kind": "Condition",
+              "conditions": [
+                "Prone"
+              ],
+              "duration": "UntilRemoved"
+            },
+            {
+              "kind": "Slide",
+              "applies": "Target",
+              "distance": 2,
+              "optional": true
+            }
+          ],
+          "miss": [
+            {
+              "kind": "HalfDamage"
+            }
+          ],
+          "effect": [
+            {
+              "kind": "Zone",
+              "applies": "User",
+              "zone": {
+                "name": "vengeful whirlwind",
+                "lasts": "EndOfYourNextTurn",
+                "damageAtEndOfTurn": true,
+                "damageEnemiesOnly": true,
+                "enterOrStartDamage": {
+                  "kind": "Damage",
+                  "flat": 10,
+                  "types": "Lightning, Thunder"
+                }
+              }
             }
           ]
         }
