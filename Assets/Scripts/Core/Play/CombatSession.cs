@@ -100,6 +100,10 @@ namespace DnD4e.Core.Play
             Grid.InitiativeOf = c => Encounter.Initiative.InitiativeOf(c);
             foreach (var c in Combatants) c.Feature.StoodAt = Grid.IsPlaced(c) ? Grid.PositionOf(c) : (GridPos?)null;
             Encounter.Start(Surprised);
+            // Gnome Reactive Stealth: with cover or concealment when initiative is rolled, a Stealth check (01a_races.md).
+            foreach (var g in Combatants.Where(c => RacesInCombat.Has(c, DnD4e.Core.Content.RaceTrait.ReactiveStealth) && Grid.IsPlaced(c) && IsUp(c)).ToList())
+                if (Stealth.HideCandidates(Grid, Combatants, g).Any())
+                    foreach (var line in Stealth.Hide(Grid, Combatants, g, 0, _random)) Say(line);
             OfferInitiativePowers();
             _roundSeen = Encounter.Round;
             foreach (var c in Combatants) _seen[c] = Snapshot(c);

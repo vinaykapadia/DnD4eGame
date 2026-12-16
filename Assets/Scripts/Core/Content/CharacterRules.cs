@@ -170,6 +170,24 @@ namespace DnD4e.Core.Content
             }
         }
 
+        public BackgroundDefinition Background { get; private set; }
+
+        /// <summary>The skills the hero may train as class skills: the class list, and the background's if it adds one.</summary>
+        public IEnumerable<string> ClassSkillList
+        {
+            get
+            {
+                var list = Class?.ClassSkills ?? new List<string>();
+                return Background != null && Build.BackgroundAddsClassSkill && Build.BackgroundSkill != null && !list.Contains(Build.BackgroundSkill)
+                    ? list.Concat(new[] { Build.BackgroundSkill }) : list;
+            }
+        }
+
+        /// <summary>The skills a background can be taken for by this hero.</summary>
+        public static IReadOnlyList<string> BackgroundSkills(BackgroundDefinition background, ContentLibrary lib) =>
+            background.Skills.Count > 0 ? background.Skills
+                : lib.Races.SelectMany(r => r.SkillBonuses.Keys).Distinct().OrderBy(k => k, StringComparer.Ordinal).ToList();
+
         public static CharacterSheet Compute(CharacterBuild build, ContentLibrary lib)
         {
             if (build == null) throw new ArgumentNullException(nameof(build));
@@ -177,6 +195,7 @@ namespace DnD4e.Core.Content
             var s = new CharacterSheet(lib) { Build = build, _history = CharacterHistory.Of(build) };
             s.Race = lib.TryRace(build.Race);
             s.Class = lib.TryClass(build.Class);
+            s.Background = lib.TryBackground(build.Background);
             s.ComputeScores();
             s.ComputeFeaturesFeatsPowers();
             s.ComputeProficiencies();
@@ -358,6 +377,8 @@ namespace DnD4e.Core.Content
                 if (trained) v.Add(5, BonusType.Untyped, "trained");
                 if (skill.ArmorCheckPenalty) v.Add(ArmorCheckPenalty, BonusType.Untyped, "armor check penalty");
                 if (Race != null && Race.SkillBonuses.TryGetValue(skill.Id, out var rb)) v.Add(rb, BonusType.Racial, Race.Name);
+                if (Background != null && !Build.BackgroundAddsClassSkill && Build.BackgroundSkill == skill.Id)
+                    v.Add(2, BonusType.Untyped, $"{Background.Name} background");
                 foreach (var (e, pick, def) in EffectsOf(FeatEffectKind.SkillBonus))
                     if ((e.UsesChoice && pick.Choice == skill.Id) || e.Skills.Contains(skill.Id))
                         v.Add(e.AmountAt(Level), BonusType.Feat, def.Name);
@@ -484,6 +505,7 @@ namespace DnD4e.Core.Content
             if (race != null) CheckRaceOption(b, race, lib, problems);
             if (cls != null) CheckClassOptions(b, cls, problems);
             if (cls != null && race != null) CheckSkills(b, sheet, problems);
+            CheckBackground(b, sheet, lib, problems);
             if (cls != null && race != null) CheckFeats(b, sheet, lib, problems);
             if (cls != null && race != null) CheckPowers(b, sheet, lib, problems);
             if (cls != null) CheckGear(b, sheet, problems);
@@ -545,6 +567,16 @@ namespace DnD4e.Core.Content
                 problems.Add($"{cls.Name} has no choice '{key}'.");
         }
 
+        private static void CheckBackground(CharacterBuild b, CharacterSheet sheet, ContentLibrary lib, List<string> problems)
+        {
+            if (b.Background == null) return;
+            var bg = lib.TryBackground(b.Background);
+            if (bg == null) { problems.Add($"Unknown background '{b.Background}'."); return; }
+            if (bg.Races.Count > 0 && !bg.Races.Contains(b.Race)) problems.Add($"{bg.Name} isn't a background for this race.");
+            if (b.BackgroundSkill == null || !CharacterSheet.BackgroundSkills(bg, lib).Contains(b.BackgroundSkill))
+                problems.Add($"Choose a skill for the {bg.Name} background.");
+        }
+
         private static void CheckSkills(CharacterBuild b, CharacterSheet sheet, List<string> problems)
         {
             var cls = sheet.Class;
@@ -555,7 +587,7 @@ namespace DnD4e.Core.Content
             int want = cls.SkillChoiceGroups.Count + cls.ExtraSkills + race.BonusClassSkills + race.BonusAnySkills;
             var chosen = b.Skills.Distinct().Where(k => !cls.FixedSkills.Contains(k)).ToList();
             if (chosen.Count != want) problems.Add($"Choose {want} trained skills ({chosen.Count} chosen).");
-            int outside = chosen.Count(k => !cls.ClassSkills.Contains(k));
+            int outside = chosen.Count(k => !sheet.ClassSkillList.Contains(k));
             if (outside > race.BonusAnySkills)
                 problems.Add(race.BonusAnySkills > 0
                     ? $"Only {race.BonusAnySkills} trained skill can come from outside the {cls.Name} skill list."

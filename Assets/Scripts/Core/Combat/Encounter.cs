@@ -153,6 +153,8 @@ namespace DnD4e.Core.Combat
             else
             {
                 c.ImmediateActionAvailable = true;
+                c.Feature.MemoryLocked = false;
+                foreach (var x in _combatants) x.CurrentTurnId = c.Id;
                 c.HasReadiedAction = false; // an unused readied action lapses
                 c.SquaresShiftedThisTurn = 0;
                 c.AttackedThisTurn = false;

@@ -1,0 +1,93 @@
+{
+  "races": [
+    {
+      "id": "deva",
+      "name": "Deva",
+      "size": "Medium",
+      "speed": 6,
+      "vision": "Normal",
+      "fixedAbility": "Intelligence",
+      "abilityOptions": ["Wisdom"],
+      "skillBonuses": { "history": 2, "religion": 2 },
+      "powers": ["deva-memory-of-a-thousand-lifetimes"],
+      "traits": ["AstralMajesty", "AstralResistance", "ImmortalOrigin"],
+      "languages": ["Common"],
+      "languageChoices": 2,
+      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Deva (PHB2 pp. 8–9)", "book": "PHB2" }
+    },
+    {
+      "id": "gnome",
+      "name": "Gnome",
+      "size": "Small",
+      "speed": 5,
+      "vision": "LowLight",
+      "fixedAbility": "Intelligence",
+      "abilityOptions": ["Charisma"],
+      "skillBonuses": { "arcana": 2, "stealth": 2 },
+      "powers": ["gnome-fade-away"],
+      "traits": ["Small", "FeyOrigin", "MasterTrickster", "ReactiveStealth", "TrickstersCunning"],
+      "languages": ["Common", "Elven"],
+      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Gnome (PHB2 pp. 10–11)", "book": "PHB2" }
+    },
+    {
+      "id": "goliath",
+      "name": "Goliath",
+      "size": "Medium",
+      "speed": 6,
+      "vision": "Normal",
+      "fixedAbility": "Strength",
+      "abilityOptions": ["Constitution"],
+      "skillBonuses": { "athletics": 2, "nature": 2 },
+      "defenseBonuses": { "Will": 1 },
+      "powers": ["goliath-stone-s-endurance"],
+      "traits": ["MountainsTenacity", "PowerfulAthlete"],
+      "languages": ["Common"],
+      "languageChoices": 1,
+      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Goliath (PHB2 pp. 12–13)", "book": "PHB2" }
+    },
+    {
+      "id": "half-orc",
+      "name": "Half-Orc",
+      "size": "Medium",
+      "speed": 6,
+      "vision": "LowLight",
+      "fixedAbility": "Dexterity",
+      "abilityOptions": ["Strength", "Constitution"],
+      "skillBonuses": { "endurance": 2, "intimidate": 2 },
+      "powers": ["half-orc-furious-assault"],
+      "traits": ["HalfOrcResilience", "SwiftCharge"],
+      "languages": ["Common", "Giant"],
+      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Half-Orc (HOFK p. 258)", "book": "HOFK" }
+    },
+    {
+      "id": "longtooth-shifter",
+      "name": "Longtooth Shifter",
+      "size": "Medium",
+      "speed": 6,
+      "vision": "LowLight",
+      "fixedAbility": "Strength",
+      "abilityOptions": ["Wisdom"],
+      "skillBonuses": { "athletics": 2, "endurance": 2 },
+      "powers": ["shifter-longtooth-shifting"],
+      "traits": [],
+      "languages": ["Common"],
+      "languageChoices": 1,
+      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Shifter (PHB2 pp. 16–17)", "book": "PHB2" }
+    },
+    {
+      "id": "razorclaw-shifter",
+      "name": "Razorclaw Shifter",
+      "size": "Medium",
+      "speed": 6,
+      "vision": "LowLight",
+      "fixedAbility": "Dexterity",
+      "abilityOptions": ["Wisdom"],
+      "skillBonuses": { "acrobatics": 2, "stealth": 2 },
+      "powers": ["shifter-razorclaw-shifting"],
+      "traits": [],
+      "languages": ["Common"],
+      "languageChoices": 1,
+      "source": { "file": "04_character_creation_and_classes/01a_races.md", "heading": "Shifter (PHB2 pp. 16–17)", "book": "PHB2" }
+    }
+  ]
+}

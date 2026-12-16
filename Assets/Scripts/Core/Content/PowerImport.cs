@@ -17,7 +17,7 @@ namespace DnD4e.Core.Content
         public string Owner { get; set; }
         /// <summary>The warlock pact in "Warlock (Star) Attack 1", if any.</summary>
         public string Subtype { get; set; }
-        /// <summary>Attack, Utility, Feature, Cantrip, Racial Attack, Racial Utility.</summary>
+        /// <summary>Attack, Utility, Feature, Cantrip, Racial Attack, Racial Utility, Racial Power.</summary>
         public string KindLabel { get; set; }
         public int Level { get; set; }
         public string HeaderLine { get; set; }
@@ -38,7 +38,7 @@ namespace DnD4e.Core.Content
         private const RegexOptions I = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
 
         private static readonly Regex HeadingPattern = new Regex(
-            @"^#{4,6} (?<name>.+?) — (?<owner>.+?)(?: \((?<sub>\w+)\))? (?<kind>Racial Attack|Racial Utility|Attack|Utility|Feature|Cantrip)(?: (?<level>\d+))? \((?<src>[^)]+)\)$",
+            @"^#{4,6} (?<name>.+?) — (?<owner>.+?)(?: \((?<sub>\w+)\))? (?<kind>Racial Attack|Racial Utility|Racial Power|Attack|Utility|Feature|Cantrip)(?: (?<level>\d+))? \((?<src>[^)]+)\)$",
             RegexOptions.CultureInvariant);
 
         private static readonly Regex EntryPattern = new Regex(@"^- \*\*(?<label>[^*]+?):\*\* ?(?<text>.*)$", RegexOptions.CultureInvariant);

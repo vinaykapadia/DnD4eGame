@@ -90,6 +90,44 @@ namespace DnD4e.Core.Content
         Bloodhunt,
         /// <summary>Tiefling: fire resistance 5 + one-half level.</summary>
         FireResistance,
+        /// <summary>Deva: +1 to all defenses against attacks by bloodied creatures.</summary>
+        AstralMajesty,
+        /// <summary>Deva: resist necrotic and radiant 5 + one-half level.</summary>
+        AstralResistance,
+        /// <summary>Deva: immortal origin.</summary>
+        ImmortalOrigin,
+        /// <summary>Gnome: ghost sound once per encounter (a trick with no effect on a fight).</summary>
+        MasterTrickster,
+        /// <summary>Gnome: with cover or concealment at the initiative check, a Stealth check to start hidden.</summary>
+        ReactiveStealth,
+        /// <summary>Gnome: +5 racial bonus to saving throws against illusions.</summary>
+        TrickstersCunning,
+        /// <summary>Goliath: +1 racial bonus to Will (in the race's defense bonuses).</summary>
+        MountainsTenacity,
+        /// <summary>Goliath: jumps and climbs are rolled twice (no jumping or climbing in the game).</summary>
+        PowerfulAthlete,
+        /// <summary>Half-orc: temporary hit points the first time bloodied in an encounter.</summary>
+        HalfOrcResilience,
+        /// <summary>Half-orc: +2 speed when charging.</summary>
+        SwiftCharge,
+    }
+
+    /// <summary>
+    /// A PHB2 background element (04_character_creation_and_classes/01c_backgrounds_and_skill_powers.md "4. Backgrounds
+    /// (PHB2 pp. 178–183)"). Its one benefit at creation is +2 to an associated skill, or that skill added to the class
+    /// list; the language and regional benefits aren't modeled.
+    /// </summary>
+    public sealed class BackgroundDefinition
+    {
+        public string Id { get; set; }
+        public string Name { get; set; }
+        /// <summary>Geography, Society, Birth, Occupation or Racial.</summary>
+        public string Category { get; set; }
+        /// <summary>For a racial background, the races that can take it.</summary>
+        public List<string> Races { get; set; } = new List<string>();
+        /// <summary>The associated skills; empty for "a skill the other race gains a bonus to" (Among Another Race).</summary>
+        public List<string> Skills { get; set; } = new List<string>();
+        public SourceRef Source { get; set; }
     }
 
     /// <summary>What a racial option grants besides its power.</summary>
@@ -570,6 +608,12 @@ namespace DnD4e.Core.Content
         public Ability? RacialAbility { get; set; }
         /// <summary>The chosen <see cref="RaceOption"/>, for races that have options.</summary>
         public string RaceOption { get; set; }
+        /// <summary>PHB2 background id, or null.</summary>
+        public string Background { get; set; }
+        /// <summary>The associated skill the background's benefit applies to.</summary>
+        public string BackgroundSkill { get; set; }
+        /// <summary>The benefit is adding the skill to the class list instead of +2 to checks.</summary>
+        public bool BackgroundAddsClassSkill { get; set; }
         /// <summary>Feature choice id → option id.</summary>
         public Dictionary<string, string> ClassOptions { get; set; } = new Dictionary<string, string>();
         /// <summary>Chosen trained skills (class choices, racial bonus skills); fixed class skills are added automatically.</summary>

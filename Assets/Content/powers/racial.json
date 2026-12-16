@@ -414,6 +414,284 @@
         "book": "HOFK"
       },
       "isTriggered": true
+    },
+    {
+      "id": "deva-memory-of-a-thousand-lifetimes",
+      "name": "Memory of a Thousand Lifetimes",
+      "owner": "deva",
+      "kind": "Racial",
+      "usage": "Encounter",
+      "action": "NoAction",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "OwnRollDisliked",
+      "effect": [
+        {
+          "kind": "RollReaction",
+          "applies": "User",
+          "dice": "1d6"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter · No Action · Personal",
+        "Trigger: You make an attack roll, a saving throw, a skill check, or an ability check and dislike the result",
+        "Effect: You add 1d6 to the triggering roll."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/01a_races.md",
+        "heading": "Memory of a Thousand Lifetimes — Deva Racial Power (PHB2 p. 8)",
+        "book": "PHB2"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "gnome-fade-away",
+      "name": "Fade Away",
+      "owner": "gnome",
+      "kind": "Racial",
+      "usage": "Encounter",
+      "keywords": [
+        "Illusion"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "YouTakeDamage",
+      "effect": [
+        {
+          "kind": "Invisible",
+          "applies": "User",
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Illusion · Immediate Reaction · Personal",
+        "Trigger: You take damage",
+        "Effect: You are invisible until you attack or until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/01a_races.md",
+        "heading": "Fade Away — Gnome Racial Power (PHB2 p. 10)",
+        "book": "PHB2"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "goliath-stone-s-endurance",
+      "name": "Stone’s Endurance",
+      "owner": "goliath",
+      "kind": "Racial",
+      "usage": "Encounter",
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "ResistDamage",
+          "applies": "User",
+          "amount": 5,
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 11,
+          "amount": 10
+        },
+        {
+          "level": 21,
+          "amount": 15
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter · Minor Action · Personal",
+        "Effect: You gain resist 5 to all damage until the end of your next turn.",
+        "Level 11: Resist 10 to all damage.",
+        "Level 21: Resist 15 to all damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/01a_races.md",
+        "heading": "Stone’s Endurance — Goliath Racial Power (PHB2 p. 12)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "half-orc-furious-assault",
+      "name": "Furious Assault",
+      "owner": "half-orc",
+      "kind": "Racial",
+      "usage": "Encounter",
+      "action": "Free",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "YouHitWithAttack",
+      "effect": [
+        {
+          "kind": "RollReaction",
+          "applies": "User",
+          "dice": "1d8"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter · Free Action · Personal",
+        "Trigger: You hit an enemy with an attack.",
+        "Effect: The triggering attack deals 1[W] extra damage if it is a weapon attack or 1d8 extra damage if it is not a weapon attack."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/01a_races.md",
+        "heading": "Furious Assault — Half-Orc Racial Utility (HOFK p. 258)",
+        "book": "HOFK"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "shifter-longtooth-shifting",
+      "name": "Longtooth Shifting",
+      "owner": "shifter",
+      "kind": "Racial",
+      "usage": "Encounter",
+      "keywords": [
+        "Healing"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "UserBloodied",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "DamageModifier",
+          "applies": "User",
+          "amount": 2,
+          "duration": "EndOfEncounter"
+        },
+        {
+          "kind": "Regeneration",
+          "applies": "User",
+          "amount": 2,
+          "when": "UserBloodied",
+          "duration": "EndOfEncounter"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 11,
+          "amount": 4
+        },
+        {
+          "level": 21,
+          "amount": 6
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Healing · Minor Action · Personal",
+        "Requirement: You must be bloodied.",
+        "Effect: Until the end of the encounter, you gain a +2 bonus to damage rolls. In addition, while you are bloodied, you gain regeneration 2.",
+        "Level 11: Regeneration 4.",
+        "Level 21: Regeneration 6."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/01a_races.md",
+        "heading": "Longtooth Shifting — Shifter Racial Power (PHB2 p. 16)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "shifter-razorclaw-shifting",
+      "name": "Razorclaw Shifting",
+      "owner": "shifter",
+      "kind": "Racial",
+      "usage": "Encounter",
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "UserBloodied",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "SpeedModifier",
+          "applies": "User",
+          "amount": 2,
+          "duration": "EndOfEncounter"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "amount": 1,
+          "defense": "AC",
+          "duration": "EndOfEncounter"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "amount": 1,
+          "defense": "Reflex",
+          "duration": "EndOfEncounter"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter · Minor Action · Personal",
+        "Requirement: You must be bloodied.",
+        "Effect: Until the end of the encounter, your speed increases by 2, and you gain a +1 bonus to AC and Reflex."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/01a_races.md",
+        "heading": "Razorclaw Shifting — Shifter Racial Power (PHB2 p. 16)",
+        "book": "PHB2"
+      }
     }
   ]
 }

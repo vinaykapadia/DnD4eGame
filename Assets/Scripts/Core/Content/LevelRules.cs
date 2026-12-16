@@ -219,7 +219,7 @@ namespace DnD4e.Core.Content
                 {
                     var cls = sheet.Class;
                     if (!history.Skills.Contains(r.Old) || cls.FixedSkills.Contains(r.Old)) problems.Add(L + "retrain one of the hero's chosen skills.");
-                    else if (r.New == null || !cls.ClassSkills.Contains(r.New) || CharacterSheet.Compute(before, lib).TrainedSkills.Contains(r.New))
+                    else if (r.New == null || !CharacterSheet.Compute(before, lib).ClassSkillList.Contains(r.New) || CharacterSheet.Compute(before, lib).TrainedSkills.Contains(r.New))
                         problems.Add(L + "the new skill must be an untrained class skill.");
                     else
                     {
@@ -299,7 +299,7 @@ namespace DnD4e.Core.Content
                         .Select(p => new Retraining { Kind = kind, Old = old, New = p.Id });
                     break;
                 default:
-                    candidates = (lib.TryClass(before.Class)?.ClassSkills ?? Enumerable.Empty<string>())
+                    candidates = CharacterSheet.Compute(before, lib).ClassSkillList
                         .Select(k => new Retraining { Kind = kind, Old = old, New = k });
                     break;
             }

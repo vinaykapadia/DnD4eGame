@@ -161,6 +161,8 @@ namespace DnD4e.Core.Combat
             if (natural < 1 || natural > 20) throw new ArgumentOutOfRangeException(nameof(natural));
             if (effect.SaveSecondDie != null) natural = Math.Min(natural, effect.SaveSecondDie());
             if (effect.IsFear && target.Has(Content.ClassFeature.CourageFromOnHigh)) effect.NextSaveModifier += 2;
+            if (effect.IsIllusion && RacesInCombat.Has(target, Content.RaceTrait.TrickstersCunning)) effect.NextSaveModifier += 5;
+            natural = RacesInCombat.FirstSave(target, natural, log);
             int total = natural + target.SaveBonus - target.DeathPenalty + effect.NextSaveModifier + target.UseNextRollBonus() + target.SaveModifierFromEffects - effect.OwnSavePenalty;
             effect.NextSaveModifier = 0;
             var fateEnded = target.CountFateInstance();
@@ -176,6 +178,16 @@ namespace DnD4e.Core.Combat
                 total += effort;
                 saved = true;
                 log?.Add($"{target.Id} uses heroic effort: {total}, success.");
+            }
+            if (!saved)
+            {
+                int remembered = RacesInCombat.Memory(target, 10 - total, $"the saving throw against {effect.Name}", target.DeathRandom, ask, log);
+                if (remembered > 0 && total + remembered >= 10)
+                {
+                    total += remembered;
+                    saved = true;
+                    log?.Add($"{target.Id} now saves against {effect.Name} ({total}).");
+                }
             }
 
             if (saved)

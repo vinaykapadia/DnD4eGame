@@ -235,7 +235,9 @@ namespace DnD4e.Core.Combat
 
         /// <summary>Fast Runner: "+2 bonus to speed when you charge or run" (PHB p. 195).</summary>
         public static int SpeedBonus(Combatant mover, MoveMode mode) =>
-            (mode == MoveMode.Charge || mode == MoveMode.Run) && mover.HasFeat("fast-runner") ? 2 : 0;
+            ((mode == MoveMode.Charge || mode == MoveMode.Run) && mover.HasFeat("fast-runner") ? 2 : 0)
+            // Half-orc Swift Charge: +2 speed when charging (01a_races.md "Half-Orc (HOFK p. 258)").
+            + (mode == MoveMode.Charge && RacesInCombat.Has(mover, Content.RaceTrait.SwiftCharge) ? 2 : 0);
 
         /// <summary>
         /// Far Shot adds 5 squares to both ranges of a projectile weapon (a bow, a crossbow or a sling); Far Throw adds 2 to a thrown

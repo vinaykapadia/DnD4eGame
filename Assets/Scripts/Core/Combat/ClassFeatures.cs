@@ -55,8 +55,21 @@ namespace DnD4e.Core.Combat
         /// <summary>Action Surge: an action point bought an extra action of this kind; its first attack gets +3 (null: none waiting).</summary>
         public ActionType? ActionSurgeFor { get; set; }
 
+        /// <summary>Half-Orc Resilience and the like: the first time bloodied this encounter has passed.</summary>
+        public bool BloodiedBefore { get; set; }
+        /// <summary>Markings of the Blessed: the encounter's first saving throw has been rolled.</summary>
+        public bool FirstSaveMade { get; set; }
+        /// <summary>Markings of the Victor: the encounter's first attack roll has been made.</summary>
+        public bool FirstAttackMade { get; set; }
+        /// <summary>Ascendant Lineage: Memory of a Thousand Lifetimes failed and waits for the next turn.</summary>
+        public bool MemoryLocked { get; set; }
+
         internal void Reset()
         {
+            BloodiedBefore = false;
+            FirstSaveMade = false;
+            FirstAttackMade = false;
+            MemoryLocked = false;
             QuarryId = null;
             ExtraQuarryId = null;
             MoreQuarries.Clear();

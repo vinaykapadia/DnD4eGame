@@ -247,6 +247,8 @@ namespace DnD4e.Core.Combat
         /// <summary>A second d20 for saving throws against this effect; the lower roll counts (doomsayer's proclamation).</summary>
         public Func<int> SaveSecondDie { get; set; }
         /// <summary>A penalty to saving throws against this effect only (lasting light).</summary>
+        /// <summary>Put on a creature by a power with the Illusion keyword (the gnome's Trickster's Cunning).</summary>
+        public bool IsIllusion { get; set; }
         public int OwnSavePenalty { get; set; }
         public string ShareDamageWithId { get; set; }
         public string RerollHitsFor { get; set; }

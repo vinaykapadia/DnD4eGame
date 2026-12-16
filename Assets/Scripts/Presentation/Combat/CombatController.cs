@@ -985,6 +985,16 @@ namespace DnD4e.Presentation.Combat
                     OnClick = () => { me.PowerAttackOn = !me.PowerAttackOn; BuildActionBar(r); },
                 });
             }
+            if (me.HasFeat("radiant-power"))
+            {
+                int extra = me.Level >= 21 ? 6 : me.Level >= 11 ? 4 : 2;
+                buttons.Add(new HudButton
+                {
+                    Label = "Radiant power", Detail = me.RadiantPowerOn ? "On" : "Off", Selected = me.RadiantPowerOn, Enabled = true, Action = "Free",
+                    Tooltip = $"Radiant Power: while on, your implement attacks take -2 to the attack roll and, on a hit, deal {extra} extra radiant damage. Click to switch.",
+                    OnClick = () => { me.RadiantPowerOn = !me.RadiantPowerOn; BuildActionBar(r); },
+                });
+            }
             if (me.HasFeat("enlarged-dragon-breath"))
             {
                 buttons.Add(new HudButton

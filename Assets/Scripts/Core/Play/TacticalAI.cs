@@ -236,6 +236,11 @@ namespace DnD4e.Core.Play
             // for an ally under a save-ends effect.
             const string resilience = "dwarf-dwarven-resilience";
             if (me.HitPoints.IsBloodied && Ready(resilience, ActionType.Minor)) return CombatCommand.Power(resilience);
+            // PHB2 races: a shifter shifts when bloodied; a goliath braces with enemies on it.
+            foreach (var shifting in new[] { RacesInCombat.LongtoothPower, RacesInCombat.RazorclawPower })
+                if (me.HitPoints.IsBloodied && Ready(shifting, ActionType.Minor)) return CombatCommand.Power(shifting);
+            if (adjacentToEnemy && me.HitPoints.IsBloodied && Ready(RacesInCombat.StoneEndurancePower, ActionType.Minor))
+                return CombatCommand.Power(RacesInCombat.StoneEndurancePower);
             const string feyStep = "eladrin-fey-step";
             bool artilleryMe = me.Role.IndexOf("Artillery", StringComparison.OrdinalIgnoreCase) >= 0 || me.Role.IndexOf("Controller", StringComparison.OrdinalIgnoreCase) >= 0;
             if (adjacentToEnemy && (artilleryMe || me.HitPoints.IsBloodied) && Ready(feyStep, ActionType.Move)) return CombatCommand.Power(feyStep);

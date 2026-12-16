@@ -597,6 +597,8 @@ namespace DnD4e.Core.Content
     /// <summary>"Increase damage to 2[W] + Strength modifier at 21st level."</summary>
     public sealed class ScalingDefinition
     {
+        /// <summary>The number a resistance or regeneration step has from this level (stone's endurance, longtooth shifting).</summary>
+        public int Amount { get; set; }
         public int Level { get; set; }
         /// <summary>The new [W] multiple for the power's first damage step.</summary>
         public int WeaponDice { get; set; }
@@ -1449,8 +1451,12 @@ namespace DnD4e.Core.Content
         InitiativeRolled,
         /// <summary>"An ally charges" (warlord guide the charge).</summary>
         AllyCharges,
-        /// <summary>"You make a roll you dislike" (warlock dark one's own luck).</summary>
+        /// <summary>"You make a roll you dislike" (warlock dark one's own luck; the deva's Memory of a Thousand Lifetimes).</summary>
         OwnRollDisliked,
+        /// <summary>"You take damage" (the gnome's fade away).</summary>
+        YouTakeDamage,
+        /// <summary>"You hit an enemy with an attack" (the half-orc's furious assault), asked while the damage is rolled.</summary>
+        YouHitWithAttack,
         /// <summary>"You are hidden and lose cover or concealment against an opponent" (rogue chameleon): offered where hiding would end.</summary>
         HiddenLosesCover,
         /// <summary>"An enemy adjacent to the guard moves" (MV Duergar Guard's infernal anger): the enemy was next to the owner when it began to move.</summary>
@@ -1900,6 +1906,7 @@ namespace DnD4e.Core.Content
         public List<MonsterDefinition> Monsters { get; set; } = new List<MonsterDefinition>();
         public List<ClassDefinition> Classes { get; set; } = new List<ClassDefinition>();
         public List<RaceDefinition> Races { get; set; } = new List<RaceDefinition>();
+        public List<BackgroundDefinition> Backgrounds { get; set; } = new List<BackgroundDefinition>();
         public List<ParagonPathDefinition> ParagonPaths { get; set; } = new List<ParagonPathDefinition>();
         public List<FeatDefinition> Feats { get; set; } = new List<FeatDefinition>();
         public List<SkillDefinition> Skills { get; set; } = new List<SkillDefinition>();

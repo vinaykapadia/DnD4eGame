@@ -192,12 +192,16 @@ namespace DnD4e.Core.Content
         {
             // Effects a power with a zone or conjuration puts on creatures belong to it: dispel magic ends them ("all its effects end").
             bool marks = grid != null && user != null && power != null && (options?.Zone != null || power.Effect.Any(s => s.Kind == StepKind.Zone));
-            var before = marks ? new HashSet<int>(grid.Combatants.SelectMany(c => c.Effects).Select(e => e.Id)) : null;
+            bool illusion = grid != null && user != null && power != null && power.HasKeyword("Illusion");
+            var before = marks || illusion ? new HashSet<int>(grid.Combatants.SelectMany(c => c.Effects).Select(e => e.Id)) : null;
             var outcome = ResolveCore(grid, user, power, targets, random, choices, currentTurnId, options);
             var zone = outcome.Zone ?? options?.Zone;
             if (marks && zone != null)
                 foreach (var e in grid.Combatants.SelectMany(c => c.Effects).Where(e => !before.Contains(e.Id) && e.OriginZoneId == null && e.SourceId == user.Id))
                     e.OriginZoneId = zone.Id;
+            if (illusion)
+                foreach (var e in grid.Combatants.SelectMany(c => c.Effects).Where(e => !before.Contains(e.Id) && e.SourceId == user.Id))
+                    e.IsIllusion = true;
             return outcome;
         }
 
@@ -244,6 +248,7 @@ namespace DnD4e.Core.Content
             if (targets.Count == 0)
             {
                 ctx.Apply(power.Effect, null, crit: false, fromMiss: false);
+                ctx.RacialAfterPower(false, kind);
                 return outcome;
             }
 
@@ -349,6 +354,7 @@ namespace DnD4e.Core.Content
             // The Effect line applies once per target, after its attacks.
             foreach (var target in targets) ctx.Apply(power.Effect, target, crit: false, fromMiss: false, result: results[target]);
             AfterPowerFeats(user, power, outcome, choices);
+            ctx.RacialAfterPower(a != null, kind);
             // Ferocious Rebuke feat: infernal wrath "can push the target 1 square in addition to any damage you deal" (PHB p. 195).
             if (power.Id == "tiefling-infernal-wrath" && user.HasFeat("ferocious-rebuke"))
                 foreach (var target in targets.Where(t => t.HitPoints.State != LifeState.Dead && grid.IsPlaced(t)))
@@ -972,6 +978,8 @@ namespace DnD4e.Core.Content
             if (magic != null) others.Add(magic.Enhancement, BonusType.Enhancement, magic.Name);
             foreach (var (amount, source) in FeatsInCombat.AttackBonuses(user, power, weapon, options, AttackKindOf(power, ranged) == AttackKind.Melee))
                 others.Add(amount, BonusType.Untyped, source);
+            foreach (var (amount, source) in RacesInCombat.AttackBonuses(user, power))
+                others.Add(amount, BonusType.Untyped, source);
             var ability = ranged && a.RangedAbility != null ? a.RangedAbility.Value : AttackAbility(user, power, a).Value;
             if (HeavyThrownBasic(power, weapon, ranged)) ability = Ability.Strength;
             return AttackRolls.AdventurerAttackModifier(user.Level, user.AbilityModifier(ability), others);
@@ -1294,6 +1302,8 @@ namespace DnD4e.Core.Content
                 // Feats: Two-Weapon Defense, Defensive Mobility, Dodge Giants, Lost in the Crowd.
                 foreach (var (amount, type, source) in FeatsInCombat.DefenseBonuses(_grid, target, _user, attack.Defense, _options, kind))
                     tr.Defense += target.ExtraDefenseModifier(amount, type, source, attack.Defense);
+                foreach (var (amount, type, source) in RacesInCombat.DefenseBonuses(target, _user))
+                    tr.Defense += target.ExtraDefenseModifier(amount, type, source, attack.Defense);
                 // Sacred circle, hallowed circle: a power bonus to defenses for the owner and allies in the zone.
                 var (zoneBonus, zoneName) = Zones.DefenseBonus(_grid, target, attack.Defense);
                 if (zoneBonus != 0)
@@ -1367,6 +1377,13 @@ namespace DnD4e.Core.Content
                     if (!roll.IsHit)
                         _user.AddEffect(new Effect("dazed (Terrifying Insight)", _user.Id, DurationKind.EndOfNextTurn, _user.Id).With(Condition.Dazed), _turnId);
                 }
+                else if (natural == null && RacesInCombat.TakesFirstAttackTwice(_user))
+                {
+                    var one = AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense, CritMin(target));
+                    var two = AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense, CritMin(target));
+                    roll = one.Total >= two.Total ? one : two;
+                    Log.Add($"{_user.Id} rolls twice ({one.Natural}, {two.Natural}) and uses the higher (Markings of the Victor).");
+                }
                 else roll = natural != null ? AttackRolls.Resolve(natural.Value, tr.AttackBonus, tr.Defense, CritMin(target)) : AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense, CritMin(target));
                 // Warpriest's Strategy: once per encounter, a 1 on a melee or close attack by the warpriest or an adjacent ally is rerolled.
                 if (roll.Natural == 1 && (kind == AttackKind.Melee || kind == AttackKind.Close) && _grid.IsPlaced(_user))
@@ -1430,6 +1447,17 @@ namespace DnD4e.Core.Content
                         bool higher = accuracy.Effect.Any(st => st.Kind == StepKind.RollReaction && st.TakeHigher);
                         roll = higher && roll.Total > second.Total ? roll : second;
                         Log.Add($"{_user.Id} uses {accuracy.Name} and rerolls.");
+                    }
+                }
+                // Deva: Memory of a Thousand Lifetimes adds a die to a roll that missed (01a_races.md, PHB2 p. 8).
+                if (!roll.IsHit && !roll.AutomaticMiss && _choices != null)
+                {
+                    int remembered = RacesInCombat.Memory(_user, roll.Defense - roll.Total, $"the attack roll against {target.Id}",
+                        _random, (c, q) => _choices.UseFeature(c, q), Log);
+                    if (remembered > 0)
+                    {
+                        tr.AttackBonus += remembered;
+                        roll = AttackRolls.Resolve(roll.Natural, tr.AttackBonus, tr.Defense, CritMin(target));
                     }
                 }
                 // Staff of defense: once per encounter, immediate interrupt, +Constitution to the defense against one attack.
@@ -1712,6 +1740,7 @@ namespace DnD4e.Core.Content
                 if (_turnId == _user.Id) _user.AttackedThisTurn = true;
                 // Attacking ends hiding, after the attack resolves; a sniper's ranged miss doesn't (01 §3 Stealth; MV p. 153).
                 _user.AttackRollCount++;
+                _user.Feature.FirstAttackMade = true;
                 if (kind != AttackKind.Ranged || roll.IsHit) _user.RevealingAttackCount++;
                 if (roll.Modifier != parts.Sum(p => p.Value)) parts.Add((roll.Modifier - parts.Sum(p => p.Value), "powers and features"));
                 Log.Add($"{_user.Id} attacks {target.Id}: {RollText(roll, parts, target)}.");
@@ -1757,6 +1786,7 @@ namespace DnD4e.Core.Content
                 {
                     Apply(miss, target, crit: false, fromMiss: true, result: tr);
                     WeaponRhythm(target, kind, tr);
+                    RacesInCombat.AfterMiss(_user, target, _power, _weapon, _random, _choices, _turnId, Log);
                 }
                 _hitSteps = previous;
                 _user.AttackMade(target); // "his or her next attack against the target" bonuses are used up
@@ -2021,6 +2051,9 @@ namespace DnD4e.Core.Content
                                 break;
                             case TriggerKind.AllyScoresCriticalHit:
                                 fire = owner.IsAllyOf(_user) && roll.Outcome == AttackOutcome.CriticalHit && InTriggerRange(owner, _user, p);
+                                break;
+                            case TriggerKind.YouTakeDamage:
+                                fire = owner == target && dealt > 0;
                                 break;
                             default: fire = false; break;
                         }
@@ -2390,6 +2423,86 @@ namespace DnD4e.Core.Content
             private TargetResult _applying;
             private bool _critical;
 
+            /// <summary>A printed step's number, or the one its power's Scaling gives at the user's level.</summary>
+            private int AmountByLevel(EffectStep step)
+            {
+                if (!_power.Effect.Contains(step)) return step.Amount;
+                var at = _power.Scaling.Where(s => s.Amount != 0 && _user.Level >= s.Level).OrderBy(s => s.Level).LastOrDefault();
+                return at?.Amount ?? step.Amount;
+            }
+
+            /// <summary>
+            /// The PHB2 races' feats that act once a power is done: Shadow Skulk, the shifting, stone's endurance and fade
+            /// away feats (05_feats_and_rituals, PHB2 pp. 184–195).
+            /// </summary>
+            public void RacialAfterPower(bool attacked, AttackKind kind)
+            {
+                // Shadow Skulk: missing with a ranged or area attack doesn't end hiding.
+                if (attacked && (kind == AttackKind.Ranged || kind == AttackKind.Area) && _user.HasFeat("shadow-skulk")
+                    && _outcome.Targets.Count > 0 && _outcome.Targets.All(t => !t.Hit))
+                    foreach (var e in _grid.Combatants.SelectMany(c => c.Effects).Where(e => e.CannotSeeId == _user.Id && e.Name == Stealth.EffectName))
+                    {
+                        e.HiddenAttackRolls = _user.AttackRollCount;
+                        e.HiddenRevealingAttacks = _user.RevealingAttackCount;
+                    }
+                switch (_power.Id)
+                {
+                    case RacesInCombat.LongtoothPower:
+                    case RacesInCombat.RazorclawPower:
+                        // Beasthide Shifting: resist 2 to all damage while shifted.
+                        if (_user.HasFeat("beasthide-shifting"))
+                            ApplyOther(new EffectStep { Kind = StepKind.ResistDamage, Applies = StepTarget.User, Amount = 2, Duration = DurationKind.EndOfEncounter }, _user, _user);
+                        break;
+                    case RacesInCombat.StoneEndurancePower:
+                        // Unyielding Stone: temporary hit points equal to one-half level + Constitution modifier.
+                        if (_user.HasFeat("unyielding-stone"))
+                        {
+                            int points = _user.Level / 2 + _user.AbilityModifier(Ability.Constitution);
+                            _user.HitPoints.GainTemporary(points);
+                            Log.Add($"{_user.Id} gains {points} temporary hit points (Unyielding Stone).");
+                        }
+                        // Ancient Stone: when stone's endurance ends, resist 10 to all damage until the end of your next turn.
+                        if (_user.HasFeat("ancient-stone"))
+                        {
+                            var after = new Effect("Ancient Stone", _user.Id, DurationKind.EndOfNextTurn, _user.Id)
+                                { ResistTypes = (DamageTypes)(~0), ResistAmount = 10, Beneficial = true };
+                            _user.AddEffect(after, _turnId);
+                            after.BoundariesToSkip++;
+                        }
+                        break;
+                    case RacesInCombat.FadeAwayPower:
+                        FadeAwayFeats();
+                        break;
+                }
+            }
+
+            private void FadeAwayFeats()
+            {
+                // Fade Ally: fade away is a close burst 5 for you or one ally in it.
+                if (_user.HasFeat("fade-ally") && _grid.IsPlaced(_user))
+                    foreach (var ally in _grid.Combatants.Where(c => c != _user && c.IsAllyOf(_user) && c.HitPoints.State == LifeState.Conscious && _grid.IsPlaced(c)
+                                 && Targeting.Range(_grid, _grid.SpaceOf(_user), _grid.SpaceOf(c)) <= 5).ToList())
+                    {
+                        if (_choices == null || !_choices.UseFeature(_user, $"Fade Ally: turn {ally.Id} invisible instead of yourself?")) continue;
+                        foreach (var c in _grid.Combatants)
+                            foreach (var e in c.Effects.Where(e => e.CannotSeeId == _user.Id && e.Name != null && e.Name.StartsWith("Fade Away (", StringComparison.Ordinal)).ToList())
+                                c.RemoveEffect(e);
+                        ApplyOther(new EffectStep { Kind = StepKind.Invisible, Applies = StepTarget.User, Duration = DurationKind.EndOfNextTurn }, ally, ally);
+                        break;
+                    }
+                // Surprising Disappearance: the creature that damaged you grants combat advantage to your allies.
+                var damager = _options?.TriggeringCreature;
+                if (_user.HasFeat("surprising-disappearance") && damager != null && damager.HitPoints.State != LifeState.Dead)
+                {
+                    damager.AddEffect(new Effect("Surprising Disappearance", _user.Id, DurationKind.EndOfNextTurn, damager.Id)
+                        { GrantsCombatAdvantageToSide = _user.Side }, _turnId);
+                    Log.Add($"{damager.Id} grants combat advantage (Surprising Disappearance).");
+                }
+                // Vanishing Act: also teleport up to your speed.
+                if (_user.HasFeat("vanishing-act"))
+                    ApplyOther(new EffectStep { Kind = StepKind.Teleport, Applies = StepTarget.User, Distance = _user.Speed, Optional = true }, _user, _user);
+            }
+
             public void Apply(List<EffectStep> steps, Combatant target, bool crit, bool fromMiss, TargetResult result = null)
             {
                 if (result != null) _applying = result;
@@ -2479,6 +2592,8 @@ namespace DnD4e.Core.Content
                         }
                         extra += ParagonFeatures.DamageBonus(_grid, _user, target, _weapon, _power,
                             _options != null && _options.OpportunityAttack, crit, _random, notes);
+                        extra += RacesInCombat.ExtraDamage(_user, target, _power, _weapon, _attackKind == AttackKind.Melee,
+                            _combatAdvantage, _options != null && _options.Charge, crit, _random, _choices, _turnId, notes);
                         if (extra > 0)
                         {
                             amount += extra;
@@ -3097,9 +3212,9 @@ namespace DnD4e.Core.Content
                         break;
                     }
                     case StepKind.ResistDamage:
-                        who.AddEffect(new Effect(EffectName($"resist {step.Amount} to all damage"), _user.Id, step.Duration, Holder(step, who))
-                            { ResistTypes = (DamageTypes)(~0), ResistAmount = step.Amount, Beneficial = true }, _turnId);
-                        Log.Add($"{who.Id} gains resist {step.Amount} to all damage ({step.Duration}).");
+                        who.AddEffect(new Effect(EffectName($"resist {AmountByLevel(step)} to all damage"), _user.Id, step.Duration, Holder(step, who))
+                            { ResistTypes = (DamageTypes)(~0), ResistAmount = AmountByLevel(step), Beneficial = true }, _turnId);
+                        Log.Add($"{who.Id} gains resist {AmountByLevel(step)} to all damage ({step.Duration}).");
                         break;
                     case StepKind.DrinkPotion:
                     {
@@ -3475,6 +3590,7 @@ namespace DnD4e.Core.Content
                     case StepKind.Regeneration:
                     {
                         int regen = step.Amount + (step.Ability != null ? _user.AbilityModifier(step.Ability.Value) : 0);
+                        regen += AmountByLevel(step) - step.Amount; // longtooth shifting's "Level 11: Regeneration 4"
                         if (who == null || regen <= 0) break;
                         who.AddEffect(new Effect(EffectName($"regeneration {regen}"), _user.Id, step.Duration, Holder(step, who))
                             { Regeneration = regen, RegenerationWhenBloodied = step.When == StepCondition.UserBloodied, RegenerationUntilHealed = step.UntilNotBloodied, Beneficial = true }, _turnId);

@@ -94,7 +94,7 @@ namespace DnD4e.Core.Combat
         {
             var log = new List<string>();
             if (!grid.IsPlaced(hider)) return log;
-            int modifier = hider.Skill("Stealth");
+            int modifier = hider.Skill("Stealth") + RacesInCombat.StealthBonus(grid, everyone, hider);
             int penalty = !ran && hider.HasFeat("secret-stride") ? 0 : MovePenalty(squaresMoved, ran);
             int natural = random.NextInclusive(1, 20);
             int result = natural + modifier + penalty;

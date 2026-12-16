@@ -178,8 +178,18 @@ namespace DnD4e.Core.Content
         /// </summary>
         private static void ApplyRaceTraits(Combatant c, CharacterSheet sheet)
         {
-            if (sheet.Race != null && sheet.Race.Has(RaceTrait.FireResistance))
+            if (sheet.Race == null) return;
+            if (sheet.Race.Has(RaceTrait.FireResistance))
                 c.Traits.Resist(DamageTypes.Fire, 5 + sheet.Level / 2);
+            if (sheet.Race.Has(RaceTrait.AstralResistance))
+            {
+                c.Traits.Resist(DamageTypes.Necrotic, 5 + sheet.Level / 2);
+                c.Traits.Resist(DamageTypes.Radiant, 5 + sheet.Level / 2);
+            }
+            if (sheet.Race.Has(RaceTrait.ImmortalOrigin)) c.Keywords.Add("immortal");
+            c.RaceTraits.Clear();
+            foreach (var t in sheet.Race.Traits) c.RaceTraits.Add(t);
+            c.HasRacialStealthBonus = sheet.Race.SkillBonuses.ContainsKey("stealth");
         }
 
         private static void RegisterPowers(Combatant c, CharacterBuild build, CharacterSheet sheet, ContentLibrary library)

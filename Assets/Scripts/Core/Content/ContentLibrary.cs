@@ -25,6 +25,7 @@ namespace DnD4e.Core.Content
         private readonly Dictionary<string, ClassDefinition> _classes = new Dictionary<string, ClassDefinition>();
         private readonly Dictionary<string, CharacterBuild> _heroes = new Dictionary<string, CharacterBuild>();
         private readonly Dictionary<string, RaceDefinition> _races = new Dictionary<string, RaceDefinition>();
+        private readonly Dictionary<string, BackgroundDefinition> _backgrounds = new Dictionary<string, BackgroundDefinition>();
         private readonly Dictionary<string, ParagonPathDefinition> _paragonPaths = new Dictionary<string, ParagonPathDefinition>();
         private readonly Dictionary<string, FeatDefinition> _feats = new Dictionary<string, FeatDefinition>();
         private readonly Dictionary<string, SkillDefinition> _skills = new Dictionary<string, SkillDefinition>();
@@ -66,6 +67,8 @@ namespace DnD4e.Core.Content
         public RaceDefinition Race(string id) => Get(_races, id, "race");
         public FeatDefinition Feat(string id) => Get(_feats, id, "feat");
         public IEnumerable<RaceDefinition> Races => _races.Values;
+        public IEnumerable<BackgroundDefinition> Backgrounds => _backgrounds.Values;
+        public BackgroundDefinition TryBackground(string id) => id == null ? null : Find(_backgrounds, id);
         public IEnumerable<FeatDefinition> Feats => _feats.Values;
         public IEnumerable<SkillDefinition> Skills => _skills.Values;
         public IEnumerable<DeityDefinition> Deities => _deities.Values;
@@ -131,8 +134,9 @@ namespace DnD4e.Core.Content
                 if (f.GrantsPower != null && !_powers.ContainsKey(f.GrantsPower)) _errors.Add($"{w}: unknown granted power '{f.GrantsPower}'");
                 if (FeatRules.Supported(f) && f.Effects.Count == 0) _errors.Add($"{w}: a supported feat needs effects");
             }
+            // The two shifter lineages are two races whose powers the corpus files under "Shifter".
             foreach (var p in Powers.Where(p => !string.IsNullOrEmpty(p.Owner)))
-                if (!_classes.ContainsKey(p.Owner) && !_races.ContainsKey(p.Owner) && !PowerSelection.PhbPaths.Any(n => PowerImport.Slug(n) == p.Owner))
+                if (!_classes.ContainsKey(p.Owner) && !_races.ContainsKey(p.Owner) && p.Owner != "shifter" && !PowerSelection.PhbPaths.Any(n => PowerImport.Slug(n) == p.Owner))
                     _errors.Add($"power {p.Id}: unknown owner '{p.Owner}'");
             foreach (var h in Heroes)
             {
@@ -206,6 +210,7 @@ namespace DnD4e.Core.Content
             foreach (var p in Powers) yield return ($"power {p.Id}", p.Source);
             foreach (var c in Classes) yield return ($"class {c.Id}", c.Source);
             foreach (var r in Races) yield return ($"race {r.Id}", r.Source);
+            foreach (var b in Backgrounds) yield return ($"background {b.Id}", b.Source);
             foreach (var f in Feats) yield return ($"feat {f.Id}", f.Source);
             foreach (var k in Skills) yield return ($"skill {k.Id}", k.Source);
             foreach (var d in Deities) yield return ($"deity {d.Id}", d.Source);
@@ -266,6 +271,8 @@ namespace DnD4e.Core.Content
                 Put(_heroes, h.Id, h, where, "hero");
             foreach (var r in file.Races ?? new List<RaceDefinition>())
                 if (Put(_races, r.Id, r, where, "race")) RequireSource(r.Source, $"race {r.Id}", where);
+            foreach (var b in file.Backgrounds ?? new List<BackgroundDefinition>())
+                if (Put(_backgrounds, b.Id, b, where, "background")) RequireSource(b.Source, $"background {b.Id}", where);
             foreach (var p in file.ParagonPaths ?? new List<ParagonPathDefinition>())
                 if (Put(_paragonPaths, p.Id, p, where, "paragon path")) RequireSource(p.Source, $"paragon path {p.Id}", where);
             foreach (var f in file.Feats ?? new List<FeatDefinition>())

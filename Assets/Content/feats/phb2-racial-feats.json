@@ -1,0 +1,674 @@
+{
+  "feats": [
+    {
+      "id": "anger-unleashed",
+      "name": "Anger Unleashed",
+      "prerequisites": {
+        "races": [
+          "half-orc"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "The first time you are bloodied during an encounter, you gain a +2 bonus to attack rolls until the end of your next turn.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
+        "heading": "Anger Unleashed (PHB2 p. 184)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "auspicious-lineage",
+      "name": "Auspicious Lineage",
+      "prerequisites": {
+        "races": [
+          "deva"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you use your memory of a thousand lifetimes racial power, you add 1d8 to the triggering roll, instead of 1d6.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
+        "heading": "Auspicious Lineage (PHB2 p. 184)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "blurring-claws",
+      "name": "Blurring Claws",
+      "prerequisites": {
+        "races": [
+          "razorclaw-shifter"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "While you are under the effect of your razorclaw shifting racial power, you gain a +2 bonus to melee weapon damage rolls against any target granting combat advantage to you.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
+        "heading": "Blurring Claws (PHB2 p. 184)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "fey-trickster",
+      "name": "Fey Trickster",
+      "prerequisites": {
+        "races": [
+          "gnome"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "NoCombatEffect"
+        }
+      ],
+      "benefit": "You gain the wizard cantrips mage hand and prestidigitation (Player’s Handbook, pages 158 and 159) as encounter powers.",
+      "note": "Mage hand and prestidigitation have no effect on a fight.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
+        "heading": "Fey Trickster (PHB2 p. 185)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "goliath-greatweapon-prowess",
+      "name": "Goliath Greatweapon Prowess",
+      "prerequisites": {
+        "races": [
+          "goliath"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "WeaponProficiency",
+          "weapons": [
+            "greatclub",
+            "morningstar",
+            "quarterstaff",
+            "scythe",
+            "falchion",
+            "glaive",
+            "greataxe",
+            "greatsword",
+            "halberd",
+            "heavy-flail",
+            "longspear",
+            "maul"
+          ]
+        },
+        {
+          "kind": "WeaponDamage",
+          "weapons": [
+            "greatclub",
+            "morningstar",
+            "quarterstaff",
+            "scythe",
+            "falchion",
+            "glaive",
+            "greataxe",
+            "greatsword",
+            "halberd",
+            "heavy-flail",
+            "longspear",
+            "maul"
+          ],
+          "amount": 2,
+          "paragonAmount": 3,
+          "epicAmount": 4
+        }
+      ],
+      "benefit": "You gain proficiency with all simple and military two-handed melee weapons and a +2 feat bonus to damage rolls with such weapons. The bonus increases to +3 at 11th level and +4 at 21st level.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Goliath Greatweapon Prowess (PHB2 p. 185)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "gorebrute-charge",
+      "name": "Gorebrute Charge",
+      "prerequisites": {
+        "races": [
+          "longtooth-shifter"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "While you are under the effect of your longtooth shifting racial power, you gain a +3 bonus to damage rolls with charge attacks.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Gorebrute Charge (PHB2 p. 185)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "group-stealth",
+      "name": "Group Stealth",
+      "prerequisites": {
+        "races": [
+          "gnome"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "Allies within 10 squares of you gain a +2 racial bonus to Stealth checks.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Group Stealth (PHB2 p. 185)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "markings-of-the-blessed",
+      "name": "Markings of the Blessed",
+      "prerequisites": {
+        "races": [
+          "goliath"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "The first time you make a saving throw during each encounter, you can roll twice and use either result.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Markings of the Blessed (PHB2 p. 187)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "markings-of-the-victor",
+      "name": "Markings of the Victor",
+      "prerequisites": {
+        "races": [
+          "goliath"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "The first time you make an attack roll during each encounter, you can roll twice and use either result.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Markings of the Victor (PHB2 p. 187)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "potent-rebirth",
+      "name": "Potent Rebirth",
+      "prerequisites": {
+        "races": [
+          "deva"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you drop to 0 hit points or fewer, you gain a +2 bonus to attack rolls and damage rolls until the end of the encounter.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Potent Rebirth (PHB2 p. 188)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "radiant-power",
+      "name": "Radiant Power",
+      "prerequisites": {
+        "races": [
+          "deva"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you make an implement attack, you can take a –2 penalty to the attack roll. If you do so and the attack hits, it deals 2 extra radiant damage. The extra radiant damage increases to 4 at 11th level and 6 at 21st level.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Radiant Power (PHB2 p. 188)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "savage-assault",
+      "name": "Savage Assault",
+      "prerequisites": {
+        "races": [
+          "half-orc"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you use your furious assault racial power, the enemy you hit also takes a –1 penalty to all defenses until the end of your next turn.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Savage Assault (PHB2 p. 189)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "shadow-skulk",
+      "name": "Shadow Skulk",
+      "prerequisites": {
+        "races": [
+          "gnome"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "Whenever you miss with a ranged or an area attack while hidden, you remain hidden.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Shadow Skulk (PHB2 p. 189)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "thirst-for-battle",
+      "name": "Thirst for Battle",
+      "prerequisites": {
+        "races": [
+          "half-orc"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "Initiative",
+          "amount": 3
+        },
+        {
+          "kind": "HealingSurges",
+          "amount": 1
+        }
+      ],
+      "benefit": "You gain a +3 feat bonus to initiative checks, and your number of healing surges increases by one.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part3of3.md",
+        "heading": "Thirst for Battle (PHB2 p. 189)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "wild-senses",
+      "name": "Wild Senses",
+      "prerequisites": {
+        "races": [
+          "longtooth-shifter",
+          "razorclaw-shifter"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "Initiative",
+          "amount": 3
+        }
+      ],
+      "benefit": "Whenever you make a Perception check to find tracks, you roll twice and use either result. You also gain a +3 feat bonus to initiative checks.",
+      "note": "Finding tracks isn't in the game.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part3of3.md",
+        "heading": "Wild Senses (PHB2 p. 190)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "ascendant-lineage",
+      "name": "Ascendant Lineage",
+      "prerequisites": {
+        "races": [
+          "deva"
+        ],
+        "minLevel": 11
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you use your memory of a thousand lifetimes racial power and the triggering roll still fails, you don’t expend the use of memory of a thousand lifetimes. However, you can’t use the power again until the start of your next turn.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Ascendant Lineage (PHB2 p. 190)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "astral-renewal",
+      "name": "Astral Renewal",
+      "prerequisites": {
+        "races": [
+          "deva"
+        ],
+        "minLevel": 11
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "Whenever your Astral Resistance racial trait reduces the damage you take from an enemy’s attack, you gain a +2 bonus to the next attack roll you make before the end of your next turn.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Astral Renewal (PHB2 p. 190)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "beasthide-shifting",
+      "name": "Beasthide Shifting",
+      "prerequisites": {
+        "races": [
+          "longtooth-shifter",
+          "razorclaw-shifter"
+        ],
+        "minLevel": 11
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "While you are under the effect of your razorclaw shifting or longtooth shifting racial power, you gain resist 2 to all damage.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Beasthide Shifting (PHB2 p. 190)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "cliffwalk-shifting",
+      "name": "Cliffwalk Shifting",
+      "prerequisites": {
+        "races": [
+          "longtooth-shifter",
+          "razorclaw-shifter"
+        ],
+        "minLevel": 11
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "NoCombatEffect"
+        }
+      ],
+      "benefit": "While you are under the effect of your razorclaw shifting or longtooth shifting racial power, you gain a climb speed equal to your speed.",
+      "note": "The game has no climbing.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Cliffwalk Shifting (PHB2 p. 190)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "fade-ally",
+      "name": "Fade Ally",
+      "prerequisites": {
+        "races": [
+          "gnome"
+        ],
+        "minLevel": 11
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "Your fade away racial power is a close burst 5, instead of a personal power, and it can target you or one of your allies in the burst. The target is invisible until he or she attacks or until the end of his or her next turn.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Fade Ally (PHB2 p. 190)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "strength-from-pain",
+      "name": "Strength from Pain",
+      "prerequisites": {
+        "races": [
+          "half-orc"
+        ],
+        "minLevel": 11
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "The first time you are bloodied during an encounter, you gain a +5 bonus to damage rolls until the end of your next turn.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Strength from Pain (PHB2 p. 192)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "surprising-disappearance",
+      "name": "Surprising Disappearance",
+      "prerequisites": {
+        "races": [
+          "gnome"
+        ],
+        "minLevel": 11
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you use your fade away racial power, the creature that dealt the triggering damage to you grants combat advantage to your allies until the end of its next turn.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Surprising Disappearance (PHB2 p. 192)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "unrelenting-assault",
+      "name": "Unrelenting Assault",
+      "prerequisites": {
+        "races": [
+          "half-orc"
+        ],
+        "minLevel": 11
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "You can use your furious assault racial power when you miss with an attack. If you do so, the attack deals 1[W] damage if it’s a weapon attack or 1d10 damage if it isn’t.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Unrelenting Assault (PHB2 p. 192)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "unyielding-stone",
+      "name": "Unyielding Stone",
+      "prerequisites": {
+        "races": [
+          "goliath"
+        ],
+        "minLevel": 11
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you use your stone’s endurance racial power, you gain temporary hit points equal to one-half your level + your Constitution modifier.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Unyielding Stone (PHB2 p. 193)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "ancient-stone",
+      "name": "Ancient Stone",
+      "prerequisites": {
+        "races": [
+          "goliath"
+        ],
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When your stone’s endurance racial power ends, you gain resist 10 to all damage until the end of your next turn.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Ancient Stone (PHB2 p. 194)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "burst-of-savagery",
+      "name": "Burst of Savagery",
+      "prerequisites": {
+        "races": [
+          "longtooth-shifter",
+          "razorclaw-shifter"
+        ],
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "While you are under the effect of your razorclaw shifting or longtooth shifting racial power, you can end that power’s effects as a free action in order to deal 2d6 extra damage to one target you hit. When you do so, you also gain 10 temporary hit points.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Burst of Savagery (PHB2 p. 194)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "ferocious-critical",
+      "name": "Ferocious Critical",
+      "prerequisites": {
+        "races": [
+          "half-orc"
+        ],
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "Whenever you score a critical hit with a melee weapon attack, you gain a +4 bonus to attack rolls and damage rolls until the end of your next turn.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part2of2.md",
+        "heading": "Ferocious Critical (PHB2 p. 194)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "transcendent-lineage",
+      "name": "Transcendent Lineage",
+      "prerequisites": {
+        "races": [
+          "deva"
+        ],
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you use your memory of a thousand lifetimes racial power, you can reroll the die and add either result to the triggering roll.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part2of2.md",
+        "heading": "Transcendent Lineage (PHB2 p. 195)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "vanishing-act",
+      "name": "Vanishing Act",
+      "prerequisites": {
+        "races": [
+          "gnome"
+        ],
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "Whenever you use your fade away racial power, you can also teleport a number of squares equal to your speed. The power gains the teleportation keyword.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part2of2.md",
+        "heading": "Vanishing Act (PHB2 p. 195)",
+        "book": "PHB2"
+      }
+    }
+  ]
+}

@@ -275,14 +275,17 @@ namespace DnD4e.Presentation.UI
             if (cur.Traits.Count > 0)
                 _content.Add(Ui.Line("Traits: " + string.Join(", ", cur.Traits), Ui.Muted));
 
-            _content.Add(Ui.Heading($"Where does the {cur.Name}'s other +2 go?", 14));
-            var ab = Ui.Wrap();
-            foreach (var a in cur.AbilityOptions.Where(a => a != cur.FixedAbility))
+            if (cur.AbilityOptions.Count(a => a != cur.FixedAbility) > 1)
             {
-                var ability = a;
-                ab.Add(Ui.Choice(a.ToString(), _b.RacialAbility == a, true, () => Set(() => _b.RacialAbility = ability), $"+2 {a}.\n" + AboutAbility(a)));
+                _content.Add(Ui.Heading($"Where does the {cur.Name}'s other +2 go?", 14));
+                var ab = Ui.Wrap();
+                foreach (var a in cur.AbilityOptions.Where(a => a != cur.FixedAbility))
+                {
+                    var ability = a;
+                    ab.Add(Ui.Choice(a.ToString(), _b.RacialAbility == a, true, () => Set(() => _b.RacialAbility = ability), $"+2 {a}.\n" + AboutAbility(a)));
+                }
+                _content.Add(ab);
             }
-            _content.Add(ab);
 
             if (cur.Options.Count > 0)
             {
@@ -324,6 +327,8 @@ namespace DnD4e.Presentation.UI
             var options = race.AbilityOptions.Where(a => a != race.FixedAbility).ToList();
             if (_b.RacialAbility == null || !options.Contains(_b.RacialAbility.Value)) _b.RacialAbility = options.FirstOrDefault();
             if (race.Options.All(o => o.Id != _b.RaceOption)) _b.RaceOption = race.Options.FirstOrDefault()?.Id;
+            if (_lib.TryBackground(_b.Background) is BackgroundDefinition bg && bg.Races.Count > 0 && !bg.Races.Contains(race.Id))
+                ChangeBackground(null);
             if (race.Options.FirstOrDefault(o => o.Id == _b.RaceOption)?.Grant != RaceOptionGrant.OtherClassAtWillAsEncounter)
                 SetDilettante(null);
             _b.PowerChoices = _b.PowerChoices.Where(kv => !(_lib.TryPower(kv.Key)?.Kind == PowerKind.Racial)).ToDictionary(kv => kv.Key, kv => kv.Value);
@@ -459,9 +464,48 @@ namespace DnD4e.Presentation.UI
                 _content.Add(Ui.Line($"{race.Name}: {race.BonusAnySkills} of them can be any skill.", Ui.Muted));
             if (race.BonusClassSkills > 0)
                 _content.Add(Ui.Line($"{race.Name}: one extra skill from the class list.", Ui.Muted));
-            SkillButtons("Class skills", cls.ClassSkills.Where(k => !cls.FixedSkills.Contains(k)), sheet);
+            BackgroundChoice(race);
+            SkillButtons("Class skills", sheet.ClassSkillList.Where(k => !cls.FixedSkills.Contains(k)), sheet);
             if (race.BonusAnySkills > 0)
-                SkillButtons("Other skills", _lib.Skills.Select(s => s.Id).Where(k => !cls.ClassSkills.Contains(k)), sheet);
+                SkillButtons("Other skills", _lib.Skills.Select(s => s.Id).Where(k => !sheet.ClassSkillList.Contains(k)), sheet);
+        }
+
+        /// <summary>A PHB2 background: one associated skill gets +2, or joins the class list (PHB2 p. 178).</summary>
+        private void BackgroundChoice(RaceDefinition race)
+        {
+            _content.Add(Ui.Heading("Background (optional)", 14));
+            var row = Ui.Wrap();
+            row.Add(Ui.Choice("None", _b.Background == null, true, () => Set(() => ChangeBackground(null))));
+            foreach (var b in _lib.Backgrounds.Where(b => b.Races.Count == 0 || b.Races.Contains(race.Id))
+                         .OrderBy(b => b.Category == "Racial" ? 0 : 1).ThenBy(b => b.Category, StringComparer.Ordinal).ThenBy(b => b.Name, StringComparer.Ordinal))
+            {
+                var bg = b;
+                string skills = string.Join(", ", CharacterSheet.BackgroundSkills(bg, _lib).Select(Skill));
+                row.Add(Ui.Choice(bg.Name, _b.Background == bg.Id, true, () => Set(() => ChangeBackground(bg)),
+                    $"{(bg.Category == "Racial" ? race.Name : bg.Category)} background. Skills: {skills}."));
+            }
+            _content.Add(row);
+            var cur = _lib.TryBackground(_b.Background);
+            if (cur == null) return;
+            var skillRow = Ui.Wrap();
+            foreach (var id in CharacterSheet.BackgroundSkills(cur, _lib))
+            {
+                var skill = id;
+                skillRow.Add(Ui.Choice(Skill(id), _b.BackgroundSkill == id, true, () => Set(() => _b.BackgroundSkill = skill)));
+            }
+            _content.Add(skillRow);
+            var how = Ui.Wrap();
+            how.Add(Ui.Choice($"+2 to {Skill(_b.BackgroundSkill)}", !_b.BackgroundAddsClassSkill, true, () => Set(() => _b.BackgroundAddsClassSkill = false)));
+            how.Add(Ui.Choice($"Add {Skill(_b.BackgroundSkill)} to class skills", _b.BackgroundAddsClassSkill, true, () => Set(() => _b.BackgroundAddsClassSkill = true)));
+            _content.Add(how);
+        }
+
+        private void ChangeBackground(BackgroundDefinition background)
+        {
+            _b.Background = background?.Id;
+            var skills = background == null ? null : CharacterSheet.BackgroundSkills(background, _lib);
+            if (skills == null || !skills.Contains(_b.BackgroundSkill)) _b.BackgroundSkill = skills?.FirstOrDefault();
+            if (background == null) _b.BackgroundAddsClassSkill = false;
         }
 
         private void SkillButtons(string title, IEnumerable<string> ids, CharacterSheet sheet)

@@ -125,7 +125,7 @@ namespace DnD4e.Tests.EditMode
         [Test]
         public void ThePhbParagonFeatsNeedEleventhLevel()
         {
-            var paragon = Library.Feats.Where(f => f.Prerequisites.MinLevel == 11).ToList();
+            var paragon = Library.Feats.Where(f => f.Prerequisites.MinLevel == 11 && f.Source.Book == "PHB").ToList();
             Assert.AreEqual(49, paragon.Count);
             Assert.IsTrue(paragon.All(f => f.Source.Book == "PHB" && FeatRules.Supported(f)));
             var fighter = CharacterSheet.Compute(Library.Heroes.First(h => h.Class == "fighter"), Library);

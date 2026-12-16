@@ -78,6 +78,12 @@ namespace DnD4e.Core.Content
             "Second Chance — Halfling Racial Utility (HOFL p. 266)",
             "Heroic Effort — Human Racial Utility (HOFL p. 272)",
             "Infernal Wrath — Tiefling Racial Attack (HOFK p. 270)",
+            "Memory of a Thousand Lifetimes — Deva Racial Power (PHB2 p. 8)",
+            "Fade Away — Gnome Racial Power (PHB2 p. 10)",
+            "Stone’s Endurance — Goliath Racial Power (PHB2 p. 12)",
+            "Furious Assault — Half-Orc Racial Utility (HOFK p. 258)",
+            "Longtooth Shifting — Shifter Racial Power (PHB2 p. 16)",
+            "Razorclaw Shifting — Shifter Racial Power (PHB2 p. 16)",
         };
 
         /// <summary>Whether a block from a class file is imported: PHB attack and utility powers up to

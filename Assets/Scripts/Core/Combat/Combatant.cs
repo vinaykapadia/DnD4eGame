@@ -219,6 +219,14 @@ namespace DnD4e.Core.Combat
         /// <summary>Whether the creature has the feat (<see cref="FeatsInCombat"/> applies what each one does in combat).</summary>
         /// <summary>Power Attack is switched on: the hero's melee attacks take -2 for extra damage on a hit (the player's choice, shown on the action bar).</summary>
         public bool PowerAttackOn { get; set; }
+        /// <summary>Radiant Power (deva feat) is switched on for implement attacks.</summary>
+        public bool RadiantPowerOn { get; set; }
+        /// <summary>The hero's racial traits (<see cref="RacesInCombat"/>).</summary>
+        public HashSet<Content.RaceTrait> RaceTraits { get; } = new HashSet<Content.RaceTrait>();
+        /// <summary>The race gives a bonus to Stealth, which another racial bonus (Group Stealth) doesn't add to.</summary>
+        public bool HasRacialStealthBonus { get; set; }
+        /// <summary>Whose turn it is in the fight, to time effects a creature gives itself when it takes damage.</summary>
+        public string CurrentTurnId { get; set; }
         /// <summary>Effects this hero saved against with a natural 20 and hasn't yet answered with Sehanine's Reversal.</summary>
         public List<Effect> ReversalPending { get; } = new List<Effect>();
         /// <summary>Enlarged Dragon Breath is switched on: the next dragon breath is a blast 5.</summary>
@@ -578,6 +586,8 @@ namespace DnD4e.Core.Combat
         public DamageResult TakeDamage(DamageInstance damage)
         {
             var conditions = Conditions;
+            bool bloodiedBefore = HitPoints.IsBloodied;
+            var stateBefore = HitPoints.State;
             // The curse of five fates: vulnerable to all damage.
             int fateVulnerability = _effects.Sum(e => e.AllDamageVulnerability);
             if (fateVulnerability > 0) damage.ExtraVulnerability += fateVulnerability;
@@ -586,8 +596,10 @@ namespace DnD4e.Core.Combat
                 .Select(e => e.TypeVulnerability).DefaultIfEmpty(0).Max();
             if (typed > 0) damage.ExtraVulnerability += typed;
             // Resistance (wizard): one damage type, from an effect; the higher of it and the creature's own resistance applies.
-            int resisted = damage.Types == DamageTypes.None ? 0
-                : _effects.Where(e => e.ResistAmount > 0 && (damage.Types & ~e.ResistTypes) == DamageTypes.None).Select(e => e.ResistAmount).DefaultIfEmpty(0).Max();
+            // "Resist all damage" covers untyped damage too (stone's endurance, beasthide shifting).
+            int resisted = _effects.Where(e => e.ResistAmount > 0 && (e.ResistTypes == (DamageTypes)(~0)
+                    || (damage.Types != DamageTypes.None && (damage.Types & ~e.ResistTypes) == DamageTypes.None)))
+                .Select(e => e.ResistAmount).DefaultIfEmpty(0).Max();
             var result = DamageCalculator.Calculate(damage, Traits, IsMinion, IsInsubstantial, Math.Max(conditions.ResistAll, resisted));
             // Divine bodyguard: the guard takes half of the damage (rounded down), which nothing reduces.
             var guarded = _effects.FirstOrDefault(e => e.Bodyguard != null && e.Bodyguard != this && e.Bodyguard.HitPoints.State == LifeState.Conscious);
@@ -652,6 +664,7 @@ namespace DnD4e.Core.Combat
                 DamageNotes.Add($"{Id} rolls {roll} for its {PowerDefinitions.FirstOrDefault(p => p.Id == SurvivePowerId)?.Name ?? "last chance"}: "
                                 + (lives ? "it is at 1 hit point instead." : "it falls."));
             }
+            if (result.Final > 0) RacesInCombat.OnDamaged(this, bloodiedBefore, stateBefore, damage, result);
             return result;
         }
 
@@ -661,7 +674,9 @@ namespace DnD4e.Core.Combat
             if (amount <= 0) return;
             TimesDamaged++;
             var before = HitPoints.State;
+            bool bloodiedBefore = HitPoints.IsBloodied;
             HitPoints.TakeDamage(amount);
+            RacesInCombat.OnDamaged(this, bloodiedBefore, before, new DamageInstance(amount, DamageTypes.None, DamageSource.Other), new DamageResult());
             if (before == LifeState.Conscious && (HitPoints.State == LifeState.Dying || HitPoints.State == LifeState.KnockedOut)) _prone = true;
         }
 
