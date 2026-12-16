@@ -74,6 +74,8 @@ namespace DnD4e.EditorTools
             fresh.BeforeAttack = old.BeforeAttack;
             fresh.AfterEachAttack = old.AfterEachAttack;
             fresh.ByHits = old.ByHits;
+            fresh.ByDefense = old.ByDefense;
+            fresh.RechargeOnMiss |= old.RechargeOnMiss;
             fresh.OncePerRound = old.OncePerRound;
             fresh.Unsupported = old.Unsupported;
         }

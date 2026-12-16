@@ -3570,6 +3570,45 @@
           "duration": "SaveEnds"
         }
       ],
+      "byDefense": [
+        {
+          "defense": "Reflex",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "dice": "2d6",
+              "ability": "Intelligence",
+              "hook": "None",
+              "types": "Fire",
+              "duration": "SaveEnds"
+            },
+            {
+              "kind": "OngoingDamage",
+              "applies": "Target",
+              "hook": "None",
+              "types": "Fire",
+              "amount": 5,
+              "duration": "SaveEnds"
+            }
+          ]
+        },
+        {
+          "defense": "Will",
+          "steps": [
+            {
+              "kind": "Condition",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "conditions": [
+                "Dazed"
+              ],
+              "duration": "SaveEnds"
+            }
+          ]
+        }
+      ],
       "handAuthored": true,
       "text": [
         "Daily ✦ Arcane, Fire, Implement, Poison · Standard Action · Close blast 5",

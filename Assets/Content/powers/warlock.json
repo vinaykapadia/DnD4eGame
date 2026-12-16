@@ -3667,6 +3667,7 @@
         "ability": "Charisma",
         "defense": "Will"
       },
+      "rechargeOnMiss": true,
       "hit": [
         {
           "kind": "Damage",

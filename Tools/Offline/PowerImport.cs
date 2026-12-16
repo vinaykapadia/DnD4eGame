@@ -31,7 +31,7 @@ public static class Program
                     p.Effect = old.Effect; p.Scaling = old.Scaling; p.Secondary = old.Secondary; p.OncePerRound = old.OncePerRound;
                     p.Unsupported = old.Unsupported;
                     p.Attack = old.Attack; p.Range = old.Range; p.SustainAction = old.SustainAction; p.Maneuver = old.Maneuver;
-                    p.BeforeAttack = old.BeforeAttack; p.AfterEachAttack = old.AfterEachAttack; p.ByHits = old.ByHits;
+                    p.BeforeAttack = old.BeforeAttack; p.AfterEachAttack = old.AfterEachAttack; p.ByHits = old.ByHits; p.ByDefense = old.ByDefense; p.RechargeOnMiss |= old.RechargeOnMiss;
                 }
                 powers.Add(p);
             }
