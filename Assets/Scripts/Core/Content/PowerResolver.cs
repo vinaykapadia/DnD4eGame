@@ -278,6 +278,11 @@ namespace DnD4e.Core.Content
             else order.AddRange(targets);
             var results = new Dictionary<Combatant, TargetResult>();
             if (a != null && (kind == AttackKind.Close || kind == AttackKind.Area)) ctx.OfferNobleShield(targets);
+            if (a != null && ctx.OfferStandIn(order) is Combatant standIn)
+            {
+                order.RemoveAll(t => t.IsAllyOf(standIn));
+                order.Add(standIn);
+            }
             // Rain of blows: "make the attack a third time against either the target or a different creature".
             bool extraAttack = a?.ExtraAttack != null && !ranged && ExtraAttackAllowed(user, a.ExtraAttack);
             int attackCount = order.Count + (extraAttack ? 1 : 0);
@@ -609,9 +614,16 @@ namespace DnD4e.Core.Content
         }
 
         /// <summary>Null if the power can be used on these targets, otherwise why not.</summary>
+        private static int TargetLimit(Combatant user, PowerDefinition power) =>
+            power.Target.Count + (power.Id == "paladin-divine-challenge" && user.Effects.Any(e => e.DoubleChallenge) ? 1 : 0);
+
         public static string CheckUse(BattleGrid grid, Combatant user, PowerDefinition power, IReadOnlyList<Combatant> targets,
             GridRect? area = null, bool? ranged = null, PowerZone zone = null, bool skipReach = false)
         {
+            // Just radiance: the creature "cannot make an attack that does not include you".
+            if (power.Attack != null && targets.Count > 0)
+                foreach (var held in user.Effects.Where(e => e.MustIncludeId != null))
+                    if (targets.All(t => t.Id != held.MustIncludeId)) return $"the attack must include {held.MustIncludeId}";
             if (power.Target.Kind == TargetKind.ConjurationOrZone)
             {
                 var unmetZone = RequirementUnmet(user, power.Requirement, null);
@@ -692,11 +704,11 @@ namespace DnD4e.Core.Content
                 if (each)
                     return inArea.All(targets.Contains) ? null : "each creature in the area must be a target";
                 if (targets.Count == 0) return "no target";
-                if (targets.Count > power.Target.Count) return $"at most {power.Target.Count} target(s)";
+                if (targets.Count > TargetLimit(user, power)) return $"at most {power.Target.Count} target(s)";
                 return targets.Distinct().Count() == targets.Count ? null : "the same creature twice";
             }
             if (targets.Count == 0) return "no target";
-            if (!each && targets.Count > power.Target.Count) return $"at most {power.Target.Count} target(s)";
+            if (!each && targets.Count > TargetLimit(user, power)) return $"at most {power.Target.Count} target(s)";
             if (power.Target.Exact && targets.Count != power.Target.Count) return $"needs {power.Target.Count} targets";
             if (power.Effect.Any(s => s.Kind == StepKind.TransferSurge) && user.HitPoints.SurgesRemaining < 1) return "no healing surge left";
             if (power.Target.Keywords.Count > 0 && targets.Any(t => !power.Target.Keywords.Any(k => t.Keywords.Contains(k))))
@@ -1037,6 +1049,8 @@ namespace DnD4e.Core.Content
             private int _nextAttackDamage;
             /// <summary>Noble shield: the creature whose power makes close and area attacks hit it and halves its allies' damage.</summary>
             private Combatant _noble;
+            /// <summary>The creature that took an attack on its allies onto itself (strike me instead).</summary>
+            private Combatant _standIn;
             /// <summary>An interrupt on the attack being resolved: damage cut by this much (unbreakable), or none at all.</summary>
             private int _damageCut;
             private bool _noDamage;
@@ -1091,7 +1105,7 @@ namespace DnD4e.Core.Content
                 List<EffectStep> miss, AttackKind kind, GridRect? origin, bool offHand = false, int? natural = null, int attackIndex = 0,
                 bool redirected = false, bool autoHit = false)
             {
-                if (_noble != null && target == _noble) autoHit = true;
+                if (_noble != null && target == _noble || _standIn != null && target == _standIn) autoHit = true;
                 var weapon = DefaultWeapon(_user, _power, _ranged);
                 if (_power.HasKeyword("Weapon") && !_ranged && (offHand || attack.OffHand) && _user.OffHandWeapon != null) weapon = _user.OffHandWeapon;
                 _weapon = weapon;
@@ -1182,6 +1196,7 @@ namespace DnD4e.Core.Content
                 }
                 if (attack.SingleTargetBonus != 0 && TargetsChosen == 1) tr.AttackBonus += attack.SingleTargetBonus;
                 if (attackIndex < attack.BonusByAttack.Count) tr.AttackBonus += attack.BonusByAttack[attackIndex];
+                if (attack.BonusIfTargetHasCritted > 0 && _grid.HasCritted.Contains(target.Id)) tr.AttackBonus += attack.BonusIfTargetHasCritted;
                 tr.AttackBonus += _user.Effects.Where(e => e.VersusId == null || e.VersusId == target.Id).Sum(e => e.VersusAttack);
                 var punish = _options != null && _options.OpportunityAttack
                     ? target.Effects.FirstOrDefault(e => e.OpportunityPunish != 0 && e.SourceId == _user.Id) : null;
@@ -1481,6 +1496,24 @@ namespace DnD4e.Core.Content
                         roll = AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense, CritMin(target));
                         break;
                     }
+                // Accursed shroud: a cursed creature "must reroll any successful attack it makes" and take the new result.
+                if (roll.IsHit && _user.Effects.Any(e => e.RerollHitsFor != null && ClassFeatures.IsCursed(_user)))
+                {
+                    roll = AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense, CritMin(target));
+                    Log.Add($"{_user.Id} must reroll the hit: {roll.Total}.");
+                }
+                // Shape the dream: "You are hit by an attack against your Will defense": it has no effect on you.
+                if (roll.IsHit && attack.Defense == DefenseKind.Will && !target.IsAllyOf(_user) && target.Id != _turnId)
+                {
+                    var dream = target.PowerDefinitions.FirstOrDefault(p => p.Trigger == TriggerKind.HitByWillAttack
+                        && p.Effect.Any(st => st.Kind == StepKind.AttackInterrupt && st.Interrupt == AttackInterruptKind.Negate) && CanOffer(target, p));
+                    if (dream != null && UseInterrupt(target, dream, $"{dream.Name}: {_user.Id}'s attack has no effect on {target.Id}?", target))
+                    {
+                        tr.Roll = roll;
+                        Log.Add($"The attack has no effect on {target.Id}.");
+                        return;
+                    }
+                }
                 // Redirected death: the rogue's attack against Reflex; on a hit the enemy's attack lands on another enemy instead.
                 if (roll.IsHit && !redirected && kind == AttackKind.Melee && !target.IsAllyOf(_user) && target.Id != _turnId)
                 {
@@ -1583,7 +1616,18 @@ namespace DnD4e.Core.Content
                 Log.Add($"{_user.Id} attacks {target.Id}: {RollText(roll, parts, target)}.");
                 // What the heroes learn about a monster's defense from the roll (Brief 10 F8).
                 _grid.Knowledge.Learn(_user, target, attack.Defense, roll, tr.Defense - target.BaseDefenses.Get(attack.Defense));
-                bool crit = roll.Outcome == AttackOutcome.CriticalHit;
+                bool crit = roll.Outcome == AttackOutcome.CriticalHit && !_user.Effects.Any(e => e.NoCriticals);
+                if (roll.IsHit && !crit && !_user.Effects.Any(e => e.NoCriticals))
+                {
+                    var doom = target.Effects.FirstOrDefault(e => e.ProphecySide == _user.Side);
+                    if (doom != null)
+                    {
+                        crit = true;
+                        target.RemoveEffect(doom);
+                        Log.Add($"The prophecy comes true: a critical hit on {target.Id}.");
+                    }
+                }
+                if (crit) _grid.HasCritted.Add(_user.Id);
                 var previous = _hitSteps;
                 _hitSteps = hit;
                 if (roll.IsHit)
@@ -1689,6 +1733,25 @@ namespace DnD4e.Core.Content
             /// Noble shield (paladin.md): "You are targeted by a close attack or an area attack" (immediate interrupt): the attack
             /// hits the paladin automatically, and allies hit by it take half damage. Offered when an ally is a target too.
             /// </summary>
+            /// <summary>
+            /// Strike me instead: "An ally within 5 squares of you is attacked": the attack misses the allies it targets and
+            /// hits the paladin, who needn't have been a target.
+            /// </summary>
+            public Combatant OfferStandIn(IReadOnlyList<Combatant> targets)
+            {
+                if (_user.Id != _turnId) return null;
+                foreach (var t in _grid.Combatants.Where(c => !c.IsAllyOf(_user) && c.HitPoints.State != LifeState.Dead && _grid.IsPlaced(c)).ToList())
+                {
+                    var p = t.PowerDefinitions.FirstOrDefault(x => x.Trigger == TriggerKind.AllyInRangeHit
+                        && x.Effect.Any(s => s.Kind == StepKind.AttackInterrupt && s.Interrupt == AttackInterruptKind.AutoHitMissAllies) && CanOffer(t, x));
+                    if (p == null || !targets.Any(o => o != t && o.IsAllyOf(t) && Targeting.Range(_grid, _grid.SpaceOf(t), _grid.SpaceOf(o)) <= 5)) continue;
+                    if (!UseInterrupt(t, p, $"{p.Name}: {_user.Id}'s attack misses your allies and hits {t.Id} (immediate interrupt)?", t)) continue;
+                    _standIn = t;
+                    return t;
+                }
+                return null;
+            }
+
             public void OfferNobleShield(IReadOnlyList<Combatant> targets)
             {
                 foreach (var t in targets)
@@ -2066,7 +2129,16 @@ namespace DnD4e.Core.Content
                 if (!def.Conjuration)
                 {
                     if (_options?.Area == null) return null;
-                    Created = Zones.Create(_grid, _user, _power, def, _options.Area.Value, ownTurn);
+                    var burst = _options.Area.Value;
+                    if (def.Ring && burst.Width > 2 && burst.Height > 2)
+                    {
+                        // The wall stands in the outer squares of the burst, as four straight walls.
+                        Zones.Create(_grid, _user, _power, def, new GridRect(burst.X, burst.Y, burst.Width, 1), ownTurn);
+                        Zones.Create(_grid, _user, _power, def, new GridRect(burst.X, burst.Y + burst.Height - 1, burst.Width, 1), ownTurn);
+                        Zones.Create(_grid, _user, _power, def, new GridRect(burst.X, burst.Y + 1, 1, burst.Height - 2), ownTurn);
+                        burst = new GridRect(burst.X + burst.Width - 1, burst.Y + 1, 1, burst.Height - 2);
+                    }
+                    Created = Zones.Create(_grid, _user, _power, def, burst, ownTurn);
                     Log.Add(def.Wall ? $"{_user.Id} conjures a {_power.Name.ToLowerInvariant()}." : $"{_power.Name} becomes a zone" + (def.DifficultTerrain ? " of difficult terrain." : "."));
                     _outcome.Zone = Created;
                     return Created;
@@ -2440,6 +2512,13 @@ namespace DnD4e.Core.Content
                         return _outcome.Targets.Any(t => t.Hit);
                     case StepCondition.NoTargetHit:
                         return !_outcome.Targets.Any(t => t.Hit);
+                    case StepCondition.TargetHasKeyword:
+                        return target != null && step.Keywords != null && step.Keywords.Any(k => target.Keywords.Contains(k));
+                    case StepCondition.NoDailyLeft:
+                        return !_user.PowerDefinitions.Any(p => p.Id != _power.Id && p.Kind == PowerKind.Attack && p.Usage == PowerUsage.Daily
+                            && _user.Powers.IsRegistered(p.Id) && _user.Powers.IsAvailable(p.Id));
+                    case StepCondition.TargetHasCritted:
+                        return target != null && _grid.HasCritted.Contains(target.Id);
                     case StepCondition.TargetNotActed:
                         return target != null && !target.HasActed;
                     case StepCondition.TargetBloodied:
@@ -2677,6 +2756,7 @@ namespace DnD4e.Core.Content
                         if (step.GrantsCombatAdvantage) effect.GrantsCombatAdvantage = true;
                         effect.NoSaveIfAttacked = step.NoSaveIfAttacked;
                         effect.EndsOnDamage = step.EndsOnDamage;
+                        if (step.UntilUnmarked) effect.EndsWhenNotMarkedBy = _user.Id;
                         // "The target takes 1d10 necrotic damage at the start of each of its turns" while it lasts (wrath of Acamar).
                         effect.StartDamageDice = step.StartDamageDice;
                         if (step.StartDamageDice != null) effect.StartDamageTypes = DamageTypes.Necrotic;
@@ -2755,6 +2835,11 @@ namespace DnD4e.Core.Content
                     }
                     case StepKind.SpendHealingSurge:
                     {
+                        if (step.WithoutHealing)
+                        {
+                            Log.Add(who.HitPoints.SpendSurgeOnly() ? $"{who.Id} spends a healing surge." : $"{who.Id} has no healing surge to spend.");
+                            break;
+                        }
                         // "Can spend a healing surge": regain the surge value, plus any extra the power adds (02 §11 Healing
                         // Surges). The game spends it only when the creature is missing hit points.
                         if (who.HitPoints.State == LifeState.Dead || who.HitPoints.SurgesRemaining <= 0)
@@ -3024,6 +3109,45 @@ namespace DnD4e.Core.Content
                         break;
                     case StepKind.LargerWeaponDie:
                         _user.AddEffect(new Effect(EffectName("larger weapon die"), _user.Id, step.Duration, _user.Id) { WeaponDieSteps = 1, Beneficial = true }, _turnId);
+                        break;
+                    case StepKind.ShareDamage:
+                        if (who == null) break;
+                        _user.AddEffect(new Effect(EffectName($"fates entwined with {who.Id}"), _user.Id, step.Duration, _user.Id) { ShareDamageWithId = who.Id, Beneficial = true }, _turnId);
+                        break;
+                    case StepKind.RerollHits:
+                        if (who == null) break;
+                        who.AddEffect(new Effect(EffectName("rerolls hits"), _user.Id, step.Duration, Holder(step, who)) { RerollHitsFor = _user.Id }, _turnId);
+                        break;
+                    case StepKind.ProphecyOfDoom:
+                        if (who == null) break;
+                        who.AddEffect(new Effect(EffectName("doomed"), _user.Id, step.Duration, Holder(step, who)) { ProphecySide = _user.Side }, _turnId);
+                        Log.Add($"The next hit on {who.Id} will be a critical hit.");
+                        break;
+                    case StepKind.NoCriticals:
+                        if (who == null) break;
+                        who.AddEffect(new Effect(EffectName("no critical hits"), _user.Id, step.Duration, Holder(step, who)) { NoCriticals = true }, _turnId);
+                        break;
+                    case StepKind.DelayedSecondary:
+                        if (who == null) break;
+                        who.AddEffect(new Effect(EffectName("about to burst"), _user.Id, DurationKind.EndOfEncounter, _user.Id) { DelayedAttack = true, HookPower = DelayedPower() }, _turnId);
+                        break;
+                    case StepKind.HealAllyOnHit:
+                        _user.AddEffect(new Effect(EffectName("healing font"), _user.Id, step.Duration, _user.Id) { HealAllyOnHit = true, Beneficial = true }, _turnId);
+                        break;
+                    case StepKind.MustInclude:
+                        if (who == null) break;
+                        who.AddEffect(new Effect(EffectName($"must include {_user.Id}"), _user.Id, step.Duration, Holder(step, who)) { MustIncludeId = _user.Id }, _turnId);
+                        Log.Add($"{who.Id} can't attack without including {_user.Id} ({step.Duration}).");
+                        break;
+                    case StepKind.DoubleChallenge:
+                        _user.AddEffect(new Effect(EffectName("challenges two"), _user.Id, step.Duration, _user.Id) { DoubleChallenge = true, Beneficial = true }, _turnId);
+                        break;
+                    case StepKind.KeepPower:
+                        if (_user.Powers.IsRegistered(_power.Id))
+                        {
+                            _user.Powers.Recharge(_power.Id);
+                            Log.Add($"{_power.Name} is not expended.");
+                        }
                         break;
                     case StepKind.SaveBonus:
                         if (who == null) break;
@@ -3377,6 +3501,7 @@ namespace DnD4e.Core.Content
                         var e = new Effect(EffectName("hurts if it moves"), _user.Id, step.Duration, Holder(step, who))
                         {
                             Hook = EffectHook.DamageIfMoves, HookCreatureId = _user.Id, HookDice = step.Dice, HookFlat = step.Flat, HookTypes = step.Types,
+                            DamagePerSquare = step.PerSquare,
                         };
                         who.AddEffect(e, _turnId);
                         Log.Add($"{who.Id} takes {step.Dice}{(step.Flat != 0 ? $" + {step.Flat}" : "")} damage if it moves during its turn ({step.Duration}).");
@@ -4074,6 +4199,22 @@ namespace DnD4e.Core.Content
                 _grid.Place(_user, theirs);
                 Log.Add($"{_user.Id} and {other.Id} switch places.");
                 _outcome.Triggers.AddRange(MovementTriggers(_grid, _user, mine, new[] { theirs }, shifted: true));
+            }
+
+            /// <summary>The power's secondary attack as a burst 5 on a creature, against the user's enemies.</summary>
+            private PowerDefinition DelayedPower()
+            {
+                var s = _power.Secondary;
+                var p = new PowerDefinition
+                {
+                    Id = _power.Id + "-secondary", Name = _power.Name, Owner = _power.Owner, Kind = PowerKind.Attack, Level = _power.Level,
+                    Usage = PowerUsage.AtWill, Action = PowerAction.NoAction, Keywords = _power.Keywords.ToList(),
+                    Range = new RangeDefinition { Kind = RangeKind.AreaBurst, Distance = 99, Size = 1 },
+                    Target = new TargetDefinition { Kind = TargetKind.EachEnemy }, Attack = s.Attack, Source = _power.Source,
+                };
+                p.Hit.AddRange(s.Hit);
+                p.Miss.AddRange(s.Miss);
+                return p;
             }
 
             private void RegainExpended(EffectStep step, Combatant who)

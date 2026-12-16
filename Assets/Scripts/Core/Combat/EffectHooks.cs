@@ -56,7 +56,15 @@ namespace DnD4e.Core.Combat
             if (!ownTurn) return log;
             // Stinging hex: "The target takes 3d6 + 1 damage if it moves during its turn (save ends)" (MV p. 155): once a turn.
             if (grid.SpaceOf(mover).X != startSpace.X || grid.SpaceOf(mover).Y != startSpace.Y)
-                foreach (var e in mover.Effects.Where(x => x.Hook == EffectHook.DamageIfMoves && x.HookCount == 0).ToList())
+                foreach (var e in mover.Effects.Where(x => x.DamagePerSquare).ToList())
+                {
+                    var here = grid.SpaceOf(mover);
+                    int squares = Math.Max(Math.Abs(here.X - startSpace.X), Math.Abs(here.Y - startSpace.Y));
+                    var taken = mover.TakeDamage(new DamageInstance(e.HookFlat * squares, e.HookTypes, DamageSource.Other));
+                    log.Add($"{mover.Id} takes {taken.Final} damage ({e.Name}, {squares} squares).");
+                }
+            if (grid.SpaceOf(mover).X != startSpace.X || grid.SpaceOf(mover).Y != startSpace.Y)
+                foreach (var e in mover.Effects.Where(x => x.Hook == EffectHook.DamageIfMoves && x.HookCount == 0 && !x.DamagePerSquare).ToList())
                 {
                     e.HookCount = 1;
                     log.Add(Damage(mover, e, random, e.Name));

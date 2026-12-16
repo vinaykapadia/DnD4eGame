@@ -439,6 +439,8 @@ namespace DnD4e.Core.Content
         public bool BlocksEnemies { get; set; }
         /// <summary>No creature can enter the squares (wall of ice).</summary>
         public bool BlocksAll { get; set; }
+        /// <summary>A wall around the outside of the burst: four walls (storm cage).</summary>
+        public bool Ring { get; set; }
         /// <summary>An anchored zone also covers this many squares around the creature it follows.</summary>
         public int Margin { get; set; }
         /// <summary>The <see cref="DefenseBonus"/> also reaches creatures this many squares outside the zone (astral shield's "adjacent").</summary>
@@ -543,6 +545,9 @@ namespace DnD4e.Core.Content
         public bool NoShiftAfterLast { get; set; }
         /// <summary>Ignores concealment, total concealment included (pinpointing arrow).</summary>
         public bool IgnoreConcealment { get; set; }
+        /// <summary>A power bonus to the attack and extra damage against a creature that has scored a critical hit on the user's
+        /// side (rule of order).</summary>
+        public int BonusIfTargetHasCritted { get; set; }
         /// <summary>A bonus for the first, second and third attack ("Strength + 2 vs. AC" for a tertiary attack).</summary>
         public List<int> BonusByAttack { get; set; } = new List<int>();
         /// <summary>"If you target only one creature with this power, you gain a +N power bonus to the attack roll" (force volley).</summary>
@@ -898,6 +903,24 @@ namespace DnD4e.Core.Content
         FollowUpBasicAttack,
         /// <summary>The target can't be targeted until the effect ends (ice tomb, resilient sphere).</summary>
         Untargetable,
+        /// <summary>When the user takes damage, the target takes half as much psychic damage (fates entwined).</summary>
+        ShareDamage,
+        /// <summary>The target rerolls every attack that hits while cursed by the user (accursed shroud).</summary>
+        RerollHits,
+        /// <summary>The next hit on the target by the user or an ally is a critical hit (prophecy of doom).</summary>
+        ProphecyOfDoom,
+        /// <summary>The creature can't score critical hits (good omens).</summary>
+        NoCriticals,
+        /// <summary>An attack at the start of the user's next turn, bursting from the target (radiant brilliance).</summary>
+        DelayedSecondary,
+        /// <summary>Once on each turn that the user hits, an ally regains 1d6 + Wisdom modifier hit points (healing font).</summary>
+        HealAllyOnHit,
+        /// <summary>The target can't make an attack that doesn't include the user (just radiance).</summary>
+        MustInclude,
+        /// <summary>The user's divine challenge targets two enemies (none shall pass).</summary>
+        DoubleChallenge,
+        /// <summary>This power is not expended.</summary>
+        KeepPower,
         /// <summary>The user gets +<see cref="EffectStep.Amount"/> to attack rolls (and to damage with <see cref="EffectStep.AlsoDamage"/>)
         /// against the target; against everyone when the step applies to the user.</summary>
         BonusVersus,
@@ -965,6 +988,10 @@ namespace DnD4e.Core.Content
         Reroll,
         /// <summary>The attack, on a hit of the user's own attack, strikes another enemy instead (redirected death).</summary>
         Redirect,
+        /// <summary>The attack has no effect on the user (shape the dream).</summary>
+        Negate,
+        /// <summary>The attack misses the user's allies and hits the user (strike me instead).</summary>
+        AutoHitMissAllies,
     }
 
     /// <summary>Who an effect step applies to.</summary>
@@ -1066,6 +1093,9 @@ namespace DnD4e.Core.Content
         AnyTargetHit,
         NoTargetHit,
         TargetNotActed,
+        TargetHasKeyword,
+        NoDailyLeft,
+        TargetHasCritted,
         TargetBloodied,
         TargetNotLargerThanUser,
         /// <summary>The user has the feature named by the step's <see cref="EffectStep.Rider"/> (a class build's extra line).</summary>
@@ -1222,6 +1252,16 @@ namespace DnD4e.Core.Content
         public bool EndsAdjacentToTarget { get; set; }
         /// <summary>With <see cref="StepKind.Grab"/>: the grabbed creature is restrained.</summary>
         public bool Restrains { get; set; }
+        /// <summary>With <see cref="StepKind.SpendHealingSurge"/>: the surge is spent and no hit points are regained.</summary>
+        public bool WithoutHealing { get; set; }
+        /// <summary>An effect that ends once the holder is bloodied (angelic presence).</summary>
+        public bool UntilBloodied { get; set; }
+        /// <summary>A condition that ends once the holder is no longer marked by the user (certain justice).</summary>
+        public bool UntilUnmarked { get; set; }
+        /// <summary>For <see cref="StepCondition.TargetHasKeyword"/>: undead, demon.</summary>
+        public List<string> Keywords { get; set; }
+        /// <summary>With <see cref="StepKind.DamageIfMoves"/>: the damage is for every square moved.</summary>
+        public bool PerSquare { get; set; }
         public bool AlsoDamage { get; set; }
         public Combat.PowerUsage Regain { get; set; }
         /// <summary>A reduction by the user's level ("equal to your level").</summary>
@@ -1388,6 +1428,10 @@ namespace DnD4e.Core.Content
         /// <summary>"You become immobilized, restrained, or slowed".</summary>
         BecomesHindered,
         EnemyMissesYou,
+        /// <summary>"You are reduced to 0 hit points or fewer".</summary>
+        ReducedToZero,
+        /// <summary>"You roll a natural 20 when making a melee attack".</summary>
+        NaturalTwentyMelee,
         /// <summary>"You or an ally is attacked by a creature" (ranger disruptive strike).</summary>
         YouOrAllyAttacked,
         /// <summary>"Use this power after rolling your initiative" (fighter battle awareness): offered once initiative is rolled.</summary>

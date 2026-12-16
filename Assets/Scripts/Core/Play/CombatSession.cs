@@ -151,7 +151,11 @@ namespace DnD4e.Core.Play
             if (chosen != null && !Encounter.CandidatesForNextTurn().Contains(chosen)) chosen = null;
             EffectHooks.MarkIgnoredOngoing(Grid, Combatants); // ease suffering
             foreach (var line in Encounter.BeginTurn(chosen).Lines) Say(line);
-            if (Encounter.Active != null && !Encounter.ResumedTurn) Delusions(Encounter.Active);
+            if (Encounter.Active != null && !Encounter.ResumedTurn)
+            {
+                Delusions(Encounter.Active);
+                DelayedAttacks(Encounter.Active);
+            }
             OfferReversals();
             var c = Encounter.Active;
             _delayed = false;
@@ -1094,6 +1098,61 @@ namespace DnD4e.Core.Play
             if (outcome.Used) Report(fighter, outcome);
         }
 
+        /// <summary>Fates entwined, healing font and "reduced to 0 hit points" powers.</summary>
+        private void EntwinedAndHealing(Combatant user, PowerOutcome outcome)
+        {
+            foreach (var t in outcome.Targets.Where(t => t.Damage.Sum(d => d.Final) > 0).ToList())
+            {
+                foreach (var e in t.Target.Effects.Where(x => x.ShareDamageWithId != null).ToList())
+                {
+                    var other = Combatants.FirstOrDefault(x => x.Id == e.ShareDamageWithId);
+                    if (other == null || other.HitPoints.State == LifeState.Dead) continue;
+                    var taken = other.TakeDamage(new DamageInstance(t.Damage.Sum(d => d.Final) / 2, DamageTypes.Psychic, DamageSource.Other));
+                    Say($"{other.Id} takes {taken.Final} damage ({e.Name}).");
+                }
+                var fallen = t.Target;
+                if (fallen.HitPoints.State != LifeState.Dying) continue;
+                var rise = fallen.PowerDefinitions.FirstOrDefault(p => p.Trigger == TriggerKind.ReducedToZero && fallen.Powers.IsAvailable(p.Id));
+                if (rise == null || !(DecisionsFor(fallen) is IPowerChoices mine) || !mine.UseFeature(fallen, $"{rise.Name}: regain hit points?")) continue;
+                fallen.Powers.TryUse(rise.Id);
+                int amount = fallen.Level + fallen.AbilityModifier(Ability.Intelligence);
+                fallen.Heal(amount);
+                Say($"{fallen.Id} uses {rise.Name} and regains {amount} hit points.");
+            }
+            if (user != Encounter.Active || !outcome.Targets.Any(t => t.Hit && !t.Target.IsAllyOf(user))) return;
+            foreach (var font in user.Effects.Where(x => x.HealAllyOnHit && !x.HealedThisTurn).ToList())
+            {
+                var hurt = Combatants.Where(a => a != user && a.IsAllyOf(user) && Grid.IsPlaced(a) && a.HitPoints.State != LifeState.Dead
+                        && a.HitPoints.Current < a.HitPoints.Maximum && Targeting.Range(Grid, Grid.SpaceOf(user), Grid.SpaceOf(a)) <= 10)
+                    .OrderBy(a => a.HitPoints.Current).ThenBy(a => a.Id, StringComparer.Ordinal).FirstOrDefault();
+                if (hurt == null) continue;
+                font.HealedThisTurn = true;
+                int amount = _random.NextInclusive(1, 6) + user.AbilityModifier(Ability.Wisdom);
+                hurt.Heal(amount);
+                Say($"{hurt.Id} regains {amount} hit points ({font.Name}).");
+            }
+        }
+
+        /// <summary>The attacks left to burst at the start of their maker's turn (radiant brilliance).</summary>
+        private void DelayedAttacks(Combatant owner)
+        {
+            foreach (var holder in Combatants.ToList())
+                foreach (var e in holder.Effects.Where(x => x.DelayedAttack && x.SourceId == owner.Id && x.HookPower != null).ToList())
+                {
+                    holder.RemoveEffect(e);
+                    if (!Grid.IsPlaced(holder) || !CanStillAct(owner)) continue;
+                    var space = Grid.SpaceOf(holder);
+                    var caught = Combatants.Where(c => !c.IsAllyOf(owner) && c.HitPoints.State != LifeState.Dead && Grid.IsPlaced(c)
+                        && Targeting.Range(Grid, space, Grid.SpaceOf(c)) <= 5).ToList();
+                    if (caught.Count == 0) continue;
+                    Say($"{e.Name}: {holder.Id} bursts.");
+                    var zone = Zones.Create(Grid, owner, e.HookPower, new ZoneDefinition { Lasts = ZoneLasts.EndOfYourNextTurn }, Zones.Grown(space, 5), true);
+                    Report(owner, PowerResolver.Resolve(Grid, owner, e.HookPower, caught, _random, DecisionsFor(owner), owner.Id,
+                        new ResolveOptions { Zone = zone, ZoneWide = true, ChoicesFor = DecisionsFor, BeforeShift = BeforeShift }));
+                    Zones.End(Grid, zone);
+                }
+        }
+
         /// <summary>
         /// Triggers that answer a whole attack: an ally's ranged or area attack (combined fire), a miss against you (miss me
         /// once) and becoming immobilized, restrained or slowed (instant escape).
@@ -1117,6 +1176,9 @@ namespace DnD4e.Core.Play
                          && t.Effects.Any(e => e.Conditions.Contains(Condition.Immobilized) || e.Conditions.Contains(Condition.Restrained) || e.Conditions.Contains(Condition.Slowed))))
                 foreach (var p in t.PowerDefinitions.Where(p => p.Trigger == TriggerKind.BecomesHindered && PowerResolver.CanOffer(t, p)))
                     offers.Add(new TriggerOffer(t, p, t));
+            if (kind == AttackKind.Melee && outcome.Targets.Any(t => t.Roll?.Natural == 20))
+                foreach (var p in user.PowerDefinitions.Where(p => p.Trigger == TriggerKind.NaturalTwentyMelee && PowerResolver.CanOffer(user, p)))
+                    offers.Add(new TriggerOffer(user, p, user));
             if (offers.Count > 0) HandleTriggers(offers);
         }
 
@@ -1215,6 +1277,7 @@ namespace DnD4e.Core.Play
         /// </summary>
         private void AttackHooks(Combatant user, PowerOutcome outcome)
         {
+            EntwinedAndHealing(user, outcome);
             FollowUp(user, outcome);
             if (outcome.Targets.Any(t => t.Roll != null))
             {

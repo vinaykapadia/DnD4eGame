@@ -223,6 +223,11 @@ namespace DnD4e.Core.Combat
                         held.SetProne(true);
                         log.Add($"{held.Id} falls unconscious in {c.Id}'s garrote.");
                     }
+                foreach (var holder in _combatants)
+                    foreach (var e in holder.Effects.Where(x => x.EndsWhenBloodied && holder.HitPoints.IsBloodied
+                                 || x.EndsWhenNotMarkedBy != null && holder.MarkedBy != x.EndsWhenNotMarkedBy).ToList())
+                        holder.RemoveEffect(e);
+                foreach (var e in c.Effects.Where(x => x.HealAllyOnHit)) e.HealedThisTurn = false;
                 foreach (var e in c.Effects.Where(x => x.LosesMinorAction).ToList())
                 {
                     c.RemoveEffect(e);

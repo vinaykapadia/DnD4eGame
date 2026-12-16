@@ -235,6 +235,18 @@ namespace DnD4e.Core.Combat
         /// <summary>Sunder armor: attack rolls against the holder score a critical hit on this natural roll or higher (0: no change).</summary>
         /// <summary>The holder's own attacks are critical hits from this natural roll (raise the stakes).</summary>
         public int CritMinOwn { get; set; }
+        public string ShareDamageWithId { get; set; }
+        public string RerollHitsFor { get; set; }
+        public string ProphecySide { get; set; }
+        public bool NoCriticals { get; set; }
+        public bool HealAllyOnHit { get; set; }
+        public bool HealedThisTurn { get; set; }
+        public string MustIncludeId { get; set; }
+        public bool DoubleChallenge { get; set; }
+        public bool EndsWhenBloodied { get; set; }
+        public string EndsWhenNotMarkedBy { get; set; }
+        public bool DamagePerSquare { get; set; }
+        public bool DelayedAttack { get; set; }
         /// <summary>The holder's bonus against one creature (or all, when null).</summary>
         public string VersusId { get; set; }
         public int VersusAttack { get; set; }

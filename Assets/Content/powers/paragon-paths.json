@@ -3198,8 +3198,8 @@
       "requirement": "None",
       "trigger": "None",
       "attack": {
+        "ability": "Charisma",
         "abilityOptions": [
-          "Charisma",
           "Constitution"
         ],
         "defense": "Will"
@@ -3214,15 +3214,23 @@
           "types": "Psychic",
           "duration": "SaveEnds",
           "regain": "AtWill"
+        },
+        {
+          "kind": "ShareDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Arcane, Fear, Implement, Psychic · Standard Action · Ranged 5",
         "Target: One creature",
         "Attack: Charisma or Constitution vs. Will",
         "Hit: 2d8 + Charisma modifier psychic damage. Until the end of your next turn, when you take damage, the target takes half that amount of psychic damage."
       ],
-      "unsupported": "hit: 'when you take damage, the target takes half that amount of psychic damage Until the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
         "heading": "Fates Entwined — Doomsayer (Star) Attack 11 (PHB p. 140)",
@@ -3251,12 +3259,22 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "RerollHits",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfEncounter",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane · Standard Action · Ranged 5",
         "Target: One creature",
         "Effect: You place your Warlock's Curse upon the target. In addition, it must reroll any successful attack it makes while affected by your curse and take the new result."
       ],
-      "unsupported": "effect: 'You place your Warlock's Curse upon the target'; effect: 'it must reroll any successful attack it makes while affected by your curse and take the new result'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
         "heading": "Accursed Shroud — Doomsayer (Star) Utility 12 (PHB p. 140)",
@@ -3290,8 +3308,8 @@
       "requirement": "None",
       "trigger": "None",
       "attack": {
+        "ability": "Charisma",
         "abilityOptions": [
-          "Charisma",
           "Constitution"
         ],
         "defense": "Will"
@@ -3305,6 +3323,29 @@
           "hook": "None",
           "types": "Psychic",
           "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "targetsTurn": true,
+          "types": "None",
+          "conditions": [
+            "Stunned"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved",
           "regain": "AtWill"
         }
       ],
@@ -3330,6 +3371,7 @@
           "regain": "AtWill"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane, Fear, Illusion, Implement, Psychic · Standard Action · Ranged 20",
         "Target: One creature",
@@ -3337,7 +3379,6 @@
         "Hit: 4d8 + Charisma modifier psychic damage, and the target is stunned until the end of its next turn and knocked prone.",
         "Miss: Half damage, and the target is dazed until the end of its next turn."
       ],
-      "unsupported": "hit: 'the target is stunned until the end of its next turn and knocked prone'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
         "heading": "Long Fall into Darkness — Doomsayer (Star) Attack 20 (PHB p. 141)",
@@ -3384,15 +3425,32 @@
           "types": "Psychic",
           "duration": "SaveEnds",
           "regain": "AtWill"
+        },
+        {
+          "kind": "TeleportTarget",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 5,
+          "regain": "AtWill"
+        },
+        {
+          "kind": "ForcedBasicAttack",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Arcane, Charm, Implement, Psychic, Teleportation · Standard Action · Ranged 10",
         "Target: One creature",
         "Attack: Charisma vs. Will",
         "Hit: 2d8 + Charisma modifier psychic damage. You can teleport the target 5 squares, whereupon it makes a melee basic attack against an adjacent creature of your choice."
       ],
-      "unsupported": "hit: 'You can teleport the target 5 squares, whereupon it makes a melee basic attack against an adjacent creature of your choice'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
         "heading": "Will of the Feywild — Feytouched (Fey) Attack 11 (PHB p. 141)",
@@ -3421,18 +3479,30 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "YourAttackDropsEnemy",
+      "effect": [
+        {
+          "kind": "Teleport",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 10,
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane, Teleportation · Free Action · Ranged 20",
         "Trigger: A creature within range and affected by your Warlock's Curse drops to 0 hit points or fewer",
         "Effect: You teleport yourself or another creature in range into the triggering creature's space."
       ],
-      "unsupported": "trigger: 'A creature within range and affected by your Warlock's Curse drops to 0 hit points or fewer'; effect: 'You teleport yourself or another creature in range into the triggering creature's space'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
         "heading": "Twilight Teleport — Feytouched (Fey) Utility 12 (PHB p. 141)",
         "book": "PHB"
-      }
+      },
+      "isTriggered": true
     },
     {
       "id": "feytouched-whispers-of-the-fey",
@@ -3462,13 +3532,44 @@
         "ability": "Charisma",
         "defense": "Will"
       },
+      "hit": [
+        {
+          "kind": "ForcedBasicAttack",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Psychic",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane, Implement, Psychic · Standard Action · Close burst 5",
         "Target: Each enemy in burst",
         "Attack: Charisma vs. Will",
         "Hit: The target must make a basic attack as a free action against its nearest ally (you choose the target if there are multiple possible targets). If it can't make the attack, the target takes 2d8 + Charisma modifier psychic damage. After it makes its attack or takes psychic damage, the target is dazed (save ends)."
       ],
-      "unsupported": "hit: 'The target must make a basic attack as a free action against its nearest ally (you choose the target if there are multiple possible targets)'; hit: 'If it can't make the attack, the target takes 2d8 + Charisma modifier psychic damage'; hit: 'After it makes its attack or takes psychic damage, the target is dazed (save ends)'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
         "heading": "Whispers of the Fey — Feytouched (Fey) Attack 20 (PHB p. 141)",
@@ -3504,13 +3605,25 @@
         "ability": "Constitution",
         "defense": "Will"
       },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d8",
+          "ability": "Constitution",
+          "hook": "None",
+          "types": "Fire, Necrotic",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Arcane, Fire, Implement, Necrotic · Standard Action · Ranged 10",
         "Target: One creature",
         "Attack: Constitution vs. Will",
         "Hit: 3d8 + Constitution modifier fire and necrotic damage. If the target creature has the same origin as a life spark you possess, you can expend a single life spark matching that origin to deal an extra 10 damage to the target."
       ],
-      "unsupported": "hit: '3d8 + Constitution modifier fire and necrotic damage'; hit: 'If the target creature has the same origin as a life spark you possess, you can expend a single life spark matching that origin to deal an extra 10 damage to the target'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
         "heading": "Soul Scorch — Life-Stealer (Infernal) Attack 11 (PHB p. 142)",
@@ -3600,6 +3713,7 @@
           "regain": "AtWill"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane, Implement, Necrotic · Standard Action · Ranged 5",
         "Targets: One, two, or three creatures",
@@ -3607,7 +3721,6 @@
         "Hit: 4d8 + Constitution modifier necrotic damage, and you gain a life spark from any target that drops to 0 hit points or fewer as a result of this attack, even if the target isn't cursed by you.",
         "Miss: Half damage, and no life spark."
       ],
-      "unsupported": "hit: 'you gain a life spark from any target that drops to 0 hit points or fewer as a result of this attack, even if the target isn't cursed by you'; miss: 'no life spark'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
         "heading": "Soultheft — Life-Stealer (Infernal) Attack 20 (PHB p. 142)",
@@ -3708,13 +3821,25 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "ReducedToZero",
+      "effect": [
+        {
+          "kind": "RegainHitPoints",
+          "applies": "User",
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "plusLevel": true
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane, Healing · Immediate Interrupt · Personal",
         "Trigger: You are reduced to 0 hit points or fewer",
         "Effect: You regain hit points equal to your level + your Intelligence modifier."
       ],
-      "unsupported": "trigger: 'You are reduced to 0 hit points or fewer'; effect: 'You regain hit points equal to your level + your Intelligence modifier'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
         "heading": "Arcane Rejuvenation — Battle Mage Utility 12 (PHB p. 169)",
@@ -3753,6 +3878,78 @@
         "ability": "Intelligence",
         "defense": "Reflex"
       },
+      "hit": [
+        {
+          "kind": "ChooseOne",
+          "applies": "Target",
+          "hook": "None",
+          "options": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "dice": "3d10",
+              "ability": "Intelligence",
+              "hook": "None",
+              "types": "Cold",
+              "duration": "SaveEnds",
+              "regain": "AtWill"
+            },
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "dice": "3d10",
+              "ability": "Intelligence",
+              "hook": "None",
+              "types": "Fire",
+              "duration": "SaveEnds",
+              "regain": "AtWill"
+            },
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "dice": "3d10",
+              "ability": "Intelligence",
+              "hook": "None",
+              "types": "Lightning",
+              "duration": "SaveEnds",
+              "regain": "AtWill"
+            },
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "dice": "3d10",
+              "ability": "Intelligence",
+              "hook": "None",
+              "types": "Thunder",
+              "duration": "SaveEnds",
+              "regain": "AtWill"
+            }
+          ],
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "when": "NoDailyLeft",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "dice": "5d10",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds",
+              "regain": "AtWill"
+            }
+          ]
+        }
+      ],
       "miss": [
         {
           "kind": "HalfDamage",
@@ -3763,6 +3960,7 @@
           "regain": "AtWill"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane, Implement; Cold, Fire, Lightning, or Thunder · Standard Action · Area burst 3 within 20 squares",
         "Target: Each enemy in burst",
@@ -3770,7 +3968,6 @@
         "Hit: 3d10 + Intelligence modifier damage of a particular damage type, chosen by you from the following list: cold, fire, lightning, or thunder. Add 5d10 damage of the same damage type if you have no other daily attack powers remaining.",
         "Miss: Half damage."
       ],
-      "unsupported": "hit: '3d10 + Intelligence modifier damage of a particular damage type, chosen by you from the following list: cold, fire, lightning, or thunder'; hit: 'Add 5d10 damage of the same damage type if you have no other daily attack powers remaining'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
         "heading": "Closing Spell — Battle Mage Attack 20 (PHB p. 169)",
@@ -3815,15 +4012,25 @@
           "types": "None",
           "duration": "SaveEnds",
           "regain": "AtWill"
+        },
+        {
+          "kind": "DamageIfMoves",
+          "applies": "Target",
+          "flat": 5,
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "perSquare": true,
+          "regain": "AtWill"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Arcane, Implement · Standard Action · Area burst 3 within 20 squares",
         "Target: Each enemy in burst",
         "Attack: Intelligence vs. Will",
         "Hit: 2d6 + Intelligence modifier damage, and until the end of your next turn the target takes 5 damage for every square it moves willingly."
       ],
-      "unsupported": "hit: 'until the end of your next turn the target takes 5 damage for every square it moves willingly'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
         "heading": "Blood Pulse — Blood Mage Attack 11 (PHB p. 170)",
@@ -3852,11 +4059,30 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "withoutHealing": true,
+          "regain": "AtWill"
+        },
+        {
+          "kind": "RegainPower",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "Encounter"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane · Minor Action · Personal",
         "Effect: You spend a healing surge. Instead of regaining hit points, you regain one encounter power you have already used."
       ],
-      "unsupported": "effect: 'You spend a healing surge'; effect: 'Instead of regaining hit points, you regain one encounter power you have already used'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
         "heading": "Soul Burn — Blood Mage Utility 12 (PHB p. 170)",
@@ -3981,6 +4207,57 @@
         "ability": "Intelligence",
         "defense": "Reflex"
       },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "4d6",
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "Lightning, Thunder",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "EndOfYourNextTurn",
+            "moveAction": "Move",
+            "enterOrStartDamage": {
+              "kind": "Damage",
+              "applies": "Target",
+              "flat": 10,
+              "hook": "None",
+              "types": "Lightning",
+              "duration": "SaveEnds",
+              "regain": "AtWill"
+            },
+            "oncePerTurn": true,
+            "startAdjacentDamage": {
+              "kind": "Damage",
+              "applies": "Target",
+              "flat": 10,
+              "hook": "None",
+              "types": "Lightning",
+              "duration": "SaveEnds",
+              "regain": "AtWill"
+            },
+            "wall": true,
+            "obscured": "None",
+            "extraMoveCost": 1,
+            "anchor": "None",
+            "ring": true
+          },
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Arcane, Conjuration, Implement, Lightning, Thunder · Standard Action · Area burst 2 within 20 squares",
         "Target: Each creature in burst",
@@ -3988,7 +4265,6 @@
         "Hit: 4d6 + Intelligence modifier lightning and thunder damage.",
         "Effect: You conjure a wall in the 16 outer squares of the burst (forming a square enclosure). The wall is 1 square high. Any creature that enters the wall or starts its turn adjacent to it takes 10 lightning damage (a creature can take this damage only once per turn). Each square of movement that includes 1 or more squares of the wall costs 1 extra square of movement. The wall does not grant cover or concealment. It lasts until the end of your next turn."
       ],
-      "unsupported": "hit: '4d6 + Intelligence modifier lightning and thunder damage'; effect: 'You conjure a wall in the 16 outer squares of the burst (forming a square enclosure)'; effect: 'The wall is 1 square high'; effect: 'Any creature that enters the wall or starts its turn adjacent to it takes 10 lightning damage (a creature can take this damage only once per turn)'; effect: 'Each square of movement that includes 1 or more squares of the wall costs 1 extra square of movement'; effect: 'The wall does not grant cover or concealment'; effect: 'It lasts until the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
         "heading": "Storm Cage — Spellstorm Mage Attack 11 (PHB p. 170)",
@@ -4027,9 +4303,10 @@
           "zone": {
             "lasts": "Sustained",
             "sustainAction": "Minor",
+            "difficultTerrain": true,
             "moveDistance": 5,
             "moveAction": "Move",
-            "obscured": "None",
+            "obscured": "Light",
             "anchor": "None"
           },
           "types": "None",
@@ -4037,12 +4314,12 @@
           "regain": "AtWill"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane, Zone · Standard Action · Area burst 2 within 20 squares",
         "Effect: The burst creates a zone of wind and rain that lasts until the end of your next turn. Squares in the zone are difficult terrain and are lightly obscured. As a move action, you can move the zone up to 5 squares.",
         "Sustain Minor: The zone persists."
       ],
-      "unsupported": "effect: 'Squares in the zone are difficult terrain and are lightly obscured'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
         "heading": "Sudden Storm — Spellstorm Mage Utility 12 (PHB p. 170)",
@@ -4088,6 +4365,15 @@
           "types": "Force",
           "duration": "SaveEnds",
           "regain": "AtWill"
+        },
+        {
+          "kind": "TeleportTarget",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 5,
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -4100,6 +4386,7 @@
           "regain": "AtWill"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane, Force, Implement, Teleportation · Standard Action · Close burst 5",
         "Target: Each enemy in burst",
@@ -4107,7 +4394,6 @@
         "Hit: 3d8 + Intelligence modifier force damage, and you can teleport the target to a location of your choice within the burst.",
         "Miss: Half damage, and no teleportation."
       ],
-      "unsupported": "hit: 'you can teleport the target to a location of your choice within the burst'; miss: 'no teleportation'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
         "heading": "Maelstrom of Chaos — Spellstorm Mage Attack 20 (PHB p. 170)",
@@ -4161,6 +4447,14 @@
             ],
             "duration": "EndOfNextTurn",
             "regain": "AtWill"
+          },
+          {
+            "kind": "KeepPower",
+            "applies": "User",
+            "hook": "None",
+            "types": "None",
+            "duration": "SaveEnds",
+            "regain": "AtWill"
           }
         ]
       },
@@ -4174,16 +4468,9 @@
           "types": "None",
           "duration": "SaveEnds",
           "regain": "AtWill"
-        },
-        {
-          "kind": "SecondaryAttack",
-          "applies": "Target",
-          "hook": "None",
-          "types": "None",
-          "duration": "SaveEnds",
-          "regain": "AtWill"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Arcane, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -4192,7 +4479,6 @@
         "Secondary Attack: Intelligence vs. Will",
         "Hit: The target is dazed until the end of your next turn, and this power is not expended."
       ],
-      "unsupported": "secondary hit: 'this power is not expended'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
         "heading": "The One Sword — Wizard of the Spiral Tower Attack 11 (PHB p. 171)",
@@ -4221,12 +4507,23 @@
       },
       "requirement": "None",
       "trigger": "HitByWillAttack",
+      "effect": [
+        {
+          "kind": "AttackInterrupt",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "interrupt": "Negate",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane · Immediate Interrupt · Personal",
         "Trigger: You are hit by an attack against your Will defense",
         "Effect: The triggering attack has no effect on you."
       ],
-      "unsupported": "effect: 'The triggering attack has no effect on you'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
         "heading": "Shape the Dream — Wizard of the Spiral Tower Utility 12 (PHB p. 171)",
@@ -4273,6 +4570,17 @@
           "types": "Radiant",
           "duration": "SaveEnds",
           "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "RemovedFromPlay"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
       "miss": [
@@ -4285,6 +4593,7 @@
           "regain": "AtWill"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Arcane, Radiant, Weapon · Standard Action · Close burst 1",
         "Target: Each enemy in burst you can see",
@@ -4292,7 +4601,6 @@
         "Hit: 3[W] + Intelligence modifier radiant damage. In addition, the target is transported to a remote but nonthreat-ening corner of the Feywild until the end of your next turn. Return the creature to its original space. If that space is occupied, the target returns to the nearest unoccupied space (its choice).",
         "Miss: Half damage."
       ],
-      "unsupported": "hit: 'the target is transported to a remote but nonthreat-ening corner of the Feywild until the end of your next turn'; hit: 'Return the creature to its original space'; hit: 'If that space is occupied, the target returns to the nearest unoccupied space (its choice)'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
         "heading": "Corellon's Blade — Wizard of the Spiral Tower Attack 20 (PHB p. 171)",
@@ -4328,13 +4636,65 @@
         "ability": "Strength",
         "defense": "Will"
       },
+      "hit": [
+        {
+          "kind": "ChooseOne",
+          "applies": "Target",
+          "hook": "None",
+          "options": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "weaponDice": 2,
+              "ability": "Strength",
+              "hook": "None",
+              "types": "Acid",
+              "duration": "SaveEnds",
+              "regain": "AtWill"
+            },
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "weaponDice": 2,
+              "ability": "Strength",
+              "hook": "None",
+              "types": "Cold",
+              "duration": "SaveEnds",
+              "regain": "AtWill"
+            },
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "weaponDice": 2,
+              "ability": "Strength",
+              "hook": "None",
+              "types": "Fire",
+              "duration": "SaveEnds",
+              "regain": "AtWill"
+            },
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "weaponDice": 2,
+              "ability": "Strength",
+              "hook": "None",
+              "types": "Lightning",
+              "duration": "SaveEnds",
+              "regain": "AtWill"
+            }
+          ],
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Divine, Weapon; Lightning, Radiant, or Thunder · Standard Action · Close burst 2",
         "Target: Each enemy in burst",
         "Attack: Strength vs. Will",
         "Hit: 2[W] + Strength modifier damage of the energy type you chose for your Astral Vibrance path feature."
       ],
-      "unsupported": "hit: '2[W] + Strength modifier damage of the energy type you chose for your Astral Vibrance path feature'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
         "heading": "Astral Wave — Angelic Avenger Attack 11 (PHB p. 73)",
@@ -4364,11 +4724,23 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "duration": "EndOfEncounter",
+          "untilBloodied": true,
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine, Fear · Minor Action · Personal",
         "Effect: Enemies gain a –2 penalty to attack rolls against you until the end of the encounter or until you are bloodied."
       ],
-      "unsupported": "effect: 'Enemies gain a –2 penalty to attack rolls against you until the end of the encounter or until you are bloodied'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
         "heading": "Angelic Presence — Angelic Avenger Utility 12 (PHB p. 72–73)",
@@ -4413,6 +4785,18 @@
           "regain": "AtWill"
         }
       ],
+      "effect": [
+        {
+          "kind": "Flight",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 6,
+          "duration": "EndOfEncounter",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -4420,7 +4804,6 @@
         "Hit: 5[W] + Strength modifier damage.",
         "Effect: You gain a speed of fly 6 (hover) until the end of the encounter [REF: Dungeon Master's Guide — Hovering]."
       ],
-      "unsupported": "effect: 'You gain a speed of fly 6 (hover) until the end of the encounter [REF: Dungeon Master's Guide — Hovering]'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
         "heading": "Angel Ascendant — Angelic Avenger Attack 20 (PHB p. 73)",
@@ -4449,12 +4832,22 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "ProphecyOfDoom",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Divine · Standard Action · Ranged 5",
         "Target: One creature",
         "Effect: You or an ally who hits the target with an attack can choose to make the attack a critical hit. This power lasts until the end of your next turn or until you or an ally uses it to make an attack a critical hit."
       ],
-      "unsupported": "effect: 'You or an ally who hits the target with an attack can choose to make the attack a critical hit'; effect: 'This power lasts until the end of your next turn or until you or an ally uses it to make an attack a critical hit'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
         "heading": "Prophecy of Doom — Divine Oracle Attack 11 (PHB p. 73)",
@@ -4478,17 +4871,57 @@
         "attackKind": "Ranged"
       },
       "target": {
-        "kind": "Creature",
+        "kind": "Self",
         "count": 1
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "BonusVersus",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 5,
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "SaveBonus",
+          "applies": "UserAndAllies",
+          "hook": "None",
+          "types": "None",
+          "amount": 5,
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill",
+          "within": 10
+        },
+        {
+          "kind": "AttackModifier",
+          "applies": "Allies",
+          "hook": "None",
+          "types": "None",
+          "amount": 5,
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill",
+          "within": 10
+        },
+        {
+          "kind": "NoCriticals",
+          "applies": "UserAndAllies",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill",
+          "within": 10
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine · Standard Action · Ranged 10",
         "Targets: You and each ally in range",
         "Effect: The targets gain a +5 power bonus to all d20 rolls until the end of your next turn, but the targets cannot score critical hits while this power is in effect."
       ],
-      "unsupported": "target: 'You and each ally in range'; effect: 'The targets gain a +5 power bonus to all d20 rolls until the end of your next turn, but the targets cannot score critical hits while this power is in effect'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
         "heading": "Good Omens — Divine Oracle Utility 12 (PHB p. 73)",
@@ -4522,6 +4955,7 @@
         "ability": "Wisdom",
         "defense": "Will"
       },
+      "rechargeOnMiss": true,
       "hit": [
         {
           "kind": "Damage",
@@ -4534,6 +4968,7 @@
           "regain": "AtWill"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine, Implement · Standard Action · Ranged 20",
         "Target: One creature",
@@ -4541,7 +4976,6 @@
         "Hit: 5d10 + Wisdom modifier damage.",
         "Miss: Rewind your turn to the moment before you made the attack, and you don't use this power. Choose a different standard action this turn. You can't use *hammer of fate* again until the next encounter."
       ],
-      "unsupported": "miss: 'Rewind your turn to the moment before you made the attack'; miss: 'you don't use this power'; miss: 'Choose a different standard action this turn'; miss: 'You can't use *hammer of fate* again until the next encounter'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
         "heading": "Hammer of Fate — Divine Oracle Attack 20 (PHB p. 73)",
@@ -4586,15 +5020,41 @@
           "types": "Radiant",
           "duration": "SaveEnds",
           "regain": "AtWill"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "keywords": [
+            "undead",
+            "demon"
+          ],
+          "regain": "AtWill",
+          "when": "TargetHasKeyword",
+          "steps": [
+            {
+              "kind": "Condition",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "conditions": [
+                "Stunned"
+              ],
+              "duration": "EndOfNextTurn",
+              "regain": "AtWill"
+            }
+          ]
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Divine, Implement, Radiant · Standard Action · Close burst 3",
         "Target: Each enemy in burst",
         "Attack: Wisdom vs. Will",
         "Hit: 2d6 + Wisdom modifier radiant damage. If the target is either an undead creature or a demon, it is also stunned until the end of your next turn."
       ],
-      "unsupported": "hit: 'If the target is either an undead creature or a demon, it is also stunned until the end of your next turn'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
         "heading": "Solar Wrath — Radiant Servant Attack 11 (PHB p. 74)",
@@ -4635,7 +5095,19 @@
             "lasts": "Sustained",
             "sustainAction": "Standard",
             "moveAction": "Move",
+            "enterOrStartDamage": {
+              "kind": "Damage",
+              "applies": "Target",
+              "dice": "1d10",
+              "ability": "Charisma",
+              "hook": "None",
+              "types": "Radiant",
+              "duration": "SaveEnds",
+              "regain": "AtWill"
+            },
             "obscured": "None",
+            "damageAtStartOnly": true,
+            "damageEnemiesOnly": true,
             "anchor": "None"
           },
           "types": "None",
@@ -4643,13 +5115,13 @@
           "regain": "AtWill"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine, Healing, Radiant, Zone · Standard Action · Close burst 2",
         "Effect: The burst creates a zone of divine light until the end of your next turn. You and each ally who ends his or her turn within the zone regain hit points equal to 5 + your Charisma modifier. A demon or undead creature that ends its turn in the zone takes radiant damage (static amount; ERRATA INCOMPLETE: the printed 1d10 + Charisma modifier is out of date).",
         "Sustain Standard: The zone persists.",
         "Special: The zone ends at the end of your turn if you are bloodied."
       ],
-      "unsupported": "effect: 'You and each ally who ends his or her turn within the zone regain hit points equal to 5 + your Charisma modifier'; effect: 'A demon or undead creature that ends its turn in the zone takes radiant damage (static amount; ERRATA INCOMPLETE: the printed 1d10 + Charisma modifier is out of date)'; special: 'The zone ends at the end of your turn if you are bloodied'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
         "heading": "Healing Sun — Radiant Servant Utility 12 (PHB p. 74)",
@@ -4684,6 +5156,38 @@
         "ability": "Wisdom",
         "defense": "Reflex"
       },
+      "secondary": {
+        "target": {
+          "kind": "EachEnemy",
+          "count": 1
+        },
+        "inZone": true,
+        "attack": {
+          "ability": "Wisdom",
+          "defense": "Will"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "dice": "3d10",
+            "hook": "None",
+            "types": "Radiant",
+            "duration": "SaveEnds",
+            "regain": "AtWill"
+          }
+        ],
+        "miss": [
+          {
+            "kind": "HalfDamage",
+            "applies": "Target",
+            "hook": "None",
+            "types": "None",
+            "duration": "SaveEnds",
+            "regain": "AtWill"
+          }
+        ]
+      },
       "hit": [
         {
           "kind": "Damage",
@@ -4698,15 +5202,15 @@
       ],
       "effect": [
         {
-          "kind": "Damage",
+          "kind": "DelayedSecondary",
           "applies": "Target",
-          "dice": "3d10",
           "hook": "None",
-          "types": "Radiant",
+          "types": "None",
           "duration": "SaveEnds",
           "regain": "AtWill"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine, Implement, Radiant · Standard Action · Ranged 20",
         "Target: One creature",
@@ -4714,7 +5218,6 @@
         "Hit: 3d10 + Wisdom modifier radiant damage.",
         "Effect: At the start of your next turn, the target is the center of a burst 5 radiant explosion that affects only your enemies (you aren't affected): Wisdom vs. Will; 3d10 radiant damage; half damage on a miss."
       ],
-      "unsupported": "effect: 'At the start of your next turn, the target is the center of a burst 5 radiant explosion that affects only your enemies (you aren't affected): Wisdom vs. Will'; effect: 'half damage on a miss'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
         "heading": "Radiant Brilliance — Radiant Servant Attack 20 (PHB p. 74)",
@@ -4746,12 +5249,44 @@
       "requirement": "None",
       "trigger": "None",
       "attack": {
+        "ability": "Strength",
         "abilityOptions": [
-          "Strength",
           "Wisdom"
         ],
         "defense": "Fortitude"
       },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "BloodiedAlliesWithin",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "within": 10
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Divine, Healing, Weapon · Standard Action · Close burst 1",
         "Target: Each adjacent enemy",
@@ -4759,7 +5294,6 @@
         "Hit: 2[W] + Strength or Wisdom modifier damage [Sic: print omits \"damage\"; ability per errata]",
         "Effect: You and each bloodied ally within 10 squares of you can spend a healing surge."
       ],
-      "unsupported": "target: 'Each adjacent enemy'; hit: '2[W] + Strength or Wisdom modifier damage [Sic: print omits \"damage\"'; hit: 'ability per errata]'; effect: 'You and each bloodied ally within 10 squares of you can spend a healing surge'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
         "heading": "Battle Cry — Tactical Warpriest Attack 11 (PHB p. 74)",
@@ -4788,18 +5322,48 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "NaturalTwentyMelee",
+      "effect": [
+        {
+          "kind": "ChooseOne",
+          "applies": "User",
+          "hook": "None",
+          "options": [
+            {
+              "kind": "HealAsSurge",
+              "applies": "User",
+              "hook": "None",
+              "types": "None",
+              "amount": 2,
+              "duration": "SaveEnds",
+              "regain": "AtWill"
+            },
+            {
+              "kind": "RegainPower",
+              "applies": "User",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds",
+              "regain": "Daily"
+            }
+          ],
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine, Healing · Free Action · Personal",
         "Trigger: You roll a natural 20 when making a melee attack",
         "Effect: Regain hit points as if you had spent two healing surges, or recover one daily power you have already used (not a cleric daily utility power). Once you use this power, you cannot recover it except by taking an extended rest."
       ],
-      "unsupported": "trigger: 'You roll a natural 20 when making a melee attack'; effect: 'Regain hit points as if you had spent two healing surges, or recover one daily power you have already used (not a cleric daily utility power)'; effect: 'Once you use this power, you cannot recover it except by taking an extended rest'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
         "heading": "Battle Favor — Tactical Warpriest Utility 12 (PHB p. 74)",
         "book": "PHB"
-      }
+      },
+      "isTriggered": true
     },
     {
       "id": "tactical-warpriest-battle-pyres",
@@ -4826,8 +5390,8 @@
       "requirement": "None",
       "trigger": "None",
       "attack": {
+        "ability": "Strength",
         "abilityOptions": [
-          "Strength",
           "Wisdom"
         ],
         "defense": "Will"
@@ -4838,17 +5402,15 @@
           "count": 1
         },
         "attack": {
-          "defense": "AC"
+          "ability": "Wisdom",
+          "defense": "Reflex"
         },
         "hit": [
           {
             "kind": "Damage",
             "applies": "Target",
             "weaponDice": 5,
-            "abilityOptions": [
-              "Strength",
-              "Wisdom"
-            ],
+            "ability": "Strength",
             "hook": "None",
             "types": "None",
             "duration": "SaveEnds",
@@ -4874,16 +5436,9 @@
           "amount": 5,
           "duration": "SaveEnds",
           "regain": "AtWill"
-        },
-        {
-          "kind": "SecondaryAttack",
-          "applies": "Target",
-          "hook": "None",
-          "types": "None",
-          "duration": "SaveEnds",
-          "regain": "AtWill"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine, Radiant, Weapon · Standard Action · Close burst 5",
         "Primary Target: Each enemy in burst",
@@ -4894,7 +5449,6 @@
         "Hit: 5[W] + Strength or Wisdom modifier damage.",
         "Effect: You can make the secondary attack in subsequent rounds as long as at least one of your primary targets is taking ongoing radiant damage. (ERRATA INCOMPLETE: secondary attack was clarified; this wording may be out of date)"
       ],
-      "unsupported": "secondary target: 'One creature taking ongoing radiant damage within 5 squares of you'; attack: 'Wisdom vs. Reflex (ERRATA INCOMPLETE: secondary attack was clarified'; attack: 'this wording may be out of date)'; secondary effect: 'You can make the secondary attack in subsequent rounds as long as at least one of your primary targets is taking ongoing radiant damage. (ERRATA INCOMPLETE: secondary attack was clarified'; secondary effect: 'this wording may be out of date)'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
         "heading": "Battle Pyres — Tactical Warpriest Attack 20 (PHB p. 74)",
@@ -4937,15 +5491,23 @@
           "types": "None",
           "duration": "SaveEnds",
           "regain": "AtWill"
+        },
+        {
+          "kind": "AllyCombatAdvantage",
+          "applies": "AdjacentEnemiesOtherThanTarget",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Divine, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
         "Attack: Strength vs. AC",
         "Hit: 2[W] + Strength modifier damage, and until the end of your next turn, your allies have combat advantage against any enemy adjacent to you."
       ],
-      "unsupported": "hit: 'until the end of your next turn, your allies have combat advantage against any enemy adjacent to you'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
         "heading": "Carving a Path of Light — Astral Weapon Attack 11 (PHB p. 100)",
@@ -5023,8 +5585,18 @@
           "types": "None",
           "duration": "SaveEnds",
           "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "defensePenalty": 2,
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine, Fear, Weapon · Standard Action · Close burst 1",
         "Target: Each enemy in burst you can see",
@@ -5032,7 +5604,6 @@
         "Hit: 2[W] + Strength modifier damage. In addition, the target takes a –2 penalty to all defenses (save ends).",
         "Special: If this attack kills one or more evil or chaotic evil creatures, roll a d20. On a roll of 10 or higher, you can use this power again during this encounter."
       ],
-      "unsupported": "hit: 'the target takes a –2 penalty to all defenses (save ends)'; special: 'If this attack kills one or more evil or chaotic evil creatures, roll a d20'; special: 'On a roll of 10 or higher, you can use this power again during this encounter'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
         "heading": "Astral Whirlwind — Astral Weapon Attack 20 (PHB p. 100)",
@@ -5075,15 +5646,39 @@
           "types": "None",
           "duration": "SaveEnds",
           "regain": "AtWill"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "when": "TargetMarkedByUser",
+          "steps": [
+            {
+              "kind": "Condition",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "conditions": [
+                "Weakened",
+                "Dazed"
+              ],
+              "duration": "EndOfEncounter",
+              "untilUnmarked": true,
+              "regain": "AtWill"
+            }
+          ]
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Divine, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
         "Attack: Strength + 4 vs. AC",
         "Hit: 1[W] damage. If the target is marked by you, it is also weakened and dazed until it is not marked by you."
       ],
-      "unsupported": "hit: 'If the target is marked by you, it is also weakened and dazed until it is not marked by you'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
         "heading": "Certain Justice — Champion of Order Attack 11 (PHB p. 100)",
@@ -5112,11 +5707,21 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "DoubleChallenge",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfEncounter",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine · Free Action · Personal",
         "Effect: Until the end of the encounter, every use of your divine challenge targets two enemies rather than one."
       ],
-      "unsupported": "effect: 'every use of your divine challenge targets two enemies rather than one Until the end of the encounter'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
         "heading": "None Shall Pass — Champion of Order Utility 12 (PHB p. 101)",
@@ -5148,7 +5753,8 @@
       "trigger": "None",
       "attack": {
         "ability": "Strength",
-        "defense": "Fortitude"
+        "defense": "Fortitude",
+        "bonusIfTargetHasCritted": 2
       },
       "hit": [
         {
@@ -5160,6 +5766,26 @@
           "types": "None",
           "duration": "SaveEnds",
           "regain": "AtWill"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "when": "TargetHasCritted",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "dice": "2d10",
+              "hook": "None",
+              "types": "Radiant",
+              "duration": "SaveEnds",
+              "regain": "AtWill"
+            }
+          ]
         },
         {
           "kind": "Push",
@@ -5205,6 +5831,7 @@
           "regain": "AtWill"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine, Radiant, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -5213,7 +5840,6 @@
         "Hit: 4[W] + Strength modifier damage, and you push the target 1 square. The target is weakened (save ends).",
         "Miss: 1[W] + Strength modifier damage, and the target is weakened (save ends)."
       ],
-      "unsupported": "special: 'If the target has scored a critical hit against you or your allies in this encounter, your attack gains a +2 power bonus and deals +2d10 radiant damage'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
         "heading": "Rule of Order — Champion of Order Attack 20 (PHB p. 101)",
@@ -5238,7 +5864,8 @@
       },
       "target": {
         "kind": "Creature",
-        "count": 1
+        "count": 1,
+        "markedByUser": true
       },
       "requirement": "None",
       "trigger": "None",
@@ -5256,15 +5883,24 @@
           "types": "None",
           "duration": "SaveEnds",
           "regain": "AtWill"
+        },
+        {
+          "kind": "SavingThrow",
+          "applies": "Allies",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "within": 5
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Divine, Weapon · Standard Action · Melee weapon",
         "Target: One creature that is marked by you",
         "Attack: Charisma vs. AC",
         "Hit: 2[W] + Charisma modifier damage, and each ally within 5 squares of you can make a saving throw."
       ],
-      "unsupported": "target: 'One creature that is marked by you'; hit: 'each ally within 5 squares of you can make a saving throw'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
         "heading": "Warding Blow — Hospitaler Attack 11 (PHB p. 101)",
@@ -5294,11 +5930,21 @@
       },
       "requirement": "None",
       "trigger": "None",
+      "effect": [
+        {
+          "kind": "HealAllyOnHit",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfEncounter",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine, Healing · Minor Action · Personal",
         "Effect: Until the end of this encounter, when you attack on your turn and hit at least one enemy, you heal an ally. Choose one ally within 10 squares of you. That ally regains a number of hit points equal to 1d6 [ts] your Wisdom modifier."
       ],
-      "unsupported": "effect: 'Until the end of this encounter, when you attack on your turn and hit at least one enemy, you heal an ally'; effect: 'That ally regains a number of hit points equal to 1d6 [ts] your Wisdom modifier'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
         "heading": "Healing Font — Hospitaler Utility 12 (PHB p. 102)",
@@ -5345,6 +5991,19 @@
           "regain": "AtWill"
         }
       ],
+      "effect": [
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "OneAlly",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "within": 10
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine, Healing, Radiant, Weapon · Standard Action · Melee weapon",
         "Target: One creature",
@@ -5352,7 +6011,6 @@
         "Hit: 4[W] + Charisma modifier radiant damage.",
         "Effect: Choose one ally within 10 squares of you. The ally can spend a healing surge. Add your Charisma modifier to the hit points regained."
       ],
-      "unsupported": "effect: 'The ally can spend a healing surge'; effect: 'Add your Charisma modifier to the hit points regained'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
         "heading": "Life-Giving Smite — Hospitaler Attack 20 (PHB p. 102)",
@@ -5378,8 +6036,9 @@
         "attackKind": "Close"
       },
       "target": {
-        "kind": "Creature",
-        "count": 1
+        "kind": "EachEnemy",
+        "count": 1,
+        "markedByUser": true
       },
       "requirement": "None",
       "trigger": "None",
@@ -5397,15 +6056,23 @@
           "types": "Radiant",
           "duration": "SaveEnds",
           "regain": "AtWill"
+        },
+        {
+          "kind": "MustInclude",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
         }
       ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Divine, Implement, Radiant · Standard Action · Close burst 5",
         "Target: Each enemy marked by you in burst",
         "Attack: Charisma vs. Will",
         "Hit: 2d8 + Charisma modifier radiant damage, and until the end of your next turn, the target cannot make an attack that does not include you."
       ],
-      "unsupported": "target: 'Each enemy marked by you in burst'; hit: 'until the end of your next turn, the target cannot make an attack that does not include you'",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
         "heading": "Just Radiance — Justiciar Attack 11 (PHB p. 102)",
@@ -5433,13 +6100,24 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "AllyInRangeHit",
+      "effect": [
+        {
+          "kind": "AttackInterrupt",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "interrupt": "AutoHitMissAllies",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Daily ✦ Divine · Immediate Interrupt · Personal",
         "Trigger: An ally within 5 squares of you is attacked",
         "Effect: The attack misses all of your allies it targets, but automatically hits you even if you weren't a target of the attack."
       ],
-      "unsupported": "trigger: 'An ally within 5 squares of you is attacked'; effect: 'The attack misses all of your allies it targets, but automatically hits you even if you weren't a target of the attack'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
         "heading": "Strike Me Instead — Justiciar Utility 12 (PHB p. 102)",

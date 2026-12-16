@@ -180,6 +180,8 @@ namespace DnD4e.Core.Grid
         /// <summary>Weapons lying on the grid (dropped or thrown).</summary>
         public List<Combat.GroundItem> Items { get; } = new List<Combat.GroundItem>();
         /// <summary>Zones and conjurations in play (see <see cref="Combat.Zones"/>).</summary>
+        /// <summary>The creatures that have scored a critical hit this encounter (rule of order).</summary>
+        public HashSet<string> HasCritted { get; } = new HashSet<string>();
         public List<Combat.PowerZone> Zones { get; } = new List<Combat.PowerZone>();
 
         /// <summary>Whether a zone that blocks line of sight (hunger of hadar, wall of fire, wall of fog) covers the square.</summary>
