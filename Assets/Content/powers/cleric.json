@@ -2635,6 +2635,1114 @@
         "book": "PHB"
       },
       "isTriggered": true
+    },
+    {
+      "id": "cleric-arc-of-the-righteous",
+      "name": "Arc of the Righteous",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Lightning",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "attack": {
+          "ability": "Strength",
+          "defense": "AC"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "weaponDice": 1,
+            "ability": "Strength",
+            "hook": "None",
+            "types": "Lightning",
+            "duration": "SaveEnds"
+          }
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "Lightning",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "SecondaryAttack",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Lightning, Weapon · Standard Action · Melee weapon",
+        "Primary Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier lightning damage. Make a secondary attack.",
+        "Secondary Target: One creature within 3 squares of you",
+        "Secondary Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier lightning damage."
+      ],
+      "unsupported": "secondary target: 'One creature within 3 squares of you'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Arc of the Righteous — Cleric Attack 13 (PHB p. 67–68)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "cleric-inspiring-strike",
+      "name": "Inspiring Strike",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Healing",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Healing, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and you or an ally within 5 squares regains hit points equal to 15 + your Charisma modifier."
+      ],
+      "unsupported": "hit: 'you or an ally within 5 squares regains hit points equal to 15 + your Charisma modifier'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Inspiring Strike — Cleric Attack 13 (PHB p. 67–68)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "cleric-mantle-of-glory",
+      "name": "Mantle of Glory",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Healing",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d10",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "duration": "SaveEnds"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "AlliesInArea",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Healing, Implement, Radiant · Standard Action · Close blast 5",
+        "Target: Each enemy in blast",
+        "Attack: Wisdom vs. Will",
+        "Hit: 2d10 + Wisdom modifier radiant damage.",
+        "Effect: Allies in the blast can spend a healing surge."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Mantle of Glory — Cleric Attack 13 (PHB p. 67–68)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "cleric-plague-of-doom",
+      "name": "Plague of Doom",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d8",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Wisdom vs. Fortitude",
+        "Hit: 3d8 + Wisdom modifier damage, and the target takes a penalty to all defenses equal to your Charisma modifier until the end of your next turn."
+      ],
+      "unsupported": "hit: 'the target takes a penalty to all defenses equal to your Charisma modifier until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Plague of Doom — Cleric Attack 13 (PHB p. 67–68)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "cleric-holy-spark",
+      "name": "Holy Spark",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Lightning",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "Lightning",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Lightning",
+          "amount": 10,
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Lightning, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. Will",
+        "Hit: 2[W] + Strength modifier lightning damage, and ongoing 10 lightning damage (save ends). While this power's ongoing damage is in effect, any ally of the target that starts its turn within 3 squares of the target takes 2d10 lightning damage.",
+        "Miss: Half damage, and no ongoing lightning damage."
+      ],
+      "unsupported": "hit: 'While this power's ongoing damage is in effect, any ally of the target that starts its turn within 3 squares of the target takes 2d10 lightning damage'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Holy Spark — Cleric Attack 15 (PHB p. 68)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "cleric-purifying-fire",
+      "name": "Purifying Fire",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Fire",
+        "Healing",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 2,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d10",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Fire",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Fire",
+          "amount": 10,
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Fire, Healing, Implement · Standard Action · Area burst 2 within 10 squares",
+        "Target: Each enemy in burst",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 2d10 + Wisdom modifier fire damage, and ongoing 10 fire damage (save ends). While this power's ongoing damage is in effect, you and your allies regain hit points equal to 5 + your Charisma modifier when starting a turn adjacent to one or more targets taking the ongoing damage.",
+        "Miss: Half damage, and no ongoing fire damage."
+      ],
+      "unsupported": "hit: 'While this power's ongoing damage is in effect, you and your allies regain hit points equal to 5 + your Charisma modifier when starting a turn adjacent to one or more targets taking the ongoing damage'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Purifying Fire — Cleric Attack 15 (PHB p. 68)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "cleric-seal-of-warding",
+      "name": "Seal of Warding",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "4d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement, Radiant, Zone · Standard Action · Close burst 3",
+        "Target: Each enemy in burst",
+        "Attack: Wisdom vs. Will",
+        "Hit: 4d6 + Wisdom modifier radiant damage, and the target is slowed until the end of your next turn.",
+        "Miss: Half damage, and the target is not slowed.",
+        "Effect: The burst creates a zone of difficult terrain that grants cover to you and your allies against ranged attacks until the end of your next turn.",
+        "Sustain Minor: The zone persists."
+      ],
+      "unsupported": "effect: 'The burst creates a zone of difficult terrain that grants cover to you and your allies against ranged attacks until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Seal of Warding — Cleric Attack 15 (PHB p. 68)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "cleric-astral-shield",
+      "name": "Astral Shield",
+      "owner": "cleric",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Encounter",
+      "keywords": [
+        "Conjuration",
+        "Divine"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Conjuration, Divine · Standard Action · Ranged 5",
+        "Effect: You conjure a shield that appears in 1 square within range. You and any allies adjacent to the shield gain a +2 bonus to AC. Every round, you can move the shield up to 3 squares within range as a move action. It can't be attacked or damaged and lasts until the end of the encounter."
+      ],
+      "unsupported": "effect: 'You conjure a shield that appears in 1 square within range'; effect: 'You and any allies adjacent to the shield gain a +2 bonus to AC'; effect: 'Every round, you can move the shield up to 3 squares within range as a move action'; effect: 'It can't be attacked or damaged and lasts until the end of the encounter'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Astral Shield — Cleric Utility 16 (PHB p. 68)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "cleric-cloak-of-peace",
+      "name": "Cloak of Peace",
+      "owner": "cleric",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "SelfOrAlly",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine · Standard Action · Ranged 10",
+        "Target: You or one ally",
+        "Effect: The target gains a +5 power bonus to AC and a +10 power bonus to all other defenses until the end of the encounter. This effect ends if the target makes an attack."
+      ],
+      "unsupported": "effect: 'The target gains a +5 power bonus to AC and a +10 power bonus to all other defenses until the end of the encounter'; effect: 'This effect ends if the target makes an attack'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Cloak of Peace — Cleric Utility 16 (PHB p. 68)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "cleric-divine-armor",
+      "name": "Divine Armor",
+      "owner": "cleric",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "SelfAndAllies",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine · Standard Action · Close burst 3",
+        "Targets: You and each ally in burst",
+        "Effect: All targets gain a +2 power bonus to AC and resist 5 to all damage until the end of the encounter."
+      ],
+      "unsupported": "effect: 'All targets gain a +2 power bonus to AC and resist 5 to all damage until the end of the encounter'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Divine Armor — Cleric Utility 16 (PHB p. 68)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "cleric-hallowed-ground",
+      "name": "Hallowed Ground",
+      "owner": "cleric",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "None",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "EndOfYourNextTurn",
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Zone · Standard Action · Close burst 5",
+        "Effect: The burst creates a zone of hallowed ground. You and any allies gain the following benefits while within the zone: a +2 power bonus to saving throws, a +2 power bonus to all defenses, and a +2 power bonus to attack rolls. The area remains hallowed until the end of the encounter."
+      ],
+      "unsupported": "effect: 'You and any allies gain the following benefits while within the zone: a +2 power bonus to saving throws, a +2 power bonus to all defenses, and a +2 power bonus to attack rolls'; effect: 'The area remains hallowed until the end of the encounter'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Hallowed Ground — Cleric Utility 16 (PHB p. 68)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "cleric-blinding-light",
+      "name": "Blinding Light",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Radiant",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "Radiant",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Blinded"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Radiant, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. Fortitude",
+        "Hit: 2[W] + Strength modifier radiant damage, and the target is blinded until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Blinding Light — Cleric Attack 17 (PHB p. 69)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "cleric-enthrall",
+      "name": "Enthrall",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Charm",
+        "Divine",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d10",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Psychic",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Charm, Divine, Implement, Psychic · Standard Action · Area burst 1 within 10 squares",
+        "Target: Each enemy in burst",
+        "Attack: Wisdom vs. Will",
+        "Hit: 2d10 + Wisdom modifier psychic damage, and the target is immobilized and unable to make attacks against you until the end of your next turn."
+      ],
+      "unsupported": "hit: 'the target is immobilized and unable to make attacks against you until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Enthrall — Cleric Attack 17 (PHB p. 69)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "cleric-sentinel-strike",
+      "name": "Sentinel Strike",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage. Choose one ally within 5 squares of you; if the target attacks that ally before the end of your next turn, reduce the target's damage against that ally to 0."
+      ],
+      "unsupported": "hit: 'if the target attacks that ally before the end of your next turn, reduce the target's damage against that ally to 0'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Sentinel Strike — Cleric Attack 17 (PHB p. 69)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "cleric-thunderous-word",
+      "name": "Thunderous Word",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Thunder"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Thunder",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 3,
+          "distanceAbility": "Charisma"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement, Thunder · Standard Action · Close blast 5",
+        "Target: Each enemy in blast",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 3d6 + Wisdom modifier thunder damage, and you push the target a number of squares equal to 3 + your Charisma modifier.",
+        "Effect: Allies in the blast can shift 1 square as a free action."
+      ],
+      "unsupported": "effect: 'Allies in the blast can shift 1 square as a free action'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Thunderous Word — Cleric Attack 17 (PHB p. 69)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "cleric-fire-storm",
+      "name": "Fire Storm",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Fire",
+        "Implement",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 3,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d10",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Fire",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Fire, Implement, Zone · Standard Action · Area burst 3 within 10 squares",
+        "Target: Each enemy in burst",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 3d10 + Wisdom modifier fire damage.",
+        "Miss: Half damage.",
+        "Effect: The burst creates a zone of fire that lasts until the end of your next turn. Enemies that end their turn in this zone take 1d10 + Wisdom modifier fire damage.",
+        "Sustain Minor: The zone persists."
+      ],
+      "unsupported": "effect: 'Enemies that end their turn in this zone take 1d10 + Wisdom modifier fire damage'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Fire Storm — Cleric Attack 19 (PHB p. 69)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "cleric-holy-wrath",
+      "name": "Holy Wrath",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Healing",
+        "Radiant",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "Radiant",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Healing, Radiant, Weapon · Standard Action · Close burst 3",
+        "Target: Each enemy in burst",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier radiant damage.",
+        "Effect: You gain regeneration 10 while you are bloodied, and a +2 power bonus to attack rolls until the end of the encounter."
+      ],
+      "unsupported": "effect: 'You gain regeneration 10 while you are bloodied'; effect: 'a +2 power bonus to attack rolls until the end of the encounter'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Holy Wrath — Cleric Attack 19 (PHB p. 69)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "cleric-indomitable-spirit",
+      "name": "Indomitable Spirit",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Healing",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Healing, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage.",
+        "Miss: Half damage.",
+        "Effect: You and each ally within 5 squares of you regain hit points as if you had each spent a healing surge."
+      ],
+      "unsupported": "effect: 'You and each ally within 5 squares of you regain hit points as if you had each spent a healing surge'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Indomitable Spirit — Cleric Attack 19 (PHB p. 69)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "cleric-knight-of-glory",
+      "name": "Knight of Glory",
+      "owner": "cleric",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Conjuration",
+        "Divine",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1,
+        "adjacentToConjuration": true
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d10",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Conjuration, Divine, Implement · Standard Action · Ranged 10",
+        "Effect: You conjure a ghostly knight that occupies 1 square within range, and the knight makes the following melee attack. It lasts until the end of your next turn. You can move the knight 5 squares as a move action.",
+        "Target: One creature adjacent to the ghostly knight",
+        "Attack: Wisdom vs. AC",
+        "Hit: 3d10 + Wisdom modifier damage.",
+        "Sustain Minor: The knight persists, and it repeats the attack."
+      ],
+      "unsupported": "effect: 'You conjure a ghostly knight that occupies 1 square within range'; effect: 'the knight makes the following melee attack'; effect: 'It lasts until the end of your next turn'; effect: 'You can move the knight 5 squares as a move action'; sustain",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/cleric.md",
+        "heading": "Knight of Glory — Cleric Attack 19 (PHB p. 69)",
+        "book": "PHB"
+      }
     }
   ]
 }

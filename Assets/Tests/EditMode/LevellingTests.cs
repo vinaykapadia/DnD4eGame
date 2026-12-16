@@ -57,10 +57,10 @@ namespace DnD4e.Tests.EditMode
         }
 
         [Test]
-        public void Xp_TheHeroicTierIsTheLimit()
+        public void Xp_TheParagonTierIsTheLimit()
         {
-            var p = new PartyProgress(Lib.Advancement, 10);
-            Assert.That(p.Xp, Is.EqualTo(20500));
+            var p = new PartyProgress(Lib.Advancement, 20);
+            Assert.That(p.Xp, Is.EqualTo(143000));
             p.Award(1_000_000, 4);
             Assert.That(p.LevelUpReady, Is.False);
         }
@@ -100,12 +100,12 @@ namespace DnD4e.Tests.EditMode
         // ---- Every class, every level ----
 
         [Test]
-        public void EveryExample_AutoLevelsToTenLegally()
+        public void EveryExample_AutoLevelsToTwentyLegally()
         {
             foreach (var id in Examples)
             {
                 var build = Lib.Hero(id);
-                for (int level = 2; level <= 10; level++)
+                for (int level = 2; level <= 20; level++)
                 {
                     var choices = LevelRules.AutoPick(build, Lib);
                     Assert.That(Check(build, choices), Is.Empty, $"{id} to level {level}");
@@ -113,7 +113,7 @@ namespace DnD4e.Tests.EditMode
                     Assert.That(build.Level, Is.EqualTo(level));
                     Assert.That(CharacterRules.Validate(build, Lib), Is.Empty, $"{id} at level {level}");
                 }
-                Assert.That(HeroFactory.Create(build, Lib).Level, Is.EqualTo(10), id);
+                Assert.That(HeroFactory.Create(build, Lib).Level, Is.EqualTo(20), id);
             }
         }
 

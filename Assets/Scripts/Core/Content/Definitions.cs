@@ -541,6 +541,10 @@ namespace DnD4e.Core.Content
         public int WeaponDice { get; set; }
         /// <summary>The new dice for the power's first damage step ("2d10 at 21st level").</summary>
         public string Dice { get; set; }
+        /// <summary>The new flat number for the first damage step, or for divine challenge's damage ("Level 11: 6 + ...").</summary>
+        public int Flat { get; set; }
+        /// <summary>The new "+N bonus to the attack roll" printed with the attack ("Level 11: The bonus increases to +4").</summary>
+        public int AttackBonus { get; set; }
     }
 
     /// <summary>Kinds of effect step (Brief 05 §3.3).</summary>

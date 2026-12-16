@@ -2303,6 +2303,1226 @@
         "heading": "Stalwart Guard — Fighter Utility 10 (PHB p. 81)",
         "book": "PHB"
       }
+    },
+    {
+      "id": "fighter-anvil-of-doom",
+      "name": "Anvil of Doom",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and the target is dazed until the end of your next turn.",
+        "Weapon: If you're wielding a hammer or a mace, the target is stunned rather than dazed."
+      ],
+      "unsupported": "weapon rider",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Anvil of Doom — Fighter Attack 13 (PHB p. 81)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "fighter-chains-of-sorrow",
+      "name": "Chains of Sorrow",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and the target takes a –2 penalty to all defenses until the end of your next turn.",
+        "Weapon: If you're wielding a flail, the target's takes a penalty to all defenses equal to your Dexterity modifier."
+      ],
+      "unsupported": "hit: 'the target takes a –2 penalty to all defenses until the end of your next turn'; weapon rider",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Chains of Sorrow — Fighter Attack 13 (PHB p. 81)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "fighter-giants-wake",
+      "name": "Giant's Wake",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "attack": {
+          "ability": "Strength",
+          "defense": "AC"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "weaponDice": 1,
+            "ability": "Strength",
+            "hook": "None",
+            "types": "None",
+            "duration": "SaveEnds"
+          }
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "SecondaryAttack",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "groups": [
+            "Axe"
+          ],
+          "types": "None",
+          "duration": "SaveEnds",
+          "when": "WieldingWeaponGroup",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "ability": "Constitution",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds"
+            }
+          ]
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "groups": [
+            "Axe"
+          ],
+          "types": "None",
+          "duration": "SaveEnds",
+          "when": "WieldingWeaponGroup",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "ability": "Constitution",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds"
+            }
+          ]
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Primary Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage. Make a secondary attack.",
+        "Weapon: If you're wielding an axe, you gain a bonus to the damage roll equal to your Constitution modifier.",
+        "Secondary Target: Each enemy adjacent to the primary target and within your melee reach",
+        "Secondary Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage.",
+        "Weapon: If you're wielding an axe, you gain a bonus to the damage roll equal to your Constitution modifier."
+      ],
+      "unsupported": "secondary target: 'Each enemy adjacent to the primary target and within your melee reach'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Giant's Wake — Fighter Attack 13 (PHB p. 81)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "fighter-silverstep",
+      "name": "Silverstep",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 2
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "groups": [
+            "Spear",
+            "Polearm"
+          ],
+          "types": "None",
+          "duration": "SaveEnds",
+          "when": "WieldingWeaponGroup",
+          "steps": [
+            {
+              "kind": "Push",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds",
+              "distanceAbility": "Dexterity"
+            }
+          ]
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Targets: One or two creatures",
+        "Attack: Strength vs. AC, one attack per target",
+        "Hit: 2[W] + Strength modifier damage, and you push the target 1 square.",
+        "Weapon: If you're wielding a spear or a polearm, you push the target a number of squares equal to your Dexterity modifier.",
+        "Effect: You shift 1 square.",
+        "Weapon: If you're wielding a spear or a polearm, you can shift a number of squares equal to your Dexterity modifier."
+      ],
+      "unsupported": "effect: 'You shift 1 square'; weapon rider",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Silverstep — Fighter Attack 13 (PHB p. 81)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "fighter-storm-of-blows",
+      "name": "Storm of Blows",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "groups": [
+            "Heavy blade",
+            "Light blade"
+          ],
+          "types": "None",
+          "duration": "SaveEnds",
+          "when": "WieldingWeaponGroup",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "ability": "Dexterity",
+              "hook": "None",
+              "types": "None",
+              "duration": "SaveEnds"
+            }
+          ]
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage.",
+        "Weapon: If you're wielding a heavy blade or a light blade, you gain a bonus to the damage roll equal to your Dexterity modifier.",
+        "Effect: After the attack, you can shift 1 square and repeat the attack against another target within reach. You can then shift 1 square and repeat the attack against a third target within reach. After the final attack, you can shift 1 square."
+      ],
+      "unsupported": "effect: 'After the attack, you can shift 1 square and repeat the attack against another target within reach'; effect: 'You can then shift 1 square and repeat the attack against a third target within reach'; effect: 'After the final attack, you can shift 1 square'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Storm of Blows — Fighter Attack 13 (PHB p. 82)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "fighter-talon-of-the-roc",
+      "name": "Talon of the Roc",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and the target is slowed until the end of your next turn.",
+        "Weapon: If you're wielding a pick or a spear, the target also cannot shift until the end of your next turn."
+      ],
+      "unsupported": "weapon rider",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Talon of the Roc — Fighter Attack 13 (PHB p. 82)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "fighter-dragons-fangs",
+      "name": "Dragon's Fangs",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 2
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Targets: One or two creatures",
+        "Attack: Strength vs. AC, two attacks against one target or one attack against each target",
+        "Hit: 3[W] + Strength modifier damage.",
+        "Miss: Half damage."
+      ],
+      "unsupported": "attack: 'Strength vs. AC, two attacks against one target or one attack against each target'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Dragon's Fangs — Fighter Attack 15 (PHB p. 82)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "fighter-serpent-dance-strike",
+      "name": "Serpent Dance Strike",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and the target is knocked prone if it is your size or smaller.",
+        "Effect: After the attack, you can shift 1 square and repeat the attack against another target within reach. You can shift and repeat the attack up to three times against different targets."
+      ],
+      "unsupported": "hit: 'the target is knocked prone if it is your size or smaller'; effect: 'After the attack, you can shift 1 square and repeat the attack against another target within reach'; effect: 'You can shift and repeat the attack up to three times against different targets'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Serpent Dance Strike — Fighter Attack 15 (PHB p. 82)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "fighter-unyielding-avalanche",
+      "name": "Unyielding Avalanche",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Healing",
+        "Martial",
+        "Stance",
+        "Weapon"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Healing, Martial, Stance, Weapon · Minor Action · Personal",
+        "Effect: You gain regeneration equal to your Constitution modifier, a +1 power bonus to AC, and a +1 power bonus to saving throws. Any enemy that starts its turn adjacent to you takes 1[W] damage and is slowed until the end of its turn, as long as you are able to make opportunity attacks."
+      ],
+      "unsupported": "effect: 'You gain regeneration equal to your Constitution modifier, a +1 power bonus to AC'; effect: 'a +1 power bonus to saving throws'; effect: 'Any enemy that starts its turn adjacent to you takes 1[W] damage and is slowed until the end of its turn, as long as you are able to make opportunity attacks'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Unyielding Avalanche — Fighter Attack 15 (PHB p. 82)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "fighter-interposing-shield",
+      "name": "Interposing Shield",
+      "owner": "fighter",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Melee",
+        "distance": 1,
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Martial · Immediate Interrupt · Melee 1",
+        "Trigger: An adjacent ally is hit by an attack",
+        "Effect: The ally gains a +2 power bonus to AC and Reflex defense against the triggering attack. If you are using a shield, increase the bonus to +4."
+      ],
+      "unsupported": "trigger: 'An adjacent ally is hit by an attack'; effect: 'The ally gains a +2 power bonus to AC and Reflex defense against the triggering attack'; effect: 'If you are using a shield, increase the bonus to +4'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Interposing Shield — Fighter Utility 16 (PHB p. 82)",
+        "book": "PHB"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "fighter-iron-warrior",
+      "name": "Iron Warrior",
+      "owner": "fighter",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Daily",
+      "keywords": [
+        "Healing",
+        "Martial"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Healing, Martial · Minor Action · Personal",
+        "Effect: You spend a healing surge, regain additional hit points equal to 2d6 + your Constitution modifier, and make a saving throw against one effect that a save can end."
+      ],
+      "unsupported": "effect: 'You spend a healing surge, regain additional hit points equal to 2d6 + your Constitution modifier'; effect: 'make a saving throw against one effect that a save can end'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Iron Warrior — Fighter Utility 16 (PHB p. 82)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "fighter-surprise-step",
+      "name": "Surprise Step",
+      "owner": "fighter",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Martial · Immediate Reaction · Personal",
+        "Trigger: An adjacent enemy moves away from you",
+        "Effect: Shift into the square that the enemy vacated. You have combat advantage against that enemy until the end of your next turn."
+      ],
+      "unsupported": "trigger: 'An adjacent enemy moves away from you'; effect: 'Shift into the square that the enemy vacated'; effect: 'You have combat advantage against that enemy until the end of your next turn'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Surprise Step — Fighter Utility 16 (PHB p. 82)",
+        "book": "PHB"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "fighter-exacting-strike",
+      "name": "Exacting Strike",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "powerBonus": 6,
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength + 6 vs. AC",
+        "Hit: 2[W] + Strength modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Exacting Strike — Fighter Attack 17 (PHB p. 83)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "fighter-exorcism-of-steel",
+      "name": "Exorcism of Steel",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. Reflex",
+        "Hit: 2[W] + Strength modifier damage, and the target drops one item it is holding. You can choose to catch the item in a free hand or have it land in your space."
+      ],
+      "unsupported": "hit: 'the target drops one item it is holding'; hit: 'You can choose to catch the item in a free hand or have it land in your space'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Exorcism of Steel — Fighter Attack 17 (PHB p. 83)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "fighter-harrying-assault",
+      "name": "Harrying Assault",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage.",
+        "Effect: After the attack, you can move a number of squares equal to your Dexterity modifier and make a melee basic attack after your move."
+      ],
+      "unsupported": "effect: 'After the attack, you can move a number of squares equal to your Dexterity modifier and make a melee basic attack after your move'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Harrying Assault — Fighter Attack 17 (PHB p. 83)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "fighter-mountain-breaking-blow",
+      "name": "Mountain Breaking Blow",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 3
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and you push the target 3 squares.",
+        "Effect: After the attack, you can shift the same distance you pushed the target. You must end your move adjacent to the target."
+      ],
+      "unsupported": "effect: 'After the attack, you can shift the same distance you pushed the target'; effect: 'You must end your move adjacent to the target'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Mountain Breaking Blow — Fighter Attack 17 (PHB p. 83)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "fighter-vorpal-tornado",
+      "name": "Vorpal Tornado",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Close burst 1",
+        "Target: Each enemy in burst you can see",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage. You push the target 1 square, and it is knocked prone."
+      ],
+      "unsupported": "hit: 'it is knocked prone'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Vorpal Tornado — Fighter Attack 17 (PHB p. 83)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "fighter-warriors-challenge",
+      "name": "Warrior's Challenge",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 2
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and you push the target 2 squares.",
+        "Special: All of your enemies within 2 squares of the target are marked until the end of your next turn."
+      ],
+      "unsupported": "special: 'All of your enemies within 2 squares of the target are marked until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Warrior's Challenge — Fighter Attack 17 (PHB p. 83)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "fighter-devastations-wake",
+      "name": "Devastation's Wake",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "attack": {
+          "ability": "Strength",
+          "defense": "AC"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "weaponDice": 1,
+            "ability": "Strength",
+            "hook": "None",
+            "types": "None",
+            "duration": "SaveEnds"
+          }
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Close burst 1",
+        "Primary Target: Each enemy in burst you can see",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage.",
+        "Miss: Half damage.",
+        "Effect: Until the start of your next turn, adjacent enemies are subject to a secondary attack.",
+        "Secondary Target: Any enemy that moves adjacent to you or starts its turn adjacent to you",
+        "Secondary Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage."
+      ],
+      "unsupported": "effect: 'Until the start of your next turn, adjacent enemies are subject to a secondary attack'; secondary target: 'Any enemy that moves adjacent to you or starts its turn adjacent to you'; secondary attack never made",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Devastation's Wake — Fighter Attack 19 (PHB p. 84)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "fighter-reaving-strike",
+      "name": "Reaving Strike",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Reliable",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 1
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Reliable, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 5[W] + Strength damage, and you push the target 1 square."
+      ],
+      "unsupported": "hit: '5[W] + Strength damage'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Reaving Strike — Fighter Attack 19 (PHB p. 84)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "fighter-strike-of-the-watchful-guard",
+      "name": "Strike of the Watchful Guard",
+      "owner": "fighter",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 4[W] + Strength modifier damage.",
+        "Effect: Until the end of the encounter, you can make a melee basic attack against the target as a free action if you are adjacent to it and it either shifts or attacks one of your allies."
+      ],
+      "unsupported": "effect: 'you can make a melee basic attack against the target as a free action if you are adjacent to it and it either shifts or attacks one of your allies Until the end of the encounter'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/fighter.md",
+        "heading": "Strike of the Watchful Guard — Fighter Attack 19 (PHB p. 84)",
+        "book": "PHB"
+      }
     }
   ]
 }

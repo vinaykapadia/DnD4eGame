@@ -2298,6 +2298,837 @@
         "heading": "Shadow Stride — Rogue Utility 10 (PHB p. 122)",
         "book": "PHB"
       }
+    },
+    {
+      "id": "rogue-fools-opportunity",
+      "name": "Fool's Opportunity",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "LightBlade",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "Will"
+      },
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be wielding a light blade.",
+        "Target: One creature",
+        "Attack: Dexterity vs. Will",
+        "Hit: The target hits itself with its melee basic attack. (If you have combat advantage against the target and your Sneak Attack isn't expended, you can use Sneak Attack against the target.)"
+      ],
+      "unsupported": "hit: 'The target hits itself with its melee basic attack. (If you have combat advantage against the target and your Sneak Attack isn't expended, you can use Sneak Attack against the target.)'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Fool's Opportunity — Rogue Attack 13 (PHB p. 122)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "rogue-stunning-strike",
+      "name": "Stunning Strike",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "LightBlade",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Stunned"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be wielding a light blade.",
+        "Target: One creature",
+        "Attack: Dexterity vs. AC",
+        "Hit: 1[W] + Dexterity modifier damage, and the target is stunned until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Stunning Strike — Rogue Attack 13 (PHB p. 123)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "rogue-tornado-strike",
+      "name": "Tornado Strike",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 2
+      },
+      "requirement": "CrossbowLightBladeOrSling",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Slide",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 2,
+          "rider": {
+            "feature": "ArtfulDodger",
+            "amount": 1,
+            "ability": "Charisma"
+          }
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
+        "Targets: One or two creatures",
+        "Attack: Dexterity vs. AC, one attack per target",
+        "Hit: 2[W] + Dexterity modifier damage, and you slide the target 2 squares.",
+        "Artful Dodger: You slide the target a number of squares equal to 1 + your Charisma modifier.",
+        "Effect: You can move 3 squares after making the attack."
+      ],
+      "unsupported": "effect: 'You can move 3 squares after making the attack'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Tornado Strike — Rogue Attack 13 (PHB p. 123)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "rogue-unbalancing-attack",
+      "name": "Unbalancing Attack",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "LightBlade",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be wielding a light blade.",
+        "Target: One creature",
+        "Attack: Dexterity vs. AC",
+        "Hit: 3[W] + Dexterity modifier damage, and the target cannot shift until the end of your next turn. If the target provokes an opportunity attack from you before the start of your next turn, you gain a bonus to the attack roll and damage roll with the opportunity attack equal to your Strength modifier, and you knock the target prone on a hit."
+      ],
+      "unsupported": "hit: 'the target cannot shift until the end of your next turn'; hit: 'If the target provokes an opportunity attack from you before the start of your next turn, you gain a bonus to the attack roll and damage roll with the opportunity attack equal to your Strength modifier'; hit: 'you knock the target prone on a hit'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Unbalancing Attack — Rogue Attack 13 (PHB p. 123)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "rogue-bloody-path",
+      "name": "Bloody Path",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Martial · Standard Action · Personal",
+        "Effect: You can move your speed. Every enemy that can make an opportunity attack against you as a result of this movement attacks itself with its opportunity attack, rather than you. Any enemy that can make an opportunity attack against you during this movement must do so. It cannot refrain from making the attack to avoid harming itself."
+      ],
+      "unsupported": "effect: 'You can move your speed'; effect: 'Every enemy that can make an opportunity attack against you as a result of this movement attacks itself with its opportunity attack, rather than you'; effect: 'Any enemy that can make an opportunity attack against you during this movement must do so'; effect: 'It cannot refrain from making the attack to avoid harming itself'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Bloody Path — Rogue Attack 15 (PHB p. 123)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "rogue-garrote-grip",
+      "name": "Garrote Grip",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Reliable",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "LightBlade",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Reliable, Weapon · Standard Action · (Special) Melee weapon",
+        "Special: You can use this power as a minor action if you have already grabbed a creature. Doing so requires no attack roll.",
+        "Requirement: You must be wielding a light blade.",
+        "Target: One creature",
+        "Attack: Dexterity vs. Reflex",
+        "Hit: 2[W] + Dexterity modifier damage, and you grab the target. Until the target escapes, you have cover, and any melee attack or ranged attack that misses you hits the target instead.",
+        "Sustain Minor: Sustain the grab for another round. The third time you sustain the grab after using this power, the target falls unconscious. If an unconscious target takes any damage, it is no longer unconscious."
+      ],
+      "unsupported": "range: '(Special) Melee weapon'; special: 'You can use this power as a minor action if you have already grabbed a creature'; special: 'Doing so requires no attack roll'; hit: 'you grab the target'; hit: 'Until the target escapes, you have cover'; hit: 'any melee attack or ranged attack that misses you hits the target instead'; sustain; special usage limits",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Garrote Grip — Rogue Attack 15 (PHB p. 123)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "rogue-slaying-strike",
+      "name": "Slaying Strike",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "CrossbowLightBladeOrSling",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
+        "Target: One creature",
+        "Attack: Dexterity vs. AC",
+        "Hit: 3[W] + Dexterity modifier damage.",
+        "Miss: Half damage.",
+        "Special: If the target is bloodied, this attack does 5[W] + Dexterity modifier + Strength modifier damage on a hit (half damage on a miss) and can score a critical hit on a roll of 17-20."
+      ],
+      "unsupported": "special: 'If the target is bloodied, this attack does 5[W] + Dexterity modifier + Strength modifier damage on a hit (half damage on a miss) and can score a critical hit on a roll of 17-20'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Slaying Strike — Rogue Attack 15 (PHB p. 123)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "rogue-foil-the-lock",
+      "name": "Foil the Lock",
+      "owner": "rogue",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Daily",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Martial · Minor Action · Personal",
+        "Prerequisite: You must be trained in Thievery.",
+        "Effect: On your next action, gain a +10 power bonus when you make a Thievery check to open a lock. If the check succeeds, the lock opens at once."
+      ],
+      "unsupported": "effect: 'On your next action, gain a +10 power bonus when you make a Thievery check to open a lock'; effect: 'If the check succeeds, the lock opens at once'; no attack or effect read",
+      "requiresTrained": "thievery",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Foil the Lock — Rogue Utility 16 (PHB p. 123)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "rogue-hide-in-plain-sight",
+      "name": "Hide in Plain Sight",
+      "owner": "rogue",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "Hidden",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Martial · Minor Action · Personal",
+        "Prerequisite: You must be trained in Stealth.",
+        "Requirement: You must be hidden.",
+        "Effect: You are invisible until you leave your current square or until the end of the encounter. No other action that you perform makes you visible."
+      ],
+      "unsupported": "effect: 'You are invisible until you leave your current square or until the end of the encounter'; effect: 'No other action that you perform makes you visible'; no attack or effect read",
+      "requiresTrained": "stealth",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Hide in Plain Sight — Rogue Utility 16 (PHB p. 123)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "rogue-leaping-dodge",
+      "name": "Leaping Dodge",
+      "owner": "rogue",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Martial · Immediate Interrupt · Personal",
+        "Trigger: An enemy targets you with an attack",
+        "Prerequisite: You must be trained in Athletics.",
+        "Effect: Make an Athletics check to jump with a +5 power bonus and move the appropriate distance."
+      ],
+      "unsupported": "trigger: 'An enemy targets you with an attack'; effect: 'Make an Athletics check to jump with a +5 power bonus and move the appropriate distance'; no attack or effect read",
+      "requiresTrained": "athletics",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Leaping Dodge — Rogue Utility 16 (PHB p. 124)",
+        "book": "PHB"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "rogue-raise-the-stakes",
+      "name": "Raise the Stakes",
+      "owner": "rogue",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Daily",
+      "keywords": [
+        "Martial"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Martial · Minor Action · Personal",
+        "Prerequisite: You must be trained in Bluff.",
+        "Effect: Until the end of your next turn, any of your attacks can score a critical hit on a roll of 17-20, and any attack against you can score a critical hit on a roll of 19-20."
+      ],
+      "unsupported": "effect: 'any of your attacks can score a critical hit on a roll of 17-20'; effect: 'any attack against you can score a critical hit on a roll of 19-20 Until the end of your next turn'; no attack or effect read",
+      "requiresTrained": "bluff",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Raise the Stakes — Rogue Utility 16 (PHB p. 124)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "rogue-dragon-tail-strike",
+      "name": "Dragon Tail Strike",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "CrossbowLightBladeOrSling",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
+        "Target: One creature",
+        "Attack: Dexterity vs. Fortitude",
+        "Hit: 3[W] + Dexterity modifier damage. If the target attacks you before the start of your next turn, you can attack it again as an immediate interrupt and deal 2[W] + Dexterity modifier damage if you hit.",
+        "Brutal Scoundrel: The attack you make as an immediate interrupt gains a bonus to the attack roll equal to your Strength modifier."
+      ],
+      "unsupported": "hit: 'If the target attacks you before the start of your next turn, you can attack it again as an immediate interrupt and deal 2[W] + Dexterity modifier damage if you hit'; brutal scoundrel rider",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Dragon Tail Strike — Rogue Attack 17 (PHB p. 124)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "rogue-hounding-strike",
+      "name": "Hounding Strike",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "CrossbowLightBladeOrSling",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
+        "Target: One creature",
+        "Attack: Dexterity vs. Will",
+        "Hit: 3[W] + Dexterity modifier damage. Until the end of your next turn, you gain combat advantage against the target and a +1 power bonus to all defenses against its attacks.",
+        "Artful Dodger: The power bonus is equal to your Charisma modifier."
+      ],
+      "unsupported": "hit: 'you gain combat advantage against the target and a +1 power bonus to all defenses against its attacks Until the end of your next turn'; artful dodger rider",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Hounding Strike — Rogue Attack 17 (PHB p. 124)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "rogue-stab-and-grab",
+      "name": "Stab and Grab",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "LightBlade",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be wielding a light blade.",
+        "Target: One creature",
+        "Attack: Dexterity vs. Reflex",
+        "Hit: 3[W] + Dexterity modifier damage, and you grab the target. If you have already grabbed the target, it is restrained instead of immobilized until it escapes your grab. The target can attempt to escape the grab as normal."
+      ],
+      "unsupported": "hit: 'you grab the target'; hit: 'If you have already grabbed the target, it is restrained instead of immobilized until it escapes your grab'; hit: 'The target can attempt to escape the grab as normal'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Stab and Grab — Rogue Attack 17 (PHB p. 124)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "rogue-feinting-flurry",
+      "name": "Feinting Flurry",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "CrossbowLightBladeOrSling",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 5,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
+        "Target: One creature",
+        "Attack: Dexterity vs. Will",
+        "Hit: 5[W] + Dexterity modifier damage.",
+        "Effect: Until the end of your next turn, all of the target's defenses against your attacks take a penalty equal to your Charisma modifier.",
+        "Sustain Minor: Sustain the penalty for another round."
+      ],
+      "unsupported": "effect: 'all of the target's defenses against your attacks take a penalty equal to your Charisma modifier Until the end of your next turn'; sustain",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Feinting Flurry — Rogue Attack 19 (PHB p. 124)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "rogue-flying-foe",
+      "name": "Flying Foe",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "LightBlade",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be wielding a light blade.",
+        "Target: One creature",
+        "Attack: Dexterity vs. Fortitude",
+        "Hit: 4[W] + Dexterity modifier damage, and you slide the target a number of squares up to your Strength modifier. If you end the slide with the target adjacent to one or more objects or creatures, you can cause both the target and one of those objects or creatures to take 10 damage.",
+        "Miss: Half damage, and you slide the target a number of squares up to your Strength modifier."
+      ],
+      "unsupported": "hit: 'you slide the target a number of squares up to your Strength modifier'; hit: 'If you end the slide with the target adjacent to one or more objects or creatures, you can cause both the target and one of those objects or creatures to take 10 damage'; miss: 'you slide the target a number of squares up to your Strength modifier'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Flying Foe — Rogue Attack 19 (PHB p. 124)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "rogue-snakes-retreat",
+      "name": "Snake's Retreat",
+      "owner": "rogue",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Martial",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeOrRangedWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "CrossbowLightBladeOrSling",
+      "trigger": "None",
+      "attack": {
+        "ability": "Dexterity",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 6,
+          "ability": "Dexterity",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Martial, Weapon · Standard Action · Melee or Ranged weapon",
+        "Requirement: You must be wielding a crossbow, a light blade, or a sling.",
+        "Target: One creature",
+        "Attack: Dexterity vs. AC",
+        "Hit: 6[W] + Dexterity modifier damage.",
+        "Effect: When the target makes a melee attack or a ranged attack against you, you can shift 1 square as an immediate interrupt. The target can make a saving throw to end this effect."
+      ],
+      "unsupported": "effect: 'When the target makes a melee attack or a ranged attack against you, you can shift 1 square as an immediate interrupt'; effect: 'The target can make a saving throw to end this effect'",
+      "source": {
+        "file": "04_character_creation_and_classes/02_classes_martial/rogue.md",
+        "heading": "Snake's Retreat — Rogue Attack 19 (PHB p. 124)",
+        "book": "PHB"
+      }
     }
   ]
 }

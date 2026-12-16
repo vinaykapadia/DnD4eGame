@@ -41,7 +41,7 @@ namespace DnD4e.Core.Content
     /// </summary>
     public sealed class AdvancementDefinition
     {
-        /// <summary>The highest level the game opens so far (Brief 12 §6 L5: the heroic tier).</summary>
+        /// <summary>The highest level the game opens so far (Brief 12 §6 L5; paragon tier added later).</summary>
         public int OpenLevel { get; set; } = 1;
         /// <summary>Total XP needed for each level, index 0 = 1st level.</summary>
         public List<int> Experience { get; set; } = new List<int>();

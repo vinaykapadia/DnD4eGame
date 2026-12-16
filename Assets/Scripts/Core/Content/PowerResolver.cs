@@ -823,7 +823,12 @@ namespace DnD4e.Core.Content
                     others.Add(1, BonusType.Untyped, "Fighter Weapon Talent");
             }
             if (user.DeathPenalty != 0) others.Add(-user.DeathPenalty, BonusType.Untyped, "Death penalty");
-            if (a.PowerBonus != 0) others.Add(a.PowerBonus, BonusType.Untyped, power.Id); // "Strength + 2 vs. AC": part of the power's attack
+            // "Strength + 2 vs. AC": part of the power's attack; some grow by level (dragon breath).
+            int printed = a.PowerBonus;
+            if (a == power.Attack)
+                foreach (var sc in power.Scaling.Where(s => s.AttackBonus != 0 && user.Level >= s.Level).OrderBy(s => s.Level))
+                    printed = sc.AttackBonus;
+            if (printed != 0) others.Add(printed, BonusType.Untyped, power.Id);
             // "Gain a power bonus to this attack equal to your Wisdom modifier" (hawk's talon).
             if (a.PowerBonusAbility != null && user.AbilityModifier(a.PowerBonusAbility.Value) != 0)
                 others.Add(user.AbilityModifier(a.PowerBonusAbility.Value), BonusType.Power, power.Id);
@@ -2299,6 +2304,9 @@ namespace DnD4e.Core.Content
             private int RollDamage(EffectStep step, bool crit)
             {
                 int total = step.Flat;
+                if (step == _power.Hit.Concat(_power.Effect).FirstOrDefault(s => s.Kind == StepKind.Damage))
+                    foreach (var sc in _power.Scaling.Where(s => s.Flat != 0 && _user.Level >= s.Level).OrderBy(s => s.Level))
+                        total = sc.Flat;
                 string dice = step.Dice;
                 if (!string.IsNullOrEmpty(dice) && step == _power.Hit.Concat(_power.Effect).FirstOrDefault(s => s.Kind == StepKind.Damage && s.Dice != null))
                     foreach (var sc in _power.Scaling.Where(s => s.Dice != null && _user.Level >= s.Level).OrderBy(s => s.Level))
@@ -2311,7 +2319,7 @@ namespace DnD4e.Core.Content
                 int weaponDice = step.WeaponDice;
                 var firstDamage = _power.Hit.FirstOrDefault(s => s.Kind == StepKind.Damage);
                 if (weaponDice > 0 && step == firstDamage)
-                    foreach (var sc in _power.Scaling.Where(s => _user.Level >= s.Level).OrderBy(s => s.Level))
+                    foreach (var sc in _power.Scaling.Where(s => s.WeaponDice > 0 && _user.Level >= s.Level).OrderBy(s => s.Level))
                         weaponDice = sc.WeaponDice;
                 if (weaponDice > 0)
                 {
@@ -2990,7 +2998,10 @@ namespace DnD4e.Core.Content
                         break;
                     }
                     case StepKind.DivineChallenge:
-                        ClassFeatures.DivineChallenge(_grid, _user, who, step.Amount + (step.Ability != null ? _user.AbilityModifier(step.Ability.Value) : 0), _turnId);
+                        int challenge = step.Amount;
+                        foreach (var sc in _power.Scaling.Where(s => s.Flat != 0 && _user.Level >= s.Level).OrderBy(s => s.Level))
+                            challenge = sc.Flat;
+                        ClassFeatures.DivineChallenge(_grid, _user, who, challenge + (step.Ability != null ? _user.AbilityModifier(step.Ability.Value) : 0), _turnId);
                         Log.Add($"{_user.Id} challenges {who.Id} (Divine Challenge mark).");
                         break;
                     case StepKind.TransferSurge:

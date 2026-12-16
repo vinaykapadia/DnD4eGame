@@ -30,7 +30,7 @@ namespace DnD4e.Core.Content
         }
     }
 
-    /// <summary>Which corpus powers the game imports (Brief 07 D1, D2; Brief 12 L5): the PHB heroic-tier class attack and
+    /// <summary>Which corpus powers the game imports (Brief 07 D1, D2; Brief 12 L5): the PHB heroic and paragon class attack and
     /// utility powers and class feature powers of the eight PHB classes, and the racial powers of the eight PHB races
     /// (current printings).</summary>
     public static class PowerSelection
@@ -46,8 +46,8 @@ namespace DnD4e.Core.Content
 
         public const string RaceFile = "01a_races.md";
 
-        /// <summary>The highest power level imported: the heroic tier (Brief 12 §6 L5).</summary>
-        public const int MaxLevel = 10;
+        /// <summary>The highest power level imported: heroic and paragon tiers (Brief 12 §6 L5).</summary>
+        public const int MaxLevel = 20;
 
         public static readonly string[] RacialHeadings =
         {

@@ -291,7 +291,8 @@ namespace DnD4e.Core.Content
                         break;
                     case "Level 11":
                     case "Level 21":
-                        break; // later-tier improvements: heroes are 1st level for now (Brief 07 D1)
+                        ReadLevelLine(label == "Level 11" ? 11 : 21, text, def, gaps);
+                        break;
                     case "Special":
                         ReadSpecial(text, def, gaps);
                         break;
@@ -777,6 +778,20 @@ namespace DnD4e.Core.Content
             m = Regex.Match(text, @"^Level (?<lvl>\d+): (?<d>\d+d\d+)\b", I);
             if (m.Success) def.Scaling.Add(new ScalingDefinition { Level = Int(m.Groups["lvl"]), Dice = m.Groups["d"].Value });
             // Other scaling lines only matter past 1st level (Brief 07 D1); they stay in the power's text.
+        }
+
+        /// <summary>A "Level 11:" or "Level 21:" line: the number the power's attack bonus or damage grows to.</summary>
+        private static void ReadLevelLine(int level, string text, PowerDefinition def, List<string> gaps)
+        {
+            string t = text.Trim().TrimEnd('.');
+            Match m;
+            if ((m = Regex.Match(t, @"^The bonus increases to \+(?<n>\d+)$", I)).Success)
+                def.Scaling.Add(new ScalingDefinition { Level = level, AttackBonus = Int(m.Groups["n"]) });
+            else if ((m = Regex.Match(t, @"^(?<d>\d+d\d+) \+ .+ damage$", I)).Success)
+                def.Scaling.Add(new ScalingDefinition { Level = level, Dice = m.Groups["d"].Value });
+            else if ((m = Regex.Match(t, @"^(?<n>\d+) \+ .+ damage$", I)).Success)
+                def.Scaling.Add(new ScalingDefinition { Level = level, Flat = Int(m.Groups["n"]) });
+            else gaps.Add($"level {level} line: '{text}'");
         }
 
         private static void ReadSpecial(string text, PowerDefinition def, List<string> gaps)

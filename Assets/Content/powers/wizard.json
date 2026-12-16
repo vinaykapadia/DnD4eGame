@@ -123,6 +123,16 @@
           "duration": "SaveEnds"
         }
       ],
+      "scaling": [
+        {
+          "level": 11,
+          "flat": 3
+        },
+        {
+          "level": 21,
+          "flat": 5
+        }
+      ],
       "addsImplementEnhancement": true,
       "text": [
         "At-Will ✦ Arcane, Force, Implement · Standard Action · Ranged 20",
@@ -2970,6 +2980,1301 @@
       "source": {
         "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
         "heading": "Resistance — Wizard Utility 10 (PHB p. 164)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "wizard-frostburn",
+      "name": "Frostburn",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Cold",
+        "Fire",
+        "Implement",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 20,
+        "size": 2,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Fortitude"
+      },
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "EndOfYourNextTurn",
+            "dismissAsMinor": true,
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Cold, Fire, Implement, Zone · Standard Action · Area burst 2 within 20 squares",
+        "Target: Each creature in burst",
+        "Attack: Intelligence vs. Fortitude",
+        "Hit: 3d6 + Intelligence modifier cold and fire damage.",
+        "Effect: The burst creates a zone of difficult terrain that lasts until the end of your next turn or until you dismiss it as a minor action. Any creature that starts its turn in the area takes 5 cold and fire damage. You can dismiss the effect as a minor action."
+      ],
+      "unsupported": "hit: '3d6 + Intelligence modifier cold and fire damage'; effect: 'Any creature that starts its turn in the area takes 5 cold and fire damage'; effect: 'You can dismiss the effect as a minor action'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Frostburn — Wizard Attack 13 (PHB p. 164)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "wizard-mesmeric-hold",
+      "name": "Mesmeric Hold",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Charm",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 3
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d6",
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "Psychic",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Charm, Implement, Psychic · Standard Action · Ranged 10",
+        "Targets: One, two, or three creatures",
+        "Attack: Intelligence vs. Will, one attack per target",
+        "Special: If you target only one creature with this power, you gain a +4 power bonus to the attack roll.",
+        "Hit: 2d6 + Intelligence modifier psychic damage, and the target is immobilized until the end of your next turn.",
+        "Miss: The target is slowed until the end of your next turn."
+      ],
+      "unsupported": "special: 'If you target only one creature with this power, you gain a +4 power bonus to the attack roll'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Mesmeric Hold — Wizard Attack 13 (PHB p. 164)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "wizard-prismatic-burst",
+      "name": "Prismatic Burst",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 20,
+        "size": 2,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d6",
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "Radiant",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Blinded"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement, Radiant · Standard Action · Area burst 2 within 20 squares",
+        "Target: Each creature in burst",
+        "Attack: Intelligence vs. Will",
+        "Hit: 3d6 + Intelligence modifier radiant damage, and the target is blinded until the end of your next turn.",
+        "Miss: Creatures have partial concealment against the target until the end of the target's next turn."
+      ],
+      "unsupported": "miss: 'Creatures have partial concealment against the target until the end of the target's next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Prismatic Burst — Wizard Attack 13 (PHB p. 164)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "wizard-thunderlance",
+      "name": "Thunderlance",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Thunder"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "4d6",
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "Thunder",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 4
+        }
+      ],
+      "miss": [
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 4
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement, Thunder · Standard Action · Close blast 5",
+        "Target: Each creature in blast",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: 4d6 + Intelligence modifier thunder damage, and you push the target 4 squares.",
+        "Miss: You push the target up to 4 squares."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Thunderlance — Wizard Attack 13 (PHB p. 164)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "wizard-bigbys-grasping-hands",
+      "name": "Bigby's Grasping Hands",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Conjuration",
+        "Evocation",
+        "Force",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1,
+        "adjacentToConjuration": true
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d10",
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "Force",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Grab",
+          "applies": "Target",
+          "hook": "None",
+          "byConjuration": true,
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Conjuration, Evocation, Force, Implement · Standard Action · Ranged 10",
+        "Effect: You conjure two 5-foot-tall hands of force, each in a different unoccupied square within range. The hands occupy their squares, and they last until the end of your next turn. When the hands appear, you make the following attack with each hand. While a hand persists, you can use a move action to move the hand to a square adjacent to a creature within range and command the hand to attack that creature. In addition, if each hand has a creature grabbed during your turn and the creatures are within 5 squares of each other, you can use a standard action to slam the hands together, pulling each of the creatures 2 squares to squares adjacent to each other, and those creatures each take 2d10 + Intelligence modifier force damage. Each hand then returns to its original square, pulling its grabbed creature with it.",
+        "Target: One creature adjacent to the hand",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: 2d10 + Intelligence modifier force damage, and the hand grabs the target. The hand uses your Fortitude or Reflex if the target attempts to escape.",
+        "Sustain Minor: The hands persist until the end of your next turn."
+      ],
+      "unsupported": "effect: 'You conjure two 5-foot-tall hands of force, each in a different unoccupied square within range'; effect: 'The hands occupy their squares'; effect: 'they last until the end of your next turn'; effect: 'When the hands appear, you make the following attack with each hand'; effect: 'While a hand persists, you can use a move action to move the hand to a square adjacent to a creature within range and command the hand to attack that creature'; effect: 'if each hand has a creature grabbed during your turn and the creatures are within 5 squares of each other, you can use a standard action to slam the hands together, pulling each of the creatures 2 squares to squares adjacent to each other'; effect: 'those creatures each take 2d10 + Intelligence modifier force damage'; effect: 'Each hand then returns to its original square, pulling its grabbed creature with it'; hit: 'The hand uses your Fortitude or Reflex if the target attempts to escape'; sustain",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Bigby's Grasping Hands — Wizard Attack 15 (PHB p. 164)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "wizard-blast-of-cold",
+      "name": "Blast of Cold",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Cold",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "6d6",
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "Cold",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Cold, Implement · Standard Action · Close blast 5",
+        "Target: Each enemy in blast",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: 6d6 + Intelligence modifier cold damage, and the target is immobilized (save ends).",
+        "Miss: Half damage, and the target is slowed (save ends)."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Blast of Cold — Wizard Attack 15 (PHB p. 164)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "wizard-otilukes-resilient-sphere",
+      "name": "Otiluke's Resilient Sphere",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Conjuration",
+        "Force",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "miss": [
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Conjuration, Force, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: You conjure a sphere of force that fills the target's entire space until the end of your next turn. The target is immobilized and can't attack anything outside its own space. Creatures outside the sphere can't attack the target, and the sphere blocks objects and creatures attempting to pass through it. The sphere, though impenetrable, is not impervious to damage. Attacks against the sphere automatically hit, and it has 100 hit points.",
+        "Sustain Minor: If your attack roll was successful, you can sustain the sphere.",
+        "Miss: The target is immobilized (save ends).",
+        "Special: Instead of attacking an enemy, you can put the sphere around yourself or a willing ally within range without making an attack roll."
+      ],
+      "unsupported": "hit: 'You conjure a sphere of force that fills the target's entire space until the end of your next turn'; hit: 'The target is immobilized and can't attack anything outside its own space'; hit: 'Creatures outside the sphere can't attack the target'; hit: 'the sphere blocks objects and creatures attempting to pass through it'; hit: 'The sphere, though impenetrable, is not impervious to damage'; hit: 'Attacks against the sphere automatically hit'; hit: 'it has 100 hit points'; sustain; special: 'Instead of attacking an enemy, you can put the sphere around yourself or a willing ally within range without making an attack roll'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Otiluke's Resilient Sphere — Wizard Attack 15 (PHB p. 165)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "wizard-prismatic-beams",
+      "name": "Prismatic Beams",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Fire",
+        "Implement",
+        "Poison"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "defense": "AC"
+      },
+      "text": [
+        "Daily ✦ Arcane, Fire, Implement, Poison · Standard Action · Close blast 5",
+        "Target: Each enemy in blast",
+        "Attack: Intelligence vs. Fortitude, Reflex, Will Hit (Fortitude): If the attack hits the target's Fortitude defense, Ongoing 10 poison damage (save ends). Hit (Reflex): If the attack hits the target's Reflex defense, the target takes 2d6 + Intelligence modifier fire damage, and ongoing 5 fire damage (save ends). Hit (Will): If the attack hits the target's Will defense, the target is dazed (save ends).",
+        "Special: You make only one attack per target, but compare that attack result against all three defenses. A target might be subject to any, all, or none of the effects depending on how many of its defenses were hit. The target must make a saving throw against each ongoing effect separately."
+      ],
+      "unsupported": "attack: 'Intelligence vs. Fortitude, Reflex, Will Hit (Fortitude): If the attack hits the target's Fortitude defense, Ongoing 10 poison damage (save ends). Hit (Reflex): If the attack hits the target's Reflex defense, the target takes 2d6 + Intelligence modifier fire damage, and ongoing 5 fire damage (save ends). Hit (Will): If the attack hits the target's Will defense, the target is dazed (save ends).'; special: 'You make only one attack per target, but compare that attack result against all three defenses'; special: 'A target might be subject to any, all, or none of the effects depending on how many of its defenses were hit'; special: 'The target must make a saving throw against each ongoing effect separately'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Prismatic Beams — Wizard Attack 15 (PHB p. 165)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "wizard-wall-of-ice",
+      "name": "Wall of Ice",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Cold",
+        "Conjuration",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaWall",
+        "distance": 10,
+        "size": 12,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane, Cold, Conjuration, Implement · Standard Action · Area wall 12 within 10 squares",
+        "Effect: You conjure a solid wall of contiguous squares filled with arcane ice. The wall can be up to 12 squares long and up to 6 squares high. Any creature that starts its turn adjacent to the wall takes 2d6 + Intelligence modifier cold damage. The wall blocks line of sight and prevents movement. No creature can enter a square containing the wall.",
+        "Special: A creature can attack the wall. Each square has 50 hit points. Any creature that makes a melee attack against the wall takes 2d6 cold damage. The wall has vulnerability 25 to fire. If the wall is not destroyed, it melts away after 1 hour."
+      ],
+      "unsupported": "effect: 'You conjure a solid wall of contiguous squares filled with arcane ice'; effect: 'The wall can be up to 12 squares long and up to 6 squares high'; effect: 'Any creature that starts its turn adjacent to the wall takes 2d6 + Intelligence modifier cold damage'; effect: 'The wall blocks line of sight and prevents movement'; effect: 'No creature can enter a square containing the wall'; special: 'A creature can attack the wall'; special: 'Each square has 50 hit points'; special: 'Any creature that makes a melee attack against the wall takes 2d6 cold damage'; special: 'The wall has vulnerability 25 to fire'; special: 'If the wall is not destroyed, it melts away after 1 hour'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Wall of Ice — Wizard Attack 15 (PHB p. 165)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "wizard-displacement",
+      "name": "Displacement",
+      "owner": "wizard",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Illusion"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Arcane, Illusion · Immediate Interrupt · Ranged 5",
+        "Trigger: A ranged or a melee attack hits you or one ally in range",
+        "Effect: The attacker must reroll the attack roll."
+      ],
+      "unsupported": "trigger: 'A ranged or a melee attack hits you or one ally in range'; effect: 'The attacker must reroll the attack roll'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Displacement — Wizard Utility 16 (PHB p. 165)",
+        "book": "PHB"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "wizard-fly",
+      "name": "Fly",
+      "owner": "wizard",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane · Standard Action · Personal",
+        "Effect: You gain a speed of fly 8 until the end of your next turn.",
+        "Sustain Minor: You can sustain this power until the end of the encounter or for 5 minutes. If you don't sustain it, you float to the ground without taking falling damage."
+      ],
+      "unsupported": "effect: 'You gain a speed of fly 8 until the end of your next turn'; sustain; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Fly — Wizard Utility 16 (PHB p. 165)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "wizard-greater-invisibility",
+      "name": "Greater Invisibility",
+      "owner": "wizard",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Illusion"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 20,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "SelfOrAlly",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "sustainAction": "Minor",
+      "effect": [
+        {
+          "kind": "Invisible",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "Sustain"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Illusion · Standard Action · Ranged 20",
+        "Target: You or one creature",
+        "Effect: The target is invisible until the end of your next turn. If the target attacks, the power ends.",
+        "Sustain Minor: If the target is within range, you can sustain the effect."
+      ],
+      "unsupported": "effect: 'If the target attacks, the power ends'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Greater Invisibility — Wizard Utility 16 (PHB p. 165)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "wizard-stoneskin",
+      "name": "Stoneskin",
+      "owner": "wizard",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeTouch",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "SelfOrAlly",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane · Standard Action · Melee touch",
+        "Target: You or one ally",
+        "Effect: The target gains resist 10 to all damage until the end of the encounter or for 5 minutes."
+      ],
+      "unsupported": "effect: 'The target gains resist 10 to all damage until the end of the encounter or for 5 minutes'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Stoneskin — Wizard Utility 16 (PHB p. 166)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "wizard-combust",
+      "name": "Combust",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Fire",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 20,
+        "size": 2,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "5d6",
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "Fire",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Fire, Implement · Standard Action · Area burst 2 within 20 squares",
+        "Target: Each creature in burst",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: 5d6 + Intelligence modifier fire damage.",
+        "Miss: Half damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Combust — Wizard Attack 17 (PHB p. 166)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "wizard-crushing-titans-fist",
+      "name": "Crushing Titan's Fist",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Force",
+        "Implement",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 20,
+        "size": 2,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d8",
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "Force",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "EndOfYourNextTurn",
+            "dismissAsMinor": true,
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Force, Implement, Zone · Standard Action · Area burst 2 within 20 squares",
+        "Target: Each creature in burst",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: 3d8 + Intelligence modifier force damage, and the target is immobilized until the end of your next turn.",
+        "Effect: The burst creates a zone of difficult terrain that lasts until the end of your next turn or until you dismiss it as a minor action. Each square of movement that includes one or more squares of the zone costs 4 extra squares of movement."
+      ],
+      "unsupported": "effect: 'Each square of movement that includes one or more squares of the zone costs 4 extra squares of movement'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Crushing Titan's Fist — Wizard Attack 17 (PHB p. 166)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "wizard-force-volley",
+      "name": "Force Volley",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Force",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 20,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 3
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d6",
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "Force",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Force, Implement · Standard Action · Ranged 20",
+        "Targets: One, two, or three creatures",
+        "Attack: Intelligence vs. Reflex, one attack per target",
+        "Special: If you target only one creature with this power, you gain a +4 power bonus to the attack roll.",
+        "Hit: 3d6 + Intelligence modifier force damage, and the target is dazed until the end of your next turn."
+      ],
+      "unsupported": "special: 'If you target only one creature with this power, you gain a +4 power bonus to the attack roll'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Force Volley — Wizard Attack 17 (PHB p. 166)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "wizard-ice-tomb",
+      "name": "Ice Tomb",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Cold",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 20,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d10",
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "Cold",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Cold, Implement · Standard Action · Ranged 20",
+        "Target: One creature",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: 3d10 + Intelligence modifier cold damage, and the target is entombed in ice. While entombed, the target is stunned, and attacks cannot gain line of effect against it. This effect lasts until the end of your next turn.",
+        "Miss: The target is slowed until the end of your next turn."
+      ],
+      "unsupported": "hit: 'the target is entombed in ice'; hit: 'While entombed, the target is stunned'; hit: 'attacks cannot gain line of effect against it'; hit: 'This effect lasts until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Ice Tomb — Wizard Attack 17 (PHB p. 166)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "wizard-acid-wave",
+      "name": "Acid Wave",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Acid",
+        "Arcane",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "5d6",
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "Acid",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Acid",
+          "amount": 10,
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Acid",
+          "amount": 5,
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Acid, Arcane, Implement · Standard Action · Close blast 5",
+        "Target: Each creature in blast",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: 5d6 + Intelligence modifier acid damage, and ongoing 10 acid damage (save ends).",
+        "Miss: Half damage, and ongoing 5 acid damage (save ends)."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Acid Wave — Wizard Attack 19 (PHB p. 166)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "wizard-cloudkill",
+      "name": "Cloudkill",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Poison",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 20,
+        "size": 5,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d10",
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "Poison",
+          "duration": "SaveEnds"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "moveDistance": 3,
+            "moveAction": "Move",
+            "enterOrStartDamage": {
+              "kind": "Damage",
+              "applies": "Target",
+              "flat": 10,
+              "ability": "Intelligence",
+              "hook": "None",
+              "types": "Poison",
+              "duration": "SaveEnds"
+            },
+            "oncePerTurn": true,
+            "obscured": "Heavy",
+            "anchor": "None"
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Implement, Poison, Zone · Standard Action · Area burst 5 within 20 squares",
+        "Target: Each creature in burst",
+        "Attack: Intelligence vs. Fortitude",
+        "Hit: 1d10 + Intelligence modifier poison damage.",
+        "Effect: The burst creates a zone that lasts until the end of your next turn. The zone is heavily obscured. Any creature that enters the zone or starts its turn there takes 10 + your Intelligence modifier poison damage (a creature can take this damage only once per turn). As a move action, you can move the zone up to 3 squares.",
+        "Sustain Minor: The zone persists."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Cloudkill — Wizard Attack 19 (PHB p. 166)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "wizard-disintegrate",
+      "name": "Disintegrate",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "4d10",
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 10,
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d10",
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 5,
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Implement · Standard Action · Ranged 10",
+        "Target: One creature or object",
+        "Attack: Intelligence vs. Reflex",
+        "Special: You don't need to make an attack roll to hit an unattended object with this power.",
+        "Hit: 4d10 + Intelligence modifier damage, and ongoing 10 damage (save ends). If the target saves, it takes ongoing 5 damage (save ends).",
+        "Miss: 2d10 + Intelligence modifier damage, and ongoing 5 damage (save ends)."
+      ],
+      "unsupported": "special: 'You don't need to make an attack roll to hit an unattended object with this power'; hit: 'If the target saves, it takes ongoing 5 damage (save ends)'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Disintegrate — Wizard Attack 19 (PHB p. 166)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "wizard-evards-black-tentacles",
+      "name": "Evard's Black Tentacles",
+      "owner": "wizard",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Necrotic",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 3,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Intelligence",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d10",
+          "ability": "Intelligence",
+          "hook": "None",
+          "types": "Necrotic",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Implement, Necrotic, Zone · Standard Action · Area burst 3 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Intelligence vs. Reflex",
+        "Hit: 2d10 + Intelligence modifier necrotic damage, and the target is immobilized (save ends).",
+        "Effect: The burst creates a zone of difficult terrain that lasts until the end of your next turn. Whenever a creature enters the zone, you can use an opportunity action to make the attack against that creature.",
+        "Sustain Minor: The zone persists, and each creature within the zone takes 10 necrotic damage."
+      ],
+      "unsupported": "effect: 'Whenever a creature enters the zone, you can use an opportunity action to make the attack against that creature'; sustain: 'The zone persists, and each creature within the zone takes 10 necrotic damage'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/wizard_part1of2.md",
+        "heading": "Evard's Black Tentacles — Wizard Attack 19 (PHB p. 166)",
         "book": "PHB"
       }
     }

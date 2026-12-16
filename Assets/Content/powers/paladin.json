@@ -119,6 +119,16 @@
           "duration": "SaveEnds"
         }
       ],
+      "scaling": [
+        {
+          "level": 11,
+          "flat": 6
+        },
+        {
+          "level": 21,
+          "flat": 9
+        }
+      ],
       "text": [
         "At-Will (Special) ✦ Divine, Radiant · Minor Action · Close burst 5",
         "Target: One creature in the burst",
@@ -2273,6 +2283,1006 @@
       "source": {
         "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
         "heading": "Turn the Tide — Paladin Utility 10 (PHB p. 95)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "paladin-entangling-smite",
+      "name": "Entangling Smite",
+      "owner": "paladin",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Charisma vs. Will",
+        "Hit: 2[W] + Charisma modifier damage, and the target is immobilized until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Entangling Smite — Paladin Attack 13 (PHB p. 95)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "paladin-radiant-charge",
+      "name": "Radiant Charge",
+      "owner": "paladin",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Radiant",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "maneuver": {
+        "before": true,
+        "speed": true,
+        "charge": true
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "Radiant",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Mark",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Radiant, Weapon · Standard Action · Melee weapon",
+        "Effect: You can fly a number of squares equal to your Wisdom modifier and make an attack.",
+        "Target: One creature within your melee reach",
+        "Attack: Strength vs. AC",
+        "Special: You must charge as part of this attack.",
+        "Hit: 3[W] + Strength modifier radiant damage, and the target is marked until the end of your next turn."
+      ],
+      "unsupported": "effect: 'You can fly a number of squares equal to your Wisdom modifier and make an attack'; target: 'One creature within your melee reach'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Radiant Charge — Paladin Attack 13 (PHB p. 95)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "paladin-renewing-smite",
+      "name": "Renewing Smite",
+      "owner": "paladin",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Healing",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Healing, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Charisma vs. AC",
+        "Hit: 2[W] + Charisma modifier damage, and one ally within 5 squares of you regains hit points equal to 10 + your Wisdom modifier."
+      ],
+      "unsupported": "hit: 'one ally within 5 squares of you regains hit points equal to 10 + your Wisdom modifier'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Renewing Smite — Paladin Attack 13 (PHB p. 95)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "paladin-whirlwind-smite",
+      "name": "Whirlwind Smite",
+      "owner": "paladin",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Mark",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Weapon · Standard Action · Close burst 1",
+        "Target: Each enemy in burst you can see",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and the target is marked until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Whirlwind Smite — Paladin Attack 13 (PHB p. 95)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "paladin-bloodied-retribution",
+      "name": "Bloodied Retribution",
+      "owner": "paladin",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Healing",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Healing, Weapon · Standard Action · Melee weapon",
+        "Special: You can use this power only when you are bloodied.",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 4[W] + Strength modifier damage.",
+        "Miss: Half damage.",
+        "Effect: You can spend a healing surge."
+      ],
+      "unsupported": "special: 'You can use this power only when you are bloodied'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Bloodied Retribution — Paladin Attack 15 (PHB p. 95)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "paladin-break-the-wall",
+      "name": "Break the Wall",
+      "owner": "paladin",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement · Standard Action · Ranged 5",
+        "Target: One creature",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 3d10 + Charisma damage, and the target takes a –2 penalty to all defenses (save ends).",
+        "Miss: Half damage, and the target takes a –1 penalty to all defenses (save ends)."
+      ],
+      "unsupported": "hit: '3d10 + Charisma damage'; hit: 'the target takes a –2 penalty to all defenses (save ends)'; miss: 'the target takes a –1 penalty to all defenses (save ends)'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Break the Wall — Paladin Attack 15 (PHB p. 96)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "paladin-true-nemesis",
+      "name": "True Nemesis",
+      "owner": "paladin",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "sameTarget": true,
+        "attack": {
+          "ability": "Charisma",
+          "defense": "Will"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "dice": "2d10",
+            "ability": "Charisma",
+            "hook": "None",
+            "types": "None",
+            "duration": "SaveEnds"
+          }
+        ],
+        "miss": [
+          {
+            "kind": "HalfDamage",
+            "applies": "Target",
+            "hook": "None",
+            "types": "None",
+            "duration": "SaveEnds"
+          }
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d10",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement · Standard Action · Ranged 5",
+        "Target: One creature",
+        "Attack: Charisma vs. Will",
+        "Hit: 2d10 + Charisma modifier damage.",
+        "Miss: Half damage.",
+        "Effect: Until the end of the encounter, whenever the target is within 5 squares of you and attacks you or an ally, you can make a secondary attack against the target as an immediate reaction.",
+        "Secondary Attack: Charisma vs. Will",
+        "Hit: 2d10 + Charisma modifier damage.",
+        "Miss: Half damage."
+      ],
+      "unsupported": "effect: 'whenever the target is within 5 squares of you and attacks you or an ally, you can make a secondary attack against the target as an immediate reaction Until the end of the encounter'; secondary attack never made",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "True Nemesis — Paladin Attack 15 (PHB p. 96)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "paladin-angelic-intercession",
+      "name": "Angelic Intercession",
+      "owner": "paladin",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Teleportation"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine, Teleportation · Immediate Interrupt · Personal",
+        "Trigger: An ally within 5 squares of you is hit by an attack",
+        "Effect: You teleport adjacent to the ally and are hit by the attack instead."
+      ],
+      "unsupported": "trigger: 'An ally within 5 squares of you is hit by an attack'; effect: 'You teleport adjacent to the ally and are hit by the attack instead'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Angelic Intercession — Paladin Utility 16 (PHB p. 96)",
+        "book": "PHB"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "paladin-death-ward",
+      "name": "Death Ward",
+      "owner": "paladin",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Healing"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeTouch",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine, Healing · Standard Action · Melee touch",
+        "Target: One dying creature",
+        "Effect: You spend a healing surge but regain no hit points from it. Instead, the target regains hit points as if it had spent two healing surges. Add your Charisma modifier to the hit points regained."
+      ],
+      "unsupported": "target: 'One dying creature'; effect: 'You spend a healing surge but regain no hit points from it'; effect: 'Instead, the target regains hit points as if it had spent two healing surges'; effect: 'Add your Charisma modifier to the hit points regained'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Death Ward — Paladin Utility 16 (PHB p. 96)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "paladin-enervating-smite",
+      "name": "Enervating Smite",
+      "owner": "paladin",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Weakened"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Charisma vs. Will",
+        "Hit: 2[W] + Charisma modifier damage, and the target is weakened until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Enervating Smite — Paladin Attack 17 (PHB p. 96)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "paladin-fortifying-smite",
+      "name": "Fortifying Smite",
+      "owner": "paladin",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "defense": "AC",
+          "powerBonus": true
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Charisma vs. AC",
+        "Hit: 3[W] + Charisma modifier damage. Until the end of your next turn, you gain a power bonus to AC equal to your Wisdom modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Fortifying Smite — Paladin Attack 17 (PHB p. 97)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "paladin-hand-of-the-gods",
+      "name": "Hand of the Gods",
+      "owner": "paladin",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d10",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Radiant",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Mark",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "AttackModifier",
+          "applies": "AlliesInArea",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "powerBonus": true
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement, Radiant · Standard Action · Close burst 1",
+        "Target: Each enemy in burst",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 2d10 + Charisma modifier radiant damage, and the target is marked until the end of your next turn.",
+        "Effect: Until the end of your next turn, allies in the burst gain a power bonus to attack rolls equal to your Wisdom modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Hand of the Gods — Paladin Attack 17 (PHB p. 97)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "paladin-terrifying-smite",
+      "name": "Terrifying Smite",
+      "owner": "paladin",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Fear",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distanceAbility": "Charisma"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Fear, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and you push the target a number of squares equal to your Charisma modifier. The target can't move nearer to you on its next turn."
+      ],
+      "unsupported": "hit: 'The target can't move nearer to you on its next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Terrifying Smite — Paladin Attack 17 (PHB p. 97)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "paladin-corona-of-blinding-radiance",
+      "name": "Corona of Blinding Radiance",
+      "owner": "paladin",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Radiant",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Radiant",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Blinded"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Blinded"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Radiant, Weapon · Standard Action · Close burst 1",
+        "Target: Each enemy in burst you can see",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 3[W] + Charisma modifier radiant damage, and the target is blinded (save ends).",
+        "Miss: Half damage, and the target is blinded until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Corona of Blinding Radiance — Paladin Attack 19 (PHB p. 97)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "paladin-crusaders-boon",
+      "name": "Crusader's Boon",
+      "owner": "paladin",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 4[W] + Strength modifier damage.",
+        "Miss: Half damage.",
+        "Effect: You and allies adjacent to you gain a +1 power bonus to attack rolls until the end of the encounter."
+      ],
+      "unsupported": "effect: 'You and allies adjacent to you gain a +1 power bonus to attack rolls until the end of the encounter'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Crusader's Boon — Paladin Attack 19 (PHB p. 97)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "paladin-righteous-inferno",
+      "name": "Righteous Inferno",
+      "owner": "paladin",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Fire",
+        "Implement",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 2,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d10",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Fire",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "combatAdvantageToUser": true,
+          "duration": "EndOfNextTurn",
+          "combatAdvantageToSide": true
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Fire, Implement, Zone · Standard Action · Area burst 2 within 10 squares",
+        "Target: Each enemy in burst",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 3d10 + Charisma modifier fire damage, and the target grants combat advantage to you and your allies until the end of your next turn.",
+        "Miss: Half damage, and the target does not grant combat advantage.",
+        "Effect: The burst creates a zone of fire that lasts until the end of your next turn. Enemies that enter the zone or start their turns there take 1d10 fire damage and grant combat advantage to you and your allies. An enemy can take this damage only once per turn.",
+        "Sustain Minor: The zone persists."
+      ],
+      "unsupported": "miss: 'the target does not grant combat advantage'; effect: 'Enemies that enter the zone or start their turns there take 1d10 fire damage and grant combat advantage to you and your allies'; effect: 'An enemy can take this damage only once per turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/paladin.md",
+        "heading": "Righteous Inferno — Paladin Attack 19 (PHB p. 97)",
         "book": "PHB"
       }
     }

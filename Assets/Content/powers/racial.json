@@ -47,6 +47,24 @@
           "duration": "SaveEnds"
         }
       ],
+      "scaling": [
+        {
+          "level": 11,
+          "attackBonus": 4
+        },
+        {
+          "level": 21,
+          "attackBonus": 6
+        },
+        {
+          "level": 11,
+          "dice": "2d6"
+        },
+        {
+          "level": 21,
+          "dice": "3d6"
+        }
+      ],
       "text": [
         "Encounter ✦ Varies · Minor Action · Close blast 3",
         "Target: Each creature in the blast",
@@ -359,6 +377,16 @@
           "hook": "None",
           "types": "Fire",
           "duration": "SaveEnds"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 11,
+          "dice": "2d6"
+        },
+        {
+          "level": 21,
+          "dice": "3d6"
         }
       ],
       "text": [
