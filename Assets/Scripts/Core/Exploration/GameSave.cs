@@ -31,6 +31,11 @@ namespace DnD4e.Core.Exploration
         public List<GroupSave> Groups { get; set; } = new List<GroupSave>();
         public List<DoorSave> Doors { get; set; } = new List<DoorSave>();
         public List<ItemSave> Items { get; set; } = new List<ItemSave>();
+        /// <summary>
+        /// The other levels the party has left behind, by level id (monsters, doors and dropped weapons as they were left; time
+        /// stands still there). Older saves have none. The current level is in <see cref="Groups"/>, <see cref="Doors"/> and <see cref="Items"/>.
+        /// </summary>
+        public Dictionary<string, LevelSave> Levels { get; set; } = new Dictionary<string, LevelSave>();
 
         /// <summary>One line for a slot list: "Kobold Warren · Day 1, 9:30 AM · level 2 · Aldric, Mira".</summary>
         public string Summary()
@@ -39,6 +44,14 @@ namespace DnD4e.Core.Exploration
             foreach (var h in Heroes) names.Add(h.Build?.Name ?? h.Id);
             return $"{LevelName ?? LevelId} · {GameClock.Format(ClockSeconds)} · level {PartyLevel} · {string.Join(", ", names)}";
         }
+    }
+
+    /// <summary>What a level the party has left looks like: its monster groups, doors and dropped weapons.</summary>
+    public sealed class LevelSave
+    {
+        public List<GroupSave> Groups { get; set; } = new List<GroupSave>();
+        public List<DoorSave> Doors { get; set; } = new List<DoorSave>();
+        public List<ItemSave> Items { get; set; } = new List<ItemSave>();
     }
 
     /// <summary>A hero or monster: where it stands and its condition. Heroes carry their build.</summary>

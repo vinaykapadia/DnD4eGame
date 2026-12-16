@@ -17,6 +17,68 @@ namespace DnD4e.Core.Exploration
             : State == ExplorationState.Defeated ? "the party has fallen"
             : null;
 
+        /// <summary>Levels the party has left, as they were left (the current level is not in here).</summary>
+        private readonly Dictionary<string, LevelSave> _visited = new Dictionary<string, LevelSave>(StringComparer.Ordinal);
+
+        /// <summary>Ids of the levels the party has been to and left.</summary>
+        public IReadOnlyCollection<string> VisitedLevels => _visited.Keys;
+
+        /// <summary>The exit the lead hero is standing in, or null.</summary>
+        public ExitDefinition ExitHere()
+        {
+            var lead = MarchingOrder.FirstOrDefault();
+            if (lead == null || !Grid.IsPlaced(lead)) return null;
+            var pos = Grid.PositionOf(lead);
+            return Level.Exits.FirstOrDefault(x => x.Area.ToRect().Contains(pos));
+        }
+
+        /// <summary>Why the party can't take this exit now, or null. Same limits as saving, plus the lead hero must be in the exit.</summary>
+        public string WhyCannotTravel(ExitDefinition exit)
+        {
+            if (exit == null) return "there is no exit here";
+            var why = WhyCannotSave();
+            if (why != null) return why;
+            if (PendingFight != null) return "a fight is starting";
+            if (!ReferenceEquals(ExitHere(), exit)) return "the lead hero must stand in the exit";
+            var arrive = _library.Level(exit.To).StartFor(exit.Entrance);
+            if (arrive == null || arrive.Count < Party.Count) return "no room to arrive";
+            return null;
+        }
+
+        /// <summary>
+        /// Takes the party through an exit. Returns a new session for the other level: the same heroes (hit points, spent powers,
+        /// carried weapons), clock, XP and rest timers, standing on the entrance squares. The level left behind is remembered as it
+        /// was (monsters, doors, dropped weapons) and comes back if the party returns; time does not pass there. Effects still
+        /// running on creatures end, as with a save. The old session should be dropped.
+        /// </summary>
+        public ExplorationSession Travel(ExitDefinition exit)
+        {
+            var why = WhyCannotTravel(exit);
+            if (why != null) throw new InvalidOperationException("Can't travel: " + why + ".");
+            var target = _library.Level(exit.To);
+            var arrive = target.StartFor(exit.Entrance);
+            var save = Capture();
+            save.Levels[Level.Id] = new LevelSave { Groups = save.Groups, Doors = save.Doors, Items = save.Items };
+            if (save.Levels.TryGetValue(exit.To, out var next)) save.Levels.Remove(exit.To);
+            else next = new LevelSave();
+            save.LevelId = target.Id;
+            save.LevelName = target.Name;
+            save.Groups = next.Groups ?? new List<GroupSave>();
+            save.Doors = next.Doors ?? new List<DoorSave>();
+            save.Items = next.Items ?? new List<ItemSave>();
+            for (int i = 0; i < save.Heroes.Count; i++)
+            {
+                var h = save.Heroes[i];
+                if (!h.Placed) continue;
+                h.X = arrive[i].X;
+                h.Y = arrive[i].Y;
+            }
+            var s = Build(_library, save, _random);
+            s._log.Clear();
+            s.Say($"{s.Clock}: the party leaves {Level.Name} by {exit.Name ?? exit.Id} and comes to {target.Name}.");
+            return s;
+        }
+
         /// <summary>Takes the game as it stands. Throws if <see cref="WhyCannotSave"/> says no.</summary>
         public GameSave Capture()
         {
@@ -61,6 +123,7 @@ namespace DnD4e.Core.Exploration
                 save.Doors.Add(new DoorSave { Id = d.Definition.Id, Open = d.Open, Locked = d.Locked, Found = d.Found, ForceAttempts = d.ForceAttempts });
             foreach (var item in Grid.Items)
                 save.Items.Add(new ItemSave { Weapon = item.Weapon.Id, X = item.Position.X, Y = item.Position.Y });
+            foreach (var kv in _visited) save.Levels[kv.Key] = kv.Value;
             return save;
         }
 
@@ -93,6 +156,13 @@ namespace DnD4e.Core.Exploration
         /// it was. A save from changed content loads as far as it can (unknown monsters, doors, powers and weapons are skipped).
         /// </summary>
         public static ExplorationSession FromSave(ContentLibrary library, GameSave save, IRandomProvider random)
+        {
+            var s = Build(library, save, random);
+            s.Say($"{s.Clock}: game loaded.");
+            return s;
+        }
+
+        private static ExplorationSession Build(ContentLibrary library, GameSave save, IRandomProvider random)
         {
             if (library == null) throw new ArgumentNullException(nameof(library));
             if (save == null) throw new ArgumentNullException(nameof(save));
@@ -165,7 +235,7 @@ namespace DnD4e.Core.Exploration
             foreach (var it in save.Items ?? new List<ItemSave>())
                 if (_library.TryWeapon(it.Weapon) is WeaponDefinition def) Grid.Items.Add(new GroundItem(def, new GridPos(it.X, it.Y)));
 
-            Say($"{Clock}: game loaded.");
+            foreach (var kv in save.Levels ?? new Dictionary<string, LevelSave>()) _visited[kv.Key] = kv.Value;
         }
 
         private void ApplyCreature(Combatant c, CreatureSave s)

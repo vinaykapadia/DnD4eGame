@@ -313,6 +313,20 @@
           ]
         }
       ],
+      "exits": [
+        {
+          "id": "to-road",
+          "name": "the cave mouth",
+          "area": {
+            "x": 2,
+            "y": 24,
+            "width": 4,
+            "height": 1
+          },
+          "to": "forest-road",
+          "entrance": "cave-mouth"
+        }
+      ],
       "design": "Brief 11 §3.8 and E17: the exploration test level. The guard hall is a standard fight for four level 1 heroes (375 XP); the den behind a closed door sleeps (a chance for surprise, 275 XP); the lookouts out of sight east of the hall join a fight they hear (50 XP, E7); a locked secret door in the hall's north wall hides a store with kobolds in ambush (175 XP, E5)."
     }
   ]

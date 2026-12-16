@@ -1,0 +1,170 @@
+{
+  "maps": [
+    {
+      "id": "bandit-camp",
+      "name": "Bandit Camp",
+      "rows": [
+        "############################",
+        "############################",
+        "#################.........##",
+        "#################.........##",
+        "#################.........##",
+        "#################.........##",
+        "#################.........##",
+        "#####################.######",
+        "##........................##",
+        "##........................##",
+        "##...rr...........rr......##",
+        "##........................##",
+        "##.......o.............o..##",
+        "##........................##",
+        "###########....#############",
+        "###########....#############",
+        "###########....#############",
+        "############################"
+      ],
+      "design": "A small outdoor test map for level travel: a yard with crates (rubble) and a few posts, a tent in the north-east behind a door, and a corridor south to the forest road."
+    }
+  ],
+  "levels": [
+    {
+      "id": "bandit-camp",
+      "name": "Bandit Camp",
+      "map": "bandit-camp",
+      "start": [
+        {
+          "x": 11,
+          "y": 15
+        },
+        {
+          "x": 12,
+          "y": 15
+        },
+        {
+          "x": 13,
+          "y": 15
+        },
+        {
+          "x": 14,
+          "y": 15
+        },
+        {
+          "x": 12,
+          "y": 14
+        }
+      ],
+      "exits": [
+        {
+          "id": "to-road",
+          "name": "the south track",
+          "area": {
+            "x": 11,
+            "y": 16,
+            "width": 4,
+            "height": 1
+          },
+          "to": "forest-road",
+          "entrance": "camp-track"
+        }
+      ],
+      "doors": [
+        {
+          "id": "tent-flap",
+          "x": 21,
+          "y": 7,
+          "material": "wooden"
+        }
+      ],
+      "groups": [
+        {
+          "id": "yard-bandits",
+          "name": "the yard bandits",
+          "readiness": "distracted",
+          "area": [
+            {
+              "x": 2,
+              "y": 8,
+              "width": 24,
+              "height": 6
+            },
+            {
+              "x": 11,
+              "y": 14,
+              "width": 4,
+              "height": 3
+            }
+          ],
+          "monsters": [
+            {
+              "id": "common-bandit",
+              "x": 8,
+              "y": 10
+            },
+            {
+              "id": "common-bandit",
+              "x": 15,
+              "y": 11
+            },
+            {
+              "id": "human-goon",
+              "x": 20,
+              "y": 12
+            }
+          ]
+        },
+        {
+          "id": "tent-sleepers",
+          "name": "the sleeping bandits",
+          "readiness": "asleep",
+          "area": [
+            {
+              "x": 17,
+              "y": 2,
+              "width": 9,
+              "height": 5
+            }
+          ],
+          "monsters": [
+            {
+              "id": "common-bandit",
+              "x": 19,
+              "y": 3
+            },
+            {
+              "id": "common-bandit",
+              "x": 23,
+              "y": 4
+            }
+          ]
+        }
+      ],
+      "rooms": [
+        {
+          "id": "yard",
+          "name": "the yard",
+          "area": [
+            {
+              "x": 2,
+              "y": 8,
+              "width": 24,
+              "height": 6
+            }
+          ]
+        },
+        {
+          "id": "tent",
+          "name": "the tent",
+          "area": [
+            {
+              "x": 17,
+              "y": 2,
+              "width": 9,
+              "height": 5
+            }
+          ]
+        }
+      ],
+      "design": "Level travel test: arrive from the forest road's north track. The yard bandits are distracted; two more sleep in the tent behind a door (a chance for surprise). The only exit is the south track back to forest-road. Not tuned: XP is not worked out."
+    }
+  ]
+}

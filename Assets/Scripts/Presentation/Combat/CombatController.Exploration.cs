@@ -51,7 +51,7 @@ namespace DnD4e.Presentation.Combat
         }
 
         /// <summary>Starts (or restarts) a level with the party.</summary>
-        public void StartWorld(IReadOnlyList<CharacterBuild> party, string levelId, GameSave load = null)
+        public void StartWorld(IReadOnlyList<CharacterBuild> party, string levelId, GameSave load = null, ExplorationSession travelled = null)
         {
             var heroes = load != null ? load.Heroes.Select(h => h.Build).ToList() : party.ToList();
             Teardown();
@@ -59,7 +59,9 @@ namespace DnD4e.Presentation.Combat
             _worldLevel = levelId;
             var random = new FudgeDice(new SeededRandomProvider(Environment.TickCount)) { Enabled = _hud.FudgeToggle.value };
             _fudge = random;
-            if (load != null)
+            if (travelled != null)
+                _world = travelled; // arrived through an exit: the session already holds the party, clock and the levels left behind
+            else if (load != null)
                 _world = ExplorationSession.FromSave(_library, load, random);
             else
             {
@@ -94,6 +96,20 @@ namespace DnD4e.Presentation.Combat
                 Destroy(g.GetComponent<Collider>());
                 _doorViews[d] = g;
             }
+            foreach (var exit in _world.Level.Exits) // a flat gold marker on each exit square
+                for (int y = exit.Area.Y; y < exit.Area.Y + exit.Area.Height; y++)
+                for (int x = exit.Area.X; x < exit.Area.X + exit.Area.Width; x++)
+                {
+                    var m = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    m.name = $"Exit {exit.Id} {x},{y}";
+                    m.transform.SetParent(_board.transform, false);
+                    m.transform.position = _board.ToWorld(new GridPos(x, y), 0.03f);
+                    m.transform.localScale = new Vector3(0.9f, 0.04f, 0.9f);
+                    Destroy(m.GetComponent<Collider>());
+                    var block = new MaterialPropertyBlock();
+                    block.SetColor("_BaseColor", new Color(0.95f, 0.8f, 0.25f));
+                    m.GetComponent<Renderer>().SetPropertyBlock(block);
+                }
             var leader = _world.Party[0].Creature;
             _rig.Init(Camera.main, _board.ToWorld(_world.Grid.PositionOf(leader)));
 
@@ -371,6 +387,15 @@ namespace DnD4e.Presentation.Combat
                     Tooltip = "A test control: gives the XP for the next level (Brief 12).",
                     OnClick = () => { _world.Progress.GrantToNextLevel(); _hud.AppendLog($"Test: {_world.Progress.Describe()}."); _worldBarDirty = true; } },
             };
+            var exitHere = _world.ExitHere();
+            if (exitHere != null)
+            {
+                var why = _world.WhyCannotTravel(exitHere);
+                var to = _library.Level(exitHere.To).Name;
+                buttons.Add(new HudButton { Label = $"Go to {to}", Detail = exitHere.Name ?? exitHere.Id, Enabled = why == null,
+                    Tooltip = why != null ? "Can't leave: " + why : "The whole party travels to " + to + ". Each level stays as the party leaves it.",
+                    OnClick = () => TravelThrough(exitHere) });
+            }
             foreach (var g in _world.UnawareInSight())
             {
                 var group = g;
@@ -641,6 +666,24 @@ namespace DnD4e.Presentation.Combat
             }
             else Autosave();
             _worldBarDirty = true;
+        }
+
+        /// <summary>Takes the party through an exit: the new level's session replaces this one, then the game autosaves.</summary>
+        private void TravelThrough(ExitDefinition exit)
+        {
+            if (_world == null) return;
+            var why = _world.WhyCannotTravel(exit);
+            if (why != null) { _hud.SetHint("Can't leave: " + why + "."); return; }
+            try
+            {
+                var next = _world.Travel(exit);
+                StartWorld(next.Party.Select(p => p.Build).ToList(), next.Level.Id, null, next);
+                Autosave();
+            }
+            catch (Exception e)
+            {
+                _hud.SetHint("Couldn't travel: " + e.Message);
+            }
         }
 
         // ---- Saving and loading ----

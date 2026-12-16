@@ -28,6 +28,28 @@ namespace DnD4e.Core.Exploration
                 if (!Floor(d.X, d.Y)) yield return $"{w}: door {d.Id} at ({d.X},{d.Y}) must be on a floor square";
                 if (DoorDefinition.ForceDc(d.Material) == null) yield return $"{w}: door {d.Id} has unknown material '{d.Material}'";
             }
+            foreach (var e in l.Entrances)
+            {
+                if (string.IsNullOrWhiteSpace(e.Id)) yield return $"{w}: an entrance has no id";
+                if (e.Start.Count < l.Start.Count) yield return $"{w}: entrance {e.Id} needs {l.Start.Count} squares like the start";
+                foreach (var p in e.Start)
+                    if (!Floor(p.X, p.Y)) yield return $"{w}: entrance {e.Id} square ({p.X},{p.Y}) is off the map or in a wall";
+                    else if (l.Doors.Any(d => d.X == p.X && d.Y == p.Y)) yield return $"{w}: entrance {e.Id} square ({p.X},{p.Y}) is a doorway";
+            }
+            foreach (var x in l.Exits)
+            {
+                string xw = $"{w}: exit {x.Id}";
+                if (string.IsNullOrWhiteSpace(x.Id)) yield return $"{w}: an exit has no id";
+                if (x.Area == null || x.Area.Width < 1 || x.Area.Height < 1) { yield return $"{xw} needs an area"; continue; }
+                for (int yy = x.Area.Y; yy < x.Area.Y + x.Area.Height; yy++)
+                for (int xx = x.Area.X; xx < x.Area.X + x.Area.Width; xx++)
+                    if (!Floor(xx, yy)) yield return $"{xw}: square ({xx},{yy}) is off the map or in a wall";
+                var target = lib.Levels.FirstOrDefault(t => t.Id == x.To);
+                if (target == null) { yield return $"{xw}: unknown level '{x.To}'"; continue; }
+                var arrive = target.StartFor(x.Entrance);
+                if (arrive == null) yield return $"{xw}: level {x.To} has no entrance '{x.Entrance}'";
+                else if (arrive.Count < 5) yield return $"{xw}: arrival in {x.To} has room for {arrive.Count} heroes, a party can be 5";
+            }
             foreach (var g in l.Groups)
             {
                 if (g.Monsters.Count == 0) yield return $"{w}: group {g.Id} has no monsters";

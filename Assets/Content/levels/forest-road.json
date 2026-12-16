@@ -1,0 +1,243 @@
+{
+  "maps": [
+    {
+      "id": "forest-road",
+      "name": "Forest Road",
+      "rows": [
+        "################################",
+        "######################....######",
+        "######################....######",
+        "######################....######",
+        "###..........................###",
+        "###.....o......rr..o.........###",
+        "###.......................o..###",
+        "###.........oo...............###",
+        "###..................r.......###",
+        "###...........~~.....rr......###",
+        "###...o.......~~~............###",
+        "###.......rr............o....###",
+        "###.......rrr................###",
+        "###..........................###",
+        "###......#######################",
+        "###......#######################",
+        "###......#######################",
+        "################################"
+      ],
+      "design": "A small outdoor test map for level travel: a clearing with trees, brush and mud, a track north to the bandit camp and a cave approach in the south-west that leads back to the kobold warren."
+    }
+  ],
+  "levels": [
+    {
+      "id": "forest-road",
+      "name": "Forest Road",
+      "map": "forest-road",
+      "start": [
+        {
+          "x": 3,
+          "y": 7
+        },
+        {
+          "x": 3,
+          "y": 8
+        },
+        {
+          "x": 3,
+          "y": 9
+        },
+        {
+          "x": 4,
+          "y": 8
+        },
+        {
+          "x": 4,
+          "y": 9
+        }
+      ],
+      "entrances": [
+        {
+          "id": "cave-mouth",
+          "start": [
+            {
+              "x": 4,
+              "y": 14
+            },
+            {
+              "x": 5,
+              "y": 14
+            },
+            {
+              "x": 6,
+              "y": 14
+            },
+            {
+              "x": 4,
+              "y": 15
+            },
+            {
+              "x": 5,
+              "y": 15
+            }
+          ]
+        },
+        {
+          "id": "camp-track",
+          "start": [
+            {
+              "x": 22,
+              "y": 3
+            },
+            {
+              "x": 23,
+              "y": 3
+            },
+            {
+              "x": 24,
+              "y": 3
+            },
+            {
+              "x": 25,
+              "y": 3
+            },
+            {
+              "x": 23,
+              "y": 2
+            }
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "id": "to-warren",
+          "name": "the cave mouth",
+          "area": {
+            "x": 4,
+            "y": 16,
+            "width": 3,
+            "height": 1
+          },
+          "to": "kobold-warren"
+        },
+        {
+          "id": "to-camp",
+          "name": "the north track",
+          "area": {
+            "x": 22,
+            "y": 1,
+            "width": 4,
+            "height": 1
+          },
+          "to": "bandit-camp"
+        }
+      ],
+      "doors": [],
+      "groups": [
+        {
+          "id": "road-patrol",
+          "name": "the goblin patrol",
+          "readiness": "ready",
+          "area": [
+            {
+              "x": 14,
+              "y": 4,
+              "width": 15,
+              "height": 10
+            }
+          ],
+          "monsters": [
+            {
+              "id": "goblin-cutthroat",
+              "x": 17,
+              "y": 8
+            },
+            {
+              "id": "goblin-cutthroat",
+              "x": 18,
+              "y": 10
+            },
+            {
+              "id": "goblin-sniper",
+              "x": 21,
+              "y": 6
+            }
+          ]
+        },
+        {
+          "id": "brush-ambush",
+          "name": "the rats in the brush",
+          "readiness": "ready",
+          "hidden": true,
+          "area": [
+            {
+              "x": 8,
+              "y": 9,
+              "width": 7,
+              "height": 5
+            },
+            {
+              "x": 3,
+              "y": 14,
+              "width": 6,
+              "height": 3
+            }
+          ],
+          "monsters": [
+            {
+              "id": "dire-rat",
+              "x": 10,
+              "y": 11
+            },
+            {
+              "id": "dire-rat",
+              "x": 11,
+              "y": 12
+            },
+            {
+              "id": "dire-rat",
+              "x": 12,
+              "y": 12
+            }
+          ]
+        }
+      ],
+      "rooms": [
+        {
+          "id": "clearing",
+          "name": "the clearing",
+          "area": [
+            {
+              "x": 3,
+              "y": 4,
+              "width": 26,
+              "height": 10
+            }
+          ]
+        },
+        {
+          "id": "cave-approach",
+          "name": "the cave approach",
+          "area": [
+            {
+              "x": 3,
+              "y": 14,
+              "width": 6,
+              "height": 3
+            }
+          ]
+        },
+        {
+          "id": "track",
+          "name": "the north track",
+          "area": [
+            {
+              "x": 22,
+              "y": 1,
+              "width": 4,
+              "height": 3
+            }
+          ]
+        }
+      ],
+      "design": "Level travel test: arrive at the west edge or from the warren (cave-mouth) or the camp (camp-track). A goblin patrol watches the east half of the clearing; three dire rats hide in the brush by the cave approach. Exits: the cave mouth to kobold-warren, the north track to bandit-camp. Not tuned: XP is not worked out."
+    }
+  ]
+}

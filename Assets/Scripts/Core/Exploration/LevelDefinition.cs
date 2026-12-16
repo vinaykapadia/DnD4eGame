@@ -94,6 +94,28 @@ namespace DnD4e.Core.Exploration
     }
 
     /// <summary>
+    /// Where the party can leave the level: a rectangle of squares. When the lead hero stands in it the party may travel
+    /// to another level, arriving at that level's entrance (default: its start squares). Our own design, no corpus rule.
+    /// </summary>
+    public sealed class ExitDefinition
+    {
+        public string Id { get; set; }
+        public string Name { get; set; }
+        public AreaRect Area { get; set; } = new AreaRect();
+        /// <summary>Id of the level this leads to.</summary>
+        public string To { get; set; }
+        /// <summary>Id of the entrance in that level; none means its start squares.</summary>
+        public string Entrance { get; set; }
+    }
+
+    /// <summary>A named set of arrival squares in a level, in marching order (first for the first hero).</summary>
+    public sealed class EntranceDefinition
+    {
+        public string Id { get; set; }
+        public List<Placement> Start { get; set; } = new List<Placement>();
+    }
+
+    /// <summary>
     /// A level to explore (Brief 11 §3.1): a map in the maps JSON, the party's start squares in marching order, doors,
     /// monster groups and rooms. Levels are our own designs, so they carry a design note instead of a corpus source.
     /// </summary>
@@ -107,6 +129,14 @@ namespace DnD4e.Core.Exploration
         public List<DoorDefinition> Doors { get; set; } = new List<DoorDefinition>();
         public List<MonsterGroupDefinition> Groups { get; set; } = new List<MonsterGroupDefinition>();
         public List<RoomDefinition> Rooms { get; set; } = new List<RoomDefinition>();
+        /// <summary>Ways out to other levels.</summary>
+        public List<ExitDefinition> Exits { get; set; } = new List<ExitDefinition>();
+        /// <summary>Extra arrival points; the start squares are the default entrance.</summary>
+        public List<EntranceDefinition> Entrances { get; set; } = new List<EntranceDefinition>();
         public string Design { get; set; }
+
+        /// <summary>The arrival squares for an entrance id, or the start squares when none is named. Null if the id is unknown.</summary>
+        public List<Placement> StartFor(string entrance) =>
+            string.IsNullOrEmpty(entrance) ? Start : Entrances.FirstOrDefault(e => e.Id == entrance)?.Start;
     }
 }
