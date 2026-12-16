@@ -2641,7 +2641,19 @@ namespace DnD4e.Core.Content
                 {
                     var weapon = _weapon ?? _user.MainWeapon;
                     var w = DiceExpression.Parse(ClassFeatures.WeaponDamage(_user, weapon));
-                    for (int i = 0; i < weaponDice; i++) total += crit ? w.Maximum : w.Roll(_random).Total;
+                    int rolled = 0;
+                    for (int i = 0; i < weaponDice; i++) rolled += crit ? w.Maximum : w.Roll(_random).Total;
+                    // Pray for more: "reroll your damage. You must use the result of the second roll."
+                    var again = crit || rolled >= weaponDice * (w.Maximum + 1) / 2 ? null
+                        : _user.PowerDefinitions.FirstOrDefault(p => p.Trigger == TriggerKind.OwnDamageDisliked && _user.Powers.IsAvailable(p.Id));
+                    if (again != null && ChoicesOf(_user) is IPowerChoices mine && mine.UseFeature(_user, $"{again.Name}: reroll the weapon damage of {rolled}?"))
+                    {
+                        _user.Powers.TryUse(again.Id);
+                        rolled = 0;
+                        for (int i = 0; i < weaponDice; i++) rolled += w.Roll(_random).Total;
+                        Log.Add($"{_user.Id} rerolls the damage: {rolled}.");
+                    }
+                    total += rolled;
                     if (weapon != null && weapon == _user.MainWeapon && weapon.HasProperty("Versatile") && _user.WieldingTwoHanded
                         && _user.Size != CreatureSize.Small)
                         total += 1;

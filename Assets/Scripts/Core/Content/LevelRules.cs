@@ -80,6 +80,7 @@ namespace DnD4e.Core.Content
                 problems.Add(L + (plan.AbilityIncreases == 0 ? "no ability scores rise here." : "choose two ability scores to raise by 1."));
             if (choices.Abilities.Distinct().Count() != choices.Abilities.Count) problems.Add(L + "the two ability scores must be different.");
 
+            CheckPath(choices, plan, sheet, lib, problems, L);
             CheckFeats(choices, plan, sheet, lib, problems, L);
             CheckPowers(choices, plan, old, lib, problems, L);
             CheckReplacement(choices, plan, before, old, lib, problems, L);
@@ -87,6 +88,27 @@ namespace DnD4e.Core.Content
 
             foreach (var id in sheet.Powers.Except(old.Powers))
                 CheckPowerChoice(at, id, lib, problems);
+        }
+
+        private static void CheckPath(LevelChoices choices, LevelUpPlan plan, CharacterSheet sheet, ContentLibrary lib, List<string> problems, string L)
+        {
+            if (!plan.ParagonPath)
+            {
+                if (choices.ParagonPath != null) problems.Add(L + "no paragon path is chosen here.");
+                return;
+            }
+            var path = lib.TryParagonPath(choices.ParagonPath);
+            if (path == null)
+            {
+                problems.Add(L + (choices.ParagonPath == null ? "choose a paragon path." : $"unknown paragon path '{choices.ParagonPath}'."));
+                return;
+            }
+            var why = ParagonRules.Unmet(path, sheet, lib);
+            if (why != null) problems.Add(L + $"{path.Name}: {why}.");
+            foreach (var choice in path.Choices)
+                if (choices.PathChoices == null || !choices.PathChoices.TryGetValue(choice.Id, out var v)
+                    || !ParagonRules.Options(choice, lib).Contains(v))
+                    problems.Add(L + $"choose the {choice.Name}.");
         }
 
         private static void CheckFeats(LevelChoices choices, LevelUpPlan plan, CharacterSheet sheet, ContentLibrary lib, List<string> problems, string L)
@@ -336,6 +358,8 @@ namespace DnD4e.Core.Content
                 choices.Abilities.AddRange(cls.KeyAbilities
                     .Concat(Enum.GetValues(typeof(Ability)).Cast<Ability>()).Distinct().Take(plan.AbilityIncreases));
 
+            if (plan.ParagonPath) PickPath(before, choices, lib);
+
             for (int i = 0; i < plan.Feats; i++)
             {
                 var pick = SuggestedFeat(before.With(choices), cls, lib);
@@ -359,6 +383,18 @@ namespace DnD4e.Core.Content
                 if (held != null && next != null) choices.Replaced.Add(new PowerSwap { Old = held.Id, New = next.Power.Id });
             }
             return choices;
+        }
+
+        /// <summary>The first path by name the hero qualifies for, with default answers to its choices.</summary>
+        public static void PickPath(CharacterBuild before, LevelChoices choices, ContentLibrary lib, string id = null)
+        {
+            var sheet = CharacterSheet.Compute(before.With(choices), lib);
+            var path = id != null ? lib.TryParagonPath(id)
+                : lib.ParagonPaths.Where(p => ParagonRules.Unmet(p, sheet, lib) == null).OrderBy(p => p.Name, StringComparer.Ordinal).FirstOrDefault();
+            if (path == null) return;
+            choices.ParagonPath = path.Id;
+            choices.PathChoices = path.Choices.Count == 0 ? null
+                : path.Choices.ToDictionary(c => c.Id, c => ParagonRules.Default(c, sheet, lib));
         }
 
         private static readonly string[] CommonFeats = { "toughness", "improved-initiative", "durable" };

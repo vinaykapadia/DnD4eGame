@@ -25,6 +25,7 @@ namespace DnD4e.Core.Content
         private readonly Dictionary<string, ClassDefinition> _classes = new Dictionary<string, ClassDefinition>();
         private readonly Dictionary<string, CharacterBuild> _heroes = new Dictionary<string, CharacterBuild>();
         private readonly Dictionary<string, RaceDefinition> _races = new Dictionary<string, RaceDefinition>();
+        private readonly Dictionary<string, ParagonPathDefinition> _paragonPaths = new Dictionary<string, ParagonPathDefinition>();
         private readonly Dictionary<string, FeatDefinition> _feats = new Dictionary<string, FeatDefinition>();
         private readonly Dictionary<string, SkillDefinition> _skills = new Dictionary<string, SkillDefinition>();
         private readonly Dictionary<string, DeityDefinition> _deities = new Dictionary<string, DeityDefinition>();
@@ -73,6 +74,8 @@ namespace DnD4e.Core.Content
         public RaceDefinition TryRace(string id) => Find(_races, id);
         public ClassDefinition TryClass(string id) => Find(_classes, id);
         public FeatDefinition TryFeat(string id) => Find(_feats, id);
+        public ParagonPathDefinition TryParagonPath(string id) => Find(_paragonPaths, id);
+        public IEnumerable<ParagonPathDefinition> ParagonPaths => _paragonPaths.Values;
         public PowerDefinition TryPower(string id) => Find(_powers, id);
         public ArmorDefinition TryArmor(string id) => Find(_armor, id);
         public ShieldDefinition TryShield(string id) => Find(_shields, id);
@@ -263,6 +266,8 @@ namespace DnD4e.Core.Content
                 Put(_heroes, h.Id, h, where, "hero");
             foreach (var r in file.Races ?? new List<RaceDefinition>())
                 if (Put(_races, r.Id, r, where, "race")) RequireSource(r.Source, $"race {r.Id}", where);
+            foreach (var p in file.ParagonPaths ?? new List<ParagonPathDefinition>())
+                if (Put(_paragonPaths, p.Id, p, where, "paragon path")) RequireSource(p.Source, $"paragon path {p.Id}", where);
             foreach (var f in file.Feats ?? new List<FeatDefinition>())
                 if (Put(_feats, f.Id, f, where, "feat")) RequireSource(f.Source, $"feat {f.Id}", where);
             foreach (var k in file.Skills ?? new List<SkillDefinition>())

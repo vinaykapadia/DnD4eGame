@@ -206,6 +206,8 @@ namespace DnD4e.Core.Combat
         public int SquaresShiftedThisTurn { get; internal set; }
         /// <summary>Class features the rules code implements (Brief 06).</summary>
         public HashSet<Content.ClassFeature> Features { get; } = new HashSet<Content.ClassFeature>();
+        /// <summary>The paragon path's choices (Kensei Focus weapon, Astral Vibrance energy).</summary>
+        public Dictionary<string, string> PathChoices { get; } = new Dictionary<string, string>();
         /// <summary>Choices made at character creation for powers (ability, damage type), by power id (Brief 07).</summary>
         public Dictionary<string, Content.PowerChoice> PowerChoices { get; } = new Dictionary<string, Content.PowerChoice>();
         public bool Has(Content.ClassFeature f) => Features.Contains(f);

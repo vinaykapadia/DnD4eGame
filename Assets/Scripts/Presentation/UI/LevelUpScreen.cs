@@ -178,6 +178,7 @@ namespace DnD4e.Presentation.UI
             _steps.Add(Ui.Heading($"{d.Before.Name}: {_lib.TryRace(d.Before.Race)?.Name} {cls?.Name}, level {d.Before.Level} → {d.Choices.Level}", 18));
             if (plan.AbilityIncreases > 0) AbilityStep(d, plan);
             if (plan.AllAbilities) _steps.Add(Ui.Line("Every ability score rises by 1.", Ui.Good));
+            if (plan.ParagonPath) PathStep(d);
             if (plan.Feats > 0) FeatStep(d);
             for (int i = 0; i < plan.Powers.Count; i++) PowerStep(d, plan.Powers[i], i);
             if (plan.Replace != null) ReplaceStep(d, plan);
@@ -201,6 +202,41 @@ namespace DnD4e.Presentation.UI
                 })));
             }
             _steps.Add(row);
+        }
+
+        private void PathStep(Draft d)
+        {
+            _steps.Add(Ui.Heading("Choose a paragon path", 14));
+            var bare = d.Choices.Copy();
+            bare.ParagonPath = null;
+            var sheet = CharacterSheet.Compute(d.Before.With(bare), _lib);
+            var row = Ui.Wrap();
+            foreach (var path in _lib.ParagonPaths.Where(p => p.Class == d.Before.Class).OrderBy(p => p.Name, StringComparer.Ordinal))
+            {
+                var p = path;
+                var why = ParagonRules.Unmet(p, sheet, _lib);
+                var text = $"<b>{p.Name}</b>" + (why != null ? $" ({why})" : "")
+                    + string.Concat(p.Features.Select(f => $"\n{f.Name} ({f.Level}th): {f.Text}"));
+                row.Add(Ui.Choice(p.Name, d.Choices.ParagonPath == p.Id, why == null,
+                    () => Set(d, () => LevelRules.PickPath(d.Before, d.Choices, _lib, p.Id)), text));
+            }
+            _steps.Add(row);
+
+            var chosen = _lib.TryParagonPath(d.Choices.ParagonPath);
+            if (chosen == null) return;
+            foreach (var choice in chosen.Choices)
+            {
+                var c = choice;
+                _steps.Add(Ui.Line($"{c.Name}:", Ui.Muted, 12));
+                var options = Ui.Wrap();
+                foreach (var option in ParagonRules.Options(c, _lib))
+                {
+                    var o = option;
+                    bool picked = d.Choices.PathChoices != null && d.Choices.PathChoices.TryGetValue(c.Id, out var v) && v == o;
+                    options.Add(Ui.Choice(o, picked, true, () => Set(d, () => d.Choices.PathChoices[c.Id] = o)));
+                }
+                _steps.Add(options);
+            }
         }
 
         private void FeatStep(Draft d)

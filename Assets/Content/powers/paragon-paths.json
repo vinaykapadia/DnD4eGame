@@ -5535,17 +5535,28 @@
         "count": 1
       },
       "requirement": "None",
-      "trigger": "None",
+      "trigger": "OwnDamageDisliked",
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
       "text": [
         "Encounter ✦ Divine · Free Action · Personal",
         "Effect: If you don't like the damage you have rolled with one of your attacks, reroll your damage. You must use the result of the second roll."
       ],
-      "unsupported": "effect: 'If you don't like the damage you have rolled with one of your attacks, reroll your damage'; effect: 'You must use the result of the second roll'; no attack or effect read",
       "source": {
         "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
         "heading": "Pray for More — Astral Weapon Utility 12 (PHB p. 100)",
         "book": "PHB"
-      }
+      },
+      "isTriggered": true
     },
     {
       "id": "astral-weapon-astral-whirlwind",

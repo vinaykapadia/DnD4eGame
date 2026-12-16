@@ -1,0 +1,1013 @@
+{
+  "paragonPaths": [
+    {
+      "id": "iron-vanguard",
+      "name": "Iron Vanguard",
+      "class": "fighter",
+      "features": [
+        {
+          "feature": "EnduringWarrior",
+          "level": 11,
+          "name": "Enduring Warrior",
+          "text": "when you drop an enemy to 0 hit points or fewer, you regain hit points equal to your Constitution modifier."
+        },
+        {
+          "feature": "FerociousReaction",
+          "level": 11,
+          "name": "Ferocious Reaction",
+          "text": "when you are reduced to 0 hit points or fewer, you can spend an action point to take an extra action, as an immediate interrupt before you fall unconscious. Also, whenever you spend an action point to take an extra action, you gain a +4 bonus to all defenses until the start of your next turn."
+        },
+        {
+          "feature": "TrampleTheFallen",
+          "level": 16,
+          "name": "Trample the Fallen",
+          "text": "when you push a creature or knock a creature prone, it takes damage equal to your Constitution modifier."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Iron Vanguard (PHB p. 86–87)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "kensei",
+      "name": "Kensei",
+      "class": "fighter",
+      "choices": [
+        {
+          "id": "weapon",
+          "name": "Kensei Focus weapon",
+          "weapons": "Melee"
+        }
+      ],
+      "features": [
+        {
+          "feature": "KenseiControlAction",
+          "level": 11,
+          "name": "Kensei Control Action",
+          "text": "you can spend an action point to reroll one attack roll, damage roll, skill check, or ability check instead of taking an extra action."
+        },
+        {
+          "feature": "KenseiFocus",
+          "level": 11,
+          "name": "Kensei Focus",
+          "text": "+1 bonus to weapon attack rolls with a melee weapon of your choice."
+        },
+        {
+          "feature": "KenseiMastery",
+          "level": 16,
+          "name": "Kensei Mastery",
+          "text": "+4 bonus to damage rolls with the weapon chosen for Kensei Focus. If you ever use a different type of weapon, you lose this benefit and Kensei Focus until you take a short rest (meditating to reattune to your chosen weapon)."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Kensei (PHB p. 87)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "pit-fighter",
+      "name": "Pit Fighter",
+      "class": "fighter",
+      "features": [
+        {
+          "feature": "ArmorOptimization",
+          "level": 11,
+          "name": "Armor Optimization",
+          "text": "+1 bonus to AC whenever you wear any kind of armor."
+        },
+        {
+          "feature": "ExtraDamageAction",
+          "level": 11,
+          "name": "Extra Damage Action",
+          "text": "when you spend an action point to take an extra action, you gain a bonus to the damage rolls of your standard action attacks this turn. The bonus equals one-half your level."
+        },
+        {
+          "feature": "DirtyFighting",
+          "level": 16,
+          "name": "Dirty Fighting",
+          "text": "your fighter or pit fighter weapon attacks deal extra damage equal to your Wisdom modifier."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Pit Fighter (PHB p. 87–88)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "swordmaster",
+      "name": "Swordmaster",
+      "class": "fighter",
+      "features": [
+        {
+          "feature": "SteelDefenseAction",
+          "level": 11,
+          "name": "Steel Defense Action",
+          "text": "when you spend an action point to take an extra action, you also gain a +4 bonus to AC and Reflex defense until the start of your next turn."
+        },
+        {
+          "feature": "SteelGrace",
+          "level": 11,
+          "name": "Steel Grace",
+          "text": "when you charge with a light blade, or a heavy blade that isn't a polearm, you can use *cleave*, *reaping strike*, *sure strike*, or *tide of iron* instead of your melee basic attack."
+        },
+        {
+          "feature": "SteelBlitz",
+          "level": 16,
+          "name": "Steel Blitz",
+          "text": "when you score a critical hit with a light blade or a heavy blade, you regain the use of a fighter encounter attack power you've already used in this encounter."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Swordmaster (PHB p. 88)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "battlefield-archer",
+      "name": "Battlefield Archer",
+      "class": "ranger",
+      "requiredFeatures": [
+        "ArcherFightingStyle"
+      ],
+      "features": [
+        {
+          "feature": "ArchersAction",
+          "level": 11,
+          "name": "Archer's Action",
+          "text": "you can spend an action point to reroll one ranged attack roll or ranged damage roll, instead of taking an extra action."
+        },
+        {
+          "feature": "BattlefieldExperience",
+          "level": 11,
+          "name": "Battlefield Experience",
+          "text": "you can have more than one quarry at a time, up to your Wisdom modifier. Any attack against a quarry gets a +1 bonus to attack rolls."
+        },
+        {
+          "feature": "BattleSurge",
+          "level": 16,
+          "name": "Battle Surge",
+          "text": "when you spend an action point to take an extra action or to use Archer's Action, you also gain a +5 bonus to AC against opportunity attacks until the end of the encounter."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Battlefield Archer (PHB p. 113–114)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "beast-stalker",
+      "name": "Beast Stalker",
+      "class": "ranger",
+      "requiredFeatures": [
+        "ArcherFightingStyle"
+      ],
+      "choices": [
+        {
+          "id": "prey",
+          "name": "Chosen Prey",
+          "options": [
+            "beast",
+            "magical beast"
+          ]
+        }
+      ],
+      "features": [
+        {
+          "feature": "BeastStalkersAction",
+          "level": 11,
+          "name": "Beast Stalker's Action",
+          "text": "when you spend an action point to take an extra action, you also gain a +4 bonus to attack rolls against your quarry until the start of your next turn."
+        },
+        {
+          "feature": "ChosenPrey",
+          "level": 11,
+          "name": "Chosen Prey",
+          "text": "choose the keyword beast or magical beast. Your Hunter's Quarry deals an extra 2 damage against creatures of that kind [REF: Monster Manual — creature keywords]."
+        },
+        {
+          "feature": "ActionShift",
+          "level": 16,
+          "name": "Action Shift",
+          "text": "after you spend an action point to take an extra action, you can shift as a minor action until the end of the encounter."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Beast Stalker (PHB p. 114)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "pathfinder",
+      "name": "Pathfinder",
+      "class": "ranger",
+      "requiredFeatures": [
+        "TwoBladeFightingStyle"
+      ],
+      "features": [
+        {
+          "feature": "Battlehoned",
+          "level": 11,
+          "name": "Battlehoned",
+          "text": "two extra healing surges per day."
+        },
+        {
+          "feature": "PathfindersAction",
+          "level": 11,
+          "name": "Pathfinder's Action",
+          "text": "when you spend an action point to take an extra action, you also gain a move action."
+        },
+        {
+          "feature": "CruelRecovery",
+          "level": 16,
+          "name": "Cruel Recovery",
+          "text": "when you hit an enemy and it takes Hunter's Quarry damage, you gain temporary hit points equal to that Hunter's Quarry damage + your Wisdom modifier."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Pathfinder (PHB p. 114–115)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "stormwarden",
+      "name": "Stormwarden",
+      "class": "ranger",
+      "requiredFeatures": [
+        "TwoBladeFightingStyle"
+      ],
+      "features": [
+        {
+          "feature": "BladeStorm",
+          "level": 11,
+          "name": "Blade Storm",
+          "text": "as long as you are armed with a melee weapon and can make an opportunity attack, one adjacent enemy of your choice takes damage equal to your Dexterity modifier at the end of your turn."
+        },
+        {
+          "feature": "StormstepAction",
+          "level": 11,
+          "name": "Stormstep Action",
+          "text": "when you spend an action point to take an extra action, you can teleport 3 squares either before or after the extra action."
+        },
+        {
+          "feature": "TwinBladeStorm",
+          "level": 16,
+          "name": "Twin-Blade Storm",
+          "text": "as long as you are armed with a melee weapon and can make an opportunity attack, two adjacent enemies of your choice take lightning damage equal to your Dexterity modifier at the end of your turn."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Stormwarden (PHB p. 115)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "cat-burglar",
+      "name": "Cat Burglar",
+      "class": "rogue",
+      "features": [
+        {
+          "feature": "BonusMoveAction",
+          "level": 11,
+          "name": "Acrobatic Action",
+          "text": "when you spend an action point to take an extra action, you also gain a move action that you must use this turn."
+        },
+        {
+          "feature": "BodyControl",
+          "level": 11,
+          "name": "Body Control",
+          "text": "whenever you are pushed, pulled, or slid, you can reduce the distance you move by 1 square."
+        },
+        {
+          "feature": "AthleticMaster",
+          "level": 16,
+          "name": "Athletic Master",
+          "text": "roll twice whenever you make an Athletics check and use whichever result you prefer.",
+          "note": "Athletics checks are made outside combat; the second roll is not offered."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Cat Burglar (PHB p. 126–127)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "daggermaster",
+      "name": "Daggermaster",
+      "class": "rogue",
+      "features": [
+        {
+          "feature": "DaggermastersAction",
+          "level": 11,
+          "name": "Daggermaster's Action",
+          "text": "you can spend an action point to reroll one attack roll or damage roll you made with a dagger, instead of taking an extra action."
+        },
+        {
+          "feature": "DaggerPrecision",
+          "level": 11,
+          "name": "Dagger Precision",
+          "text": "when you use a rogue or a daggermaster attack power with a dagger, the power can score a critical hit on a roll of 18–20."
+        },
+        {
+          "feature": "DaggerAdvantage",
+          "level": 16,
+          "name": "Dagger Advantage",
+          "text": "when you score a critical hit with a dagger, the target grants combat advantage to you until the end of your next turn."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Daggermaster (PHB p. 127)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "master-infiltrator",
+      "name": "Master Infiltrator",
+      "class": "rogue",
+      "features": [
+        {
+          "feature": "BonusMoveAction",
+          "level": 11,
+          "name": "Infiltrator's Action",
+          "text": "when you spend an action point to take an extra action, you also gain a move action that you must use this turn."
+        },
+        {
+          "feature": "SkillfulInfiltrator",
+          "level": 11,
+          "name": "Skillful Infiltrator",
+          "text": "+2 bonus to Acrobatics, Athletics, and Stealth checks."
+        },
+        {
+          "feature": "InvisibleInfiltrator",
+          "level": 16,
+          "name": "Invisible Infiltrator",
+          "text": "when you drop a target of your level or higher to 0 hit points or fewer, or score a critical hit against a target of your level or higher, you become invisible until the end of your next turn."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Master Infiltrator (PHB p. 127–128)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "shadow-assassin",
+      "name": "Shadow Assassin",
+      "class": "rogue",
+      "features": [
+        {
+          "feature": "AttackBonusAction",
+          "level": 11,
+          "name": "Shadow Assassin's Action",
+          "text": "when you spend an action point to take an extra action, you also gain a +4 bonus to attack rolls until the start of your next turn."
+        },
+        {
+          "feature": "ShadowRiposte",
+          "level": 11,
+          "name": "Shadow Assassin's Riposte",
+          "text": "when an adjacent enemy misses you with a melee attack, you can take a free action to deal damage to that enemy. The damage equals your Dexterity modifier."
+        },
+        {
+          "feature": "BloodyEvisceration",
+          "level": 16,
+          "name": "Bloody Evisceration",
+          "text": "+1d6 Sneak Attack damage when attacking a bloodied enemy."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Shadow Assassin (PHB p. 128)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "battle-captain",
+      "name": "Battle Captain",
+      "class": "warlord",
+      "features": [
+        {
+          "feature": "BattleAction",
+          "level": 11,
+          "name": "Battle Action",
+          "text": "when you spend an action point to take an extra action, your allies gain a +1 bonus to attack rolls until the start of your next turn. Allies must be able to see and hear you."
+        },
+        {
+          "feature": "CryHavoc",
+          "level": 11,
+          "name": "Cry Havoc",
+          "text": "on the first round of combat (or both the first round and the surprise round, if your allies get a surprise round), allies who start their turn within 10 squares of you gain a +2 bonus to attack rolls."
+        },
+        {
+          "feature": "BattleInspiration",
+          "level": 16,
+          "name": "Battle Inspiration",
+          "text": "when you use *inspiring word*, allies you heal gain a +1 power bonus to attack rolls and a +1 power bonus to speed until the end of your next turn. If you chose Tactical Presence, these bonuses equal your Intelligence modifier instead."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Battle Captain (PHB p. 153)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "combat-veteran",
+      "name": "Combat Veteran",
+      "class": "warlord",
+      "features": [
+        {
+          "feature": "CombatVeteransAction",
+          "level": 11,
+          "name": "Combat Veteran's Action",
+          "text": "when you spend an action point to take an extra action, one ally within 10 squares of you can take a move action as a free action."
+        },
+        {
+          "feature": "ToughAsNails",
+          "level": 11,
+          "name": "Tough as Nails",
+          "text": "one extra healing surge. When you spend a healing surge, add your Constitution modifier to the hit points you regain."
+        },
+        {
+          "feature": "BattleHealer",
+          "level": 16,
+          "name": "Battle Healer",
+          "text": "when you use *inspiring word*, the target can also make a saving throw."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Combat Veteran (PHB p. 154)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "knight-commander",
+      "name": "Knight Commander",
+      "class": "warlord",
+      "requiredArmor": [
+        "chain",
+        "scale",
+        "plate"
+      ],
+      "features": [
+        {
+          "feature": "HonorAndGlory",
+          "level": 11,
+          "name": "Honor and Glory",
+          "text": "allies get a +2 power bonus to attack rolls while adjacent to you."
+        },
+        {
+          "feature": "KnightCommandersAction",
+          "level": 11,
+          "name": "Knight Commander's Action",
+          "text": "when you spend an action point to take an extra action, your allies gain a +1 bonus to all defenses until the start of your next turn. Allies must be able to see and hear you."
+        },
+        {
+          "feature": "PressOfArms",
+          "level": 16,
+          "name": "Press of Arms",
+          "text": "you and allies within 3 squares of you gain a bonus to damage rolls on opportunity attacks equal to your Charisma modifier."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Knight Commander (PHB p. 154–155)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "sword-marshal",
+      "name": "Sword Marshal",
+      "class": "warlord",
+      "requiredWeaponGroup": "Heavy blade",
+      "features": [
+        {
+          "feature": "DisciplinedBlade",
+          "level": 11,
+          "name": "Disciplined Blade",
+          "text": "when you miss with a melee attack using a heavy blade, you gain a +2 bonus to your next attack roll with that weapon against the same enemy."
+        },
+        {
+          "feature": "SwordMarshalsAction",
+          "level": 11,
+          "name": "Sword Marshal's Action",
+          "text": "you can spend an action point to regain one warlord encounter attack power you have already used, instead of taking an extra action."
+        },
+        {
+          "feature": "SkewerTheWeak",
+          "level": 16,
+          "name": "Skewer the Weak",
+          "text": "when you score a critical hit using a heavy blade, you and all your allies gain combat advantage against that enemy until the end of your next turn."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/01_paths_martial.md",
+        "heading": "Sword Marshal (PHB p. 155)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "doomsayer",
+      "name": "Doomsayer",
+      "class": "warlock",
+      "requiredFeatures": [
+        "StarPact"
+      ],
+      "features": [
+        {
+          "feature": "DoomsayersAction",
+          "level": 11,
+          "name": "Doomsayer's Action",
+          "text": "when you spend an action point to take an extra action, you also deal your Warlock's Curse extra damage to every enemy currently under your curse."
+        },
+        {
+          "feature": "DoomsayersProclamation",
+          "level": 11,
+          "name": "Doomsayer's Proclamation",
+          "text": "enemies within 10 squares of you roll two dice for saving throws against fear effects and must use the lower roll.",
+          "note": "Saving throws against fear effects roll twice and take the lower."
+        },
+        {
+          "feature": "DoomsayersOath",
+          "level": 16,
+          "name": "Doomsayer's Oath",
+          "text": "while you are bloodied, +2 power bonus to attack rolls with powers that have the fear keyword."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Doomsayer (PHB p. 140–141)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "feytouched",
+      "name": "Feytouched",
+      "class": "warlock",
+      "requiredFeatures": [
+        "FeyPact"
+      ],
+      "features": [
+        {
+          "feature": "AttackBonusAction",
+          "level": 11,
+          "name": "Feytouched Action",
+          "text": "when you spend an action point to take an extra action, you also gain a +4 bonus to attack rolls until the start of your next turn."
+        },
+        {
+          "feature": "SlashingWake",
+          "level": 11,
+          "name": "Slashing Wake",
+          "text": "once per turn, when you leave a square by teleporting, enemies adjacent to that square take damage equal to your Intelligence modifier."
+        },
+        {
+          "feature": "PatronsFavor",
+          "level": 16,
+          "name": "Patron's Favor",
+          "text": "use Patron's Favor in place of your Misty Step when an enemy under your Warlock's Curse drops to 0 hit points or fewer. Roll 1d6 and use the result rolled or any lower result on the table below.",
+          "note": "Result 6 is not offered: the errata says extra damage without giving an amount."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Feytouched (PHB p. 141)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "life-stealer",
+      "name": "Life-Stealer",
+      "class": "warlock",
+      "requiredFeatures": [
+        "InfernalPact"
+      ],
+      "features": [
+        {
+          "feature": "InfernalAction",
+          "level": 11,
+          "name": "Infernal Action",
+          "text": "when you spend an action point to take an extra action, if that action is an attack that hits, the hit deals ongoing 5 fire damage (save ends)."
+        },
+        {
+          "feature": "CollectLifeSpark",
+          "level": 11,
+          "name": "Collect Life Spark",
+          "text": "when a creature under your Warlock's Curse drops to 0 hit points or fewer, you collect a life spark. As a minor action, expend a life spark for a benefit based on that creature's origin. Unexpended life sparks fade at the end of the encounter [REF: Monster Manual — creature origins]."
+        },
+        {
+          "feature": "SustainLifeSpark",
+          "level": 16,
+          "name": "Sustain Life Spark",
+          "text": "if you have more life sparks at the end of an encounter than you have healing surges, you regain hit points as if you had spent a healing surge."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Life-Stealer (PHB p. 141–142)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "battle-mage",
+      "name": "Battle Mage",
+      "class": "wizard",
+      "features": [
+        {
+          "feature": "ArcaneRiposte",
+          "level": 11,
+          "name": "Arcane Riposte",
+          "text": "when a creature provokes an opportunity attack from you, you can make an opportunity attack with one of your hands: Intelligence + 4 vs. Reflex (the bonus increases to +6 at 21st level). Choose cold, fire, force, or lightning; on a hit it deals 1d8 + Intelligence modifier damage of that type."
+        },
+        {
+          "feature": "AttackBonusAction",
+          "level": 11,
+          "name": "Battle Mage Action",
+          "text": "when you spend an action point to take an extra action, you also gain a +4 bonus to attack rolls until the start of your next turn."
+        },
+        {
+          "feature": "BattleEdge",
+          "level": 16,
+          "name": "Battle Edge",
+          "text": "when you first become bloodied in an encounter, you can use any at-will power you know as an immediate reaction."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Battle Mage (PHB p. 169)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "blood-mage",
+      "name": "Blood Mage",
+      "class": "wizard",
+      "features": [
+        {
+          "feature": "BloodAction",
+          "level": 11,
+          "name": "Blood Action",
+          "text": "when you spend an action point to take an extra action, if that action is an attack that hits, the attack deals ongoing 10 damage (save ends)."
+        },
+        {
+          "feature": "BolsteringBlood",
+          "level": 11,
+          "name": "Bolstering Blood",
+          "text": "when you use a wizard encounter attack power, a wizard daily attack power, or a blood mage attack power that deals damage, you can (once per turn, as a free action just before using the power) deal yourself a minor wound (1d10 damage) or a severe wound (2d10 damage). You gain a bonus to the power's damage rolls. This bonus equals the damage you dealt to yourself."
+        },
+        {
+          "feature": "BurningBlood",
+          "level": 16,
+          "name": "Burning Blood",
+          "text": "when you use your second wind, each enemy within 10 squares of you takes ongoing 10 fire damage (save ends), but only if that enemy is subject to an effect that a save can end."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Blood Mage (PHB p. 169–170)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "spellstorm-mage",
+      "name": "Spellstorm Mage",
+      "class": "wizard",
+      "features": [
+        {
+          "feature": "ExtraDamageAction",
+          "level": 11,
+          "name": "Extra Damage Action",
+          "text": "when you spend an action point to take an extra action, you gain a bonus to the damage rolls of your standard action attacks during this turn. The bonus equals one-half your level."
+        },
+        {
+          "feature": "StormSpell",
+          "level": 11,
+          "name": "Storm Spell",
+          "text": "once per day, regain a spell you have already used. Make a Wisdom check; the result sets the kind of spell you can regain (you may choose a lower result than you rolled)."
+        },
+        {
+          "feature": "StormFury",
+          "level": 16,
+          "name": "Storm Fury",
+          "text": "when you first become bloodied in an encounter, all your enemies within 10 squares of you take 5 + your Wisdom modifier lightning damage."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Spellstorm Mage (PHB p. 170)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "wizard-of-the-spiral-tower",
+      "name": "Wizard of the Spiral Tower",
+      "class": "wizard",
+      "requiredWeapon": "longsword",
+      "features": [
+        {
+          "feature": "CorellonsImplement",
+          "level": 11,
+          "name": "Corellon's Implement",
+          "text": "you gain proficiency with the longsword as an implement. In addition, if you have the Arcane Implement Mastery class feature, the benefits you gain from that feature for one implement, such as a staff or a wand, can be used with a longsword."
+        },
+        {
+          "feature": "SpiralTowerAction",
+          "level": 11,
+          "name": "Spiral Tower Action",
+          "text": "you can spend an action point to regain one wizard encounter power you have already used, instead of taking an extra action."
+        },
+        {
+          "feature": "RadiantCensure",
+          "level": 16,
+          "name": "Radiant Censure",
+          "text": "when an enemy attacks your Will defense, it takes radiant damage equal to your Charisma modifier (minimum 1)."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Wizard of the Spiral Tower (PHB p. 171)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "angelic-avenger",
+      "name": "Angelic Avenger",
+      "class": "cleric",
+      "choices": [
+        {
+          "id": "energy",
+          "name": "Astral Vibrance energy",
+          "options": [
+            "lightning",
+            "radiant",
+            "thunder"
+          ]
+        },
+        {
+          "id": "weapon",
+          "name": "Weapon Training heavy blade",
+          "weapons": "Heavy blade"
+        }
+      ],
+      "features": [
+        {
+          "feature": "AttackBonusAction",
+          "level": 11,
+          "name": "Angelic Action",
+          "text": "when you spend an action point to take an extra action, you also gain a +4 bonus to attack rolls until the start of your next turn."
+        },
+        {
+          "feature": "AstralVibrance",
+          "level": 11,
+          "name": "Astral Vibrance",
+          "text": "when you gain this feature, choose lightning, radiant, or thunder. When a bloodied enemy is within 5 squares of you at the start of its turn, it takes damage of the chosen type equal to your Charisma modifier."
+        },
+        {
+          "feature": "AngelicWeaponTraining",
+          "level": 11,
+          "name": "Weapon Training",
+          "text": "proficiency with one heavy blade of your choice."
+        },
+        {
+          "feature": "BloodAndRadiance",
+          "level": 16,
+          "name": "Blood and Radiance",
+          "text": "an enemy that bloodies you with an attack grants combat advantage to you and your allies until the end of its next turn."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Angelic Avenger (PHB p. 72–73)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "divine-oracle",
+      "name": "Divine Oracle",
+      "class": "cleric",
+      "features": [
+        {
+          "feature": "Foresight",
+          "level": 11,
+          "name": "Foresight",
+          "text": "you and each ally within 5 squares of you can't be surprised. When you make an initiative check, roll twice and use whichever roll you like.",
+          "note": "Surprise is not in the game yet; the two initiative rolls are made."
+        },
+        {
+          "feature": "PropheticAction",
+          "level": 11,
+          "name": "Prophetic Action",
+          "text": "when you spend an action point to take an extra action, you also gain an extra move action that you can use during another turn later in this encounter."
+        },
+        {
+          "feature": "TerrifyingInsight",
+          "level": 16,
+          "name": "Terrifying Insight",
+          "text": "whenever you make an attack against Will, you can roll twice and use the higher result. If the attack misses, you are dazed until the end of your next turn."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Divine Oracle (PHB p. 73)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "radiant-servant",
+      "name": "Radiant Servant",
+      "class": "cleric",
+      "features": [
+        {
+          "feature": "IlluminatingAttacks",
+          "level": 11,
+          "name": "Illuminating Attacks",
+          "text": "your cleric and radiant servant attack powers with the radiant keyword score a critical hit on a natural 19 or 20."
+        },
+        {
+          "feature": "RadiantAction",
+          "level": 11,
+          "name": "Radiant Action",
+          "text": "when you spend an action point to take an extra action, you can also choose an enemy within 5 squares of you. That enemy takes ongoing 10 damage (save ends)."
+        },
+        {
+          "feature": "LastingLight",
+          "level": 16,
+          "name": "Lasting Light",
+          "text": "demons and undead take a –2 penalty to saving throws to remove effects you placed on them."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Radiant Servant (PHB p. 73–74)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "tactical-warpriest",
+      "name": "Tactical Warpriest",
+      "class": "cleric",
+      "features": [
+        {
+          "feature": "ExtraDamageAction",
+          "level": 11,
+          "name": "Extra Damage Action",
+          "text": "when you spend an action point to take an extra action, add one-half your level to the damage of any of your standard action attacks this turn."
+        },
+        {
+          "feature": "WarpriestsStrategy",
+          "level": 11,
+          "name": "Warpriest's Strategy",
+          "text": "once per encounter, if you or an adjacent ally rolls a 1 on a melee attack or close attack, you can call for a reroll."
+        },
+        {
+          "feature": "WarpriestsTraining",
+          "level": 11,
+          "name": "Warpriest's Training",
+          "text": "+1 bonus to AC while wearing heavy armor."
+        },
+        {
+          "feature": "WarpriestsChallenge",
+          "level": 16,
+          "name": "Warpriest's Challenge",
+          "text": "when you hit an enemy with an at-will melee attack, you can mark it for the rest of the encounter. The next time that enemy shifts or attacks a creature other than you, you can make an opportunity attack against it. Marking a new enemy with this feature ends any earlier mark from this feature."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Tactical Warpriest (PHB p. 74)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "astral-weapon",
+      "name": "Astral Weapon",
+      "class": "paladin",
+      "features": [
+        {
+          "feature": "AstralJudgment",
+          "level": 11,
+          "name": "Astral Judgment",
+          "text": "enemies currently marked by you that attack your allies without attacking you take a –2 penalty to all defenses until they are no longer marked by you."
+        },
+        {
+          "feature": "AstralRejuvenationAction",
+          "level": 11,
+          "name": "Astral Rejuvenation Action",
+          "text": "you can spend an action point to regain one paladin encounter power you have already used, instead of taking an extra action."
+        },
+        {
+          "feature": "CourageFromOnHigh",
+          "level": 16,
+          "name": "Courage from on High",
+          "text": "+2 bonus to saving throws against fear effects.",
+          "note": "Applies to effects the game marks as fear."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Astral Weapon (PHB p. 100)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "champion-of-order",
+      "name": "Champion of Order",
+      "class": "paladin",
+      "features": [
+        {
+          "feature": "ChampionsAction",
+          "level": 11,
+          "name": "Champion's Action",
+          "text": "when you spend an action point to take an extra action, adjacent enemies take a –1 penalty to all defenses until the start of your next turn."
+        },
+        {
+          "feature": "InDefenseOfOrder",
+          "level": 11,
+          "name": "In Defense of Order",
+          "text": "when you are adjacent to the target of your *divine challenge*, the target provokes an opportunity attack from you if it makes an attack that doesn't include you. Also, your damage rolls against demons and elemental creatures that you challenge deal an extra 2d6 radiant damage."
+        },
+        {
+          "feature": "ChampionsHammer",
+          "level": 16,
+          "name": "Champion's Hammer",
+          "text": "your attacks ignore the resistances of demons and elemental creatures."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Champion of Order (PHB p. 100–101)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "hospitaler",
+      "name": "Hospitaler",
+      "class": "paladin",
+      "features": [
+        {
+          "feature": "HospitalersBlessing",
+          "level": 11,
+          "name": "Hospitaler's Blessing",
+          "text": "when an enemy you currently challenge makes an attack against one of your allies that doesn't include you, hit or miss, that ally regains hit points equal to one-half your level + your Wisdom modifier."
+        },
+        {
+          "feature": "HospitalersAction",
+          "level": 11,
+          "name": "Hospitaler's Action",
+          "text": "when you spend an action point to take an extra action, each ally within 5 squares regains hit points equal to your Wisdom modifier."
+        },
+        {
+          "feature": "HospitalersCare",
+          "level": 16,
+          "name": "Hospitaler's Care",
+          "text": "add your Charisma modifier to the healing each time you use *lay on hands*."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Hospitaler (PHB p. 101)",
+        "book": "PHB"
+      }
+    },
+    {
+      "id": "justiciar",
+      "name": "Justiciar",
+      "class": "paladin",
+      "features": [
+        {
+          "feature": "JustAction",
+          "level": 11,
+          "name": "Just Action",
+          "text": "when you spend an action point to take an extra action, each enemy adjacent to you is weakened until the end of its next turn."
+        },
+        {
+          "feature": "JustSpirit",
+          "level": 11,
+          "name": "Just Spirit",
+          "text": "each ally adjacent to you can reroll one saving throw at the end of his or her turn."
+        },
+        {
+          "feature": "JustShelter",
+          "level": 16,
+          "name": "Just Shelter",
+          "text": "allies adjacent to you are immune to fear and charm effects and get a +1 bonus to saving throws.",
+          "note": "Immunity applies to effects the game marks as fear or charm."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Justiciar (PHB p. 102)",
+        "book": "PHB"
+      }
+    }
+  ]
+}

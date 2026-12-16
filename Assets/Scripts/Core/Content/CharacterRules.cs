@@ -101,6 +101,7 @@ namespace DnD4e.Core.Content
         public int Modifier(Ability a) => RulesMath.AbilityModifier(Scores.TryGetValue(a, out var v) ? v : 10);
 
         public HashSet<ClassFeature> Features { get; } = new HashSet<ClassFeature>();
+        public ParagonPathDefinition ParagonPath { get; private set; }
         /// <summary>Every feat the character has: chosen ones and bonus feats from race options and class features.</summary>
         public List<FeatPick> Feats { get; } = new List<FeatPick>();
         public List<FeatDefinition> FeatDefinitions { get; } = new List<FeatDefinition>();
@@ -225,6 +226,14 @@ namespace DnD4e.Core.Content
                 Powers.AddRange(Race.Powers);
                 var opt = Race.Options.FirstOrDefault(o => o.Id == Build.RaceOption);
                 if (opt?.Power != null) Powers.Add(opt.Power);
+            }
+            // A paragon path's features at 11th and 16th level and its powers at their own levels (PHB p. 26).
+            ParagonPath = _lib.TryParagonPath(_history.ParagonPath);
+            if (ParagonPath != null)
+            {
+                foreach (var f in ParagonPath.Features.Where(f => f.Level <= Level)) Features.Add(f.Feature);
+                Powers.AddRange(_lib.Powers.Where(p => p.Owner == ParagonPath.Id && p.Level <= Level)
+                    .OrderBy(p => p.Level).Select(p => p.Id));
             }
             foreach (var f in _history.Feats) Feats.Add(f);
             foreach (var f in Feats) FeatDefinitions.Add(_lib.TryFeat(f.Id));
@@ -668,6 +677,41 @@ namespace DnD4e.Core.Content
             Alignment.ChaoticEvil => "chaotic evil",
             _ => a.ToString().ToLowerInvariant(),
         };
+    }
+
+    /// <summary>Paragon path prerequisites (each path's "Prerequisite" line).</summary>
+    public static class ParagonRules
+    {
+        /// <summary>Null if the character qualifies for the path, otherwise what is missing.</summary>
+        public static string Unmet(ParagonPathDefinition path, CharacterSheet sheet, ContentLibrary lib)
+        {
+            if (path.Class != sheet.Build.Class) return $"needs the {path.Class} class";
+            foreach (var f in path.RequiredFeatures)
+                if (!sheet.Features.Contains(f)) return $"needs {f}";
+            if (path.RequiredWeapon != null && lib.TryWeapon(path.RequiredWeapon) is WeaponDefinition w && !sheet.IsProficientWith(w))
+                return $"needs proficiency with the {w.Name.ToLowerInvariant()}";
+            if (path.RequiredWeaponGroup != null && !lib.Weapons.Any(x => InGroup(x, path.RequiredWeaponGroup) && sheet.IsProficientWith(x)))
+                return $"needs proficiency with a {path.RequiredWeaponGroup.ToLowerInvariant()}";
+            if (path.RequiredArmor.Count > 0 && !path.RequiredArmor.Any(a => sheet.ArmorProficiencies.Contains(a)))
+                return "needs proficiency with heavy armor";
+            return null;
+        }
+
+        private static bool InGroup(WeaponDefinition w, string group) =>
+            w.Groups.Any(g => string.Equals(g, group, StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>The answers a path choice allows.</summary>
+        public static List<string> Options(ParagonChoice choice, ContentLibrary lib) =>
+            choice.Weapons == null ? choice.Options.ToList()
+                : lib.Weapons.Where(w => !w.Ranged && (choice.Weapons == "Melee" || InGroup(w, choice.Weapons)))
+                    .Select(w => w.Id).OrderBy(id => id, StringComparer.Ordinal).ToList();
+
+        /// <summary>A default answer: the weapon the hero holds if it is allowed, else the first option.</summary>
+        public static string Default(ParagonChoice choice, CharacterSheet sheet, ContentLibrary lib)
+        {
+            var options = Options(choice, lib);
+            return options.Contains(sheet.Build.MainWeapon) ? sheet.Build.MainWeapon : options.FirstOrDefault();
+        }
     }
 
     /// <summary>Feat prerequisites (PHB p. 193: "you must meet a feat's prerequisites when you choose it").</summary>

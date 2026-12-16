@@ -200,6 +200,97 @@ namespace DnD4e.Core.Content
         StaffOfDefense,
         WandOfAccuracy,
         Spellbook,
+
+        // Paragon path features (06_paragon_paths_and_epic_destinies 01-03); the text of each is in Assets/Content/paragon.
+        EnduringWarrior,
+        FerociousReaction,
+        TrampleTheFallen,
+        KenseiControlAction,
+        KenseiFocus,
+        KenseiMastery,
+        ArmorOptimization,
+        ExtraDamageAction,
+        DirtyFighting,
+        SteelDefenseAction,
+        SteelGrace,
+        SteelBlitz,
+        ArchersAction,
+        BattlefieldExperience,
+        BattleSurge,
+        BeastStalkersAction,
+        ChosenPrey,
+        ActionShift,
+        Battlehoned,
+        PathfindersAction,
+        CruelRecovery,
+        BladeStorm,
+        StormstepAction,
+        TwinBladeStorm,
+        BonusMoveAction,
+        BodyControl,
+        AthleticMaster,
+        DaggermastersAction,
+        DaggerPrecision,
+        DaggerAdvantage,
+        SkillfulInfiltrator,
+        InvisibleInfiltrator,
+        AttackBonusAction,
+        ShadowRiposte,
+        BloodyEvisceration,
+        BattleAction,
+        CryHavoc,
+        BattleInspiration,
+        CombatVeteransAction,
+        ToughAsNails,
+        BattleHealer,
+        HonorAndGlory,
+        KnightCommandersAction,
+        PressOfArms,
+        DisciplinedBlade,
+        SwordMarshalsAction,
+        SkewerTheWeak,
+        DoomsayersAction,
+        DoomsayersProclamation,
+        DoomsayersOath,
+        SlashingWake,
+        PatronsFavor,
+        InfernalAction,
+        CollectLifeSpark,
+        SustainLifeSpark,
+        ArcaneRiposte,
+        BattleEdge,
+        BloodAction,
+        BolsteringBlood,
+        BurningBlood,
+        StormSpell,
+        StormFury,
+        CorellonsImplement,
+        SpiralTowerAction,
+        RadiantCensure,
+        AstralVibrance,
+        AngelicWeaponTraining,
+        BloodAndRadiance,
+        Foresight,
+        PropheticAction,
+        TerrifyingInsight,
+        IlluminatingAttacks,
+        RadiantAction,
+        LastingLight,
+        WarpriestsStrategy,
+        WarpriestsTraining,
+        WarpriestsChallenge,
+        AstralJudgment,
+        AstralRejuvenationAction,
+        CourageFromOnHigh,
+        ChampionsAction,
+        InDefenseOfOrder,
+        ChampionsHammer,
+        HospitalersBlessing,
+        HospitalersAction,
+        HospitalersCare,
+        JustAction,
+        JustSpirit,
+        JustShelter,
     }
 
     /// <summary>One choice inside a class feature (Fighter Weapon Talent, Rogue Tactics, Eldritch Pact...).</summary>
@@ -270,6 +361,47 @@ namespace DnD4e.Core.Content
         Compatible,
         /// <summary>Paladin: must choose a deity with the same alignment; evil and chaotic evil paladins aren't for players.</summary>
         Identical,
+    }
+
+    // ---------------------------------------------------------------- Paragon paths
+
+    public sealed class ParagonFeature
+    {
+        public ClassFeature Feature { get; set; }
+        /// <summary>11 or 16.</summary>
+        public int Level { get; set; }
+        public string Name { get; set; }
+        public string Text { get; set; }
+        /// <summary>What of the feature the game does differently or not yet, or null.</summary>
+        public string Note { get; set; }
+    }
+
+    /// <summary>A choice a path feature asks for (Kensei Focus weapon, Astral Vibrance energy).</summary>
+    public sealed class ParagonChoice
+    {
+        public string Id { get; set; }
+        public string Name { get; set; }
+        public List<string> Options { get; set; } = new List<string>();
+        /// <summary>The choice is a weapon: "Melee" for any melee weapon, else a weapon group.</summary>
+        public string Weapons { get; set; }
+    }
+
+    /// <summary>
+    /// A paragon path (PHB p. 26: chosen at 11th level). Its powers are the ones owned by its id, gained at the powers' own
+    /// levels (11th encounter attack, 12th utility, 20th daily attack).
+    /// </summary>
+    public sealed class ParagonPathDefinition
+    {
+        public string Id { get; set; }
+        public string Name { get; set; }
+        public string Class { get; set; }
+        public List<ClassFeature> RequiredFeatures { get; set; } = new List<ClassFeature>();
+        public string RequiredWeapon { get; set; }
+        public string RequiredWeaponGroup { get; set; }
+        public List<string> RequiredArmor { get; set; } = new List<string>();
+        public List<ParagonChoice> Choices { get; set; } = new List<ParagonChoice>();
+        public List<ParagonFeature> Features { get; set; } = new List<ParagonFeature>();
+        public SourceRef Source { get; set; }
     }
 
     // ---------------------------------------------------------------- Feats

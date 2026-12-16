@@ -101,10 +101,16 @@ namespace DnD4e.Core.Content
         /// <summary>A required replacement from 13th level.</summary>
         public List<PowerSwap> Replaced { get; set; } = new List<PowerSwap>();
         public Retraining Retrain { get; set; }
+        /// <summary>The paragon path taken at 11th level.</summary>
+        public string ParagonPath { get; set; }
+        /// <summary>The path's <see cref="ParagonChoice"/> answers: choice id to option or weapon id.</summary>
+        public Dictionary<string, string> PathChoices { get; set; }
 
         public LevelChoices Copy() => new LevelChoices
         {
             Level = Level,
+            ParagonPath = ParagonPath,
+            PathChoices = PathChoices == null ? null : new Dictionary<string, string>(PathChoices),
             Abilities = Abilities.ToList(),
             Feats = Feats.Select(f => new FeatPick { Id = f.Id, Choice = f.Choice }).ToList(),
             Powers = Powers.ToList(),
@@ -121,6 +127,8 @@ namespace DnD4e.Core.Content
         public List<string> Skills { get; } = new List<string>();
         /// <summary>One entry per +1.</summary>
         public List<Ability> Increases { get; } = new List<Ability>();
+        public string ParagonPath { get; private set; }
+        public Dictionary<string, string> PathChoices { get; } = new Dictionary<string, string>();
 
         public static CharacterHistory Of(CharacterBuild build)
         {
@@ -135,6 +143,8 @@ namespace DnD4e.Core.Content
         private void Apply(LevelChoices l)
         {
             Increases.AddRange(l.Abilities);
+            if (l.ParagonPath != null) ParagonPath = l.ParagonPath;
+            if (l.PathChoices != null) foreach (var kv in l.PathChoices) PathChoices[kv.Key] = kv.Value;
             Feats.AddRange(l.Feats);
             Powers.AddRange(l.Powers);
             foreach (var swap in l.Replaced) Replace(Powers, swap.Old, swap.New);
@@ -192,11 +202,14 @@ namespace DnD4e.Core.Content
     public sealed class LevelUpPlan
     {
         public const string ExpandedSpellbook = "expanded-spellbook";
+        /// <summary>"At 11th level, you choose a paragon path" (PHB p. 26, Character Advancement Table).</summary>
+        public const int ParagonLevel = 11;
 
         public int Level { get; private set; }
         public int AbilityIncreases { get; private set; }
         public bool AllAbilities { get; private set; }
         public int Feats { get; private set; }
+        public bool ParagonPath { get; private set; }
         public List<PowerSlot> Powers { get; } = new List<PowerSlot>();
         /// <summary>From 13th level: the usage of the attack power that must be replaced, or null.</summary>
         public PowerUsage? Replace { get; private set; }
@@ -212,6 +225,7 @@ namespace DnD4e.Core.Content
                 AbilityIncreases = adv.AbilityIncreaseLevels.Contains(level) ? 2 : 0,
                 AllAbilities = adv.AllAbilityLevels.Contains(level),
                 Feats = adv.FeatLevels.Count(l => l == level),
+                ParagonPath = level == ParagonLevel && lib.ParagonPaths.Any(p => p.Class == before.Class),
             };
             var cls = lib.TryClass(before.Class);
             bool spellbook = cls != null && cls.Features.Contains(ClassFeature.Spellbook);

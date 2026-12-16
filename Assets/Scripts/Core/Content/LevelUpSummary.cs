@@ -45,6 +45,13 @@ namespace DnD4e.Core.Content
             int skills = b.Skills.Count(line => a.Skills.Any(x => x.Skill.Id == line.Skill.Id && x.Trained == line.Trained && x.Value.Total != line.Value.Total));
             if (skills > 0) lines.Add($"{skills} other skill modifiers change.");
 
+            if (b.ParagonPath != null)
+            {
+                if (a.ParagonPath == null) lines.Add($"Paragon path: {b.ParagonPath.Name}");
+                foreach (var f in b.ParagonPath.Features.Where(f => f.Level > before.Level && f.Level <= after.Level))
+                    lines.Add($"Path feature: {f.Name}");
+            }
+
             foreach (var pick in b.Feats.Where(f => !a.Feats.Any(x => x.Id == f.Id && x.Choice == f.Choice)))
                 lines.Add($"New feat: {FeatName(pick, lib)}");
             foreach (var pick in a.Feats.Where(f => !b.Feats.Any(x => x.Id == f.Id && x.Choice == f.Choice)))

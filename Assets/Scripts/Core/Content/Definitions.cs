@@ -1430,6 +1430,8 @@ namespace DnD4e.Core.Content
         EnemyMissesYou,
         /// <summary>"You are reduced to 0 hit points or fewer".</summary>
         ReducedToZero,
+        /// <summary>"If you don't like the damage you have rolled" (pray for more).</summary>
+        OwnDamageDisliked,
         /// <summary>"You roll a natural 20 when making a melee attack".</summary>
         NaturalTwentyMelee,
         /// <summary>"You or an ally is attacked by a creature" (ranger disruptive strike).</summary>
@@ -1889,6 +1891,7 @@ namespace DnD4e.Core.Content
         public List<MonsterDefinition> Monsters { get; set; } = new List<MonsterDefinition>();
         public List<ClassDefinition> Classes { get; set; } = new List<ClassDefinition>();
         public List<RaceDefinition> Races { get; set; } = new List<RaceDefinition>();
+        public List<ParagonPathDefinition> ParagonPaths { get; set; } = new List<ParagonPathDefinition>();
         public List<FeatDefinition> Feats { get; set; } = new List<FeatDefinition>();
         public List<SkillDefinition> Skills { get; set; } = new List<SkillDefinition>();
         public List<DeityDefinition> Deities { get; set; } = new List<DeityDefinition>();

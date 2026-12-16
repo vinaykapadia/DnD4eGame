@@ -79,6 +79,7 @@ namespace DnD4e.Core.Content
                 Will = sheet.Defenses[DefenseKind.Will].Total,
             };
             foreach (var f in sheet.Features) c.Features.Add(f);
+            foreach (var kv in CharacterHistory.Of(build).PathChoices) c.PathChoices[kv.Key] = kv.Value;
             SetFeats(c, sheet);
             ApplyRaceTraits(c, sheet);
             ApplyItems(c, build, sheet);
@@ -115,6 +116,11 @@ namespace DnD4e.Core.Content
             ApplyRaceTraits(c, sheet); // fire resistance grows with level; same-type resistance keeps the highest
             ApplyItems(c, build, sheet);
             c.Implement = sheet.Implement?.Id;
+            // Paragon path features arrive with levels.
+            c.Features.Clear();
+            foreach (var f in fresh.Features) c.Features.Add(f);
+            c.PathChoices.Clear();
+            foreach (var kv in fresh.PathChoices) c.PathChoices[kv.Key] = kv.Value;
             c.PowerDefinitions.Clear();
             RegisterPowers(c, build, sheet, library);
         }
