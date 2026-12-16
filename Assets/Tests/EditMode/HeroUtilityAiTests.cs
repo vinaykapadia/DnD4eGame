@@ -148,5 +148,109 @@ namespace DnD4e.Tests.EditMode
             StringAssert.Contains("W moves the stinking cloud", log);
             Assert.AreNotEqual(before, cloud.Area.Origin);
         }
+
+        [Test]
+        public void WallOfFire_GoesAcrossTwoEnemiesAndNoAlly()
+        {
+            var g = new BattleGrid(20, 14);
+            var w = Hero(g, "example-wizard", "W", 1, 5);
+            var k1 = Kobold(g, "K1", 9, 5);
+            var k2 = Kobold(g, "K2", 9, 7);
+            Learn(w, "wizard-wall-of-fire");
+            StringAssert.Contains("W uses Wall of Fire", FirstTurn(g, w, k1, k2));
+            var wall = g.Zones.Single().Area;
+            Assert.IsTrue(g.SpaceOf(k1).Overlaps(wall) && g.SpaceOf(k2).Overlaps(wall));
+        }
+
+        [Test]
+        public void BladeBarrier_IsNotRaisedOnTopOfAllies()
+        {
+            var g = new BattleGrid(20, 14);
+            var c = Hero(g, "example-cleric", "C", 3, 5);
+            var f = Hero(g, "example-fighter", "F", 9, 6);
+            var k1 = Kobold(g, "K1", 9, 5);
+            var k2 = Kobold(g, "K2", 9, 7);
+            Learn(c, "cleric-blade-barrier");
+            var log = FirstTurn(g, c, f, k1, k2);
+            Assert.IsTrue(!log.Contains("C uses Blade Barrier") || !g.SpaceOf(f).Overlaps(g.Zones.Single().Area), log);
+        }
+
+        [Test]
+        public void ShadowForm_FollowsTheAttackOfAWarlockNearlyDown()
+        {
+            var g = new BattleGrid(14, 14);
+            var w = Hero(g, "example-warlock", "W", 3, 3);
+            var f = Hero(g, "example-fighter", "F", 5, 4);
+            var k = Kobold(g, "K1", 9, 3);
+            var k2 = Kobold(g, "K2", 9, 6);
+            w.SecondWindUsed = true;
+            w.HitPoints.TakeDamage(w.HitPoints.Current - w.HitPoints.Maximum / 4);
+            Learn(w, "warlock-shadow-form");
+            var log = FirstTurn(g, w, f, k, k2);
+            StringAssert.Contains("W becomes a swarm of shadows", log);
+            Assert.Less(log.IndexOf("d20", StringComparison.Ordinal), log.IndexOf("swarm of shadows", StringComparison.Ordinal), log);
+        }
+
+        [Test]
+        public void ShakeItOff_GivesAnAllyASave()
+        {
+            var g = new BattleGrid(14, 14);
+            var w = Hero(g, "example-warlord", "W", 3, 3);
+            var f = Hero(g, "example-fighter", "F", 4, 3);
+            var k = Kobold(g, "K1", 6, 3);
+            f.AddEffect(new Effect("slowed", "K1", DurationKind.SaveEnds), null);
+            f.AddEffect(new Effect("dazed", "K1", DurationKind.SaveEnds), null);
+            Learn(w, "warlord-shake-it-off");
+            StringAssert.Contains("W uses Shake It Off on F", FirstTurn(g, w, f, k));
+        }
+
+        [TestCase("example-fighter", "fighter-rain-of-steel", "Rain of Steel")]
+        [TestCase("example-fighter", "fighter-boundless-endurance", "Boundless Endurance")]
+        [TestCase("example-wizard", "wizard-mirror-image", "Mirror Image")]
+        public void SelfBoons_AreUsedWithTwoEnemiesOnTheHero(string build, string power, string name)
+        {
+            var g = new BattleGrid(14, 14);
+            var h = Hero(g, build, "H", 3, 3);
+            var k1 = Kobold(g, "K1", 4, 3);
+            var k2 = Kobold(g, "K2", 4, 4);
+            Learn(h, power);
+            StringAssert.Contains("H uses " + name, FirstTurn(g, h, k1, k2));
+        }
+
+        [Test]
+        public void Resistance_IsAgainstADamageTypeTheEnemiesDeal()
+        {
+            var g = new BattleGrid(20, 14);
+            var w = Hero(g, "example-wizard", "W", 2, 3);
+            var k1 = Kobold(g, "K1", 9, 3);
+            var k2 = Kobold(g, "K2", 9, 4);
+            k1.PowerDefinitions.Add(Lib.Power("wizard-cloud-of-daggers"));
+            Learn(w, "wizard-resistance");
+            StringAssert.Contains("resistance", FirstTurn(g, w, k1, k2));
+            StringAssert.Contains("force", string.Join(" ", w.Effects.Select(e => e.Name)));
+        }
+
+        [Test]
+        public void DimensionDoor_TakesASurroundedWizardOutOfMelee()
+        {
+            var g = new BattleGrid(20, 14);
+            var w = Hero(g, "example-wizard", "W", 5, 5);
+            var k1 = Kobold(g, "K1", 6, 5);
+            var k2 = Kobold(g, "K2", 4, 5);
+            Learn(w, "wizard-dimension-door");
+            Assert.IsTrue(w.Powers.TryUse("eladrin-fey-step"));
+            StringAssert.Contains("W uses Dimension Door", FirstTurn(g, w, k1, k2));
+        }
+
+        [Test]
+        public void FleetingGhost_IsUsedWhereTheHeroCanHide()
+        {
+            var g = new BattleGrid(14, 14);
+            g[new GridPos(3, 3)] = new TerrainCell { Obscured = Obscurement.Heavy };
+            var r = Hero(g, "example-rogue", "R", 3, 3);
+            var k = Kobold(g, "K1", 7, 3);
+            Learn(r, "rogue-fleeting-ghost");
+            StringAssert.Contains("R tries to hide", FirstTurn(g, r, k));
+        }
     }
 }

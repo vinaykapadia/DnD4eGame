@@ -11,7 +11,8 @@ using DnD4e.Data;
 // Computer-vs-computer win rates for the sandbox party fights, to measure the TacticalAI. Offline only (not in Unity):
 //   dotnet bench.dll <repoRoot> [seeds=200] [encounter-filter]
 //   dotnet bench.dll <repoRoot> <seed> <encounter> log          one fight's log
-// Set PARTY=example-paladin,example-ranger,... to replace the encounter's heroes.
+// Set PARTY=example-paladin,example-ranger,... to replace the encounter's heroes (levelled to the encounter).
+// Set LEARN=wizard-wall-of-fire,... to give each power to every hero of its class.
 // Prints, per encounter, how often the party wins, how many rounds the fight takes and how many heroes end it down.
 public static class AutoplayBench
 {
@@ -22,11 +23,25 @@ public static class AutoplayBench
         string filter = args.Length > 2 ? args[2] : "party-";
         var lib = ContentLoader.LoadDirectory(Path.Combine(root, "Assets", "Content"));
         var partyIds = Environment.GetEnvironmentVariable("PARTY");
-        var party = string.IsNullOrEmpty(partyIds) ? null : partyIds.Split(',').Select(lib.Hero).ToList();
+        var heroIds = string.IsNullOrEmpty(partyIds) ? null : partyIds.Split(',');
+        var learn = (Environment.GetEnvironmentVariable("LEARN") ?? "").Split(',').Where(x => x.Length > 0).Select(lib.Power).ToList();
+        Scenario Fight(string encounter)
+        {
+            int level = lib.Encounter(encounter).PartyLevel;
+            var party = heroIds?.Select(h => level > 1 ? LevelRules.AutoLevel(lib.Hero(h), level, lib) : lib.Hero(h)).ToList();
+            var scenario = Scenario.Build(lib, encounter, party);
+            foreach (var hero in scenario.Combatants.Where(c => c.Side == Scenario.PartySide))
+                foreach (var p in learn.Where(p => hero.PowerDefinitions.Any(own => own.Owner == p.Owner)))
+                {
+                    if (!hero.PowerDefinitions.Contains(p)) hero.PowerDefinitions.Add(p);
+                    if (!hero.Powers.IsRegistered(p.Id)) hero.Powers.Register(p.Id, p.Usage);
+                }
+            return scenario;
+        }
         if (args.Length > 3)
         {
             // dotnet bench.dll <root> <seed> <encounter> log: one fight's log.
-            var one = CombatSession.FromScenario(Scenario.Build(lib, filter, party), new SeededRandomProvider(seeds), new TacticalAI(), new TacticalAI());
+            var one = CombatSession.FromScenario(Fight(filter), new SeededRandomProvider(seeds), new TacticalAI(), new TacticalAI());
             Console.WriteLine(one.RunToEnd(600));
             foreach (var line in one.Log) Console.WriteLine(line);
             return 0;
@@ -38,7 +53,7 @@ public static class AutoplayBench
             int wins = 0, losses = 0, unfinished = 0, rounds = 0, down = 0, dead = 0;
             for (int seed = 1; seed <= seeds; seed++)
             {
-                var scenario = Scenario.Build(lib, id, party);
+                var scenario = Fight(id);
                 var s = CombatSession.FromScenario(scenario, new SeededRandomProvider(seed), new TacticalAI(), new TacticalAI());
                 CombatResult r;
                 try { r = s.RunToEnd(600); }

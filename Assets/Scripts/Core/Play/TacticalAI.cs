@@ -339,7 +339,7 @@ namespace DnD4e.Core.Play
             var budget = s.Encounter.Budget;
             foreach (var z in grid.Zones.Where(z => z.Owner == me).ToList())
             {
-                if (z.CanSustain && budget.CanTake(Encounter.ToActionType(z.Def.SustainAction.Value)))
+                if (z.CanSustain && budget.CanTake(Encounter.ToActionType(z.Def.SustainAction.Value)) && WorthSustaining(grid, me, z))
                 {
                     // A zone that moves when sustained (vexing cloud) goes where it covers the most enemies.
                     if (z.Def.MoveOnSustain)
@@ -380,6 +380,12 @@ namespace DnD4e.Core.Play
                 }
             return null;
         }
+
+        /// <summary>A hero lets a wall, fog or damaging zone lapse once no enemy is left in it (a sustained attack or the fire
+        /// would only catch friends).</summary>
+        private static bool WorthSustaining(BattleGrid grid, Combatant me, PowerZone z) =>
+            me.Side != Scenario.PartySide || z.Conjuration || (z.Def.EnterOrStartDamage == null && !z.Def.Wall)
+            || z.Def.DamageEnemiesOnly || EnemiesIn(grid, me, z.Area) > 0;
 
         private static int EnemiesIn(BattleGrid grid, Combatant me, GridRect area) =>
             Enemies(grid, me).Count(e => grid.SpaceOf(e).Squares().Any(area.Contains));
@@ -640,6 +646,9 @@ namespace DnD4e.Core.Play
         /// <summary>Knack for success: a saving throw against a save-ends effect if there is one, else the attack bonus.</summary>
         public int ChooseOption(Combatant user, string question, IReadOnlyList<string> options)
         {
+            // Resistance: the damage type the hero's tactics picked.
+            int resist = options.ToList().FindIndex(o => o == _resistChoice.ToString().ToLowerInvariant());
+            if (resist >= 0) return resist;
             int save = options.ToList().FindIndex(o => o.Contains("saving throw"));
             int attack = options.ToList().FindIndex(o => o.Contains("attack roll"));
             var grid = _lastGrid;
@@ -742,6 +751,12 @@ namespace DnD4e.Core.Play
         {
             var grid = _lastGrid;
             if (grid == null || power.Maneuver == null) return Array.Empty<GridPos>();
+            if (_plannedManeuver != null)
+            {
+                var stealth = _plannedManeuver;
+                _plannedManeuver = null;
+                return stealth;
+            }
             if (power.Maneuver.Charge && _plannedCharge != null)
             {
                 var planned = _plannedCharge;

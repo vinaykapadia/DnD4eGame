@@ -266,6 +266,7 @@ namespace DnD4e.Core.Play
             var values = enemies.ToDictionary(e => e, e => TargetValue(grid, me, e));
             foreach (var p in me.PowerDefinitions.Where(p => p.Attack != null && !p.IsBullRush && !p.IsTriggered && me.Powers.IsAvailable(p.Id)))
             {
+                if (p.Maneuver != null && p.Maneuver.Charge) continue; // only usable on a charge, which the heroes don't plan (iron dragon charge)
                 var action = Encounter.ToActionType(p.Action);
                 if (!budget.CanTake(action) && !(assumeStandard && action == ActionType.Standard)) continue;
                 if (PowerResolver.UsesArea(p))
