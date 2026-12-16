@@ -535,7 +535,7 @@
           "level": 11,
           "name": "Doomsayer's Proclamation",
           "text": "enemies within 10 squares of you roll two dice for saving throws against fear effects and must use the lower roll.",
-          "note": "Saving throws against fear effects roll twice and take the lower."
+          "note": "Checked when the fear effect lands: an enemy then within 10 squares rolls twice against it."
         },
         {
           "feature": "DoomsayersOath",
@@ -717,7 +717,8 @@
           "feature": "CorellonsImplement",
           "level": 11,
           "name": "Corellon's Implement",
-          "text": "you gain proficiency with the longsword as an implement. In addition, if you have the Arcane Implement Mastery class feature, the benefits you gain from that feature for one implement, such as a staff or a wand, can be used with a longsword."
+          "text": "you gain proficiency with the longsword as an implement. In addition, if you have the Arcane Implement Mastery class feature, the benefits you gain from that feature for one implement, such as a staff or a wand, can be used with a longsword.",
+          "note": "Implements are not tracked apart from magic implements, so this changes nothing yet."
         },
         {
           "feature": "SpiralTowerAction",
@@ -800,7 +801,7 @@
           "level": 11,
           "name": "Foresight",
           "text": "you and each ally within 5 squares of you can't be surprised. When you make an initiative check, roll twice and use whichever roll you like.",
-          "note": "Surprise is not in the game yet; the two initiative rolls are made."
+          "note": "The higher of the two initiative rolls is used."
         },
         {
           "feature": "PropheticAction",
@@ -909,7 +910,7 @@
           "level": 16,
           "name": "Courage from on High",
           "text": "+2 bonus to saving throws against fear effects.",
-          "note": "Applies to effects the game marks as fear."
+          "note": "Applies to effects left by powers with the fear keyword."
         }
       ],
       "source": {
@@ -1000,7 +1001,7 @@
           "level": 16,
           "name": "Just Shelter",
           "text": "allies adjacent to you are immune to fear and charm effects and get a +1 bonus to saving throws.",
-          "note": "Immunity applies to effects the game marks as fear or charm."
+          "note": "Immunity covers the effects of fear and charm powers, not their damage."
         }
       ],
       "source": {

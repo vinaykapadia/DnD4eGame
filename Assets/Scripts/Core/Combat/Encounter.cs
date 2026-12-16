@@ -493,6 +493,8 @@ namespace DnD4e.Core.Combat
             if (!result.Legal) return result;
 
             var saved = Budget.Save();
+            if (mode == MoveMode.Shift && !doubleMove && c.Feature.ShiftAsMinor && Budget.TryTake(ActionType.Minor))
+                return Carry(c, path, mode, result, opportunityAttack);
             bool paid = mode == MoveMode.Charge
                 ? Budget.TryTake(ActionType.Standard)
                 : Budget.TryTake(ActionType.Move) && (!doubleMove || Budget.TryTake(ActionType.Move));

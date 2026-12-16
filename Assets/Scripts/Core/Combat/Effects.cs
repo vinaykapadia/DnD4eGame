@@ -235,6 +235,19 @@ namespace DnD4e.Core.Combat
         /// <summary>Sunder armor: attack rolls against the holder score a critical hit on this natural roll or higher (0: no change).</summary>
         /// <summary>The holder's own attacks are critical hits from this natural roll (raise the stakes).</summary>
         public int CritMinOwn { get; set; }
+        /// <summary>A bonus to AC against opportunity attacks (battle surge).</summary>
+        public int OpportunityAcBonus { get; set; }
+        /// <summary>The next hit of the holder dazes (a fey life spark).</summary>
+        public bool NextHitDazes { get; set; }
+        /// <summary>A mark from Warpriest's Challenge: the warpriest may strike when the creature shifts or attacks another.</summary>
+        public string ChallengedBy { get; set; }
+        /// <summary>The effect came from a fear power, or a charm power.</summary>
+        public bool IsFear { get; set; }
+        public bool IsCharm { get; set; }
+        /// <summary>A second d20 for saving throws against this effect; the lower roll counts (doomsayer's proclamation).</summary>
+        public Func<int> SaveSecondDie { get; set; }
+        /// <summary>A penalty to saving throws against this effect only (lasting light).</summary>
+        public int OwnSavePenalty { get; set; }
         public string ShareDamageWithId { get; set; }
         public string RerollHitsFor { get; set; }
         public string ProphecySide { get; set; }

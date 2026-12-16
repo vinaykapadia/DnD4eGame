@@ -73,6 +73,8 @@ namespace DnD4e.Core.Combat
         public int ExtraVulnerability { get; set; }
         /// <summary>The damage is from a critical hit (MV Grasping Zombie's zombie weakness and deathless hunger care).</summary>
         public bool Critical { get; set; }
+        /// <summary>The target's resistances don't apply (champion's hammer).</summary>
+        public bool IgnoreResistance { get; set; }
 
         public DamageInstance() { }
 
@@ -236,7 +238,7 @@ namespace DnD4e.Core.Combat
 
             // "Vulnerability to all your attacks" isn't a damage type, so it adds to any type vulnerability (Brief 08 §4.3).
             r.Vulnerability = traits.VulnerabilityAgainst(damage.Types) + Math.Max(0, damage.ExtraVulnerability);
-            r.Resistance = traits.ResistanceAgainst(damage.Types, extraResistAll);
+            r.Resistance = damage.IgnoreResistance ? 0 : traits.ResistanceAgainst(damage.Types, extraResistAll);
             int amount = Math.Max(0, damage.Amount + r.Vulnerability - r.Resistance);
 
             int halvings = 0;

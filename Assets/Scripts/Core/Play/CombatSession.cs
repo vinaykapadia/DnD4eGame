@@ -13,7 +13,7 @@ namespace DnD4e.Core.Play
     /// <see cref="Encounter"/>, and handles the moments the rules hand to other creatures: opportunity attacks,
     /// immediate interrupts (Combat Challenge) and triggered powers. It adds no rules of its own (Brief 06 §3.3).
     /// </summary>
-    public sealed class CombatSession
+    public sealed partial class CombatSession
     {
         private readonly Dictionary<string, ICombatDecisions> _deciders;
         private readonly IRandomProvider _random;
@@ -93,6 +93,10 @@ namespace DnD4e.Core.Play
 
         public void Start()
         {
+            // Foresight: "you and each ally within 5 squares of you can't be surprised".
+            if (Surprised != null && Grid != null)
+                Surprised = Surprised.Where(s => !Combatants.Any(o => o.Has(ClassFeature.Foresight) && o.IsAllyOf(s) && IsUp(o)
+                    && Grid.IsPlaced(o) && Grid.IsPlaced(s) && Targeting.Range(Grid, Grid.SpaceOf(o), Grid.SpaceOf(s)) <= 5)).ToList();
             Encounter.Start(Surprised);
             OfferInitiativePowers();
             _roundSeen = Encounter.Round;
@@ -168,6 +172,7 @@ namespace DnD4e.Core.Play
                 EffectHooks.TurnStarts(Combatants, c); // curse of the dark dream
                 foreach (var line in Zones.TurnStarts(Grid, c, _random)) Say(line); // cloud of daggers, flaming sphere
                 ZoneAttacks();
+                PathTurnStart(c);
             }
             Announce();
             if (CheckEnd()) return;
@@ -203,7 +208,8 @@ namespace DnD4e.Core.Play
                 foreach (var line in Zones.TurnEnds(Grid, c, _random)) Say(line); // vengeful whirlwind
                 foreach (var line in Stealth.ChameleonEndOfTurn(Grid, Combatants, c)) Say(line);
                 ZonesAtEndOfTurn(c);
-                foreach (var line in Encounter.EndTurn().Lines) Say(line);
+                PathTurnEnd(c);
+                EndTurnWithJusticiar(c);
                 OfferReversals();
                 Announce();
             }
@@ -338,6 +344,7 @@ namespace DnD4e.Core.Play
                 case CommandKind.SecondWind:
                     if (!Encounter.SecondWind()) return "can't use second wind now";
                     Say($"{c.Id} uses second wind.");
+                    PathSecondWind(c);
                     return null;
                 case CommandKind.TotalDefense:
                     if (!Encounter.TotalDefense()) return "no standard action left";
@@ -369,11 +376,13 @@ namespace DnD4e.Core.Play
                     return null;
                 }
                 case CommandKind.SpendActionPoint:
+                    if (RegainInstead(c)) return null;
                     if (!Encounter.SpendActionPoint(cmd.ExtraAction)) return "can't spend an action point now";
                     Say($"{c.Id} spends an action point for an extra {cmd.ExtraAction.ToString().ToLowerInvariant()} action.");
                     // Inspiring Presence heals; Tactical Presence helps an extra attack (an extra standard action).
                     foreach (var line in ClassFeatures.ActionPointSpent(Grid, c, cmd.ExtraAction == ActionType.Standard, _random)) Say(line);
                     if (c.HasFeat("action-surge")) c.Feature.ActionSurgeFor = cmd.ExtraAction; // +3 to the attack rolls of the extra action
+                    PathActionPoint(c);
                     OfferActionPointInterrupts(c);
                     return null;
                 case CommandKind.HuntersQuarry:
@@ -618,7 +627,7 @@ namespace DnD4e.Core.Play
 
         private void CheckDefeated()
         {
-            foreach (var line in ClassFeatures.CheckDefeated(Grid, Combatants, DecisionsFor)) Say(line);
+            foreach (var line in ClassFeatures.CheckDefeated(Grid, Combatants, DecisionsFor, _random)) Say(line);
         }
 
         // ---- Weapons in hand (Brief 08 G11; 02 "Manipulating Objects (RC pp. 244–246)") ----
@@ -667,7 +676,8 @@ namespace DnD4e.Core.Play
         {
             var check = Movement.Validate(Grid, c, cmd.Path, cmd.Mode, null, cmd.DoubleMove ? Movement.Allowance(c, cmd.Mode) : 0);
             if (!check.Legal) return check.Reason;
-            if (!Encounter.Budget.CanTake(ActionType.Move)) return "no move action left";
+            bool minorShift = cmd.Mode == MoveMode.Shift && c.Feature.ShiftAsMinor && Encounter.Budget.CanTake(ActionType.Minor);
+            if (!minorShift && !Encounter.Budget.CanTake(ActionType.Move)) return "no move action left";
             if (cmd.Mode == MoveMode.Shift && !BeforeShift(c))
             {
                 // The interrupt invalidated the shift: the action is lost (02 §2 Action Types, Interrupt).
@@ -694,7 +704,7 @@ namespace DnD4e.Core.Play
         {
             var target = cmd.Targets.FirstOrDefault();
             // "Make a melee basic attack or bull rush against the target, with +1 to the attack roll."
-            var mba = cmd.PowerId == null ? c.MeleeBasicAttack : c.PowerDefinitions.FirstOrDefault(p => p.Id == cmd.PowerId && p.IsBullRush);
+            var mba = cmd.PowerId == null ? c.MeleeBasicAttack : c.PowerDefinitions.FirstOrDefault(p => p.Id == cmd.PowerId && (p.IsBullRush || SteelGraceCharge(c, p)));
             if (target == null || mba == null) return "a charge needs a target and a melee basic attack or bull rush";
             var start = Grid.PositionOf(c);
             var result = Encounter.MoveAsking(cmd.Path, MoveMode.Charge, target, false, oa => OpportunityAttack(oa, c));
@@ -783,7 +793,7 @@ namespace DnD4e.Core.Play
                 Say($"{mover.Id} leaves {attacker.Id} without provoking an opportunity attack (hit and run).");
                 return null;
             }
-            var mba = attacker.MeleeBasicAttack;
+            var mba = attacker.Has(ClassFeature.ArcaneRiposte) ? ArcaneRiposte(attacker) : attacker.MeleeBasicAttack;
             if (mba == null || PowerResolver.CheckUse(Grid, attacker, mba, new[] { mover }) != null) return null;
             if (!DecisionsFor(attacker).TakeOpportunityAttack(this, attacker, mover)) return null;
             // Intercepting swat (MV Orc Pummeler): "An enemy makes an opportunity attack against the orc": it uses its power against that enemy first (free action).
@@ -870,9 +880,10 @@ namespace DnD4e.Core.Play
                 Encounter.TakeAction(action);
                 return null;
             }
-            var outcome = Encounter.UsePower(power, targets, DecisionsFor(c), new ResolveOptions { BeforeShift = BeforeShift, Area = cmd.Area, TargetZone = cmd.TargetZone, ChoicesFor = DecisionsFor, Charge = charging && moved });
+            var outcome = Encounter.UsePower(power, targets, DecisionsFor(c), new ResolveOptions { BeforeShift = BeforeShift, Area = cmd.Area, TargetZone = cmd.TargetZone, ChoicesFor = DecisionsFor, Charge = charging && moved, WoundBonus = BolsteringBlood(c, power) });
             if (!outcome.Used) return outcome.Reason;
             Report(c, outcome);
+            PathAfterHealingPower(c, power, targets);
             HandleTriggers(outcome.Triggers);
             if (charging && moved && IsUp(c)) OfferAllyCharges(c, targets.FirstOrDefault());
             if (power.Maneuver != null && power.Maneuver.After && !moved && IsUp(c) && Encounter.Active == c)
@@ -1076,7 +1087,7 @@ namespace DnD4e.Core.Play
 
         /// <summary>Enemies of <paramref name="c"/> with Combat Challenge who marked it and are adjacent to it.</summary>
         private IEnumerable<Combatant> ChallengersOf(Combatant c) =>
-            Grid.Combatants.Where(f => f != c && !f.IsAllyOf(c) && f.Has(ClassFeature.CombatChallenge)
+            Grid.Combatants.Where(f => f != c && !f.IsAllyOf(c) && (f.Has(ClassFeature.CombatChallenge) || c.Effects.Any(e => e.ChallengedBy == f.Id))
                                        && c.MarkedBy == f.Id
                                        && GridGeometry.Adjacent(Grid.SpaceOf(f), Grid.SpaceOf(c)));
 
@@ -1578,6 +1589,7 @@ namespace DnD4e.Core.Play
             RechargesAfterUse(user, outcome);
             // Shadow form: no standard action for the rest of the turn.
             if (user == Encounter.Active && user.NoStandardActions) Encounter.Budget?.ForbidStandard();
+            PathAfterAttack(user, outcome);
         }
 
         private static readonly PowerDefinition VillainsNightmareCancel = PowerResolver.Synthetic("warlord-villains-nightmare-cancel", "Villain's Nightmare", PowerAction.ImmediateInterrupt);
@@ -1667,6 +1679,65 @@ namespace DnD4e.Core.Play
         /// Corellon's Grace feat (PHB p. 194): another creature within range spends an action point to take an extra action;
         /// the owner may take a move action as an immediate interrupt.
         /// </summary>
+        /// <summary>
+        /// Sword marshal, spiral tower and astral rejuvenation: "spend an action point to regain one encounter attack power
+        /// you have already used, instead of taking an extra action".
+        /// </summary>
+        private bool RegainInstead(Combatant c)
+        {
+            if (!c.Has(ClassFeature.SwordMarshalsAction) && !c.Has(ClassFeature.SpiralTowerAction) && !c.Has(ClassFeature.AstralRejuvenationAction))
+                return false;
+            var budget = Encounter.Budget;
+            if (!budget.CanAct || budget.SingleActionLimit || budget.OnlyFreeActions || !c.ActionPoints.CanSpend(Encounter.Round, Encounter.InSurpriseRound))
+                return false;
+            var spent = c.PowerDefinitions.Where(p => p.Kind == PowerKind.Attack && p.Usage == PowerUsage.Encounter && p.Level >= 1
+                && c.Powers.IsRegistered(p.Id) && !c.Powers.IsAvailable(p.Id)).ToList();
+            if (spent.Count == 0) return false;
+            var options = new[] { "Take an extra action" }.Concat(spent.Select(p => $"Regain {p.Name} instead")).ToList();
+            int pick = DecisionsFor(c).ChooseOption(c, "Action point", options);
+            if (pick <= 0 || pick > spent.Count || !c.ActionPoints.TrySpend(Encounter.Round, Encounter.InSurpriseRound)) return false;
+            c.Powers.Recharge(spent[pick - 1].Id);
+            Say($"{c.Id} spends an action point and regains {spent[pick - 1].Name}.");
+            return true;
+        }
+
+        /// <summary>What a paragon path adds to spending an action point for an extra action.</summary>
+        private void PathActionPoint(Combatant c)
+        {
+            foreach (var line in ParagonFeatures.ActionPointSpent(Grid, c, _random, c.Id)) Say(line);
+            if (c.Has(ClassFeature.BonusMoveAction) || c.Has(ClassFeature.PathfindersAction))
+            {
+                Encounter.Budget.AddExtraAction(ActionType.Move);
+                Say($"{c.Id} also gains a move action.");
+            }
+            if (c.Has(ClassFeature.ActionShift)) c.Feature.ShiftAsMinor = true;
+            var decide = DecisionsFor(c);
+            if (c.Has(ClassFeature.StormstepAction) && decide.TeleportDestination(c, 3, "Stormstep Action: teleport 3 squares") is GridPos to
+                && Teleport.CanTeleport(Grid, c, c, to, out _))
+            {
+                Grid.Place(c, to);
+                Say($"{c.Id} teleports to ({to.X},{to.Y}).");
+            }
+            if (c.Has(ClassFeature.CombatVeteransAction))
+            {
+                var allies = Combatants.Where(a => a != c && a.IsAllyOf(c) && IsUp(a) && Grid.IsPlaced(a)
+                    && Targeting.Range(Grid, Grid.SpaceOf(c), Grid.SpaceOf(a)) <= 10).ToList();
+                if (allies.Count > 0 && decide.ChooseCreature(c, allies) is Combatant ally)
+                    AllyFreeMove(c, new AllyMoveOrder { Mover = ally });
+            }
+            if (c.Has(ClassFeature.RadiantAction))
+            {
+                var near = Combatants.Where(e => !e.IsAllyOf(c) && IsUp(e) && Grid.IsPlaced(e)
+                    && Targeting.Range(Grid, Grid.SpaceOf(c), Grid.SpaceOf(e)) <= 5).ToList();
+                if (near.Count > 0 && (decide.ChooseCreature(c, near) ?? near[0]) is Combatant foe)
+                {
+                    var burn = new Effect("Radiant Action", c.Id, DurationKind.SaveEnds).WithOngoing(10, DamageTypes.None);
+                    foe.AddEffect(burn, c.Id);
+                    Say($"{foe.Id} takes ongoing 10 damage (save ends).");
+                }
+            }
+        }
+
         private void OfferActionPointInterrupts(Combatant spender)
         {
             if (!Grid.IsPlaced(spender)) return;
@@ -1978,6 +2049,7 @@ namespace DnD4e.Core.Play
             Result = partyUp ? CombatResult.PartyWins : CombatResult.MonstersWin;
             foreach (var away in Combatants.Where(x => x.IsInAstralRefuge).ToList())
                 ReturnFromAstralRefuge(away, away.Effects.First(x => x.AstralTurnsLeft > 0)); // astral refuge ends with the fight
+            SustainLifeSparks();
             Encounter.End();
             Grid.Zones.Clear();
             // Disease exposure: a saving throw at the end of the encounter (01 §7 "Disease (RC pp. 184–185)").

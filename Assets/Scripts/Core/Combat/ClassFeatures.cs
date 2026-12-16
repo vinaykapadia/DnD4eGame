@@ -17,7 +17,19 @@ namespace DnD4e.Core.Combat
         public string QuarryId { get; set; }
         /// <summary>One more quarry for the encounter (beast stalker's target).</summary>
         public string ExtraQuarryId { get; set; }
-        public bool HasQuarry(string id) => id != null && (QuarryId == id || ExtraQuarryId == id);
+        /// <summary>Battlefield Experience: more than one quarry at a time, up to the Wisdom modifier.</summary>
+        public List<string> MoreQuarries { get; } = new List<string>();
+        public bool HasQuarry(string id) => id != null && (QuarryId == id || ExtraQuarryId == id || MoreQuarries.Contains(id));
+        /// <summary>Infernal and Blood Action: ongoing damage the next hit deals (save ends).</summary>
+        public (int Amount, DamageTypes Types)? NextHitOngoing { get; set; }
+        /// <summary>Action Shift: after spending an action point, shifting is a minor action until the encounter ends.</summary>
+        public bool ShiftAsMinor { get; set; }
+        /// <summary>Warpriest's Strategy used this encounter.</summary>
+        public bool StrategyUsed { get; set; }
+        /// <summary>Slashing Wake dealt its damage this turn.</summary>
+        public bool SlashingWakeThisTurn { get; set; }
+        /// <summary>Prophetic Action: an extra move action waiting for a later turn.</summary>
+        public bool StoredMoveAction { get; set; }
         /// <summary>Hunter's Quarry damage dealt since the start of the ranger's own turn.</summary>
         public bool QuarryDamageDealt { get; set; }
         public bool QuarryDesignatedThisTurn { get; set; }
@@ -43,6 +55,11 @@ namespace DnD4e.Core.Combat
         {
             QuarryId = null;
             ExtraQuarryId = null;
+            MoreQuarries.Clear();
+            NextHitOngoing = null;
+            StoredMoveAction = false;
+            ShiftAsMinor = false;
+            StrategyUsed = false;
             QuarryDamageDealt = false;
             FateOfTheVoid = 0;
             TurnStart = null;
@@ -60,6 +77,7 @@ namespace DnD4e.Core.Combat
             CurseDesignatedThisTurn = false;
             CurseDamageThisTurn = false;
             SneakAttackThisTurn = false;
+            SlashingWakeThisTurn = false;
             ActionSurgeFor = null;
             ActionPointDamageBonus = 0;
         }
@@ -120,6 +138,12 @@ namespace DnD4e.Core.Combat
 
         public static void DesignateQuarry(Combatant c, Combatant target)
         {
+            if (c.Has(ClassFeature.BattlefieldExperience) && c.Feature.QuarryId != null && c.Feature.QuarryId != target.Id)
+            {
+                c.Feature.MoreQuarries.Remove(target.Id);
+                c.Feature.MoreQuarries.Add(c.Feature.QuarryId);
+                while (c.Feature.MoreQuarries.Count > Math.Max(0, c.AbilityModifier(Ability.Wisdom) - 1)) c.Feature.MoreQuarries.RemoveAt(0);
+            }
             c.Feature.QuarryId = target.Id;
             c.Feature.QuarryDesignatedThisTurn = true;
         }
@@ -174,10 +198,13 @@ namespace DnD4e.Core.Combat
                 var e = DiceExpression.Parse(dice);
                 return crit ? e.Maximum : e.Roll(random).Total;
             }
-            if (user.Has(ClassFeature.HuntersQuarry) && user.Feature.QuarryId == target.Id && !user.Feature.QuarryDamageDealt)
+            if (user.Has(ClassFeature.HuntersQuarry) && user.Feature.HasQuarry(target.Id) && !user.Feature.QuarryDamageDealt)
             {
                 int n = Roll(QuarryDice(user));
+                // Chosen Prey: +2 against creatures of the chosen kind.
+                if (user.Has(ClassFeature.ChosenPrey) && user.PathChoices.TryGetValue("prey", out var prey) && target.Keywords.Contains(prey)) n += 2;
                 total += n;
+                if (user.Has(ClassFeature.CruelRecovery)) user.HitPoints.GainTemporary(n + Math.Max(0, user.AbilityModifier(Ability.Wisdom)));
                 user.Feature.QuarryDamageDealt = true;
                 notes.Add($"Hunter's Quarry +{n}");
             }
@@ -193,6 +220,7 @@ namespace DnD4e.Core.Combat
             {
                 int n = Roll(SneakAttackDice(user));
                 if (user.Has(ClassFeature.BrutalScoundrel)) n += user.AbilityModifier(Ability.Strength);
+                if (user.Has(ClassFeature.BloodyEvisceration) && target.HitPoints.IsBloodied) n += Roll("1d6");
                 total += n;
                 user.Feature.SneakAttackThisTurn = true;
                 notes.Add($"Sneak Attack +{n}");
@@ -204,7 +232,8 @@ namespace DnD4e.Core.Combat
         /// A cursed enemy at 0 hit points or fewer: the curse ends and its warlock gains the pact boon (warlock.md PHB p. 130,
         /// "Eldritch Pact"). A defeated quarry stops being a quarry. Returns what happened.
         /// </summary>
-        public static List<string> CheckDefeated(BattleGrid grid, IEnumerable<Combatant> everyone, Func<Combatant, IPowerChoices> choicesFor)
+        public static List<string> CheckDefeated(BattleGrid grid, IEnumerable<Combatant> everyone, Func<Combatant, IPowerChoices> choicesFor,
+            IRandomProvider random = null)
         {
             var log = new List<string>();
             var all = everyone.ToList();
@@ -212,13 +241,64 @@ namespace DnD4e.Core.Combat
             {
                 if (c.HitPoints.Current > 0) continue;
                 foreach (var r in all.Where(r => r.Feature.QuarryId == c.Id)) r.Feature.QuarryId = null;
+                foreach (var r in all) r.Feature.MoreQuarries.Remove(c.Id);
                 if (c.CursedBy == null) continue;
                 var warlock = all.FirstOrDefault(w => w.Id == c.CursedBy);
                 c.CursedBy = null;
                 if (warlock == null || warlock.HitPoints.State == LifeState.Dead) continue;
+                if (random != null && PatronsFavor(grid, warlock, choicesFor?.Invoke(warlock), random, log)) continue;
                 PactBoon(grid, warlock, c, choicesFor?.Invoke(warlock), log);
             }
             return log;
+        }
+
+        /// <summary>
+        /// Patron's Favor (feytouched): in place of Misty Step, roll 1d6 and take that result or any lower one. True if Misty Step
+        /// is given up. Result 6 is left out: the errata gives no amount for it.
+        /// </summary>
+        private static bool PatronsFavor(BattleGrid grid, Combatant warlock, IPowerChoices choices, IRandomProvider random, List<string> log)
+        {
+            if (!warlock.Has(ClassFeature.PatronsFavor) || choices == null) return false;
+            int roll = random.NextInclusive(1, 6);
+            var options = new List<string> { "Misty Step" };
+            if (roll >= 3) options.Add("Make a saving throw");
+            if (roll >= 4) options.Add("Teleport 10 squares");
+            if (roll >= 5) options.Add("+2 speed");
+            if (options.Count == 1) return false;
+            int pick = choices.ChooseOption(warlock, $"Patron's Favor (rolled {roll})", options);
+            if (pick < 1 || pick >= options.Count) return false;
+            if (pick == 1)
+            {
+                if (WorstSaveEndsEffect(warlock) is Effect e)
+                {
+                    var saves = new TurnLog();
+                    TurnBoundaries.MakeSavingThrow(warlock, e, Dice.RollD20(random), saves, endOfTurn: false);
+                    log.AddRange(saves.Lines);
+                }
+            }
+            else if (pick == 2)
+            {
+                FreeTeleport(grid, warlock, 10, "Patron's Favor", choices, log);
+            }
+            else
+            {
+                warlock.AddEffect(new Effect("Patron's Favor +2 speed", warlock.Id, DurationKind.EndOfNextTurn, warlock.Id) { SpeedModifier = 2, Beneficial = true }, warlock.Id);
+                log.Add($"Patron's Favor: {warlock.Id} gains +2 speed.");
+            }
+            return true;
+        }
+
+        private static void FreeTeleport(BattleGrid grid, Combatant warlock, int squares, string why, IPowerChoices choices, List<string> log)
+        {
+            if (warlock.HitPoints.State != LifeState.Conscious || grid == null || !grid.IsPlaced(warlock) || choices == null) return;
+            var dest = choices.TeleportDestination(warlock, squares, why);
+            if (dest == null) return;
+            if (Targeting.Range(grid, grid.SpaceOf(warlock), BattleGrid.SpaceAt(warlock, dest.Value)) > squares
+                || !Teleport.CanTeleport(grid, warlock, warlock, dest.Value, out _)) return;
+            var left = grid.SpaceOf(warlock);
+            grid.Place(warlock, dest.Value);
+            log.Add($"{why}: {warlock.Id} teleports to ({dest.Value.X},{dest.Value.Y}).");
+            ParagonFeatures.SlashingWake(grid, warlock, left, log);
         }
 
         private static void PactBoon(BattleGrid grid, Combatant warlock, Combatant fallen, IPowerChoices choices, List<string> log)
@@ -242,13 +322,7 @@ namespace DnD4e.Core.Combat
             {
                 // Misty Step: teleport 3 squares as a free action; Improved Misty Step: 2 squares more (PHB p. 198).
                 int steps = warlock.HasFeat("improved-misty-step") ? 5 : 3;
-                if (warlock.HitPoints.State != LifeState.Conscious || grid == null || !grid.IsPlaced(warlock) || choices == null) return;
-                var dest = choices.TeleportDestination(warlock, steps, $"Misty Step ({fallen.Id} fell)");
-                if (dest == null) return;
-                if (Targeting.Range(grid, grid.SpaceOf(warlock), BattleGrid.SpaceAt(warlock, dest.Value)) > steps
-                    || !Teleport.CanTeleport(grid, warlock, warlock, dest.Value, out _)) return;
-                grid.Place(warlock, dest.Value);
-                log.Add($"Misty Step: {warlock.Id} teleports to ({dest.Value.X},{dest.Value.Y}).");
+                FreeTeleport(grid, warlock, steps, $"Misty Step ({fallen.Id} fell)", choices, log);
             }
         }
 

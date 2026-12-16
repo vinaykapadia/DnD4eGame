@@ -254,6 +254,9 @@ namespace DnD4e.Core.Content
                 }
             }
             if (Race != null) foreach (var w in Race.WeaponProficiencies) _weaponIds.Add(w);
+            // Angelic avenger Weapon Training: "proficiency with one heavy blade of your choice".
+            if (Features.Contains(ClassFeature.AngelicWeaponTraining) && _history.PathChoices.TryGetValue("weapon", out var blade))
+                _weaponIds.Add(blade);
             foreach (var (e, pick, _) in EffectsOf(FeatEffectKind.ArmorProficiency)) ArmorProficiencies.Add(e.Proficiency);
             foreach (var (e, pick, _) in EffectsOf(FeatEffectKind.ShieldProficiency)) ShieldProficiencies.Add(e.Proficiency);
             foreach (var (e, pick, _) in EffectsOf(FeatEffectKind.WeaponProficiency))
@@ -349,6 +352,8 @@ namespace DnD4e.Core.Content
                 foreach (var (e, pick, def) in EffectsOf(FeatEffectKind.SkillBonus))
                     if ((e.UsesChoice && pick.Choice == skill.Id) || e.Skills.Contains(skill.Id))
                         v.Add(e.AmountAt(Level), BonusType.Feat, def.Name);
+                if (Features.Contains(ClassFeature.SkillfulInfiltrator) && (skill.Id == "acrobatics" || skill.Id == "athletics" || skill.Id == "stealth"))
+                    v.Add(2, BonusType.Untyped, "Skillful Infiltrator");
                 if (!trained && untrainedFeat > 0) v.Add(untrainedFeat, BonusType.Feat, "untrained skills");
                 foreach (var item in Magic.Values.Where(i => i.Definition.Skills.Contains(skill.Id)))
                     v.Add(item.Enhancement, BonusType.Item, item.Name);
@@ -369,6 +374,13 @@ namespace DnD4e.Core.Content
                 .Add(conMod, BonusType.Untyped, "Constitution modifier");
             foreach (var (e, _, def) in EffectsOf(FeatEffectKind.HealingSurges)) HealingSurges.Add(e.AmountAt(Level), BonusType.Untyped, def.Name);
             if (Race != null && Race.Has(RaceTrait.DraconicHeritage)) SurgeValueBonus = conMod;
+            // Paragon path features: Battlehoned (pathfinder), Tough as Nails (combat veteran).
+            if (Features.Contains(ClassFeature.Battlehoned)) HealingSurges.Add(2, BonusType.Untyped, "Battlehoned");
+            if (Features.Contains(ClassFeature.ToughAsNails))
+            {
+                HealingSurges.Add(1, BonusType.Untyped, "Tough as Nails");
+                SurgeValueBonus += conMod;
+            }
 
             // Defenses (RC p. 79): 10 + ½ level + the better ability of each pair + armor, shield, class, racial, feat.
             bool lightOrNone = Armor == null || !Armor.Heavy;
@@ -382,6 +394,10 @@ namespace DnD4e.Core.Content
             // Staff of Defense: +1 AC while wielding a staff (wizard_part1of2.md "Wizard Class Features (PHB p. 157–158)").
             if (Features.Contains(ClassFeature.StaffOfDefense) && Implement?.Id == "staff")
                 ac.Add(1, BonusType.Untyped, "Staff of Defense");
+            // Pit fighter Armor Optimization and tactical warpriest Warpriest's Training.
+            if (Features.Contains(ClassFeature.ArmorOptimization) && Armor != null) ac.Add(1, BonusType.Untyped, "Armor Optimization");
+            if (Features.Contains(ClassFeature.WarpriestsTraining) && Armor != null && Armor.Heavy)
+                ac.Add(1, BonusType.Untyped, "Warpriest's Training");
             Defenses[DefenseKind.AC] = ac;
             Defenses[DefenseKind.Fortitude] = new SheetValue(10 + HalfLevel, "10 + ½ level")
                 .Add(Better(Ability.Strength, Ability.Constitution), BonusType.Untyped, "Strength or Constitution");

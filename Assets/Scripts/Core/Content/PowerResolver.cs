@@ -121,6 +121,8 @@ namespace DnD4e.Core.Content
         public bool Charge { get; set; }
         /// <summary>Power Attack: the user takes -2 to this melee attack roll for extra damage on a hit (PHB p. 199).</summary>
         public bool PowerAttack { get; set; }
+        /// <summary>Extra damage the whole power deals (Bolstering Blood).</summary>
+        public int WoundBonus { get; set; }
         /// <summary>The attack is the interrupt Combat Challenge grants (the fighter feats Distracting Shield, Potent Challenge and Shield Push).</summary>
         public bool CombatChallenge { get; set; }
         /// <summary>
@@ -1073,6 +1075,11 @@ namespace DnD4e.Core.Content
             private TurnLog Log => _outcome.Log;
 
             /// <summary>The lowest natural roll that is a critical hit against <paramref name="target"/> (sunder armor makes it 18).</summary>
+            private bool RerollsWithActionPoint(WeaponDefinition weapon) =>
+                _user.Has(ClassFeature.KenseiControlAction)
+                || _user.Has(ClassFeature.DaggermastersAction) && weapon?.Id == "dagger" && _power.HasKeyword("Weapon")
+                || _user.Has(ClassFeature.ArchersAction) && _ranged;
+
             private int CritMin(Combatant target)
             {
                 int min = target.CriticalMinAgainstMe;
@@ -1081,6 +1088,7 @@ namespace DnD4e.Core.Content
                 if (_critIfMarked >= 2 && target.MarkedBy == _user.Id) min = Math.Min(min, _critIfMarked);
                 if (_critIfBloodied >= 2 && target.HitPoints.IsBloodied) min = Math.Min(min, _critIfBloodied);
                 foreach (var e in _user.Effects.Where(e => e.CritMinOwn >= 2)) min = Math.Min(min, e.CritMinOwn);
+                min = Math.Min(min, ParagonFeatures.CritMin(_user, _power, _weapon));
                 return Math.Min(min, AttackRolls.DefaultCriticalRangeMin);
             }
 
@@ -1124,6 +1132,7 @@ namespace DnD4e.Core.Content
                 var parts = new List<(int Value, string Why)> { (tr.AttackBonus - mods.Total, null) };
                 if (mods.All.Sum(m => m.Value) == mods.Total) parts.AddRange(mods.All.Where(m => m.Value != 0).Select(m => (m.Value, m.Source ?? "situational")));
                 else if (mods.Total != 0) parts.Add((mods.Total, "situational"));
+                tr.AttackBonus += ParagonFeatures.AttackBonus(_grid, _user, target, weapon, _power, parts);
                 _combatAdvantage = AttackContext.HasCombatAdvantage(_grid, _user, target, kind, wintertouched);
                 _attackKind = kind;
                 if (_combatAdvantage && FeatsInCombat.NimbleBlade(_user, weapon, true) != 0)
@@ -1246,6 +1255,8 @@ namespace DnD4e.Core.Content
                     tr.Defense += target.ExtraDefenseModifier(target.MobRule.Bonus, BonusType.Power, "Mob Rule", attack.Defense);
                 // Garrote grip: "Until the target escapes, you have cover".
                 if (_grid.Combatants.Any(c => c.Effects.Any(e => e.GarroteTurns >= 0 && e.Grab && e.SourceId == target.Id))) tr.Defense += 2;
+                if (_options != null && _options.OpportunityAttack && attack.Defense == DefenseKind.AC)
+                    tr.Defense += target.Effects.Select(e => e.OpportunityAcBonus).DefaultIfEmpty(0).Max();
                 // Disruptive strike (ranger.md): "You or an ally is attacked by a creature" (immediate interrupt): the ranger attacks the
                 // attacker, and a hit puts a penalty on the triggering attack roll.
                 if (!redirected && _power.Attack != null && !target.IsAllyOf(_user))
@@ -1288,7 +1299,30 @@ namespace DnD4e.Core.Content
                     _user.RemoveEffect(twice);
                     Log.Add($"{_user.Id} rolls twice ({first.Natural}, {second.Natural}) and uses the lower ({twice.Name}).");
                 }
+                else if (natural == null && !redirected && attack.Defense == DefenseKind.Will && _user.Has(ClassFeature.TerrifyingInsight)
+                         && _choices != null && _choices.UseFeature(_user, $"Terrifying Insight: roll twice against {target.Id}'s Will (a miss leaves you dazed)?"))
+                {
+                    var one = AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense, CritMin(target));
+                    var two = AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense, CritMin(target));
+                    roll = one.Total >= two.Total ? one : two;
+                    Log.Add($"{_user.Id} rolls twice ({one.Natural}, {two.Natural}) and uses the higher (Terrifying Insight).");
+                    if (!roll.IsHit)
+                        _user.AddEffect(new Effect("dazed (Terrifying Insight)", _user.Id, DurationKind.EndOfNextTurn, _user.Id).With(Condition.Dazed), _turnId);
+                }
                 else roll = natural != null ? AttackRolls.Resolve(natural.Value, tr.AttackBonus, tr.Defense, CritMin(target)) : AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense, CritMin(target));
+                // Warpriest's Strategy: once per encounter, a 1 on a melee or close attack by the warpriest or an adjacent ally is rerolled.
+                if (roll.Natural == 1 && (kind == AttackKind.Melee || kind == AttackKind.Close) && _grid.IsPlaced(_user))
+                {
+                    var priest = _grid.Combatants.FirstOrDefault(c => c.IsAllyOf(_user) && c.Has(ClassFeature.WarpriestsStrategy) && !c.Feature.StrategyUsed
+                        && c.HitPoints.State == LifeState.Conscious && _grid.IsPlaced(c)
+                        && (c == _user || GridGeometry.Adjacent(_grid.SpaceOf(c), _grid.SpaceOf(_user))));
+                    if (priest != null && ChoicesOf(priest) is IPowerChoices strategist && strategist.UseFeature(priest, $"Warpriest's Strategy: reroll {_user.Id}'s natural 1?"))
+                    {
+                        priest.Feature.StrategyUsed = true;
+                        roll = AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense, CritMin(target));
+                        Log.Add($"Warpriest's Strategy: the natural 1 is rerolled: {roll.Total}.");
+                    }
+                }
                 // The curse of five fates counts each attack roll.
                 var fateEnded = _user.CountFateInstance();
                 if (fateEnded != null) Log.Add(fateEnded);
@@ -1496,6 +1530,15 @@ namespace DnD4e.Core.Content
                         roll = AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense, CritMin(target));
                         break;
                     }
+                // Kensei, daggermaster and battlefield archer: an action point rerolls a missed attack roll instead of buying an action.
+                if (!roll.IsHit && !redirected && _user.Id == _turnId && RerollsWithActionPoint(weapon)
+                    && _user.ActionPoints.CanSpend(_grid.CombatRound, _grid.SurpriseRound) && roll.Total + 10 >= tr.Defense
+                    && ChoicesOf(_user) is IPowerChoices spender && spender.UseFeature(_user, $"Spend an action point to reroll the attack against {target.Id} ({roll.Total} missed)?")
+                    && _user.ActionPoints.TrySpend(_grid.CombatRound, _grid.SurpriseRound))
+                {
+                    roll = AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense, CritMin(target));
+                    Log.Add($"{_user.Id} spends an action point and rerolls: {roll.Total}.");
+                }
                 // Accursed shroud: a cursed creature "must reroll any successful attack it makes" and take the new result.
                 if (roll.IsHit && _user.Effects.Any(e => e.RerollHitsFor != null && ClassFeatures.IsCursed(_user)))
                 {
@@ -2291,10 +2334,29 @@ namespace DnD4e.Core.Content
                             notes.Add($"+{_nextAttackDamage} extra damage");
                             _nextAttackDamage = 0;
                         }
+                        extra += _options?.WoundBonus ?? 0;
+                        if (_options != null && _options.WoundBonus > 0) notes.Add($"Bolstering Blood +{_options.WoundBonus}");
+                        var spark = _user.Effects.FirstOrDefault(e => e.NextHitDazes);
+                        if (spark != null)
+                        {
+                            _user.RemoveEffect(spark);
+                            target.AddEffect(new Effect("dazed (life spark)", _user.Id, DurationKind.EndOfNextTurn, _user.Id).With(Condition.Dazed), _turnId);
+                            Log.Add($"{target.Id} is dazed (life spark).");
+                        }
+                        extra += ParagonFeatures.DamageBonus(_grid, _user, target, _weapon, _power,
+                            _options != null && _options.OpportunityAttack, crit, _random, notes);
                         if (extra > 0)
                         {
                             amount += extra;
                             Log.Add($"{string.Join(", ", notes)}.");
+                        }
+                        if (_user.Feature.NextHitOngoing is var (bleed, bleedTypes))
+                        {
+                            _user.Feature.NextHitOngoing = null;
+                            var burn = new Effect("ongoing damage", _user.Id, DurationKind.SaveEnds);
+                            burn.Ongoing.Add(new OngoingDamage(bleed, bleedTypes));
+                            target.AddEffect(burn, _turnId);
+                            Log.Add($"{target.Id} takes ongoing {bleed} damage (save ends).");
                         }
                     }
                     // Unbreakable, last-ditch evasion, shielding shades: the interrupt that cut this attack's damage.
@@ -2310,6 +2372,8 @@ namespace DnD4e.Core.Content
                         AttackerWeakened = _user.Conditions.IsWeakened && _power.Attack != null,
                         ExtraVulnerability = _power.Attack != null ? kv.Key.AttackVulnerabilityTo(_user.Id) : 0,
                         Critical = crit && !fromMiss && result?.Roll != null,
+                        IgnoreResistance = _user.Has(ClassFeature.ChampionsHammer)
+                            && (kv.Key.Keywords.Contains("demon") || kv.Key.Keywords.Contains("elemental")),
                     };
                     bool wasBloodied = kv.Key.HitPoints.IsBloodied;
                     bool wasUp = kv.Key.HitPoints.State == LifeState.Conscious;
@@ -2745,8 +2809,10 @@ namespace DnD4e.Core.Content
                         // Prone lasts until the creature stands up (02 "Prone"; Brief 04), so it isn't a timed effect.
                         if (step.Conditions.Contains(Condition.Prone))
                         {
+                            bool standing = !who.Conditions.Has(Condition.Prone);
                             who.SetProne(true);
                             Log.Add($"{who.Id} is knocked prone.");
+                            if (standing) Trample(who);
                         }
                         // An unconscious creature falls prone if it can (02 §8 "Unconscious").
                         else if (step.Conditions.Contains(Condition.Unconscious) && who.HitPoints.State == LifeState.Conscious)
@@ -3699,8 +3765,12 @@ namespace DnD4e.Core.Content
                             Log.Add($"{who.Id} can't teleport there.");
                             break;
                         }
+                        var left = _grid.SpaceOf(who);
                         _grid.Place(who, dest.Value);
                         Log.Add($"{who.Id} teleports to ({dest.Value.X},{dest.Value.Y}).");
+                        var wake = new List<string>();
+                        ParagonFeatures.SlashingWake(_grid, who, left, wake);
+                        foreach (var line in wake) Log.Add(line);
                         break;
                     }
                     case StepKind.ChooseOne:
@@ -4136,6 +4206,14 @@ namespace DnD4e.Core.Content
                 _outcome.Triggers.AddRange(MovementTriggers(_grid, mover, from, new[] { to }, shifted: true));
             }
 
+            /// <summary>Trample the Fallen: a creature the iron vanguard pushes or knocks prone takes Constitution damage.</summary>
+            private void Trample(Combatant who)
+            {
+                if (!_user.Has(ClassFeature.TrampleTheFallen) || who.IsAllyOf(_user) || who.HitPoints.State == LifeState.Dead) return;
+                var taken = who.TakeDamage(new DamageInstance(Math.Max(0, _user.AbilityModifier(Ability.Constitution)), DamageTypes.None, DamageSource.Other));
+                Log.Add($"Trample the Fallen: {who.Id} takes {taken.Final} damage.");
+            }
+
             private void ForcedMove(EffectStep step, Combatant who)
             {
                 if (_choices == null) return;
@@ -4143,6 +4221,7 @@ namespace DnD4e.Core.Content
                     : step.Kind == StepKind.Pull ? ForcedMoveKind.Pull : ForcedMoveKind.Slide;
                 var start = _grid.PositionOf(who);
                 int distance = step.Distance + (step.DistanceAbility != null ? _user.AbilityModifier(step.DistanceAbility.Value) : 0);
+                if (who.Has(ClassFeature.BodyControl)) distance--; // "reduce the distance you move by 1 square"
                 if (distance < 1) return;
                 var path = _choices.ForcedMovePath(_user, who, kind, distance) ?? Array.Empty<GridPos>();
                 var check = ForcedMovement.Validate(_grid, who, kind, _grid.SpaceOf(_user), distance, path);
@@ -4160,6 +4239,7 @@ namespace DnD4e.Core.Content
                 var end = ForcedMovement.Apply(_grid, who, check, path, _random);
                 _lastVacated = start;
                 if (end != start) Log.Add($"{who.Id} is {(kind == ForcedMoveKind.Push ? "pushed" : kind == ForcedMoveKind.Pull ? "pulled" : "slid")} to {end}.");
+                if (end != start && kind == ForcedMoveKind.Push) Trample(who);
             }
 
             private GridPos? _lastVacated;
