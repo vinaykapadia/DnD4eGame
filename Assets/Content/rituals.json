@@ -1,0 +1,213 @@
+{
+  "rituals": [
+    {
+      "id": "comprehend-language",
+      "name": "Comprehend Language",
+      "level": 1,
+      "category": "Exploration",
+      "minutes": 10,
+      "duration": "24 hours",
+      "componentGp": 10,
+      "priceGp": 50,
+      "keySkills": [
+        "arcana"
+      ],
+      "check": true,
+      "surges": 0,
+      "effect": "ComprehendLanguage",
+      "text": [
+        "Understand one language for 24 hours; with an Arcana result of 35 or higher, also speak it."
+      ],
+      "source": {
+        "file": "05_feats_and_rituals/05_rituals_and_martial_practices.md",
+        "heading": "Comprehend Language (PHB p. 302)"
+      },
+      "note": "The levels have no dialogue or writing yet, so it only marks the language as understood."
+    },
+    {
+      "id": "gentle-repose",
+      "name": "Gentle Repose",
+      "level": 1,
+      "category": "Restoration",
+      "minutes": 60,
+      "duration": "Special",
+      "componentGp": 10,
+      "priceGp": 50,
+      "keySkills": [
+        "heal"
+      ],
+      "check": false,
+      "surges": 0,
+      "effect": "GentleRepose",
+      "text": [
+        "A dead ally can be raised for 150 days instead of 30."
+      ],
+      "source": {
+        "file": "05_feats_and_rituals/05_rituals_and_martial_practices.md",
+        "heading": "Gentle Repose (PHB p. 305)"
+      }
+    },
+    {
+      "id": "detect-secret-doors",
+      "name": "Detect Secret Doors",
+      "level": 3,
+      "category": "Exploration",
+      "minutes": 10,
+      "duration": "Instantaneous",
+      "componentGp": 25,
+      "priceGp": 125,
+      "keySkills": [
+        "arcana"
+      ],
+      "check": true,
+      "surges": 0,
+      "effect": "DetectSecretDoors",
+      "text": [
+        "An Arcana check whose result is a bonus to a Perception check for secret doors in line of sight."
+      ],
+      "source": {
+        "file": "05_feats_and_rituals/05_rituals_and_martial_practices.md",
+        "heading": "Detect Secret Doors (PHB p. 303)"
+      }
+    },
+    {
+      "id": "enchant-magic-item",
+      "name": "Enchant Magic Item",
+      "level": 4,
+      "category": "Creation",
+      "minutes": 60,
+      "duration": "Permanent",
+      "componentGp": 0,
+      "priceGp": 175,
+      "keySkills": [
+        "arcana"
+      ],
+      "check": false,
+      "surges": 0,
+      "effect": "EnchantMagicItem",
+      "text": [
+        "Make a common magic item of your level or lower for its price, or raise an unworn item 5 levels for the difference."
+      ],
+      "source": {
+        "file": "05_feats_and_rituals/05_rituals_and_martial_practices.md",
+        "heading": "Enchant Magic Item (PHB p. 304)"
+      }
+    },
+    {
+      "id": "knock",
+      "name": "Knock",
+      "level": 4,
+      "category": "Exploration",
+      "minutes": 10,
+      "duration": "Instantaneous",
+      "componentGp": 35,
+      "priceGp": 175,
+      "keySkills": [
+        "arcana"
+      ],
+      "check": true,
+      "surges": 1,
+      "effect": "Knock",
+      "text": [
+        "Unlock a door: an Arcana check with +5 against the lock. Costs a healing surge."
+      ],
+      "source": {
+        "file": "05_feats_and_rituals/05_rituals_and_martial_practices.md",
+        "heading": "Knock (PHB p. 307)"
+      }
+    },
+    {
+      "id": "brew-potion",
+      "name": "Brew Potion",
+      "level": 5,
+      "category": "Creation",
+      "minutes": 60,
+      "duration": "Permanent until consumed",
+      "componentGp": 0,
+      "priceGp": 75,
+      "keySkills": [
+        "arcana",
+        "religion"
+      ],
+      "check": false,
+      "surges": 0,
+      "effect": "BrewPotion",
+      "text": [
+        "Make a common potion of your level or lower for its price."
+      ],
+      "source": {
+        "file": "05_feats_and_rituals/05_rituals_and_martial_practices.md",
+        "heading": "Brew Potion (PHB p. 301)"
+      }
+    },
+    {
+      "id": "cure-disease",
+      "name": "Cure Disease",
+      "level": 6,
+      "category": "Restoration",
+      "minutes": 10,
+      "duration": "Instantaneous",
+      "componentGp": 150,
+      "priceGp": 360,
+      "keySkills": [
+        "heal"
+      ],
+      "check": true,
+      "surges": 0,
+      "effect": "CureDisease",
+      "text": [
+        "Cure one disease. A Heal check minus the disease's level decides how much damage the cure does; 0 or lower kills."
+      ],
+      "source": {
+        "file": "05_feats_and_rituals/05_rituals_and_martial_practices.md",
+        "heading": "Cure Disease (PHB p. 303)"
+      }
+    },
+    {
+      "id": "disenchant-magic-item",
+      "name": "Disenchant Magic Item",
+      "level": 6,
+      "category": "Creation",
+      "minutes": 60,
+      "duration": "Instantaneous",
+      "componentGp": 25,
+      "priceGp": 360,
+      "keySkills": [
+        "arcana"
+      ],
+      "check": false,
+      "surges": 0,
+      "effect": "DisenchantMagicItem",
+      "text": [
+        "Destroy an unworn item of your level or lower for residuum: 20% of a common item's value, 50% uncommon, 100% rare."
+      ],
+      "source": {
+        "file": "05_feats_and_rituals/05_rituals_and_martial_practices.md",
+        "heading": "Disenchant Magic Item (PHB p. 304)"
+      }
+    },
+    {
+      "id": "raise-dead",
+      "name": "Raise Dead",
+      "level": 8,
+      "category": "Restoration",
+      "minutes": 480,
+      "duration": "Instantaneous",
+      "componentGp": 500,
+      "priceGp": 680,
+      "keySkills": [
+        "heal"
+      ],
+      "check": false,
+      "surges": 0,
+      "effect": "RaiseDead",
+      "text": [
+        "A hero dead no more than 30 days returns as after an extended rest, with -1 to attacks, checks and saves until three milestones."
+      ],
+      "source": {
+        "file": "05_feats_and_rituals/05_rituals_and_martial_practices.md",
+        "heading": "Raise Dead (PHB p. 311)"
+      }
+    }
+  ]
+}

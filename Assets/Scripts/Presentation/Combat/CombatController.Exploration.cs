@@ -37,6 +37,7 @@ namespace DnD4e.Presentation.Combat
         private VisualElement _preparePanel;
         private readonly LevelUpScreen _levelUp = new LevelUpScreen();
         private readonly InventoryScreen _inventory = new InventoryScreen();
+        private readonly RitualScreen _rituals = new RitualScreen();
         private float _stepTimer;
         private Combatant _alone;
         private Door _doorTarget;
@@ -182,6 +183,7 @@ namespace DnD4e.Presentation.Combat
             _preparePanel = null;
             _levelUp.Hide();
             _inventory.Hide();
+            _rituals.Hide();
             _alone = null;
             _doorTarget = null;
             _walkScript.Clear();
@@ -209,7 +211,7 @@ namespace DnD4e.Presentation.Combat
             }
 
             // Choosing a level or spells: the world waits.
-            if (_levelUp.Visible || _inventory.Visible || _preparePanel != null) return true;
+            if (_levelUp.Visible || _inventory.Visible || _rituals.Visible || _preparePanel != null) return true;
 
             if (kb != null && kb.escapeKey.wasPressedThisFrame)
             {
@@ -401,6 +403,8 @@ namespace DnD4e.Presentation.Combat
                     OnClick = () => OfferLevelUp(ExtendedRestNow) },
                 new HudButton { Label = "Gear & shop", Detail = $"{_world.Inventory.Gold} gp", Enabled = _world.WhyCannotTrade() == null && !_world.IsMoving,
                     Tooltip = "Wear magic items, hand out potions, and buy and sell.", OnClick = OpenInventory },
+                new HudButton { Label = "Rituals", Detail = "book", Enabled = _world.WhyCannotTrade() == null && !_world.IsMoving,
+                    Tooltip = "Perform rituals, such as raising the dead or opening a lock, and add them to ritual books.", OnClick = OpenRituals },
                 new HudButton { Label = "Save / Load", Detail = "slots", Tooltip = "Save the game in a slot, or load one. Saving works between fights.",
                     OnClick = OpenSaveSlots },
                 new HudButton { Label = "XP (test)", Detail = "next level", Enabled = !_world.Progress.AtOpenLimit && !_world.Progress.LevelUpReady,
@@ -535,6 +539,16 @@ namespace DnD4e.Presentation.Combat
         {
             if (_world == null || _world.WhyCannotTrade() != null) return;
             _inventory.Show(_uiRoot, _library, _world, () =>
+            {
+                Autosave();
+                _worldBarDirty = true;
+            });
+        }
+
+        private void OpenRituals()
+        {
+            if (_world == null || _world.WhyCannotTrade() != null) return;
+            _rituals.Show(_uiRoot, _library, _world, () =>
             {
                 Autosave();
                 _worldBarDirty = true;

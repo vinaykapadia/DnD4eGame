@@ -27,7 +27,7 @@ namespace DnD4e.Core.Exploration
         public int Level => Build.Level;
         internal ExplorationSession Session { get; set; }
         /// <summary>A skill modifier, with the +1 racial bonus to Perception an elf ally nearby grants (Group Awareness).</summary>
-        public int Skill(string id) => SkillChecks.HeroSkill(Sheet, id)
+        public int Skill(string id) => SkillChecks.HeroSkill(Sheet, id) - Creature.DeathPenalty
             + (string.Equals(id, "perception", StringComparison.OrdinalIgnoreCase) ? Session?.GroupAwarenessBonus(this) ?? 0 : 0)
             + (string.Equals(id, "insight", StringComparison.OrdinalIgnoreCase) ? Session?.GroupInsightBonus(this) ?? 0 : 0);
         /// <summary>The modifier for one use of a skill, with the bonus carried gear gives it (thieves' tools: +2 to open a lock).</summary>
@@ -35,6 +35,12 @@ namespace DnD4e.Core.Exploration
         public int PassivePerception => SkillChecks.Passive(Skill("perception"));
         public bool IsDead => Creature.HitPoints.IsDead;
         public bool IsUp => Creature.HitPoints.State == LifeState.Conscious;
+        /// <summary>The game time (seconds) the hero died, if dead.</summary>
+        public long? DiedAt { get; internal set; }
+        /// <summary>Gentle Repose was performed on the body.</summary>
+        public bool Reposed { get; internal set; }
+        /// <summary>Languages understood through Comprehend Language, with the game time it ends.</summary>
+        public Dictionary<string, long> Understands { get; } = new Dictionary<string, long>(StringComparer.Ordinal);
     }
 
     /// <summary>A monster group in the level and what it knows (Brief 11 §3.3). Its name is plural ("The lookouts").</summary>
@@ -903,6 +909,7 @@ namespace DnD4e.Core.Exploration
                 }
             }
             foreach (var item in grid.Items) Grid.Items.Add(item);
+            NoteDeaths();
             SettleItems(fight, won && !_mergedEncounter);
             if (!won)
             {
@@ -921,6 +928,7 @@ namespace DnD4e.Core.Exploration
                 if (EncountersSinceExtendedRest % 2 == 0)
                 {
                     foreach (var h in Living.Select(p => p.Creature)) h.ActionPoints.Count++;
+                    PassMilestone();
                     Say("Milestone: each hero gains an action point.");
                 }
             }
@@ -1052,6 +1060,7 @@ namespace DnD4e.Core.Exploration
             // Diseases progress at the end of each extended rest (01 §7 "Disease (RC pp. 184–185)").
             var disease = new List<string>();
             foreach (var p in Living) disease.AddRange(Diseases.AfterExtendedRest(p.Creature, _random));
+            NoteDeaths();
             EncountersSinceExtendedRest = 0;
             _encounterOpenUntil = null;
             PassTime(6 * GameClock.Hour);
@@ -1123,7 +1132,7 @@ namespace DnD4e.Core.Exploration
         {
             if (!HeroesAt(d).Contains(hero)) return new CheckResult { Text = $"{hero.Creature.Id} isn't next to the door." };
             int dc = DoorDefinition.ForceDc(d.Definition.Material) ?? 13;
-            int mod = SkillChecks.HeroAbilityCheck(hero.Sheet, hero.Level, Ability.Strength);
+            int mod = SkillChecks.HeroAbilityCheck(hero.Sheet, hero.Level, Ability.Strength) - hero.Creature.DeathPenalty;
             int total = SkillChecks.D20(_random) + mod;
             d.ForceAttempts++;
             bool ok = total >= dc;

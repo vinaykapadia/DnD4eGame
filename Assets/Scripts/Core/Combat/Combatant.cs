@@ -22,7 +22,12 @@ namespace DnD4e.Core.Combat
         public int? HealSkill { get; set; }
         /// <summary>Skill check modifiers by skill name ("Athletics", "Stealth"), for escape, hiding and finding the hidden.</summary>
         public Dictionary<string, int> SkillModifiers { get; } = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        public int Skill(string name) => SkillModifiers.TryGetValue(name, out var v) ? v : 0;
+        public int Skill(string name) => (SkillModifiers.TryGetValue(name, out var v) ? v : 0) - DeathPenalty;
+        /// <summary>Milestones left before the Raise Dead death penalty fades (PHB p. 311).</summary>
+        public int DeathPenaltyMilestones { get; set; }
+        /// <summary>-1 to attack rolls, skill checks, saving throws and ability checks while raised from the dead
+        /// (05_rituals_and_martial_practices.md "Raise Dead (PHB p. 311)").</summary>
+        public int DeathPenalty => DeathPenaltyMilestones > 0 ? 1 : 0;
         /// <summary>Passive Perception: 10 + the Perception modifier (01 §3 "Opposed Checks, Taking 10, Passive Checks").</summary>
         public int PassivePerception => 10 + Skill("Perception");
         /// <summary>The magic items the creature has on (heroes only).</summary>

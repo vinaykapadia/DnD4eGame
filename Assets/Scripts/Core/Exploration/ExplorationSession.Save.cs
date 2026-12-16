@@ -93,6 +93,8 @@ namespace DnD4e.Core.Exploration
                 Xp = Progress.Xp,
                 Gold = Inventory.Gold,
                 Stash = Inventory.Stash.ToList(),
+                Residuum = Inventory.Residuum,
+                Scrolls = Inventory.Scrolls.ToList(),
                 EncountersSinceExtendedRest = EncountersSinceExtendedRest,
                 EncounterOpenUntil = _encounterOpenUntil,
                 LastExtendedRestStart = _lastExtendedRestStart,
@@ -105,6 +107,9 @@ namespace DnD4e.Core.Exploration
             {
                 var c = CaptureCreature(p.Creature);
                 c.Build = p.Build;
+                c.DiedAt = p.DiedAt;
+                c.Reposed = p.Reposed;
+                c.Understands = p.Understands.Count > 0 ? new Dictionary<string, long>(p.Understands) : null;
                 var fresh = HeroFactory.Create(p.Build, _library, Scenario.PartySide);
                 var extra = fresh.Stowed.Select(w => w.SaveKey).ToList();
                 foreach (var w in p.Creature.Stowed)
@@ -140,6 +145,7 @@ namespace DnD4e.Core.Exploration
                 ActionPoints = c.ActionPoints.Count, SecondWindUsed = c.SecondWindUsed, SavageDemiseUsed = c.SavageDemiseUsed,
                 BloodiedRechargeDone = c.BloodiedRechargeDone, ReactiveSaveUsed = c.ReactiveSaveUsed,
                 GroupsUsed = c.Powers.SaveGroupsUsed(),
+                DeathPenalty = c.DeathPenaltyMilestones,
             };
             if (Grid.IsPlaced(c))
             {
@@ -174,7 +180,11 @@ namespace DnD4e.Core.Exploration
             var builds = save.Heroes.Select(h => h.Build).ToList();
             var progress = new PartyProgress(library.Advancement, Math.Max(save.PartyLevel, builds.Max(b => b.Level)), save.Xp);
             // A save from before items existed has no gold: the party gets what its heroes didn't spend.
-            var inventory = save.Gold == null ? null : new PartyInventory { Gold = save.Gold.Value, Stash = (save.Stash ?? new List<string>()).ToList() };
+            var inventory = save.Gold == null ? null : new PartyInventory
+            {
+                Gold = save.Gold.Value, Stash = (save.Stash ?? new List<string>()).ToList(),
+                Residuum = save.Residuum, Scrolls = (save.Scrolls ?? new List<string>()).ToList(),
+            };
             var s = new ExplorationSession(library, save.LevelId, builds, random, new GameClock(save.ClockSeconds), progress, inventory);
             s.Apply(save);
             return s;
@@ -195,6 +205,9 @@ namespace DnD4e.Core.Exploration
                 var hs = save.Heroes[i];
                 var c = Party[i].Creature;
                 ApplyCreature(c, hs);
+                Party[i].DiedAt = hs.DiedAt;
+                Party[i].Reposed = hs.Reposed;
+                foreach (var kv in hs.Understands ?? new Dictionary<string, long>()) Party[i].Understands[kv.Key] = kv.Value;
                 foreach (var w in hs.ExtraWeapons ?? new List<string>())
                     if (SavedWeapon(w) is WeaponDefinition def) c.Stowed.Add(def);
             }
@@ -237,6 +250,8 @@ namespace DnD4e.Core.Exploration
                 SetDoorTerrain(d);
             }
 
+            NoteDeaths(); // a save from before the time of death was kept counts from now
+
             Grid.Items.Clear();
             foreach (var it in save.Items ?? new List<ItemSave>())
                 if (SavedWeapon(it.Weapon) is WeaponDefinition def) Grid.Items.Add(new GroundItem(def, new GridPos(it.X, it.Y)));
@@ -255,6 +270,7 @@ namespace DnD4e.Core.Exploration
             c.SavageDemiseUsed = s.SavageDemiseUsed;
             c.BloodiedRechargeDone = s.BloodiedRechargeDone;
             c.ReactiveSaveUsed = s.ReactiveSaveUsed;
+            c.DeathPenaltyMilestones = s.DeathPenalty;
             foreach (var p in s.Powers ?? new List<PowerStateSave>()) c.Powers.RestoreState(p.Id, p.Expended, p.Used);
             c.Powers.RestoreGroupsUsed(s.GroupsUsed ?? new List<string>());
             c.Diseases.Clear();

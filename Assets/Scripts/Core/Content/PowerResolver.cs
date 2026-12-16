@@ -822,6 +822,7 @@ namespace DnD4e.Core.Content
                     || (!twoHandedWeapon && user.Has(ClassFeature.FighterWeaponTalentOneHanded)))
                     others.Add(1, BonusType.Untyped, "Fighter Weapon Talent");
             }
+            if (user.DeathPenalty != 0) others.Add(-user.DeathPenalty, BonusType.Untyped, "Death penalty");
             if (a.PowerBonus != 0) others.Add(a.PowerBonus, BonusType.Untyped, power.Id); // "Strength + 2 vs. AC": part of the power's attack
             // "Gain a power bonus to this attack equal to your Wisdom modifier" (hawk's talon).
             if (a.PowerBonusAbility != null && user.AbilityModifier(a.PowerBonusAbility.Value) != 0)

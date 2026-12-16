@@ -351,11 +351,10 @@
       "choice": "None",
       "effects": [
         {
-          "kind": "NoCombatEffect"
+          "kind": "RitualCaster"
         }
       ],
       "benefit": "You can master and perform rituals of your level or lower. See Chapter 10 for information on acquiring, mastering, and performing rituals. Even though some rituals use the Heal skill or the Nature skill, the Arcana skill or the Religion skill is required to understand how to perform rituals.",
-      "note": "Rituals are out of scope for now (Brief 07 D8).",
       "source": {
         "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
         "heading": "Ritual Caster (PHB p. 200)"

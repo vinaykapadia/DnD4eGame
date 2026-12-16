@@ -1599,6 +1599,7 @@ namespace DnD4e.Core.Content
 
     public sealed class ContentFile
     {
+        public List<RitualDefinition> Rituals { get; set; }
         public List<MagicItemDefinition> Items { get; set; }
         /// <summary>The levelling tables (Brief 12).</summary>
         public AdvancementDefinition Advancement { get; set; }

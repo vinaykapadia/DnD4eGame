@@ -368,7 +368,7 @@ namespace DnD4e.Core.Content
             var sheet = CharacterSheet.Compute(at, lib);
             var suggested = lib.Advancement.SuggestedFeats.Where(s => s.Class == cls.Id).SelectMany(s => s.Feats);
             var ordered = suggested.Concat(CommonFeats)
-                .Concat(lib.Feats.Where(f => f.Choice == FeatChoiceKind.None && f.Effects.Any(e => e.Kind != FeatEffectKind.NoCombatEffect))
+                .Concat(lib.Feats.Where(f => f.Choice == FeatChoiceKind.None && f.Effects.Any(e => e.Kind != FeatEffectKind.NoCombatEffect && e.Kind != FeatEffectKind.RitualCaster))
                     .Select(f => f.Id).OrderBy(id => id, StringComparer.Ordinal))
                 .Concat(lib.Feats.Select(f => f.Id).OrderBy(id => id, StringComparer.Ordinal));
             foreach (var id in ordered)

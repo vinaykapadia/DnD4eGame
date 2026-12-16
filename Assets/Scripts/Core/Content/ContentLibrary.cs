@@ -57,6 +57,9 @@ namespace DnD4e.Core.Content
         public MonsterDefinition TryMonster(string id) => Find(_monsters, id);
         public IEnumerable<DiseaseDefinition> Diseases => _diseases.Values;
         public DiseaseDefinition Disease(string id) => Get(_diseases, id, "disease");
+        private readonly Dictionary<string, RitualDefinition> _rituals = new Dictionary<string, RitualDefinition>();
+        public IEnumerable<RitualDefinition> Rituals => _rituals.Values.OrderBy(r => r.Level).ThenBy(r => r.Name, System.StringComparer.Ordinal);
+        public RitualDefinition Ritual(string id) => Get(_rituals, id, "ritual");
         public ClassDefinition Class(string id) => Get(_classes, id, "class");
         public CharacterBuild Hero(string id) => Get(_heroes, id, "hero");
         public RaceDefinition Race(string id) => Get(_races, id, "race");
@@ -207,6 +210,7 @@ namespace DnD4e.Core.Content
             foreach (var i in Implements.Where(i => i.PriceSource != null)) yield return ($"implement {i.Id} price", i.PriceSource);
             foreach (var g in Gear.Where(g => g.PriceSource != null)) yield return ($"gear {g.Id} price", g.PriceSource);
             foreach (var d in Diseases) yield return ($"disease {d.Id}", d.Source);
+            foreach (var r in Rituals) yield return ($"ritual {r.Id}", r.Source);
             foreach (var m in Monsters)
             {
                 yield return ($"monster {m.Id}", m.Source);
@@ -242,6 +246,13 @@ namespace DnD4e.Core.Content
                 if (Put(_gear, g.Id, g, where, "gear")) RequireSource(g.Source, $"gear {g.Id}", where);
             foreach (var p in file.Powers ?? new List<PowerDefinition>())
                 if (Put(_powers, p.Id, p, where, "power")) CheckPower(p, $"power {p.Id}", where, requireSource: true);
+            foreach (var r in file.Rituals ?? new List<RitualDefinition>())
+                if (Put(_rituals, r.Id, r, where, "ritual"))
+                {
+                    RequireSource(r.Source, $"ritual {r.Id}", where);
+                    if (r.Level < 1 || r.Minutes < 1 || r.PriceGp < 0 || r.ComponentGp < 0 || r.KeySkills.Count == 0)
+                        _errors.Add($"{where}: ritual {r.Id}: needs a level, a time, costs and a key skill");
+                }
             foreach (var d in file.Diseases ?? new List<DiseaseDefinition>())
                 if (Put(_diseases, d.Id, d, where, "disease")) CheckDisease(d, where);
             foreach (var m in file.Monsters ?? new List<MonsterDefinition>())

@@ -61,6 +61,9 @@ namespace DnD4e.Core.Combat
             State = state;
         }
 
+        /// <summary>Raise Dead: the dead return as if they had taken an extended rest (PHB p. 311).</summary>
+        internal void Raise() => Restore(Maximum, 0, SurgesPerDay, 0, false, LifeState.Conscious);
+
         /// <summary>Healing surges a day: what an extended rest restores.</summary>
         public int SurgesPerDay { get; private set; }
 

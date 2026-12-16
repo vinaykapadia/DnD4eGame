@@ -25,6 +25,8 @@ namespace DnD4e.Core.Exploration
         public int? Gold { get; set; }
         /// <summary>Unworn magic items, by item key.</summary>
         public List<string> Stash { get; set; } = new List<string>();
+        public int Residuum { get; set; }
+        public List<string> Scrolls { get; set; }
         public int EncountersSinceExtendedRest { get; set; }
         public long? EncounterOpenUntil { get; set; }
         public long? LastExtendedRestStart { get; set; }
@@ -85,6 +87,10 @@ namespace DnD4e.Core.Exploration
         /// <summary>Weapons carried beyond the hero's starting kit (picked up on the way).</summary>
         public List<string> ExtraWeapons { get; set; } = new List<string>();
         public List<DiseaseSave> Diseases { get; set; } = new List<DiseaseSave>();
+        public long? DiedAt { get; set; }
+        public bool Reposed { get; set; }
+        public int DeathPenalty { get; set; }
+        public Dictionary<string, long> Understands { get; set; }
     }
 
     public sealed class PowerStateSave

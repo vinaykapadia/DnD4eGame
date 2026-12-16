@@ -85,7 +85,7 @@ namespace DnD4e.Core.Combat
                     var members = g.ToList();
                     var first = members[0];
                     int natural = Dice.RollD20(random);
-                    var roll = new InitiativeRoll(g.Key, natural, first.InitiativeModifier);
+                    var roll = new InitiativeRoll(g.Key, natural, first.InitiativeModifier - first.DeathPenalty);
                     _rolls.Add(roll);
                     return new RolledGroup { Members = members, Total = roll.Total, Dexterity = first.DexterityScore };
                 })
@@ -272,7 +272,7 @@ namespace DnD4e.Core.Combat
             {
                 var members = g.ToList();
                 int natural = Dice.RollD20(random);
-                var roll = new InitiativeRoll(g.Key, natural, members[0].InitiativeModifier);
+                var roll = new InitiativeRoll(g.Key, natural, members[0].InitiativeModifier - members[0].DeathPenalty);
                 _rolls.Add(roll);
                 return new RolledGroup { Members = members, Total = roll.Total, Dexterity = members[0].DexterityScore };
             }).ToList();

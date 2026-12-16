@@ -103,7 +103,7 @@ namespace DnD4e.Core.Combat
             if (active.HitPoints.NeedsDeathSave)
             {
                 int natural = Dice.RollD20(random);
-                var outcome = active.HitPoints.MakeDeathSave(natural, active.SaveBonus);
+                var outcome = active.HitPoints.MakeDeathSave(natural, active.SaveBonus - active.DeathPenalty);
                 log.Add($"{active.Id} death save: d20 {natural} + {active.SaveBonus}: {outcome}.");
             }
 
@@ -159,7 +159,7 @@ namespace DnD4e.Core.Combat
             Func<Combatant, string, bool> ask = null)
         {
             if (natural < 1 || natural > 20) throw new ArgumentOutOfRangeException(nameof(natural));
-            int total = natural + target.SaveBonus + effect.NextSaveModifier + target.UseNextRollBonus() + target.SaveModifierFromEffects;
+            int total = natural + target.SaveBonus - target.DeathPenalty + effect.NextSaveModifier + target.UseNextRollBonus() + target.SaveModifierFromEffects;
             effect.NextSaveModifier = 0;
             var fateEnded = target.CountFateInstance();
             if (fateEnded != null) log?.Add(fateEnded);

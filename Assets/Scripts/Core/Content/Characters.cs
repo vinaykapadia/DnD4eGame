@@ -332,8 +332,10 @@ namespace DnD4e.Core.Content
         KeywordBonus,
         /// <summary>The feat's rule is carried out by the combat engine itself, looked up by the feat's id (Power Attack, Combat Reflexes...).</summary>
         InCombat,
-        /// <summary>The feat changes nothing the game models yet (Ritual Caster, Linguist): it is listed for completeness.</summary>
+        /// <summary>The feat changes nothing the game models yet (Linguist): it is listed for completeness.</summary>
         NoCombatEffect,
+        /// <summary>Master and perform rituals of your level or lower (Ritual Caster).</summary>
+        RitualCaster,
     }
 
     public sealed class FeatEffect
@@ -467,6 +469,10 @@ namespace DnD4e.Core.Content
         public Dictionary<string, string> Magic { get; set; } = new Dictionary<string, string>();
         /// <summary>Potions of healing carried.</summary>
         public int Potions { get; set; }
+        /// <summary>Rituals bought and copied into the hero's ritual book or spellbook.</summary>
+        public List<string> Rituals { get; set; } = new List<string>();
+        /// <summary>Rituals taken free with the class feature (the spellbook's or the cleric's choice).</summary>
+        public List<string> FreeRituals { get; set; } = new List<string>();
         /// <summary>For example heroes in content: why the hero looks the way it does.</summary>
         public string Design { get; set; }
 
@@ -500,6 +506,8 @@ namespace DnD4e.Core.Content
             b.PowerChoices = new Dictionary<string, PowerChoice>(PowerChoices);
             b.Gear = new List<string>(Gear ?? new List<string>());
             b.Magic = new Dictionary<string, string>(Magic ?? new Dictionary<string, string>());
+            b.Rituals = new List<string>(Rituals ?? new List<string>());
+            b.FreeRituals = new List<string>(FreeRituals ?? new List<string>());
             return b;
         }
     }

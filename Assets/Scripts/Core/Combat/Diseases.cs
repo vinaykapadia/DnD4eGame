@@ -38,7 +38,7 @@ namespace DnD4e.Core.Combat
                 {
                     if (c.HitPoints.State == LifeState.Dead || c.Diseases.Any(x => x.Definition == d)) continue;
                     int natural = random.NextInclusive(1, 20);
-                    int total = natural + c.SaveBonus;
+                    int total = natural + c.SaveBonus - c.DeathPenalty;
                     if (total >= 10)
                     {
                         log.Add($"{c.Id} saves against {d.Name} (d20 {natural}{(c.SaveBonus != 0 ? $" {c.SaveBonus:+0;-0}" : "")}).");
