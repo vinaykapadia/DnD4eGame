@@ -46,6 +46,7 @@ namespace DnD4e.Core.Combat
                 log.Add($"{e.Name} ends on {c.Id} (start of {active.Id}'s turn).");
             }
 
+            if (active.Has(Content.ClassFeature.FontOfLife)) PrimalFeatures.FontOfLife(active, log);
             if (!active.HitPoints.IsDead && !active.IgnoredOngoingThisTurn)
             {
                 foreach (var o in active.ActiveOngoingDamage())

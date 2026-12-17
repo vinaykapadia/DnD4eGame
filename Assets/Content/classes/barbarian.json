@@ -1,0 +1,94 @@
+{
+  "classes": [
+    {
+      "id": "barbarian",
+      "name": "Barbarian",
+      "role": "Striker",
+      "powerSource": "Primal",
+      "keyAbilities": [
+        "Strength",
+        "Constitution",
+        "Charisma"
+      ],
+      "hitPointsAtFirstLevel": 15,
+      "hitPointsPerLevel": 6,
+      "healingSurgesPerDay": 8,
+      "defenseBonuses": {
+        "Fortitude": 2
+      },
+      "armorProficiencies": [
+        "cloth",
+        "leather",
+        "hide"
+      ],
+      "shieldProficiencies": [],
+      "weaponProficiencies": [
+        "simple-melee",
+        "military-melee"
+      ],
+      "implements": [],
+      "fixedSkills": [],
+      "skillChoiceGroups": [],
+      "extraSkills": 3,
+      "classSkills": [
+        "acrobatics",
+        "athletics",
+        "endurance",
+        "heal",
+        "intimidate",
+        "nature",
+        "perception"
+      ],
+      "features": [
+        "BarbarianAgility",
+        "Rampage"
+      ],
+      "featureChoices": [
+        {
+          "id": "feral-might",
+          "name": "Feral Might",
+          "options": [
+            {
+              "id": "rageblood",
+              "name": "Rageblood Vigor",
+              "features": [
+                "RagebloodVigor"
+              ],
+              "powers": [
+                "barbarian-swift-charge"
+              ],
+              "bonusFeats": []
+            },
+            {
+              "id": "thaneborn",
+              "name": "Thaneborn Triumph",
+              "features": [
+                "ThanebornTriumph"
+              ],
+              "powers": [
+                "barbarian-roar-of-triumph"
+              ],
+              "bonusFeats": []
+            }
+          ]
+        }
+      ],
+      "featurePowers": [
+        "barbarian-rage-strike"
+      ],
+      "featurePowerLevels": {
+        "barbarian-rage-strike": 5
+      },
+      "bonusFeats": [],
+      "atWillPicks": 2,
+      "encounterPicks": 1,
+      "dailyPicks": 1,
+      "deityRule": "None",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Class Traits (PHB2 p. 48)",
+        "book": "PHB2"
+      }
+    }
+  ]
+}

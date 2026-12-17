@@ -5109,7 +5109,10 @@
             "obscured": "None",
             "damageAtStartOnly": true,
             "damageAtEndOfTurn": true,
-            "damageKeywords": [ "demon", "undead" ],
+            "damageKeywords": [
+              "demon",
+              "undead"
+            ],
             "endHealFlat": 5,
             "endHealAbility": "Charisma",
             "endsWhenOwnerBloodied": true,
@@ -6923,6 +6926,1543 @@
         }
       ],
       "handAuthored": true
+    },
+    {
+      "id": "bear-warrior-mauling-bear",
+      "name": "Mauling Bear",
+      "owner": "bear-warrior",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and you knock the target prone.",
+        "Effect: Until the end of your next turn, if you are adjacent to the target when it stands up, you can make a melee basic attack against it as an immediate reaction."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Mauling Bear — Bear Warrior Attack 11 (PHB2 p. 62)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "bear-warrior-bestial-vigor",
+      "name": "Bestial Vigor",
+      "owner": "bear-warrior",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Primal · Minor Action · Personal",
+        "Effect: You gain temporary hit points equal to your healing surge value and can make a saving throw against each effect on you that a save can end."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Bestial Vigor — Bear Warrior Utility 12 (PHB2 p. 62)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "TemporaryHitPoints",
+          "applies": "User",
+          "plusSurgeValue": true
+        },
+        {
+          "kind": "SavingThrow",
+          "applies": "User",
+          "amount": 0
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "bear-warrior-rampaging-bear",
+      "name": "Rampaging Bear",
+      "owner": "bear-warrior",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "otherThanPrimary": true,
+        "attack": {
+          "ability": "Strength",
+          "defense": "AC"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "weaponDice": 2,
+            "ability": "Strength",
+            "hook": "None",
+            "types": "None",
+            "trick": "None",
+            "duration": "SaveEnds",
+            "regain": "AtWill"
+          }
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Rage, Weapon · Standard Action · Melee weapon",
+        "Primary Target: One creature",
+        "Primary Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and you push the target 1 square and knock it prone.",
+        "Effect: You shift a number of squares equal to your Strength modifier and then make a secondary attack.",
+        "Secondary Target: One creature other than the primary target",
+        "Secondary Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and you push the secondary target 1 square and knock it prone.",
+        "Effect: You shift a number of squares equal to your Strength modifier. You then enter the bear warrior’s rage. Until the rage ends, you gain regeneration 5, and whenever you are pulled, pushed, or slid, you can reduce the distance of the forced movement by 1 square."
+      ],
+      "unsupported": "shifts and a second attack, then the bear warrior's rage",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Rampaging Bear — Bear Warrior Attack 20 (PHB2 p. 62)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "fearbringer-thane-screaming-hawk-strike",
+      "name": "Screaming Hawk Strike",
+      "owner": "fearbringer-thane",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Fear",
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "Target",
+          "amount": -2,
+          "duration": "EndOfNextTurn",
+          "defense": "AC"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Fear, Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and the target takes a –2 penalty to AC until the end of your next turn.",
+        "Special: If you use this power while you are raging, roll a d20. On a 10 or higher, you retain the use of this power."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Screaming Hawk Strike — Fearbringer Thane Attack 11 (PHB2 p. 63)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "fearbringer-thane-fearsome-presence",
+      "name": "Fearsome Presence",
+      "owner": "fearbringer-thane",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Stance"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Primal, Stance · Minor Action · Personal",
+        "Effect: Until the stance ends, you gain a +2 bonus to all defenses."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Fearsome Presence — Fearbringer Thane Utility 12 (PHB2 p. 63)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Defense",
+            "stance": true,
+            "amount": 2
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "fearbringer-thane-tide-of-battle",
+      "name": "Tide of Battle",
+      "owner": "fearbringer-thane",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Healing",
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 3
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Healing, Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One, two, or three creatures",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage.",
+        "Miss: Half damage.",
+        "Effect: An ally within 5 squares of you can spend a healing surge."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Tide of Battle — Fearbringer Thane Attack 20 (PHB2 p. 63)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "OneAlly"
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "frenzied-berserker-persistent-frenzy",
+      "name": "Persistent Frenzy",
+      "owner": "frenzied-berserker",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Close burst 1",
+        "Target: Each creature in burst you can see",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage.",
+        "Special: If you use this power while you are raging, roll a d20. On a 10 or higher, you retain the use of this power."
+      ],
+      "unsupported": "a burst that keeps its power on a d20 roll while raging",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Persistent Frenzy — Frenzied Berserker Attack 11 (PHB2 p. 64)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "frenzied-berserker-deathless-frenzy",
+      "name": "Deathless Frenzy",
+      "owner": "frenzied-berserker",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Primal · Immediate Interrupt · Personal",
+        "Trigger: You drop to 0 hit points or fewer and don’t die",
+        "Effect: Until you regain hit points, you are dying but don’t fall unconscious because of that condition. If you fail a death saving throw, you fall unconscious, and this effect ends."
+      ],
+      "unsupported": "dying without falling unconscious",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Deathless Frenzy — Frenzied Berserker Utility 12 (PHB2 p. 64)",
+        "book": "PHB2"
+      },
+      "isTriggered": true,
+      "handAuthored": true
+    },
+    {
+      "id": "frenzied-berserker-final-confrontation",
+      "name": "Final Confrontation",
+      "owner": "frenzied-berserker",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 7,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Effect: Before the attack, if the target is marked, that condition ends on it. It can then make a melee basic attack against you as a free action.",
+        "Attack: Strength vs. AC",
+        "Hit: 7[W] + Strength modifier damage.",
+        "Miss: Half damage.",
+        "Effect: After the attack, you can allow the target to make a melee basic attack against you as a free action. If the target makes that attack, you can make a melee basic attack against it as a free action. You can repeat this effect until the target chooses not to make the attack."
+      ],
+      "unsupported": "the target's free basic attacks",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Final Confrontation — Frenzied Berserker Attack 20 (PHB2 p. 64)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "wildrunner-shifting-wilds-strike",
+      "name": "Shifting Wilds Strike",
+      "owner": "wildrunner",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "distance": 3
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and you shift 3 squares.",
+        "Special: If you use this power while you are raging, roll a d20. On a 10 or higher, you retain the use of this power."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Shifting Wilds Strike — Wildrunner Attack 11 (PHB2 p. 65)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "wildrunner-press-the-kill",
+      "name": "Press the Kill",
+      "owner": "wildrunner",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Free",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Primal · Free Action · Personal",
+        "Trigger: You reduce an enemy to 0 hit points",
+        "Effect: You shift a number of squares equal to your Strength modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Press the Kill — Wildrunner Utility 12 (PHB2 p. 65)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "distance": 0,
+          "distanceAbility": "Strength"
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "wildrunner-wildrunner-s-rage",
+      "name": "Wildrunner’s Rage",
+      "owner": "wildrunner",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "otherThanPrimary": true,
+        "attack": {
+          "ability": "Strength",
+          "defense": "AC"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "weaponDice": 2,
+            "ability": "Strength",
+            "hook": "None",
+            "types": "None",
+            "trick": "None",
+            "duration": "SaveEnds",
+            "regain": "AtWill"
+          }
+        ],
+        "miss": [
+          {
+            "kind": "HalfDamage",
+            "applies": "Target",
+            "hook": "None",
+            "types": "None",
+            "trick": "None",
+            "duration": "SaveEnds",
+            "regain": "AtWill"
+          }
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Rage, Weapon · Standard Action · Melee weapon",
+        "Primary Target: One creature",
+        "Primary Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and the primary target is immobilized until the end of your next turn.",
+        "Miss: Half damage.",
+        "Effect: You shift a number of squares equal to your Strength modifier and then make a secondary attack.",
+        "Secondary Target: One creature other than the primary target",
+        "Secondary Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and the secondary target is immobilized until the end of your next turn.",
+        "Miss: Half damage.",
+        "Effect: You enter the wildrunner’s rage. Until the rage ends, you gain a +2 bonus to AC and Reflex, and you ignore difficult terrain. In addition, you can shift 2 squares as a move action."
+      ],
+      "unsupported": "shifts, a second attack and the wildrunner's rage",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Wildrunner’s Rage — Wildrunner Attack 20 (PHB2 p. 65)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "bloodwrath-guardian-bloodwrath-strike",
+      "name": "Bloodwrath Strike",
+      "owner": "bloodwrath-guardian",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. Fortitude",
+        "Hit: 3[W] + Strength modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Bloodwrath Strike — Bloodwrath Guardian Attack 11 (PHB2 p. 166)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "bloodwrath-guardian-warding-frenzy",
+      "name": "Warding Frenzy",
+      "owner": "bloodwrath-guardian",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Stance"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Primal, Stance · Minor Action · Personal",
+        "Effect: Until the stance ends, any enemy that starts or ends its turn adjacent to you is marked until the end of its next turn."
+      ],
+      "unsupported": "marks any enemy that starts or ends its turn adjacent",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Warding Frenzy — Bloodwrath Guardian Utility 12 (PHB2 p. 166)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "bloodwrath-guardian-form-of-the-primal-beast",
+      "name": "Form of the Primal Beast",
+      "owner": "bloodwrath-guardian",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Polymorph",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the Primal Beast until the end of the encounter. While you are in this form, your melee reach increases by 1, and you gain threatening reach. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and ongoing 10 damage (save ends)."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Form of the Primal Beast — Bloodwrath Guardian Attack 20 (PHB2 p. 166)",
+        "book": "PHB2"
+      },
+      "target": {
+        "kind": "Self"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Speed",
+            "form": true,
+            "amount": 0
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "horned-champion-zealous-strike",
+      "name": "Zealous Strike",
+      "owner": "horned-champion",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC. If the target is bloodied, you gain a +2 bonus to the attack roll.",
+        "Hit: 1[W] + Strength modifier damage, and you knock the target prone.",
+        "Effect: Make the attack one more time against the same target or a different one."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Zealous Strike — Horned Champion Attack 11 (PHB2 p. 167)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "horned-champion-impetuous-stride",
+      "name": "Impetuous Stride",
+      "owner": "horned-champion",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Primal · Move Action · Personal",
+        "Effect: You move your speed. If any creature makes an opportunity attack against you during this movement, that creature takes damage equal to 5 + your Wisdom modifier."
+      ],
+      "unsupported": "damage to creatures that make opportunity attacks",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Impetuous Stride — Horned Champion Utility 12 (PHB2 p. 167)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "horned-champion-form-of-the-leaping-stag",
+      "name": "Form of the Leaping Stag",
+      "owner": "horned-champion",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Polymorph",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the leaping stag until the end of the encounter. While you are in this form, you gain a +4 bonus to speed. In addition, as a move action, you can move your speed and gain a +2 power bonus to AC against opportunity attacks until the end of your turn. During this movement, you can move through any enemy’s space, marking that enemy until the end of your next turn. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Effect: Before the attack, you move your speed.",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and the target is stunned until the end of your next turn.",
+        "Miss: Half damage, and the target is dazed until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Form of the Leaping Stag — Horned Champion Attack 20 (PHB2 p. 167)",
+        "book": "PHB2"
+      },
+      "target": {
+        "kind": "Self"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Speed",
+            "form": true,
+            "amount": 4
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "storm-sentinel-thunder-smash",
+      "name": "Thunder Smash",
+      "owner": "storm-sentinel",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Thunder",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 2,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "Thunder",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Thunder, Weapon · Standard Action · Close burst 2",
+        "Target: Each enemy in burst",
+        "Attack: Strength vs. Fortitude",
+        "Hit: 1[W] + Strength modifier thunder damage, and you knock the target prone."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Thunder Smash — Storm Sentinel Attack 11 (PHB2 p. 168)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "storm-sentinel-storm-step",
+      "name": "Storm Step",
+      "owner": "storm-sentinel",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Primal · Move Action · Personal",
+        "Effect: You become insubstantial until the end of your next turn. In addition, you fly your speed; at the end of this movement, you must land in a space adjacent to an enemy."
+      ],
+      "unsupported": "flies and must land adjacent to an enemy",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Storm Step — Storm Sentinel Utility 12 (PHB2 p. 168)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "storm-sentinel-form-of-storm-s-wrath",
+      "name": "Form of Storm’s Wrath",
+      "owner": "storm-sentinel",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Lightning",
+        "Polymorph",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Lightning, Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of storm’s wrath until the end of the encounter. While you are in this form, any enemy that starts its turn adjacent to you is marked until the end of your next turn and takes lightning damage equal to your Constitution modifier if you are able to take actions. In addition, at the start of each of your turns, choose one enemy that you can see within 3 squares of you. That enemy takes lightning damage equal to 5 + your Constitution modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Form of Storm’s Wrath — Storm Sentinel Attack 20 (PHB2 p. 168)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "EnemyStarts",
+            "form": true,
+            "within": 1,
+            "mark": true,
+            "ability": "Constitution",
+            "types": "Lightning"
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "verdant-lord-falling-tree-strike",
+      "name": "Falling Tree Strike",
+      "owner": "verdant-lord",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. Reflex",
+        "Hit: 2[W] + Strength modifier damage, and you knock the target prone."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Falling Tree Strike — Verdant Lord Attack 11 (PHB2 p. 169)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "verdant-lord-awaken-the-forest",
+      "name": "Awaken the Forest",
+      "owner": "verdant-lord",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "None",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "moveDistance": 5,
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Zone · Standard Action · Close burst 3",
+        "Effect: The burst creates a zone of thick vines that lasts until the end of your next turn. The zone is difficult terrain for your enemies. In addition, your allies have cover while within the zone. As a move action, you can move the zone 5 squares.",
+        "Sustain Minor: The zone persists."
+      ],
+      "unsupported": "a movable zone of vines",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Awaken the Forest — Verdant Lord Utility 12 (PHB2 p. 169)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "verdant-lord-form-of-the-verdant-lord",
+      "name": "Form of the Verdant Lord",
+      "owner": "verdant-lord",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Healing",
+        "Polymorph",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Healing, Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the verdant lord. While you are in this form, your melee reach increases by 1, you gain a +5 bonus to Strength checks to break objects, and your attacks deal triple damage to objects. In addition, at the start of each of your turns, each ally within 2 squares of you regains 5 hit points. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. Fortitude",
+        "Hit: 3[W] + Strength modifier damage, and the target is immobilized (save ends).",
+        "Miss: Half damage, and the target is immobilized until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Form of the Verdant Lord — Verdant Lord Attack 20 (PHB2 p. 169)",
+        "book": "PHB2"
+      },
+      "target": {
+        "kind": "Self"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Speed",
+            "form": true,
+            "amount": 0
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "owner": "warden",
+      "kind": "Attack",
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Form of the Primal Beast — Bloodwrath Guardian Attack 20 (PHB2 p. 166)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "id": "bloodwrath-guardian-form-of-the-primal-beast-granted",
+      "name": "Form of the Primal Beast (granted attack)",
+      "level": 20,
+      "whileEffectOf": "Form of the Primal Beast",
+      "text": [
+        "Daily ✦ Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the Primal Beast until the end of the encounter. While you are in this form, your melee reach increases by 1, and you gain threatening reach. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and ongoing 10 damage (save ends)."
+      ],
+      "action": "Standard",
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "amount": 10,
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ]
+    },
+    {
+      "owner": "warden",
+      "kind": "Attack",
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Form of the Leaping Stag — Horned Champion Attack 20 (PHB2 p. 167)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "id": "horned-champion-form-of-the-leaping-stag-granted",
+      "name": "Form of the Leaping Stag (granted attack)",
+      "level": 20,
+      "whileEffectOf": "Form of the Leaping Stag",
+      "text": [
+        "Daily ✦ Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the leaping stag until the end of the encounter. While you are in this form, you gain a +4 bonus to speed. In addition, as a move action, you can move your speed and gain a +2 power bonus to AC against opportunity attacks until the end of your turn. During this movement, you can move through any enemy’s space, marking that enemy until the end of your next turn. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Effect: Before the attack, you move your speed.",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and the target is stunned until the end of your next turn.",
+        "Miss: Half damage, and the target is dazed until the end of your next turn."
+      ],
+      "action": "Standard",
+      "maneuver": {
+        "speed": true,
+        "before": true
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Stunned"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ]
+    },
+    {
+      "owner": "warden",
+      "kind": "Attack",
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Fortitude"
+      },
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Form of the Verdant Lord — Verdant Lord Attack 20 (PHB2 p. 169)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "id": "verdant-lord-form-of-the-verdant-lord-granted",
+      "name": "Form of the Verdant Lord (granted attack)",
+      "level": 20,
+      "whileEffectOf": "Form of the Verdant Lord",
+      "text": [
+        "Daily ✦ Healing, Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the verdant lord. While you are in this form, your melee reach increases by 1, you gain a +5 bonus to Strength checks to break objects, and your attacks deal triple damage to objects. In addition, at the start of each of your turns, each ally within 2 squares of you regains 5 hit points. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. Fortitude",
+        "Hit: 3[W] + Strength modifier damage, and the target is immobilized (save ends).",
+        "Miss: Half damage, and the target is immobilized until the end of your next turn."
+      ],
+      "action": "Standard",
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ]
     },
     {
       "id": "angelic-aspect-angelic-blades",

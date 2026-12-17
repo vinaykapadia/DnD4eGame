@@ -1,0 +1,426 @@
+{
+  "feats": [
+    {
+      "id": "deadly-rage",
+      "name": "Deadly Rage",
+      "prerequisites": {
+        "classes": [
+          "barbarian"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "You gain a +1 bonus to damage rolls while raging. The bonus increases to +2 at 11th level and +3 at 21st level.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
+        "heading": "Deadly Rage (PHB2 p. 184)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "rising-fury",
+      "name": "Rising Fury",
+      "prerequisites": {
+        "classes": [
+          "barbarian"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you reduce an enemy to 0 hit points, you gain a +2 feat bonus to weapon damage rolls until the end of your next turn. The bonus increases to +3 at 11th level and +4 at 21st level.",
+      "unsupported": "the damage bonus after dropping an enemy is not built",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Rising Fury (PHB2 p. 188)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "improved-rageblood-vigor",
+      "name": "Improved Rageblood Vigor",
+      "prerequisites": {
+        "classes": [
+          "barbarian"
+        ],
+        "features": [
+          "RagebloodVigor"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "You gain 5 additional temporary hit points from your Rageblood Vigor.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Improved Rageblood Vigor (PHB2 p. 186)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "improved-roar-of-triumph",
+      "name": "Improved Roar of Triumph",
+      "prerequisites": {
+        "classes": [
+          "barbarian"
+        ],
+        "features": [
+          "ThanebornTriumph"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you use roar of triumph while raging, roar of triumph becomes a close burst 5 + your Charisma modifier, instead of a close burst 5, and you gain a +2 power bonus to weapon damage rolls until the end of your next turn.",
+      "unsupported": "the larger burst and the damage bonus are not built",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Improved Roar of Triumph (PHB2 p. 186)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "crushing-earthstrength",
+      "name": "Crushing Earthstrength",
+      "prerequisites": {
+        "classes": [
+          "warden"
+        ],
+        "features": [
+          "Earthstrength"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you use your second wind, you gain a bonus to weapon damage rolls equal to your Constitution modifier until the end of your next turn.",
+      "unsupported": "the second wind damage bonus is not built",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
+        "heading": "Crushing Earthstrength (PHB2 p. 184)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "revitalizing-font-of-life",
+      "name": "Revitalizing Font of Life",
+      "prerequisites": {
+        "classes": [
+          "warden"
+        ],
+        "features": [
+          "FontOfLife"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "If you succeed on a saving throw granted by Font of Life, you gain a +2 bonus to all other saving throws during or at the end of your current turn.",
+      "unsupported": "the bonus to other saves is not built",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Revitalizing Font of Life (PHB2 p. 188)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sudden-roots",
+      "name": "Sudden Roots",
+      "prerequisites": {
+        "classes": [
+          "warden"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "Whenever you hit an enemy with an opportunity attack, that enemy is slowed until the end of its turn.",
+      "unsupported": "the slow on opportunity attacks is not built",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part3of3.md",
+        "heading": "Sudden Roots (PHB2 p. 189)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "wildblood-cunning",
+      "name": "Wildblood Cunning",
+      "prerequisites": {
+        "classes": [
+          "warden"
+        ],
+        "features": [
+          "Wildblood"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you use your second wind, you can shift a number of squares equal to your Wisdom modifier as a free action.",
+      "unsupported": "the shift on second wind is not built",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part3of3.md",
+        "heading": "Wildblood Cunning (PHB2 p. 190)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "charging-rampage",
+      "name": "Charging Rampage",
+      "prerequisites": {
+        "classes": [
+          "barbarian"
+        ],
+        "features": [
+          "Rampage"
+        ],
+        "minLevel": 11
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you score a critical hit with a barbarian attack power while you are raging, you can charge as a free action, instead of making a melee basic attack as a result of Rampage.",
+      "unsupported": "the free charge is not built",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Charging Rampage (PHB2 p. 190)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "earthstrength-resolve",
+      "name": "Earthstrength Resolve",
+      "prerequisites": {
+        "classes": [
+          "warden"
+        ],
+        "features": [
+          "Earthstrength"
+        ],
+        "minLevel": 11
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When any enemy marked by you makes an attack that doesn’t include you as a target, you gain temporary hit points equal to your Constitution modifier.",
+      "unsupported": "the temporary hit points are not built",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Earthstrength Resolve (PHB2 p. 190)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "enhanced-font-of-life",
+      "name": "Enhanced Font of Life",
+      "prerequisites": {
+        "classes": [
+          "warden"
+        ],
+        "features": [
+          "FontOfLife"
+        ],
+        "minLevel": 11
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "You gain a +1 bonus to saving throws granted by your Font of Life.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Enhanced Font of Life (PHB2 p. 190)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "rageblood-recovery",
+      "name": "Rageblood Recovery",
+      "prerequisites": {
+        "classes": [
+          "barbarian"
+        ],
+        "features": [
+          "RagebloodVigor"
+        ],
+        "minLevel": 11
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you hit with the charge attack granted by swift charge while you are raging, you can spend a healing surge as a free action.",
+      "unsupported": "the free healing surge is not built",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Rageblood Recovery (PHB2 p. 191)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "thaneborn-advance",
+      "name": "Thaneborn Advance",
+      "prerequisites": {
+        "classes": [
+          "barbarian"
+        ],
+        "features": [
+          "ThanebornTriumph"
+        ],
+        "minLevel": 11
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you use your roar of triumph power while you are raging, you can shift a number of squares equal to your Charisma modifier and use your new position as the origin square of the burst.",
+      "unsupported": "the shift before the burst is not built",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Thaneborn Advance (PHB2 p. 192)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "wildblood-speed",
+      "name": "Wildblood Speed",
+      "prerequisites": {
+        "classes": [
+          "warden"
+        ],
+        "features": [
+          "Wildblood"
+        ],
+        "minLevel": 11
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When any enemy marked by you makes an attack that doesn’t include you as a target, you can shift a number of squares equal to your Wisdom modifier as a free action.",
+      "unsupported": "the shift is not built",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Wildblood Speed (PHB2 p. 193)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "enduring-font",
+      "name": "Enduring Font",
+      "prerequisites": {
+        "classes": [
+          "warden"
+        ],
+        "features": [
+          "FontOfLife"
+        ],
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "Your Font of Life grants you two saving throws instead of one. You must make the saving throws against two different effects.",
+      "unsupported": "the second saving throw is not built",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part2of2.md",
+        "heading": "Enduring Font (PHB2 p. 194)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "enduring-rage",
+      "name": "Enduring Rage",
+      "prerequisites": {
+        "classes": [
+          "barbarian"
+        ],
+        "features": [
+          "RagebloodVigor"
+        ],
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "While you are raging, you do not fall unconscious as a result of the dying condition.",
+      "unsupported": "staying conscious while dying is not built",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part2of2.md",
+        "heading": "Enduring Rage (PHB2 p. 194)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "thaneborn-conqueror",
+      "name": "Thaneborn Conqueror",
+      "prerequisites": {
+        "classes": [
+          "barbarian"
+        ],
+        "features": [
+          "ThanebornTriumph"
+        ],
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you use your roar of triumph power while raging, any enemy affected by the power’s penalty to defenses also takes a –5 penalty to damage rolls until the end of your next turn.",
+      "unsupported": "the damage penalty is not built",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part2of2.md",
+        "heading": "Thaneborn Conqueror (PHB2 p. 195)",
+        "book": "PHB2"
+      }
+    }
+  ]
+}

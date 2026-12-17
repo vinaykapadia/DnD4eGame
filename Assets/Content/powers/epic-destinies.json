@@ -212,6 +212,73 @@
       "handAuthored": true
     },
     {
+      "id": "glorious-spirit-spirit-steed",
+      "name": "Spirit Steed",
+      "owner": "glorious-spirit",
+      "kind": "Utility",
+      "level": 26,
+      "usage": "AtWill",
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "At-Will · Immediate Reaction · Personal",
+        "Trigger: The enemy designated by your Worthy Foe feature ends its movement within 6 squares of you",
+        "Effect: You fly and land in a space adjacent to the triggering enemy. This movement doesn’t provoke opportunity attacks."
+      ],
+      "unsupported": "flying to the worthy foe",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/06_epic_destinies.md",
+        "heading": "Spirit Steed — Glorious Spirit Utility 26 (PHB2 p. 171)",
+        "book": "PHB2"
+      },
+      "isTriggered": true,
+      "handAuthored": true
+    },
+    {
+      "id": "primal-avatar-walk-with-the-spirits",
+      "name": "Walk with the Spirits",
+      "owner": "primal-avatar",
+      "kind": "Utility",
+      "level": 26,
+      "usage": "Daily",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Primal · Minor Action · Personal",
+        "Effect: Your body disappears, and you appear in spirit form in an adjacent space. While you are in this form, you are insubstantial and gain phasing. You also gain a fly speed equal to your speed, and you can hover. You can use at-will powers and encounter powers, but you cannot use daily powers, magic item powers, or rituals. You can remain in this form until you end it as a standard action, until you drop to 0 hit points or fewer, or until you take a short rest or an extended rest. When you leave this form, your body reappears, rejoined by your spirit, in your current space."
+      ],
+      "unsupported": "spirit form",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/06_epic_destinies.md",
+        "heading": "Walk with the Spirits — Primal Avatar Utility 26 (PHB2 p. 174)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
       "id": "fatesinger-fragment-of-the-song",
       "name": "Fragment of the Song",
       "owner": "fatesinger",

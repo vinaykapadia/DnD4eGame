@@ -1,0 +1,5855 @@
+{
+  "powers": [
+    {
+      "id": "barbarian-rage-strike",
+      "name": "Rage Strike",
+      "owner": "barbarian",
+      "kind": "Feature",
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "Raging",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "miss": [
+        {
+          "kind": "Primal",
+          "applies": "Target",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "RageStrike",
+            "amount": 1
+          }
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be raging and have at least one unused barbarian rage power.",
+        "Target: One creature",
+        "Attack: Strength vs. AC. To make this attack, you expend an unused barbarian rage power.",
+        "Hit: Damage depends on the level of the rage power you expend:",
+        "Miss: Half damage.",
+        "Special: You can use this power twice per day."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Rage Strike — Barbarian Feature (PHB2 p. 50)",
+        "book": "PHB2"
+      },
+      "usesPerDay": 2,
+      "hit": [
+        {
+          "kind": "Primal",
+          "applies": "Target",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "RageStrike"
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-roar-of-triumph",
+      "name": "Roar of Triumph",
+      "owner": "barbarian",
+      "kind": "Feature",
+      "usage": "Encounter",
+      "keywords": [
+        "Fear",
+        "Primal"
+      ],
+      "action": "Free",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "YouDropEnemy",
+      "text": [
+        "Encounter ✦ Fear, Primal · Free Action · Close burst 5",
+        "Trigger: Your attack reduces an enemy to 0 hit points",
+        "Target: Each enemy in burst",
+        "Effect: Each target takes a –2 penalty to all defenses until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Roar of Triumph — Barbarian Feature (PHB2 p. 50)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "DefenseModifier",
+          "applies": "Target",
+          "amount": -2,
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-swift-charge",
+      "name": "Swift Charge",
+      "owner": "barbarian",
+      "kind": "Feature",
+      "usage": "Encounter",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Free",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "YouDropEnemy",
+      "text": [
+        "Encounter ✦ Primal · Free Action · Personal",
+        "Trigger: Your attack reduces an enemy to 0 hit points",
+        "Effect: You charge an enemy."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Swift Charge — Barbarian Feature (PHB2 p. 50)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User"
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-devastating-strike",
+      "name": "Devastating Strike",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "TwoHandedMelee",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "text": [
+        "At-Will ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be wielding a melee weapon in two hands.",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + 1d8 + Strength modifier damage.",
+        "Level 11: 1[W] + 2d8 + Strength modifier damage.",
+        "Level 21: 2[W] + 3d8 + Strength modifier damage.",
+        "Effect: Until the start of your next turn, any attacker gains a +2 bonus to attack rolls against you. If you are raging, attackers do not gain this bonus."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Devastating Strike — Barbarian Attack 1 (PHB2 p. 50)",
+        "book": "PHB2"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "dice": "1d8"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 11,
+          "dice": "2d8"
+        },
+        {
+          "level": 21,
+          "weaponDice": 2,
+          "dice": "3d8"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Conditional",
+          "applies": "User",
+          "when": "UserRaging",
+          "steps": [],
+          "otherwise": [
+            {
+              "kind": "AttackBonusAgainst",
+              "applies": "User",
+              "amount": 2,
+              "duration": "StartOfNextTurn"
+            }
+          ]
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-howling-strike",
+      "name": "Howling Strike",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "TwoHandedMelee",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "text": [
+        "At-Will ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be wielding a melee weapon in two hands.",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + 1d6 + Strength modifier damage.",
+        "Level 11: 1[W] + 2d6 + Strength modifier damage.",
+        "Level 21: 2[W] + 3d6 + Strength modifier damage.",
+        "Special: When charging, you can use this power in place of a melee basic attack. If you are raging, you can move 2 extra squares as part of the charge."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Howling Strike — Barbarian Attack 1 (PHB2 p. 50)",
+        "book": "PHB2"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "dice": "1d6"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 11,
+          "dice": "2d6"
+        },
+        {
+          "level": 21,
+          "weaponDice": 2,
+          "dice": "3d6"
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-pressing-strike",
+      "name": "Pressing Strike",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "distance": 1
+        },
+        {
+          "kind": "Conditional",
+          "applies": "User",
+          "when": "UserRaging",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "dice": "1d6"
+            }
+          ]
+        }
+      ],
+      "text": [
+        "At-Will ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Effect: Before the attack, you shift 2 squares. You can move through an enemy’s space during the shift, but you can’t end there.",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage, and you push the target 1 square. If you are raging, the attack deals 1d6 extra damage.",
+        "Level 21: 2[W] + Strength modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Pressing Strike — Barbarian Attack 1 (PHB2 p. 51)",
+        "book": "PHB2"
+      },
+      "maneuver": {
+        "shift": true,
+        "distance": 2,
+        "before": true
+      },
+      "scaling": [
+        {
+          "level": 21,
+          "weaponDice": 2
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-recuperating-strike",
+      "name": "Recuperating Strike",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "TwoHandedMelee",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "0d6"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "User",
+          "when": "UserRaging",
+          "steps": [
+            {
+              "kind": "TemporaryHitPoints",
+              "applies": "User",
+              "amount": 5,
+              "ability": "Constitution"
+            }
+          ],
+          "otherwise": [
+            {
+              "kind": "TemporaryHitPoints",
+              "applies": "User",
+              "ability": "Constitution"
+            }
+          ]
+        }
+      ],
+      "text": [
+        "At-Will ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Requirement: You must be wielding a melee weapon in two hands.",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage, and you gain temporary hit points equal to your Constitution modifier. If you are raging, the number of temporary hit points you gain equals 5 + your Constitution modifier.",
+        "Level 11: 1[W] + 1d6 + Strength modifier damage.",
+        "Level 21: 2[W] + 2d6 + Strength modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Recuperating Strike — Barbarian Attack 1 (PHB2 p. 51)",
+        "book": "PHB2"
+      },
+      "scaling": [
+        {
+          "level": 11,
+          "dice": "1d6"
+        },
+        {
+          "level": 21,
+          "weaponDice": 2,
+          "dice": "2d6"
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-avalanche-strike",
+      "name": "Avalanche Strike",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "when": "UserHasRiderFeature",
+          "rider": {
+            "feature": "RagebloodVigor"
+          },
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "ability": "Constitution"
+            }
+          ]
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage. Rageblood Vigor: The attack deals extra damage equal to your Constitution modifier.",
+        "Effect: Until the start of your next turn, any attacker gains a +4 bonus to attack rolls against you."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Avalanche Strike — Barbarian Attack 1 (PHB2 p. 51)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "AttackBonusAgainst",
+          "applies": "User",
+          "amount": 4,
+          "duration": "StartOfNextTurn"
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-bloodletting",
+      "name": "Bloodletting",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "when": "TargetBloodied",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "ability": "Constitution"
+            }
+          ]
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage. If the target is bloodied, the attack deals extra damage equal to your Constitution modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Bloodletting — Barbarian Attack 1 (PHB2 p. 51)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-great-cleave",
+      "name": "Great Cleave",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Close burst 1",
+        "Target: Each enemy in burst you can see",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage + 1 damage for each enemy adjacent to you."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Great Cleave — Barbarian Attack 1 (PHB2 p. 51)",
+        "book": "PHB2"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Primal",
+          "applies": "Target",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "DamagePerAdjacentEnemy",
+            "amount": 1
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-vault-the-fallen",
+      "name": "Vault the Fallen",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 2
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC",
+        "attacks": 2,
+        "sameWeapon": true,
+        "shiftBetween": true,
+        "shiftDistance": 1
+      },
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One or two creatures",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + 1d6 + Strength modifier damage.",
+        "Effect: If you target two creatures, you can shift 1 square after the first attack. Thaneborn Triumph: The number of squares you can shift equals your Charisma modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Vault the Fallen — Barbarian Attack 1 (PHB2 p. 51)",
+        "book": "PHB2"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "dice": "1d6"
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-bloodhunt-rage",
+      "name": "Bloodhunt Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Rage, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage.",
+        "Miss: Half damage.",
+        "Effect: You enter the rage of the bloodhunt. Until the rage ends, you gain a bonus to melee damage rolls equal to your Constitution modifier if either you or your target is bloodied."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Bloodhunt Rage — Barbarian Attack 1 (PHB2 p. 51)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "BloodiedBoost",
+            "rage": true,
+            "ability": "Constitution",
+            "meleeOnly": true
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-macetail-s-rage",
+      "name": "Macetail’s Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Rage, Weapon · Standard Action · Close burst 1",
+        "Target: Each enemy in burst you can see",
+        "Attack: Strength vs. Reflex",
+        "Hit: 1[W] + Strength modifier damage, and you knock the target prone.",
+        "Miss: Half damage.",
+        "Effect: You enter the rage of the macetail behemoth. Until the rage ends, whenever you hit, you gain temporary hit points equal to your Strength modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Macetail’s Rage — Barbarian Attack 1 (PHB2 p. 51)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "OnHitTemporaryHitPoints",
+            "rage": true,
+            "ability": "Strength"
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-rage-drake-s-frenzy",
+      "name": "Rage Drake’s Frenzy",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Rage, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC. If the target is bloodied, you gain a +2 bonus to the attack roll.",
+        "Hit: 3[W] + Strength modifier damage.",
+        "Miss: Half damage.",
+        "Effect: You enter the rage of the rage drake. Until the rage ends, once per round when you reduce an enemy to 0 hit points, you can make a melee basic attack as a free action."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Rage Drake’s Frenzy — Barbarian Attack 1 (PHB2 p. 52)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "KillStrike",
+            "rage": true
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-swift-panther-rage",
+      "name": "Swift Panther Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Rage, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage.",
+        "Miss: Half damage.",
+        "Effect: You enter the rage of the swift panther. Until the rage ends, you gain a +2 bonus to speed and can shift 2 squares as a move action."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Swift Panther Rage — Barbarian Attack 1 (PHB2 p. 52)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Speed",
+            "rage": true,
+            "amount": 2
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-combat-sprint",
+      "name": "Combat Sprint",
+      "owner": "barbarian",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Primal · Move Action · Personal",
+        "Effect: You move your speed + 4. You gain a +4 bonus to all defenses against any opportunity attack you provoke with this movement."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Combat Sprint — Barbarian Utility 2 (PHB2 p. 52)",
+        "book": "PHB2"
+      },
+      "maneuver": {
+        "speed": true,
+        "distance": 4,
+        "after": true
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-primal-vitality",
+      "name": "Primal Vitality",
+      "owner": "barbarian",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Daily",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Primal · Minor Action · Personal",
+        "Effect: You gain temporary hit points equal to one-half your level + your Constitution modifier. If you are raging, the number of temporary hit points you gain equals onehalf your level + twice your Constitution modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Primal Vitality — Barbarian Utility 2 (PHB2 p. 52)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Conditional",
+          "applies": "User",
+          "when": "UserRaging",
+          "steps": [
+            {
+              "kind": "TemporaryHitPoints",
+              "applies": "User",
+              "halfLevel": true,
+              "ability": "Constitution",
+              "extraAbility": "Constitution"
+            }
+          ],
+          "otherwise": [
+            {
+              "kind": "TemporaryHitPoints",
+              "applies": "User",
+              "halfLevel": true,
+              "ability": "Constitution"
+            }
+          ]
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-stonebreaker",
+      "name": "Stonebreaker",
+      "owner": "barbarian",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Primal · Minor Action · Personal",
+        "Effect: Until the end of your next turn, you gain a +5 bonus to Strength checks to break objects, and you deal double damage against objects."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Stonebreaker — Barbarian Utility 2 (PHB2 p. 52)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User"
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-tiger-s-leap",
+      "name": "Tiger’s Leap",
+      "owner": "barbarian",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Primal · Move Action · Personal",
+        "Prerequisite: You must be trained in Athletics.",
+        "Effect: You make an Athletics check to jump with a +5 power bonus. You are considered to have a running start and can move as far as the check allows."
+      ],
+      "requiresTrained": "athletics",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Tiger’s Leap — Barbarian Utility 2 (PHB2 p. 52)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Jump",
+          "applies": "User",
+          "amount": 5
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-blade-sweep",
+      "name": "Blade Sweep",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and each bloodied enemy adjacent to you takes damage equal to your Constitution modifier. Rageblood Vigor: Each enemy adjacent to you that is not bloodied also takes damage equal to your Constitution modifier."
+      ],
+      "unsupported": "hits enemies adjacent to you, not to the target",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Blade Sweep — Barbarian Attack 3 (PHB2 p. 52)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-blood-strike",
+      "name": "Blood Strike",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "when": "TargetBloodied",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "weaponDice": 1,
+              "ability": "Strength"
+            }
+          ],
+          "otherwise": [
+            {
+              "kind": "Conditional",
+              "applies": "User",
+              "when": "UserBloodied",
+              "steps": [
+                {
+                  "kind": "Damage",
+                  "applies": "Target",
+                  "weaponDice": 1,
+                  "ability": "Strength"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage. If you or the target is bloodied, the attack deals 1[W] extra damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Blood Strike — Barbarian Attack 3 (PHB2 p. 52)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-daring-charge",
+      "name": "Daring Charge",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage.",
+        "Special: When charging, you can use this power in place of a melee basic attack. If you charge, you gain a +2 bonus to the attack roll and the damage roll for each opportunity attack made against you while you charge. Thaneborn Triumph: You gain a bonus to AC equal to your Charisma modifier against any opportunity attack you provoke during your charge."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Daring Charge — Barbarian Attack 3 (PHB2 p. 52)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-hammer-fall",
+      "name": "Hammer Fall",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. Fortitude",
+        "Hit: 2[W] + Strength modifier damage, and you knock the target prone."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Hammer Fall — Barbarian Attack 3 (PHB2 p. 53)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "barbarian-shatterbone-strike",
+      "name": "Shatterbone Strike",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "Target",
+          "amount": -2,
+          "duration": "EndOfNextTurn",
+          "rider": {
+            "feature": "ThanebornTriumph",
+            "ability": "Charisma",
+            "penalty": true
+          }
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and the target takes a –2 penalty to AC until the end of your next turn. Thaneborn Triumph: The penalty to AC equals your Charisma modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Shatterbone Strike — Barbarian Attack 3 (PHB2 p. 53)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-frost-wolf-rage",
+      "name": "Frost Wolf Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Cold",
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "Cold",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Cold, Primal, Rage, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Effect: Before the attack, the target can make a melee basic attack against you as a free action. If it does so, your attack deals 1[W] extra cold damage.",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier cold damage.",
+        "Miss: Half damage.",
+        "Effect: You enter the rage of the frost wolf. Until the rage ends, any enemy that hits you with a melee attack takes cold damage equal to 3 + your Constitution modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Frost Wolf Rage — Barbarian Attack 5 (PHB2 p. 53)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Thorns",
+            "rage": true,
+            "amount": 3,
+            "ability": "Constitution",
+            "types": "Cold"
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-silver-phoenix-rage",
+      "name": "Silver Phoenix Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Fire",
+        "Healing",
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "Fire",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Fire",
+          "amount": 5,
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Fire, Healing, Primal, Rage, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier fire damage, and ongoing 5 fire damage (save ends).",
+        "Miss: Half damage.",
+        "Effect: You enter the rage of the silver phoenix. Until the rage ends, you gain regeneration 3. In addition, the first time you drop to 0 hit points or fewer, you can spend a healing surge as an immediate interrupt."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Silver Phoenix Rage — Barbarian Attack 5 (PHB2 p. 53)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Regeneration",
+            "rage": true,
+            "amount": 3
+          }
+        },
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "SurgeOnDrop",
+            "rage": true
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-thunder-hawk-rage",
+      "name": "Thunder Hawk Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Rage",
+        "Thunder",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "types": "Thunder"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Rage, Thunder, Weapon · Standard Action · Melee weapon",
+        "Primary Target: One creature",
+        "Primary Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier thunder damage, and the primary target is dazed (save ends).",
+        "Miss: Half damage.",
+        "Effect: You enter the rage of the thunder hawk. Until the rage ends, you can make the following secondary attack once during each of your turns.",
+        "Granted attack: Free Action Melee 1",
+        "Secondary Target: One creature",
+        "Secondary Attack: Strength vs. Fortitude",
+        "Hit: You knock the secondary target prone."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Thunder Hawk Rage — Barbarian Attack 5 (PHB2 p. 53)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Defense",
+            "rage": true,
+            "amount": 0
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-vengeful-storm-rage",
+      "name": "Vengeful Storm Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Lightning",
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "Lightning",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Lightning, Primal, Rage, Weapon · Standard Action · Close burst 1",
+        "Target: Each enemy in burst",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier lightning damage.",
+        "Miss: Half damage.",
+        "Effect: You enter the rage of the vengeful storm. Until the rage ends, at the start of each of your turns, each enemy adjacent to you takes 3 lightning damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Vengeful Storm Rage — Barbarian Attack 5 (PHB2 p. 53)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "StartBurn",
+            "rage": true,
+            "amount": 3,
+            "types": "Lightning"
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-combat-surge",
+      "name": "Combat Surge",
+      "owner": "barbarian",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Daily",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Free",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Primal · Free Action · Personal",
+        "Trigger: You miss with an attack",
+        "Requirement: You must be raging.",
+        "Effect: You reroll the attack."
+      ],
+      "unsupported": "rerolls an attack after a miss",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Combat Surge — Barbarian Utility 6 (PHB2 p. 54)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-indomitable-shift",
+      "name": "Indomitable Shift",
+      "owner": "barbarian",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Daily",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Primal · Minor Action · Personal",
+        "Effect: You shift a number of squares equal to your Constitution modifier. You gain 1d10 temporary hit points plus 1 additional temporary hit point for each enemy within 2 squares of you."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Indomitable Shift — Barbarian Utility 6 (PHB2 p. 54)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "distance": 0,
+          "distanceAbility": "Constitution"
+        },
+        {
+          "kind": "TemporaryHitPoints",
+          "applies": "User",
+          "dice": "1d10",
+          "amount": 1
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-instinctive-charge",
+      "name": "Instinctive Charge",
+      "owner": "barbarian",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Daily",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "NoAction",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "InitiativeRolled",
+      "text": [
+        "Daily ✦ Primal · No Action · Personal",
+        "Trigger: You roll initiative at the beginning of an encounter",
+        "Effect: You gain a +5 power bonus to your initiative. You also gain a +2 power bonus to your first attack roll during the encounter."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Instinctive Charge — Barbarian Utility 6 (PHB2 p. 54)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "InitiativeBonus",
+          "applies": "User",
+          "amount": 5
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-loss-of-will",
+      "name": "Loss of Will",
+      "owner": "barbarian",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Primal · Immediate Reaction · Personal",
+        "Trigger: An enemy misses you with you an attack",
+        "Target: The triggering enemy",
+        "Effect: Until the end of the target’s next turn, the target takes a penalty to attack rolls against you equal to your Charisma modifier."
+      ],
+      "unsupported": "penalty equal to Charisma modifier on a miss trigger",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Loss of Will — Barbarian Utility 6 (PHB2 p. 54)",
+        "book": "PHB2"
+      },
+      "isTriggered": true,
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-curtain-of-steel",
+      "name": "Curtain of Steel",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "Melee",
+        "distance": 1,
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "EnemyHitsYouWithin",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Immediate Reaction · Melee 1",
+        "Trigger: An enemy adjacent to you hits or misses you",
+        "Target: The triggering enemy",
+        "Attack: Strength vs. AC Thaneborn Triumph: You gain a bonus to the attack roll equal to your Charisma modifier.",
+        "Hit: 3[W] + Strength modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Curtain of Steel — Barbarian Attack 7 (PHB2 p. 54)",
+        "book": "PHB2"
+      },
+      "isTriggered": true,
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-great-shout",
+      "name": "Great Shout",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength"
+        },
+        {
+          "kind": "AttackModifier",
+          "applies": "EnemiesWithinOfTarget",
+          "amount": -2,
+          "duration": "EndOfNextTurn",
+          "within": 5
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and each enemy within 5 squares of you takes a –2 penalty to attack rolls until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Great Shout — Barbarian Attack 7 (PHB2 p. 54)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-feast-of-violence",
+      "name": "Feast of Violence",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage.",
+        "Special: You can choose to provoke opportunity attacks when you make this attack. If you do so, you gain a +1 bonus to the attack roll for each creature that attacks you, and the attack deals 1[W] extra damage."
+      ],
+      "unsupported": "chooses to provoke opportunity attacks and counts the attacks",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Feast of Violence — Barbarian Attack 7 (PHB2 p. 54)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-tide-of-blood",
+      "name": "Tide of Blood",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage. The attack deals 1 extra damage for each enemy adjacent to you. Rageblood Vigor: The attack instead deals 1 extra damage for each enemy within a number of squares of you equal to your Constitution modifier."
+      ],
+      "unsupported": "counts enemies adjacent to you",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Tide of Blood — Barbarian Attack 7 (PHB2 p. 54)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-black-dragon-rage",
+      "name": "Black Dragon Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Acid",
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "Acid",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Acid",
+          "amount": 5,
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Acid, Primal, Rage, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier acid damage, and ongoing 5 acid damage (save ends).",
+        "Miss: Half damage.",
+        "Effect: You enter the rage of the black dragon. Until the rage ends, at the start of each of your turns, each enemy adjacent to you is blinded until the end of your turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Black Dragon Rage — Barbarian Attack 9 (PHB2 p. 54)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "StartBlind",
+            "rage": true
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-oak-hammer-rage",
+      "name": "Oak Hammer Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Rage, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and you knock the target prone.",
+        "Miss: Half damage.",
+        "Effect: You enter the rage of the oak hammer. Until the rage ends, whenever you hit a target with a melee attack, you knock that target prone. If that target is already prone, the attack instead deals extra damage equal to your Constitution modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Oak Hammer Rage — Barbarian Attack 9 (PHB2 p. 55)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "OnHitProne",
+            "rage": true,
+            "ability": "Constitution"
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-stone-bear-rage",
+      "name": "Stone Bear Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Rage, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage.",
+        "Miss: Half damage.",
+        "Effect: You enter the rage of the stone bear. Until the rage ends, you gain resistance to all damage equal to your Constitution modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Stone Bear Rage — Barbarian Attack 9 (PHB2 p. 55)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Resist",
+            "rage": true,
+            "ability": "Constitution"
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-white-tiger-rage",
+      "name": "White Tiger Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Cold",
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "Cold",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Cold, Primal, Rage, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier cold damage, and the target is immobilized (save ends).",
+        "Miss: Half damage, and the target is slowed (save ends).",
+        "Effect: You enter the rage of the white tiger. Until the rage ends, any enemy that starts its turn adjacent to you is slowed until the end of its turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "White Tiger Rage — Barbarian Attack 9 (PHB2 p. 55)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "EnemyStarts",
+            "rage": true,
+            "within": 1,
+            "conditions": [
+              "Slowed"
+            ]
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-deny-death",
+      "name": "Deny Death",
+      "owner": "barbarian",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Daily",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Primal · Immediate Interrupt · Personal",
+        "Trigger: You drop to 0 hit points or fewer and don’t die",
+        "Effect: You are dying but don’t fall unconscious because of that condition. At the end of your next turn, you fall unconscious if you are still dying."
+      ],
+      "unsupported": "stays dying without falling unconscious",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Deny Death — Barbarian Utility 10 (PHB2 p. 55)",
+        "book": "PHB2"
+      },
+      "isTriggered": true,
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-heart-strike",
+      "name": "Heart Strike",
+      "owner": "barbarian",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Stance"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Primal, Stance · Minor Action · Personal",
+        "Effect: Until the stance ends, whenever you hit with an at-will attack power, the attack deals extra damage equal to your Charisma modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Heart Strike — Barbarian Utility 10 (PHB2 p. 56)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "AtWillDamage",
+            "stance": true,
+            "ability": "Charisma"
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-mountain-roots",
+      "name": "Mountain Roots",
+      "owner": "barbarian",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Stance"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Primal, Stance · Immediate Interrupt · Personal",
+        "Trigger: You are pulled, pushed, or slid",
+        "Effect: You negate the forced movement. Until the stance ends, you can negate forced movement against you."
+      ],
+      "unsupported": "negates forced movement as an interrupt",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Mountain Roots — Barbarian Utility 10 (PHB2 p. 56)",
+        "book": "PHB2"
+      },
+      "isTriggered": true,
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-wellspring-of-renewal",
+      "name": "Wellspring of Renewal",
+      "owner": "barbarian",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Primal · Minor Action · Personal",
+        "Effect: You gain temporary hit points equal to one-half your level + your Constitution modifier. In addition, if you are marked, that condition ends."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Wellspring of Renewal — Barbarian Utility 10 (PHB2 p. 56)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "TemporaryHitPoints",
+          "applies": "User",
+          "halfLevel": true,
+          "ability": "Constitution"
+        },
+        {
+          "kind": "EndMarked",
+          "applies": "User"
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-blade-whirlwind",
+      "name": "Blade Whirlwind",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "when": "UserHasRiderFeature",
+          "rider": {
+            "feature": "RagebloodVigor"
+          },
+          "steps": [
+            {
+              "kind": "Push",
+              "applies": "Target",
+              "distance": 1
+            }
+          ]
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Close burst 1",
+        "Target: Each enemy in burst you can see",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage. Rageblood Vigor: You also push the target 1 square."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Blade Whirlwind — Barbarian Attack 13 (PHB2 p. 56)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-crack-the-skull",
+      "name": "Crack the Skull",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. Fortitude",
+        "Hit: 3[W] + Strength modifier damage, and the target is dazed until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Crack the Skull — Barbarian Attack 13 (PHB2 p. 56)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-storm-of-blades",
+      "name": "Storm of Blades",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC",
+        "attacks": 3,
+        "stopOnMiss": true,
+        "sameWeapon": true
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC. Repeat the attack until you miss or until you make three attacks. As soon as an attack misses, this power ends.",
+        "Hit: 1[W] + Strength modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Storm of Blades — Barbarian Attack 13 (PHB2 p. 56)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-terror-s-cry",
+      "name": "Terror’s Cry",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Fear",
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Fortitude"
+      },
+      "secondary": {
+        "target": {
+          "kind": "EachEnemy",
+          "count": 1
+        },
+        "withinOfUser": 1,
+        "allInRange": true,
+        "attack": {
+          "ability": "Charisma",
+          "defense": "Will"
+        },
+        "hit": [
+          {
+            "kind": "Push",
+            "applies": "Target",
+            "distance": 2
+          },
+          {
+            "kind": "AttackModifier",
+            "applies": "Target",
+            "amount": -2,
+            "duration": "EndOfNextTurn",
+            "rider": {
+              "feature": "ThanebornTriumph",
+              "ability": "Charisma",
+              "penalty": true
+            }
+          }
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength"
+        },
+        {
+          "kind": "SecondaryAttack",
+          "applies": "Target"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Fear, Primal, Weapon · Standard Action · Melee weapon",
+        "Primary Target: One creature",
+        "Primary Attack: Strength vs. Fortitude",
+        "Hit: 3[W] + Strength modifier damage. Make a secondary attack that is a close burst 1.",
+        "Secondary Target: Each enemy in burst",
+        "Secondary Attack: Charisma vs. Will",
+        "Hit: The secondary target moves 2 squares away from you as a free action and takes a –2 penalty to attack rolls until the end of your next turn. Thaneborn Triumph: The penalty to attack rolls equals your Charisma modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Terror’s Cry — Barbarian Attack 13 (PHB2 p. 56)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-thunderfall",
+      "name": "Thunderfall",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "distance": 1
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and you push the target 1 square and knock it prone.",
+        "Special: When charging, you can use this power in place of a melee basic attack. If you charge and hit, the number of squares you push the target equals your Constitution modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Thunderfall — Barbarian Attack 13 (PHB2 p. 56)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-flameheart-rage",
+      "name": "Flameheart Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Fire",
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "Fire",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Fire",
+          "amount": 5,
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Fire, Primal, Rage, Weapon · Standard Action · Close burst 1",
+        "Targets: Each enemy in burst",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier fire damage, and ongoing 5 fire damage (save ends).",
+        "Miss: Half damage.",
+        "Effect: You enter the rage of the red dragon. Until the rage ends, any creature that hits you with a melee attack takes fire damage equal to 5 + your Constitution modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Flameheart Rage — Barbarian Attack 15 (PHB2 p. 56)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Thorns",
+            "rage": true,
+            "amount": 5,
+            "ability": "Constitution",
+            "types": "Fire"
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-hunting-lion-rage",
+      "name": "Hunting Lion Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Rage, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 4[W] + Strength modifier damage.",
+        "Miss: Half damage.",
+        "Effect: You enter the rage of the hunting lion. Until the rage ends, you gain a +2 power bonus to attack rolls against any target that is granting combat advantage to you."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Hunting Lion Rage — Barbarian Attack 15 (PHB2 p. 56)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "AttackWithAdvantage",
+            "rage": true,
+            "amount": 2
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-iron-hammer-rage",
+      "name": "Iron Hammer Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "distance": 0,
+          "distanceAbility": "Strength"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "distance": 1
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Rage, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and you push the target a number of squares equal to your Strength modifier.",
+        "Miss: Half damage, and you push the target 1 square.",
+        "Effect: You enter the rage of the iron hammer. Until the rage ends, whenever you hit a creature with a melee attack, you push that creature 2 squares. If the creature is adjacent to blocking terrain at the end of the push, the creature takes damage equal to your Strength modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Iron Hammer Rage — Barbarian Attack 15 (PHB2 p. 57)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "OnHitPush",
+            "rage": true,
+            "ability": "Strength",
+            "meleeOnly": true
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-thunderfury-rage",
+      "name": "Thunderfury Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Rage, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and you knock the target prone.",
+        "Miss: Half damage.",
+        "Effect: You enter the rage of the thunderfury boar. Until the rage ends, when any enemy adjacent to you hits or misses you, you can make a melee basic attack against that enemy as an immediate reaction."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Thunderfury Rage — Barbarian Attack 15 (PHB2 p. 57)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Counter",
+            "rage": true
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-fuel-the-fire",
+      "name": "Fuel the Fire",
+      "owner": "barbarian",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Primal · Minor Action · Personal",
+        "Effect: Each enemy adjacent to you can make an opportunity attack against you. Until the end of your next turn, you gain a bonus to attack rolls equal to +2 for each enemy that makes the opportunity attack."
+      ],
+      "unsupported": "invites opportunity attacks and counts them",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Fuel the Fire — Barbarian Utility 16 (PHB2 p. 57)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-great-stomp",
+      "name": "Great Stomp",
+      "owner": "barbarian",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Daily",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Primal · Minor Action · Close burst 5",
+        "Effect: Each square in the burst becomes difficult terrain until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Great Stomp — Barbarian Utility 16 (PHB2 p. 57)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "zone": {
+            "lasts": "Encounter",
+            "difficultTerrain": true,
+            "anchor": "Owner",
+            "margin": 5
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-primal-resistance",
+      "name": "Primal Resistance",
+      "owner": "barbarian",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Stance"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Primal, Stance · Minor Action · Personal",
+        "Effect: Until the stance ends, you gain resist 10 against a damage type of your choice: acid, cold, fire, lightning, or thunder."
+      ],
+      "unsupported": "resistance to a chosen damage type",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Primal Resistance — Barbarian Utility 16 (PHB2 p. 57)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-spur-the-cycle",
+      "name": "Spur the Cycle",
+      "owner": "barbarian",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Daily",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Free",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Primal · Free Action · Personal",
+        "Trigger: You reduce an enemy to 0 hit points during your turn",
+        "Effect: You take a standard action."
+      ],
+      "unsupported": "a free standard action after dropping an enemy",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Spur the Cycle — Barbarian Utility 16 (PHB2 p. 57)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-devastating-blow",
+      "name": "Devastating Blow",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Strength"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "Target",
+          "amount": -2,
+          "duration": "EndOfNextTurn",
+          "rider": {
+            "feature": "ThanebornTriumph",
+            "ability": "Charisma",
+            "penalty": true
+          }
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 4[W] + Strength modifier damage, and the target takes a –2 penalty to AC until the end of your next turn. Thaneborn Triumph: The penalty to AC equals your Charisma modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Devastating Blow — Barbarian Attack 17 (PHB2 p. 57)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-mountain-grasp",
+      "name": "Mountain Grasp",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn",
+          "combatAdvantageToUser": true
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and the target is immobilized and grants combat advantage to you until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Mountain Grasp — Barbarian Attack 17 (PHB2 p. 57)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-shoulder-slam",
+      "name": "Shoulder Slam",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Fortitude"
+      },
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "otherThanPrimary": true,
+        "attack": {
+          "ability": "Strength",
+          "defense": "AC"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "weaponDice": 1,
+            "ability": "Strength",
+            "hook": "None",
+            "types": "None",
+            "trick": "None",
+            "duration": "SaveEnds",
+            "regain": "AtWill"
+          }
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "distance": 1
+        },
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "distance": 1,
+          "optional": false
+        },
+        {
+          "kind": "SecondaryAttack",
+          "applies": "Target"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Primary Target: One creature",
+        "Primary Attack: Strength vs. Fortitude",
+        "Hit: 2[W] + Strength modifier damage, and you push the target 1 square. You then shift 1 square and make a secondary attack.",
+        "Secondary Target: One creature other than the primary target",
+        "Secondary Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage.",
+        "Special: When charging, you can use this power in place of a melee basic attack. If you charge, you gain a bonus to the primary attack roll equal to your Constitution modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Shoulder Slam — Barbarian Attack 17 (PHB2 p. 57)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-threatening-fury",
+      "name": "Threatening Fury",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage.",
+        "Effect: Whenever the target shifts or makes an attack roll against you before the end of your next turn, you can make an opportunity attack against it."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Threatening Fury — Barbarian Attack 17 (PHB2 p. 58)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-vigorous-strike",
+      "name": "Vigorous Strike",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength"
+        },
+        {
+          "kind": "TemporaryHitPoints",
+          "applies": "User",
+          "halfLevel": true,
+          "rider": {
+            "feature": "RagebloodVigor",
+            "ability": "Constitution"
+          }
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and you gain temporary hit points equal to one-half your level. Rageblood Vigor: The number of temporary hit points you gain equals one-half your level + your Constitution modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Vigorous Strike — Barbarian Attack 17 (PHB2 p. 58)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-ghost-viper-rage",
+      "name": "Ghost Viper Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Poison",
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Poison",
+          "amount": 10,
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Poison, Primal, Rage, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and ongoing 10 poison damage (save ends).",
+        "Miss: Half damage.",
+        "Effect: You enter the rage of the ghost viper. Until the rage ends, any enemy that starts its turn next to you grants combat advantage to you and your allies until the end of its next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Ghost Viper Rage — Barbarian Attack 19 (PHB2 p. 58)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "EnemyStarts",
+            "rage": true,
+            "within": 1,
+            "grantsCombatAdvantage": true
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-hydra-rage",
+      "name": "Hydra Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Rage, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 4[W] + Strength modifier damage, and the target is dazed (save ends).",
+        "Miss: Half damage.",
+        "Effect: You enter the rage of the hydra. Until the rage ends, once per round when you make an attack that misses, you can make a melee basic attack as a free action."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Hydra Rage — Barbarian Attack 19 (PHB2 p. 58)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "MissStrike",
+            "rage": true
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-storm-drake-rage",
+      "name": "Storm Drake Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Lightning",
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "Lightning",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Lightning",
+          "amount": 10,
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Lightning, Primal, Rage, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier lightning damage, and ongoing 10 lightning damage (save ends).",
+        "Miss: Half damage.",
+        "Effect: You enter the rage of the storm drake. Until the rage ends, any enemy that hits you with a melee attack takes 5 lightning damage and is knocked prone."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Storm Drake Rage — Barbarian Attack 19 (PHB2 p. 58)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Thorns",
+            "rage": true,
+            "amount": 5,
+            "types": "Lightning",
+            "prone": true
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-winter-phoenix-rage",
+      "name": "Winter Phoenix Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Cold",
+        "Healing",
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "Cold",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Cold",
+          "amount": 10,
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Cold, Healing, Primal, Rage, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier cold damage, and ongoing 10 cold damage (save ends).",
+        "Miss: Half damage.",
+        "Effect: You enter the rage of the winter phoenix. Until the rage ends, you gain regeneration 5 + your Constitution modifier. In addition, the first time you drop to 0 hit points or fewer, you can spend a healing surge as an immediate interrupt."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Winter Phoenix Rage — Barbarian Attack 19 (PHB2 p. 58)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Regeneration",
+            "rage": true,
+            "amount": 5,
+            "ability": "Constitution"
+          }
+        },
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "SurgeOnDrop",
+            "rage": true
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-last-stand",
+      "name": "Last Stand",
+      "owner": "barbarian",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Daily",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Primal · Immediate Interrupt · Personal",
+        "Trigger: You drop to 0 hit points or fewer and don’t die",
+        "Effect: You are dying but don’t fall unconscious because of that condition. At the end of your next turn, you fall unconscious if you are still dying.",
+        "Sustain Minor: You take 5 damage and don’t fall unconscious."
+      ],
+      "unsupported": "stays dying without falling unconscious",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Last Stand — Barbarian Utility 22 (PHB2 p. 58)",
+        "book": "PHB2"
+      },
+      "isTriggered": true,
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-primal-instinct",
+      "name": "Primal Instinct",
+      "owner": "barbarian",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Daily",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Primal · Minor Action · Personal",
+        "Effect: You gain blindsight 10 until the end of the encounter."
+      ],
+      "unsupported": "blindsight",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Primal Instinct — Barbarian Utility 22 (PHB2 p. 58)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-primal-vigor",
+      "name": "Primal Vigor",
+      "owner": "barbarian",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Daily",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "HitByAttack",
+      "text": [
+        "Daily ✦ Primal · Immediate Interrupt · Personal",
+        "Trigger: You are hit by an attack",
+        "Effect: Until the end of your next turn, you gain resistance to all damage equal to one-half your level + your Constitution modifier."
+      ],
+      "unsupported": "resistance as an interrupt to the hit",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Primal Vigor — Barbarian Utility 22 (PHB2 p. 58)",
+        "book": "PHB2"
+      },
+      "isTriggered": true,
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-untouched",
+      "name": "Untouched",
+      "owner": "barbarian",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Daily",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Primal · Minor Action · Personal",
+        "Effect: You make a saving throw against each effect on you that a save can end. You gain a bonus to each saving throw equal to your Constitution modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Untouched — Barbarian Utility 22 (PHB2 p. 59)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "SavingThrowAll",
+          "applies": "User"
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-arcing-throw",
+      "name": "Arcing Throw",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 5,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Ranged 5/10",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 5[W] + Strength modifier damage, and the target is slowed until the end of your next turn.",
+        "Special: When you use this power, you can make the attack with a melee weapon as if it were a heavy thrown weapon. If it is a magic weapon, it returns to your hand after the attack is resolved."
+      ],
+      "unsupported": "a melee weapon thrown as a heavy thrown weapon",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Arcing Throw — Barbarian Attack 23 (PHB2 p. 59)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-berserker-s-shout",
+      "name": "Berserker’s Shout",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Fear",
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 5,
+          "ability": "Strength"
+        },
+        {
+          "kind": "AttackModifier",
+          "applies": "AdjacentEnemiesOtherThanTarget",
+          "amount": -2,
+          "duration": "EndOfNextTurn",
+          "rider": {
+            "feature": "ThanebornTriumph",
+            "ability": "Charisma",
+            "penalty": true
+          }
+        }
+      ],
+      "text": [
+        "Encounter ✦ Fear, Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 5[W] + Strength modifier damage, and each enemy adjacent to you takes a –2 penalty to attack rolls until the end of your next turn. Thaneborn Triumph: The penalty to attack rolls equals your Charisma modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Berserker’s Shout — Barbarian Attack 23 (PHB2 p. 59)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-crater-fall",
+      "name": "Crater Fall",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "distance": 3
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and you push the target 3 squares and knock it prone. This forced movement ignores hindering terrain, such as a pit, between the target’s starting square and its destination. If you push the target through squares occupied by other enemies, those enemies are knocked prone.",
+        "Special: When charging, you can use this power in place of a melee basic attack. If you charge, the number of squares you push the target equals your Strength modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Crater Fall — Barbarian Attack 23 (PHB2 p. 59)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-fatal-strike",
+      "name": "Fatal Strike",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "when": "UserHasRiderFeature",
+          "rider": {
+            "feature": "RagebloodVigor"
+          },
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "ability": "Constitution"
+            }
+          ]
+        },
+        {
+          "kind": "HealingModifier",
+          "applies": "Target",
+          "amount": 0,
+          "duration": "StartOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 4[W] + Strength modifier damage, and the target cannot regain hit points until the start of your next turn. Rageblood Vigor: The attack deals extra damage equal to your Constitution modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Fatal Strike — Barbarian Attack 23 (PHB2 p. 59)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-feral-scythe",
+      "name": "Feral Scythe",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Close burst 1",
+        "Target: Each enemy in burst",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Feral Scythe — Barbarian Attack 23 (PHB2 p. 59)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-staggering-strike",
+      "name": "Staggering Strike",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Stunned"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. Fortitude",
+        "Hit: 2[W] + Strength modifier damage, and the target is stunned until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Staggering Strike — Barbarian Attack 23 (PHB2 p. 59)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-ash-hammer-rage",
+      "name": "Ash Hammer Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 7,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "distanceAbility": "Constitution",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Rage, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 7[W] + Strength modifier damage, and you push the target a number of squares equal to your Constitution modifier.",
+        "Miss: Half damage, and you push the target 1 square.",
+        "Effect: You enter the rage of the ash hammer. Until the rage ends, whenever you hit with an attack, you gain temporary hit points equal to 10 + your Charisma modifier. If that attack already grants temporary hit points to you, add your Charisma modifier to the number of temporary hit points you gain."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Ash Hammer Rage — Barbarian Attack 25 (PHB2 p. 59)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "OnHitTemporaryHitPoints",
+            "rage": true,
+            "amount": 10,
+            "ability": "Charisma"
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-blood-hunger-rage",
+      "name": "Blood Hunger Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 7,
+          "ability": null
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Rage, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 7[W] + Strength modifier, and the target is dazed (save ends).",
+        "Miss: Half damage.",
+        "Effect: You enter the blood hunger rage. Until the rage ends, you gain a bonus to attack rolls equal to the number of bloodied creatures within 3 squares of you."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Blood Hunger Rage — Barbarian Attack 25 (PHB2 p. 60)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "AttackPerBloodied",
+            "rage": true
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-blue-dragon-rage",
+      "name": "Blue Dragon Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Lightning",
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 5,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Lightning",
+          "amount": 10,
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Lightning, Primal, Rage, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 5[W] + Strength modifier damage, and ongoing 10 lightning damage (save ends).",
+        "Miss: Half damage.",
+        "Effect: You enter the rage of the blue dragon. Until the rage ends, once per round when you hit a target with a melee attack, each enemy adjacent to that target takes 10 lightning damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Blue Dragon Rage — Barbarian Attack 25 (PHB2 p. 60)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Splash",
+            "rage": true,
+            "amount": 10,
+            "types": "Lightning"
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-stone-tempest-rage",
+      "name": "Stone Tempest Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Rage",
+        "Thunder",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 7,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "Thunder",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Rage, Thunder, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 7[W] + Strength modifier thunder damage, and you knock the target prone.",
+        "Miss: Half damage.",
+        "Effect: You enter the rage of the stone tempest. Until the rage ends, you can score a critical hit on a roll of 18–20."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Stone Tempest Rage — Barbarian Attack 25 (PHB2 p. 60)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "CriticalRange",
+            "rage": true,
+            "amount": 18
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-blood-wrath",
+      "name": "Blood Wrath",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 5,
+          "ability": "Strength"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC. You gain a +2 bonus to the attack roll if the target is bloodied.",
+        "Hit: 5[W] + Strength modifier damage, and you gain a +2 bonus to attack rolls until the end of your next turn. Rageblood Vigor: The bonus to attack rolls equals your Constitution modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Blood Wrath — Barbarian Attack 27 (PHB2 p. 60)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "AttackModifier",
+          "applies": "User",
+          "amount": 2,
+          "duration": "EndOfNextTurn",
+          "rider": {
+            "feature": "RagebloodVigor",
+            "ability": "Constitution"
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-bonebreaker",
+      "name": "Bonebreaker",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "EnemyLeavesAdjacent",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Strength"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Immediate Interrupt · Melee weapon",
+        "Trigger: An enemy leaves a square adjacent to you",
+        "Target: The triggering enemy",
+        "Attack: Strength vs. Fortitude",
+        "Hit: 4[W] + Strength modifier damage, and the target takes 10 damage if it moves more than 1 square during the movement that this attack interrupts."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Bonebreaker — Barbarian Attack 27 (PHB2 p. 60)",
+        "book": "PHB2"
+      },
+      "isTriggered": true,
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-butcher-s-feast",
+      "name": "Butcher’s Feast",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 6,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 6[W] + Strength modifier damage. Until the end of your next turn, you can make a melee basic attack as a free action against any enemy adjacent to you that hits or misses you. Thaneborn Triumph: Until the end of your next turn, you gain a power bonus to basic attack rolls equal to your Charisma modifier."
+      ],
+      "unsupported": "free basic attacks against enemies that hit or miss you",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Butcher’s Feast — Barbarian Attack 27 (PHB2 p. 60)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-hurricane-of-blades",
+      "name": "Hurricane of Blades",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 4
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC",
+        "attacks": 4,
+        "sameWeapon": true
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage.",
+        "Effect: Make the attack three more times against the same target or different ones."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Hurricane of Blades — Barbarian Attack 27 (PHB2 p. 60)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-rampaging-dragon-strike",
+      "name": "Rampaging Dragon Strike",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 2
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "otherThanPrimary": true,
+        "attack": {
+          "ability": "Strength",
+          "powerBonus": 1,
+          "defense": "AC"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "weaponDice": 3,
+            "ability": "Strength",
+            "hook": "None",
+            "types": "None",
+            "trick": "None",
+            "duration": "SaveEnds",
+            "regain": "AtWill"
+          }
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Primary Target: One or two creatures",
+        "Primary Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and you push the primary target 1 square.",
+        "Effect: You move your speed and then make a secondary attack.",
+        "Secondary Target: One creature other than the primary target",
+        "Secondary Attack: Strength + 1 vs. AC",
+        "Hit: 3[W] + Strength modifier damage."
+      ],
+      "unsupported": "moves and makes a secondary attack",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Rampaging Dragon Strike — Barbarian Attack 27 (PHB2 p. 60)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-crimson-phoenix-rage",
+      "name": "Crimson Phoenix Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Fire",
+        "Healing",
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "Fire",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Fire",
+          "amount": 10,
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Fire, Healing, Primal, Rage, Weapon · Standard Action · Close burst 1",
+        "Targets: Each creature in burst",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier fire damage, and ongoing 10 fire damage (save ends).",
+        "Miss: Half damage.",
+        "Effect: You enter the rage of the crimson phoenix. Until the rage ends, your at-will attack powers deal 1[W] extra fire damage on a hit. In addition, whenever you drop to 0 hit points or fewer, you can spend a healing surge as an immediate interrupt."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Crimson Phoenix Rage — Barbarian Attack 29 (PHB2 p. 61)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "AtWillWeaponDie",
+            "rage": true
+          }
+        },
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "SurgeOnDrop",
+            "rage": true,
+            "amount": 1
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-rage-of-the-primal-beast",
+      "name": "Rage of the Primal Beast",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 5,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 10,
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Rage, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 5[W] + Strength modifier damage, and ongoing 10 damage (save ends).",
+        "Miss: Half damage.",
+        "Effect: You enter the rage of the Primal Beast. Until the rage ends, you gain a bonus to attack rolls equal to the number of enemies you can see."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Rage of the Primal Beast — Barbarian Attack 29 (PHB2 p. 61)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "AttackPerEnemy",
+            "rage": true
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-winter-ghost-rage",
+      "name": "Winter Ghost Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Cold",
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 6,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "Cold",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Cold",
+          "amount": 10,
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Cold, Primal, Rage, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 6[W] + Strength modifier cold damage, and ongoing 10 cold damage (save ends).",
+        "Miss: Half damage.",
+        "Effect: You enter the rage of the winter ghost. Until the rage ends, you are insubstantial while you are bloodied."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Winter Ghost Rage — Barbarian Attack 29 (PHB2 p. 61)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "InsubstantialWhileBloodied",
+            "rage": true
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "barbarian-world-serpent-rage",
+      "name": "World Serpent Rage",
+      "owner": "barbarian",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Rage",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 7,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Rage, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 7[W] + Strength modifier damage.",
+        "Miss: Half damage.",
+        "Effect: You enter the rage of the World Serpent. Until the rage ends, you can make a melee basic attack as a free action against any enemy adjacent to you that shifts. In addition, on your turn, you gain a +5 bonus to damage rolls against any enemy that was adjacent to you at the start of your turn.",
+        "Special: When charging, you can use this power in place of a melee basic attack."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "World Serpent Rage — Barbarian Attack 29 (PHB2 p. 61)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "DamageVsAdjacentAtStart",
+            "rage": true,
+            "amount": 5
+          }
+        },
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "ShiftStrike",
+            "rage": true
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "owner": "barbarian",
+      "keywords": [
+        "Primal"
+      ],
+      "target": {
+        "kind": "Self"
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Swift Panther Rage — Barbarian Attack 1 (PHB2 p. 52)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "id": "barbarian-swift-panther-rage-granted",
+      "name": "Swift Panther Rage: Shift",
+      "kind": "Utility",
+      "usage": "AtWill",
+      "action": "Move",
+      "range": {
+        "kind": "Personal"
+      },
+      "whileEffectOf": "Swift Panther Rage",
+      "effect": [
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "distance": 2
+        }
+      ],
+      "text": [
+        "Granted by swift panther rage: you can shift 2 squares as a move action."
+      ]
+    },
+    {
+      "owner": "barbarian",
+      "keywords": [
+        "Primal"
+      ],
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/barbarian.md",
+        "heading": "Thunder Hawk Rage — Barbarian Attack 5 (PHB2 p. 53)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "id": "barbarian-thunder-hawk-rage-granted",
+      "name": "Thunder Hawk Rage: Knock Prone",
+      "kind": "Attack",
+      "usage": "AtWill",
+      "action": "Free",
+      "oncePerTurn": true,
+      "range": {
+        "kind": "Melee",
+        "distance": 1,
+        "attackKind": "Melee"
+      },
+      "attack": {
+        "ability": "Strength",
+        "defense": "Fortitude"
+      },
+      "whileEffectOf": "Thunder Hawk Rage",
+      "hit": [
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved"
+        }
+      ],
+      "text": [
+        "Granted by thunder hawk rage: once during each of your turns, a free action. Strength vs. Fortitude; on a hit you knock the secondary target prone."
+      ]
+    }
+  ]
+}

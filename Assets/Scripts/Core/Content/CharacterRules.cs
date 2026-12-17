@@ -246,7 +246,7 @@ namespace DnD4e.Core.Content
             {
                 foreach (var f in Class.Features) Features.Add(f);
                 foreach (var i in Class.Implements) ImplementIds.Add(i);
-                Powers.AddRange(Class.FeaturePowers);
+                Powers.AddRange(Class.FeaturePowers.Where(id => !(Class.FeaturePowerLevels.TryGetValue(id, out var from) && from > Level)));
                 foreach (var id in Class.BonusFeats) Feats.Add(new FeatPick { Id = id });
                 foreach (var choice in Class.FeatureChoices)
                 {
@@ -455,11 +455,17 @@ namespace DnD4e.Core.Content
             var ac = new SheetValue(10 + HalfLevel, "10 + ½ level")
                 .Add(Armor?.Bonus ?? 0, BonusType.Armor, Armor?.Name)
                 .Add(shieldBonus, BonusType.Shield, Shield?.Name);
-            // Draconic Resilience (sorcerer.md "Dragon Magic (PHB2 p. 137)"): Strength also counts, while not in heavy armor.
-            if (lightOrNone && Features.Contains(ClassFeature.DragonMagic))
-                ac.Add(Math.Max(Better(Ability.Dexterity, Ability.Intelligence), Modifier(Ability.Strength)), BonusType.Untyped, "Dexterity, Intelligence or Strength");
-            else if (lightOrNone)
-                ac.Add(Better(Ability.Dexterity, Ability.Intelligence), BonusType.Untyped, "Dexterity or Intelligence");
+            if (lightOrNone)
+            {
+                // Guardian Might (PHB2 p. 153): the warden uses Constitution (Earthstrength) or Wisdom (Wildblood) too, out of heavy armor.
+                int acAbility = Better(Ability.Dexterity, Ability.Intelligence);
+                string acName = "Dexterity or Intelligence";
+                if (Features.Contains(ClassFeature.Earthstrength) && Modifier(Ability.Constitution) > acAbility) { acAbility = Modifier(Ability.Constitution); acName = "Constitution (Earthstrength)"; }
+                if (Features.Contains(ClassFeature.Wildblood) && Modifier(Ability.Wisdom) > acAbility) { acAbility = Modifier(Ability.Wisdom); acName = "Wisdom (Wildblood)"; }
+                // Draconic Resilience (sorcerer.md "Dragon Magic (PHB2 p. 137)"): Strength also counts.
+                if (Features.Contains(ClassFeature.DragonMagic) && Modifier(Ability.Strength) > acAbility) { acAbility = Modifier(Ability.Strength); acName = "Strength (Draconic Resilience)"; }
+                ac.Add(acAbility, BonusType.Untyped, acName);
+            }
             // Staff of Defense: +1 AC while wielding a staff (wizard_part1of2.md "Wizard Class Features (PHB p. 157–158)").
             if (Features.Contains(ClassFeature.StaffOfDefense) && Implement?.Id == "staff")
                 ac.Add(1, BonusType.Untyped, "Staff of Defense");
@@ -473,11 +479,15 @@ namespace DnD4e.Core.Content
             if (ArmorSpecialized("chain") || ArmorSpecialized("hide") || ArmorSpecialized("plate") || ArmorSpecialized("scale"))
                 ac.Add(1, BonusType.Feat, "Armor Specialization");
             Defenses[DefenseKind.AC] = ac;
+            // Barbarian Agility (PHB2 p. 49): +1 AC and Reflex out of heavy armor, +2 at 11th level, +3 at 21st.
+            int agility = Features.Contains(ClassFeature.BarbarianAgility) && lightOrNone ? (Level >= 21 ? 3 : Level >= 11 ? 2 : 1) : 0;
+            if (agility > 0) ac.Add(agility, BonusType.Untyped, "Barbarian Agility");
             Defenses[DefenseKind.Fortitude] = new SheetValue(10 + HalfLevel, "10 + ½ level")
                 .Add(Better(Ability.Strength, Ability.Constitution), BonusType.Untyped, "Strength or Constitution");
             Defenses[DefenseKind.Reflex] = new SheetValue(10 + HalfLevel, "10 + ½ level")
                 .Add(Better(Ability.Dexterity, Ability.Intelligence), BonusType.Untyped, "Dexterity or Intelligence")
-                .Add(shieldBonus, BonusType.Shield, Shield?.Name);
+                .Add(shieldBonus, BonusType.Shield, Shield?.Name)
+                .Add(agility, BonusType.Untyped, "Barbarian Agility");
             Defenses[DefenseKind.Will] = new SheetValue(10 + HalfLevel, "10 + ½ level")
                 .Add(Better(Ability.Wisdom, Ability.Charisma), BonusType.Untyped, "Wisdom or Charisma");
             // Shield Specialization: +1 to AC and Reflex with a shield you are proficient with.
@@ -499,6 +509,7 @@ namespace DnD4e.Core.Content
             // Speed: the race's speed, minus the armor's speed penalty (dwarves ignore it: Encumbered Speed).
             Speed = new SheetValue(Race?.Speed ?? 6, Race?.Name ?? "no race");
             if (HasFeat("fleet-footed")) Speed.Add(1, BonusType.Feat, "Fleet-Footed");
+            if (Features.Contains(ClassFeature.WildrunnersSwiftness)) Speed.Add(1, BonusType.Untyped, "Wildrunner’s Swiftness");
             if (Armor != null && Armor.SpeedPenalty != 0 && !(Race?.Has(RaceTrait.EncumberedSpeed) ?? false) && !ArmorSpecialized("scale"))
                 Speed.Add(Armor.SpeedPenalty, BonusType.Untyped, Armor.Name);
 

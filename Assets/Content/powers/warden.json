@@ -1,0 +1,6212 @@
+{
+  "powers": [
+    {
+      "id": "warden-warden-s-fury",
+      "name": "Warden’s Fury",
+      "owner": "warden",
+      "kind": "Feature",
+      "usage": "AtWill",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "MarkedEnemyAttacksOther",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [],
+          "duration": "EndOfNextTurn",
+          "grantsCombatAdvantage": true
+        }
+      ],
+      "text": [
+        "At-Will ✦ Primal, Weapon · Immediate Interrupt · Melee weapon",
+        "Trigger: An enemy marked by you makes an attack that does not include you as a target",
+        "Target: The triggering enemy",
+        "Attack: Strength vs. Fortitude",
+        "Hit: 1[W] + Strength modifier damage, and the target grants combat advantage to you and your allies until the end of your next turn.",
+        "Level 21: 2[W] + Strength modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Warden’s Fury — Warden Feature (PHB2 p. 154)",
+        "book": "PHB2"
+      },
+      "isTriggered": true,
+      "scaling": [
+        {
+          "level": 21,
+          "weaponDice": 2
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-warden-s-grasp",
+      "name": "Warden’s Grasp",
+      "owner": "warden",
+      "kind": "Feature",
+      "usage": "AtWill",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Enemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "MarkedEnemyAttacksOther",
+      "effect": [
+        {
+          "kind": "Slide",
+          "applies": "Target",
+          "distance": 1
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "EndOfTurn",
+          "targetsTurn": true
+        },
+        {
+          "kind": "PreventShift",
+          "applies": "Target",
+          "duration": "EndOfNextTurn",
+          "targetsTurn": true
+        }
+      ],
+      "text": [
+        "At-Will ✦ Primal · Immediate Reaction · Close burst 5",
+        "Trigger: An enemy marked by you that is within 5 squares of you makes an attack that does not include you as a target",
+        "Target: The triggering enemy in burst",
+        "Effect: You slide the target 1 square. The target is slowed and cannot shift until the end of its turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Warden’s Grasp — Warden Feature (PHB2 p. 154)",
+        "book": "PHB2"
+      },
+      "isTriggered": true,
+      "handAuthored": true
+    },
+    {
+      "id": "warden-earth-shield-strike",
+      "name": "Earth Shield Strike",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "amount": 1,
+          "duration": "EndOfNextTurn",
+          "defense": "AC",
+          "powerBonus": true
+        }
+      ],
+      "text": [
+        "At-Will ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage, and you gain a +1 power bonus to AC until the end of your next turn.",
+        "Level 21: 2[W] + Strength modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Earth Shield Strike — Warden Attack 1 (PHB2 p. 154)",
+        "book": "PHB2"
+      },
+      "scaling": [
+        {
+          "level": 21,
+          "weaponDice": 2
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-strength-of-stone",
+      "name": "Strength of Stone",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength"
+        },
+        {
+          "kind": "TemporaryHitPoints",
+          "applies": "User",
+          "ability": "Constitution"
+        }
+      ],
+      "text": [
+        "At-Will ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage, and you gain temporary hit points equal to your Constitution modifier.",
+        "Level 21: 2[W] + Strength modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Strength of Stone — Warden Attack 1 (PHB2 p. 154)",
+        "book": "PHB2"
+      },
+      "scaling": [
+        {
+          "level": 21,
+          "weaponDice": 2
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-thorn-strike",
+      "name": "Thorn Strike",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Melee",
+        "distance": 2,
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Pull",
+          "applies": "Target",
+          "distance": 1
+        }
+      ],
+      "text": [
+        "At-Will ✦ Primal, Weapon · Standard Action · Melee 2",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage, and you pull the target 1 square.",
+        "Level 21: 2[W] + Strength modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Thorn Strike — Warden Attack 1 (PHB2 p. 154)",
+        "book": "PHB2"
+      },
+      "scaling": [
+        {
+          "level": 21,
+          "weaponDice": 2
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-weight-of-earth",
+      "name": "Weight of Earth",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "At-Will ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage, and the target is slowed until the end of your next turn.",
+        "Level 21: 2[W] + Strength modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Weight of Earth — Warden Attack 1 (PHB2 p. 154)",
+        "book": "PHB2"
+      },
+      "scaling": [
+        {
+          "level": 21,
+          "weaponDice": 2
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-earth-spikes",
+      "name": "Earth Spikes",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "zone": {
+            "name": "earth spikes",
+            "lasts": "EndOfYourNextTurn",
+            "anchor": "Target",
+            "margin": 1,
+            "damageEnemiesOnly": true,
+            "oncePerTurn": true,
+            "enterOrStartDamage": {
+              "kind": "Damage",
+              "applies": "Target",
+              "flat": 5
+            }
+          }
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage. Until the end of your next turn, the target’s space and each square adjacent to it are filled with spikes. Any enemy that enters this spike-filled area or starts its turn there takes 5 damage. An enemy can take this damage only once per turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Earth Spikes — Warden Attack 1 (PHB2 p. 155)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-hungry-earth",
+      "name": "Hungry Earth",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Close burst 1",
+        "Target: Each enemy in burst",
+        "Attack: Strength vs. Fortitude",
+        "Hit: 1[W] + Strength modifier damage.",
+        "Effect: Until the end of your next turn, each square in the burst is difficult terrain for your enemies."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Hungry Earth — Warden Attack 1 (PHB2 p. 155)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "zone": {
+            "name": "hungry earth",
+            "lasts": "EndOfYourNextTurn",
+            "anchor": "None",
+            "difficultTerrain": true
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-thunder-ram-assault",
+      "name": "Thunder Ram Assault",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Thunder",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "secondary": {
+        "target": {
+          "kind": "EachEnemy",
+          "count": 1
+        },
+        "withinOfUser": 3,
+        "allInRange": true,
+        "attack": {
+          "ability": "Strength",
+          "defense": "Fortitude"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "dice": "1d6",
+            "types": "Thunder"
+          },
+          {
+            "kind": "Push",
+            "applies": "Target",
+            "distance": 1
+          }
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "types": "Thunder"
+        },
+        {
+          "kind": "SecondaryAttack",
+          "applies": "Target"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Thunder, Weapon · Standard Action · Melee weapon",
+        "Primary Target: One creature",
+        "Primary Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier thunder damage. Make a secondary attack that is a close blast 3. Earthstrength: You also push the primary target a number of squares equal to your Constitution modifier.",
+        "Secondary Target: Each creature in blast",
+        "Secondary Attack: Strength vs. Fortitude",
+        "Hit: 1d6 thunder damage, and you push the secondary target 1 square."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Thunder Ram Assault — Warden Attack 1 (PHB2 p. 155)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-wildblood-frenzy",
+      "name": "Wildblood Frenzy",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 2
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC",
+        "attacks": 2,
+        "attacksPerTarget": false,
+        "sameWeapon": true
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "when": "UserHasRiderFeature",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "ability": "Wisdom"
+            }
+          ],
+          "rider": {
+            "feature": "Wildblood"
+          }
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage. Wildblood: The attack deals extra damage equal to your Wisdom modifier.",
+        "Effect: Make the attack one more time against the same target or a different one."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Wildblood Frenzy — Warden Attack 1 (PHB2 p. 155)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-form-of-the-fearsome-ram",
+      "name": "Form of the Fearsome Ram",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Polymorph",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the fearsome ram until the end of the encounter. While you are in this form, you gain a +2 power bonus to speed and a +2 bonus to charge attack rolls. In addition, when you hit a target with an at-will attack, you push the target 1 square. If the attack already pushes the target, the distance of the push increases by 1 square. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Effect: Before the attack, you shift your speed.",
+        "Target: One creature",
+        "Attack: Strength vs. Fortitude",
+        "Hit: 2[W] + Strength modifier damage, and you push the target 3 squares and knock it prone. You then shift into a space that must be adjacent to the target.",
+        "Miss: Half damage, and you push the target 1 square. You then shift into a square the target vacated."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Fearsome Ram — Warden Attack 1 (PHB2 p. 155)",
+        "book": "PHB2"
+      },
+      "target": {
+        "kind": "Self"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Speed",
+            "form": true,
+            "amount": 2
+          }
+        },
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "ChargeAttack",
+            "form": true,
+            "amount": 2
+          }
+        },
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "AtWillPush",
+            "form": true,
+            "amount": 1
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-form-of-the-relentless-panther",
+      "name": "Form of the Relentless Panther",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Polymorph",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the relentless panther until the end of the encounter. While you are in this form, you gain a +2 bonus to Reflex and a +1 bonus to attack rolls against enemies marked by you. In addition, you can shift 2 squares as a move action. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Effect: Before the attack, you shift your speed.",
+        "Target: One creature",
+        "Attack: Strength vs. Reflex",
+        "Hit: 2[W] + Strength modifier damage, and ongoing 5 damage (save ends).",
+        "Miss: Half damage, and ongoing 2 damage (save ends)."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Relentless Panther — Warden Attack 1 (PHB2 p. 155)",
+        "book": "PHB2"
+      },
+      "target": {
+        "kind": "Self"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Defense",
+            "form": true,
+            "amount": 2,
+            "defense": "Reflex"
+          }
+        },
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "AttackVsMarked",
+            "form": true,
+            "amount": 1
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-form-of-the-willow-sentinel",
+      "name": "Form of the Willow Sentinel",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Polymorph",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the willow sentinel until the end of the encounter. While you are in this form, you can negate being pulled, pushed, or slid. In addition, any ally gains a +2 power bonus to Fortitude while adjacent to you. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Immediate Interrupt Melee 1",
+        "Trigger: An enemy adjacent to you makes an attack roll against your ally",
+        "Target: The triggering enemy",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage, and the target takes a –4 penalty to the triggering attack roll.",
+        "Miss: Half damage, and the target takes a –2 penalty to the triggering attack roll."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Willow Sentinel — Warden Attack 1 (PHB2 p. 156)",
+        "book": "PHB2"
+      },
+      "target": {
+        "kind": "Self"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "NoForcedMovement",
+            "form": true
+          }
+        },
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "AllyFortitude",
+            "form": true,
+            "amount": 2
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-form-of-winter-s-herald",
+      "name": "Form of Winter’s Herald",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Cold",
+        "Polymorph",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Cold, Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of winter’s herald until the end of the encounter. While you are in this form, you gain a +1 bonus to AC and resist 5 cold. In addition, each square within 2 squares of you, wherever you move, is difficult terrain for your enemies. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Close burst 1",
+        "Target: Each enemy in burst",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier cold damage, and the target is immobilized (save ends).",
+        "Miss: Half damage, and the target is immobilized until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of Winter’s Herald — Warden Attack 1 (PHB2 p. 156)",
+        "book": "PHB2"
+      },
+      "target": {
+        "kind": "Self"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Defense",
+            "form": true,
+            "amount": 1,
+            "defense": "AC"
+          }
+        },
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Resist",
+            "form": true,
+            "amount": 5,
+            "types": "Cold"
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-eyes-of-the-hawk",
+      "name": "Eyes of the Hawk",
+      "owner": "warden",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Primal · Minor Action · Personal",
+        "Effect: You make a Perception check with a +10 power bonus."
+      ],
+      "unsupported": "a Perception check with a bonus",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Eyes of the Hawk — Warden Utility 2 (PHB2 p. 156)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-mountain-lion-step",
+      "name": "Mountain Lion Step",
+      "owner": "warden",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Primal · Minor Action · Personal",
+        "Effect: You ignore difficult terrain until the end of your next turn."
+      ],
+      "unsupported": "ignores difficult terrain",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Mountain Lion Step — Warden Utility 2 (PHB2 p. 156)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-nature-s-abundance",
+      "name": "Nature’s Abundance",
+      "owner": "warden",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "None",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "zone": {
+            "name": "nature's abundance",
+            "lasts": "Encounter",
+            "anchor": "None",
+            "coverForAllies": true
+          }
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Zone · Standard Action · Close burst 3",
+        "Effect: The burst creates a zone of plants that lasts until the end of the encounter. You and your allies have cover while within the zone."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Nature’s Abundance — Warden Utility 2 (PHB2 p. 156)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-triumphant-vigor",
+      "name": "Triumphant Vigor",
+      "owner": "warden",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Daily",
+      "keywords": [
+        "Healing",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Healing, Primal · Minor Action · Personal",
+        "Requirement: You must have reduced an enemy to 0 hit points during this turn.",
+        "Effect: You regain hit points equal to 1d6 + your Wisdom modifier + your Constitution modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Triumphant Vigor — Warden Utility 2 (PHB2 p. 156)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "RegainHitPoints",
+          "applies": "User",
+          "dice": "1d6",
+          "ability": "Wisdom",
+          "extraAbility": "Constitution"
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-burst-of-earth-s-fury",
+      "name": "Burst of Earth’s Fury",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength"
+        },
+        {
+          "kind": "PreventShift",
+          "applies": "Target",
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Close burst 1",
+        "Target: Each enemy in burst",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage, and the target cannot shift until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Burst of Earth’s Fury — Warden Attack 3 (PHB2 p. 157)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-earthgrasp-strike",
+      "name": "Earthgrasp Strike",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage, and you knock the target prone. The first time the target stands up before the end of your next turn, it takes 1d10 + your Strength modifier damage. Earthstrength: The target can’t stand up until the end of your next turn, and the first time it stands up before the end of the encounter, it takes 1d10 + your Strength modifier damage."
+      ],
+      "unsupported": "a target that stands up takes damage",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Earthgrasp Strike — Warden Attack 3 (PHB2 p. 157)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-predatory-guardian",
+      "name": "Predatory Guardian",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage. If the target shifts before the start of your next turn, you shift 2 squares as an immediate reaction. Wildblood: The number of squares you shift equals 1 + your Wisdom modifier."
+      ],
+      "unsupported": "shifts as a reaction when the target shifts",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Predatory Guardian — Warden Attack 3 (PHB2 p. 157)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-thundering-strike",
+      "name": "Thundering Strike",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Thunder",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "types": "Thunder"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Dazed",
+            "Deafened"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Thunder, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier thunder damage, and the target is dazed and deafened until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Thundering Strike — Warden Attack 3 (PHB2 p. 157)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-storm-strike",
+      "name": "Storm Strike",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Lightning",
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "types": "Lightning"
+        },
+        {
+          "kind": "Slide",
+          "applies": "Target",
+          "distance": 3
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Slide",
+          "applies": "Target",
+          "distance": 1
+        }
+      ],
+      "text": [
+        "Daily ✦ Lightning, Primal, Weapon · Standard Action · Close blast 3",
+        "Target: Each creature in blast",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier lightning damage, and you slide the target 3 squares.",
+        "Miss: Half damage, and you slide the target 1 square."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Storm Strike — Warden Attack 5 (PHB2 p. 157)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-hail-of-thorns",
+      "name": "Hail of Thorns",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Poison",
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "types": "Poison"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "amount": 5,
+          "types": "Poison",
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Poison, Primal, Weapon · Standard Action · Close blast 3",
+        "Target: Each creature in blast you can see",
+        "Attack: Strength vs. Reflex",
+        "Hit: 1[W] + Strength modifier poison damage, and the target takes ongoing 5 poison damage and is slowed (save ends both).",
+        "Miss: Half damage, and the target is slowed (save ends)."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Hail of Thorns — Warden Attack 5 (PHB2 p. 157)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-thunder-step",
+      "name": "Thunder Step",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Teleportation",
+        "Thunder",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "Thunder",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Teleportation, Thunder, Weapon · Standard Action · Melee weapon",
+        "Effect: Before the attack, you teleport 5 squares.",
+        "Target: One creature",
+        "Attack: Strength vs. Reflex",
+        "Hit: 2[W] + Strength modifier thunder damage, and the target is dazed (save ends).",
+        "Miss: Half damage, and the target is dazed until the end of your next turn."
+      ],
+      "unsupported": "teleports before the attack",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Thunder Step — Warden Attack 5 (PHB2 p. 157)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-winter-s-grip",
+      "name": "Winter’s Grip",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Cold",
+        "Primal",
+        "Weapon",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "types": "Cold"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "zone": {
+            "name": "frost",
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "anchor": "None",
+            "oncePerTurn": true,
+            "enterOrStartDamage": {
+              "kind": "Damage",
+              "applies": "Target",
+              "flat": 5,
+              "types": "Cold"
+            }
+          }
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Cold, Primal, Weapon, Zone · Standard Action · Close blast 3",
+        "Target: Each creature in blast",
+        "Attack: Strength vs. Fortitude",
+        "Hit: 1[W] + Strength modifier cold damage, and the target is slowed (save ends).",
+        "Miss: Half damage.",
+        "Effect: The blast creates a zone of frost that lasts until the end of your next turn. Any creature that enters the zone or starts its turn there takes 5 cold damage. A creature can take this damage only once per turn.",
+        "Sustain Minor: The zone persists."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Winter’s Grip — Warden Attack 5 (PHB2 p. 157)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-bear-s-endurance",
+      "name": "Bear’s Endurance",
+      "owner": "warden",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Daily",
+      "keywords": [
+        "Healing",
+        "Primal"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "ReducedToZero",
+      "effect": [
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "User"
+        }
+      ],
+      "text": [
+        "Daily ✦ Healing, Primal · Immediate Interrupt · Personal",
+        "Trigger: You drop to 0 hit points or fewer",
+        "Effect: You regain hit points as if you had spent a healing surge."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Bear’s Endurance — Warden Utility 6 (PHB2 p. 158)",
+        "book": "PHB2"
+      },
+      "isTriggered": true,
+      "handAuthored": true
+    },
+    {
+      "id": "warden-earthguard",
+      "name": "Earthguard",
+      "owner": "warden",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Stance"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Primal, Stance · Minor Action · Personal",
+        "Effect: Until the stance ends, you gain a +1 power bonus to all defenses."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Earthguard — Warden Utility 6 (PHB2 p. 158)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Defense",
+            "stance": true,
+            "amount": 1
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-sea-stride",
+      "name": "Sea Stride",
+      "owner": "warden",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "AtWill",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "At-Will ✦ Primal · Minor Action · Personal",
+        "Effect: You gain a swim speed equal to your speed until the end of your turn."
+      ],
+      "unsupported": "swim speed",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Sea Stride — Warden Utility 6 (PHB2 p. 158)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-windborne-step",
+      "name": "Windborne Step",
+      "owner": "warden",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Primal · Move Action · Personal",
+        "Effect: You shift 2 squares. You ignore difficult terrain during the shift."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Windborne Step — Warden Utility 6 (PHB2 p. 158)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "distance": 2
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-earth-gift",
+      "name": "Earth Gift",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Healing",
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength"
+        },
+        {
+          "kind": "RegainHitPoints",
+          "applies": "User",
+          "amount": 10
+        }
+      ],
+      "text": [
+        "Encounter ✦ Healing, Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and you regain 10 hit points."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Earth Gift — Warden Attack 7 (PHB2 p. 158)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-mountain-hammer",
+      "name": "Mountain Hammer",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength"
+        },
+        {
+          "kind": "AttackModifier",
+          "applies": "Target",
+          "amount": -1,
+          "duration": "EndOfNextTurn",
+          "meleeOnly": true,
+          "rider": {
+            "feature": "Earthstrength",
+            "amount": -1,
+            "ability": "Constitution"
+          }
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. Fortitude",
+        "Hit: 2[W] + Strength modifier damage, and the target takes a –2 penalty to melee attack rolls until the end of your next turn. Earthstrength: The penalty to melee attack rolls equals 1 + your Constitution modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Mountain Hammer — Warden Attack 7 (PHB2 p. 158)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-stalker-s-positioning",
+      "name": "Stalker’s Positioning",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Fear",
+        "Primal",
+        "Psychic",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Slide",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Fear, Primal, Psychic, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and you slide the target 1 square. You can slide the target into a second creature’s space and then slide the second creature 1 square. Wildblood: Both the target and the second creature take psychic damage equal to your Wisdom modifier."
+      ],
+      "unsupported": "slides the target into another creature's space",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Stalker’s Positioning — Warden Attack 7 (PHB2 p. 158)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-thorn-burst",
+      "name": "Thorn Burst",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Poison",
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Reflex"
+      },
+      "secondary": {
+        "target": {
+          "kind": "EachEnemy",
+          "count": 1
+        },
+        "burstOnPrimary": 1,
+        "attack": {
+          "ability": "Strength",
+          "defense": "Reflex"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "flat": 5,
+            "types": "Poison"
+          }
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength"
+        },
+        {
+          "kind": "SecondaryAttack",
+          "applies": "Target"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Poison, Primal, Weapon · Standard Action · Melee weapon",
+        "Primary Target: One creature",
+        "Primary Attack: Strength vs. Reflex",
+        "Hit: 1[W] + Strength modifier damage. Make a secondary attack.",
+        "Secondary Target: Each enemy adjacent to the primary target",
+        "Secondary Attack: Strength vs. Reflex",
+        "Hit: 5 poison damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Thorn Burst — Warden Attack 7 (PHB2 p. 158)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-form-of-the-oak-sentinel",
+      "name": "Form of the Oak Sentinel",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Polymorph",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the oak sentinel until the end of the encounter. While you are in this form, your melee reach increases by 1. In addition, any enemy that hits you with a melee attack takes damage equal to your Strength modifier. This damage increases to twice your Strength modifier at 21st level. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Immediate Interrupt Melee weapon",
+        "Trigger: An enemy within your reach makes a melee attack against your ally",
+        "Target: The triggering enemy",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage.",
+        "Miss: Half damage.",
+        "Effect: You become the target of the triggering attack, even if you aren’t within that attack’s range."
+      ],
+      "unsupported": "extended reach and the granted interrupt attack",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Oak Sentinel — Warden Attack 9 (PHB2 p. 158)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-form-of-the-frenzied-wolverine",
+      "name": "Form of the Frenzied Wolverine",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Polymorph",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the frenzied wolverine until the end of the encounter. While you are in this form, you gain a +2 bonus to attack rolls against any enemy that is bloodied or taking ongoing damage. In addition, you can use your second wind as a minor action. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage, and ongoing 5 damage (save ends).",
+        "Miss: Half damage, and ongoing 2 damage (save ends)."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Frenzied Wolverine — Warden Attack 9 (PHB2 p. 159)",
+        "book": "PHB2"
+      },
+      "target": {
+        "kind": "Self"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "AttackVsWeakened",
+            "form": true,
+            "amount": 2
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-form-of-the-stone-sentinel",
+      "name": "Form of the Stone Sentinel",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Healing",
+        "Polymorph",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Healing, Polymorph, Primal · Minor Action · Personal",
+        "Effect: You regain hit points as if you had spent a healing surge. You also assume the guardian form of the stone sentinel until the end of the encounter. While you are in this form, you gain regeneration equal to your Constitution modifier. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage.",
+        "Miss: Half damage.",
+        "Effect: You can spend a healing surge."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Stone Sentinel — Warden Attack 9 (PHB2 p. 159)",
+        "book": "PHB2"
+      },
+      "target": {
+        "kind": "Self"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Regeneration",
+            "form": true,
+            "ability": "Constitution"
+          }
+        },
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "User"
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-form-of-the-storm-eagle",
+      "name": "Form of the Storm Eagle",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Lightning",
+        "Polymorph",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Lightning, Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the storm eagle until the end of the encounter. While you are in this form, you gain resist 5 lightning. You can fly your speed as a move action and must land at the end of the action. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Effect: Before the attack, you move your speed.",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier lightning damage, and the target is dazed (save ends).",
+        "Miss: Half damage, and the target is dazed until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Storm Eagle — Warden Attack 9 (PHB2 p. 159)",
+        "book": "PHB2"
+      },
+      "target": {
+        "kind": "Self"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Resist",
+            "form": true,
+            "amount": 5,
+            "types": "Lightning"
+          }
+        },
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Fly",
+            "form": true
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-earthstride",
+      "name": "Earthstride",
+      "owner": "warden",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Teleportation"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Primal, Teleportation · Move Action · Personal",
+        "Effect: You teleport a number of squares equal to your Constitution modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Earthstride — Warden Utility 10 (PHB2 p. 159)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Teleport",
+          "applies": "User",
+          "distance": 0,
+          "distanceAbility": "Constitution"
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-returning-strength",
+      "name": "Returning Strength",
+      "owner": "warden",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Daily",
+      "keywords": [
+        "Healing",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Healing, Primal · Minor Action · Personal",
+        "Effect: You spend a healing surge and regain additional hit points equal to your Strength modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Returning Strength — Warden Utility 10 (PHB2 p. 159)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "User",
+          "ability": "Strength"
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-shield-of-stone",
+      "name": "Shield of Stone",
+      "owner": "warden",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Daily",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Slide",
+          "applies": "Target",
+          "distance": 5
+        },
+        {
+          "kind": "ResistDamage",
+          "applies": "Target",
+          "amount": 5,
+          "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "Target",
+          "amount": 2,
+          "duration": "EndOfNextTurn",
+          "powerBonus": true
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal · Minor Action · Close burst 5",
+        "Target: One ally in burst",
+        "Effect: You slide the target 5 squares. Until the end of your next turn, the target gains resist 5 to all damage and a +2 power bonus to all defenses."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Shield of Stone — Warden Utility 10 (PHB2 p. 160)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-warding-vines",
+      "name": "Warding Vines",
+      "owner": "warden",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Zone"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 2,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "None",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Encounter",
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Zone · Minor Action · Close burst 2",
+        "Effect: The burst creates a zone of protective vines that lasts until the end of the encounter. While within the zone, you and your allies gain resistance to all damage equal to your Constitution modifier."
+      ],
+      "unsupported": "zone that gives resistance to allies",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Warding Vines — Warden Utility 10 (PHB2 p. 160)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-creeper-s-grasp",
+      "name": "Creeper’s Grasp",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. Reflex",
+        "Hit: 2[W] + Strength modifier damage, and the target is immobilized until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Creeper’s Grasp — Warden Attack 13 (PHB2 p. 160)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-icy-shards",
+      "name": "Icy Shards",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Cold",
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Fortitude"
+      },
+      "secondary": {
+        "target": {
+          "kind": "EachEnemy",
+          "count": 1
+        },
+        "burstOnPrimary": 1,
+        "attack": {
+          "ability": "Strength",
+          "defense": "Fortitude"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "flat": 5,
+            "types": "Cold"
+          }
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "types": "Cold"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "SecondaryAttack",
+          "applies": "Target"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Cold, Primal, Weapon · Standard Action · Melee weapon",
+        "Primary Target: One creature",
+        "Primary Attack: Strength vs. Fortitude",
+        "Hit: 2[W] + Strength modifier cold damage, and the primary target is slowed until the end of your next turn. Make a secondary attack.",
+        "Secondary Target: Each enemy adjacent to the primary target",
+        "Secondary Attack: Strength vs. Fortitude",
+        "Hit: 5 cold damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Icy Shards — Warden Attack 13 (PHB2 p. 160)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-ponderous-strike",
+      "name": "Ponderous Strike",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and the target provokes an opportunity attack from you if it shifts before the end of your next turn. Earthstrength: On a miss, the target provokes an opportunity attack from you if it shifts before the end of your next turn."
+      ],
+      "unsupported": "the target provokes an opportunity attack when it shifts",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Ponderous Strike — Warden Attack 13 (PHB2 p. 160)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-sunburst-strike",
+      "name": "Sunburst Strike",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Radiant",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "types": "Radiant"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Blinded"
+          ],
+          "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "when": "UserHasRiderFeature",
+          "steps": [
+            {
+              "kind": "Conditional",
+              "applies": "Target",
+              "when": "TargetBloodied",
+              "steps": [
+                {
+                  "kind": "Shift",
+                  "applies": "User",
+                  "distance": 2,
+                  "optional": true
+                }
+              ]
+            }
+          ],
+          "rider": {
+            "feature": "Wildblood"
+          }
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Radiant, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier radiant damage, and the target is blinded until the end of your next turn. Wildblood: If the target is bloodied, you shift 2 squares."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Sunburst Strike — Warden Attack 13 (PHB2 p. 160)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-form-of-summer-fire",
+      "name": "Form of Summer Fire",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Fire",
+        "Polymorph",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Fire, Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of summer fire until the end of the encounter. While you are in this form, you gain resist 10 fire and a +3 bonus to damage rolls. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Close burst 2",
+        "Target: Each enemy in burst",
+        "Attack: Strength vs. Reflex",
+        "Hit: 2[W] + Strength modifier fire damage.",
+        "Miss: Half damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of Summer Fire — Warden Attack 15 (PHB2 p. 160)",
+        "book": "PHB2"
+      },
+      "target": {
+        "kind": "Self"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Resist",
+            "form": true,
+            "amount": 10,
+            "types": "Fire"
+          }
+        },
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Damage",
+            "form": true,
+            "amount": 3
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-form-of-the-charging-boar",
+      "name": "Form of the Charging Boar",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Polymorph",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the charging boar until the end of the encounter. While you are in this form, you gain resist 5 to all damage and a +2 power bonus to Fortitude and Will. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Effect: Before the attack, you move your speed.",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and you slide the target 2 squares.",
+        "Miss: Half damage, and you slide the target 1 square."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Charging Boar — Warden Attack 15 (PHB2 p. 160)",
+        "book": "PHB2"
+      },
+      "target": {
+        "kind": "Self"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Resist",
+            "form": true,
+            "amount": 5
+          }
+        },
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Defense",
+            "form": true,
+            "amount": 2,
+            "defense": "Fortitude"
+          }
+        },
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Defense",
+            "form": true,
+            "amount": 2,
+            "defense": "Will"
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-form-of-the-rowan-sentinel",
+      "name": "Form of the Rowan Sentinel",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Lightning",
+        "Polymorph",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Lightning, Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the rowan sentinel until the end of the encounter. While you are in this form, you gain resist 10 lightning, and your melee reach increases by 1. In addition, if any enemy starts its turn within 3 squares of you and you are able to take actions, that enemy is marked until the end of your next turn. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier lightning damage, and the target is dazed and takes ongoing 5 lightning damage (save ends both).",
+        "Miss: Half damage, and the target is dazed until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Rowan Sentinel — Warden Attack 15 (PHB2 p. 161)",
+        "book": "PHB2"
+      },
+      "target": {
+        "kind": "Self"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Resist",
+            "form": true,
+            "amount": 10,
+            "types": "Lightning"
+          }
+        },
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "EnemyStarts",
+            "form": true,
+            "within": 3,
+            "mark": true
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-form-of-the-stonecrusher",
+      "name": "Form of the Stonecrusher",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Polymorph",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the stonecrusher until the end of the encounter. While you are in this form, you gain a +2 bonus to AC. If you are pulled, pushed, or slid, you can reduce the distance of the forced movement by 2 squares. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Close burst 1",
+        "Target: Each enemy in burst you can see",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage, and the target is immobilized (save ends).",
+        "Miss: Half damage.",
+        "Effect: You knock the target prone."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Stonecrusher — Warden Attack 15 (PHB2 p. 161)",
+        "book": "PHB2"
+      },
+      "target": {
+        "kind": "Self"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Defense",
+            "form": true,
+            "amount": 2,
+            "defense": "AC"
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-cleansing-earth",
+      "name": "Cleansing Earth",
+      "owner": "warden",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Primal · Immediate Reaction · Personal",
+        "Trigger: You are subjected to an effect that a save can end",
+        "Effect: You make a saving throw against the triggering effect, with a power bonus to the saving throw equal to your Strength modifier."
+      ],
+      "unsupported": "a save against the triggering effect with a Strength bonus",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Cleansing Earth — Warden Utility 16 (PHB2 p. 161)",
+        "book": "PHB2"
+      },
+      "isTriggered": true,
+      "handAuthored": true
+    },
+    {
+      "id": "warden-monkey-s-grip",
+      "name": "Monkey’s Grip",
+      "owner": "warden",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "AtWill",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "At-Will ✦ Primal · Minor Action · Personal",
+        "Effect: Until the end of your turn, you gain a climb speed equal to half your speed."
+      ],
+      "unsupported": "climb speed",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Monkey’s Grip — Warden Utility 16 (PHB2 p. 161)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-primal-leap",
+      "name": "Primal Leap",
+      "owner": "warden",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Primal · Move Action · Personal",
+        "Effect: You jump a number of squares equal to your speed + your Strength modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Primal Leap — Warden Utility 16 (PHB2 p. 161)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Jump",
+          "applies": "User",
+          "amount": 0
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-verdant-life",
+      "name": "Verdant Life",
+      "owner": "warden",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Daily",
+      "keywords": [
+        "Healing",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Healing, Primal · Minor Action · Personal",
+        "Effect: You can spend two healing surges."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Verdant Life — Warden Utility 16 (PHB2 p. 161)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "User",
+          "count": 2
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-call-forth-the-harvest",
+      "name": "Call Forth the Harvest",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "secondary": {
+        "target": {
+          "kind": "EachEnemy",
+          "count": 1
+        },
+        "withinOfUser": 2,
+        "allInRange": true,
+        "attack": {
+          "ability": "Strength",
+          "defense": "Reflex"
+        },
+        "hit": [
+          {
+            "kind": "Mark",
+            "applies": "Target",
+            "duration": "EndOfNextTurn"
+          },
+          {
+            "kind": "Condition",
+            "applies": "Target",
+            "conditions": [
+              "Slowed"
+            ],
+            "duration": "EndOfNextTurn"
+          }
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength"
+        },
+        {
+          "kind": "SecondaryAttack",
+          "applies": "Target"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Primary Target: One creature",
+        "Primary Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage. Make a secondary attack that is a close burst 2.",
+        "Secondary Target: Each enemy in burst",
+        "Secondary Attack: Strength vs. Reflex",
+        "Hit: The secondary target is marked and slowed until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Call Forth the Harvest — Warden Attack 17 (PHB2 p. 161)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-eager-vine-strike",
+      "name": "Eager Vine Strike",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "when": "UserHasRiderFeature",
+          "steps": [
+            {
+              "kind": "DefenseModifier",
+              "applies": "Target",
+              "amount": 0,
+              "duration": "EndOfNextTurn",
+              "rider": {
+                "feature": "Earthstrength",
+                "ability": "Constitution",
+                "penalty": true
+              }
+            }
+          ],
+          "rider": {
+            "feature": "Earthstrength"
+          }
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage, and the target is immobilized until the end of your next turn. Earthstrength: Until the end of your next turn, the target also takes a penalty to AC and Reflex equal to your Constitution modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Eager Vine Strike — Warden Attack 17 (PHB2 p. 161)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-earth-hold-s-rebuke",
+      "name": "Earth Hold’s Rebuke",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Healing",
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength"
+        },
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "User",
+          "optional": true
+        }
+      ],
+      "text": [
+        "Encounter ✦ Healing, Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and you can spend a healing surge."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Earth Hold’s Rebuke — Warden Attack 17 (PHB2 p. 161)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-razorleaf-cut",
+      "name": "Razorleaf Cut",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Weakened"
+          ],
+          "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "when": "UserHasRiderFeature",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "ability": "Wisdom"
+            }
+          ],
+          "rider": {
+            "feature": "Wildblood"
+          }
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. Fortitude",
+        "Hit: 2[W] + Strength modifier damage, and the target is weakened until the end of your next turn. Wildblood: The attack deals extra damage equal to your Wisdom modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Razorleaf Cut — Warden Attack 17 (PHB2 p. 162)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-blizzard-strike",
+      "name": "Blizzard Strike",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Cold",
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "Cold",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Cold, Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 4[W] + Strength modifier cold damage, and the target is slowed (save ends).",
+        "First Failed Saving Throw: The target is immobilized instead of slowed (save ends).",
+        "Second Failed Saving Throw: The target is restrained instead of immobilized (save ends).",
+        "Miss: Half damage, and the target is slowed until the end of your next turn.",
+        "Effect: Each enemy within 3 squares of you, other than the target, is slowed until the end of your next turn."
+      ],
+      "unsupported": "slowed, then immobilized, then restrained on failed saves",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Blizzard Strike — Warden Attack 19 (PHB2 p. 162)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-dire-beast-assault",
+      "name": "Dire Beast Assault",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "amount": 10,
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "amount": 5,
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Effect: Before and after the attack, you shift 1 square.",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and ongoing 10 damage (save ends).",
+        "Miss: Half damage, and ongoing 5 damage (save ends)."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Dire Beast Assault — Warden Attack 19 (PHB2 p. 162)",
+        "book": "PHB2"
+      },
+      "maneuver": {
+        "shift": true,
+        "distance": 1,
+        "before": true,
+        "after": true
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-lightning-barrage",
+      "name": "Lightning Barrage",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Lightning",
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "types": "Lightning"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Blinded",
+            "Dazed"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Daily ✦ Lightning, Primal, Weapon · Standard Action · Close burst 1",
+        "Target: Each enemy in burst",
+        "Attack: Strength vs. Reflex",
+        "Hit: 1[W] + Strength modifier lightning damage, and the target is blinded and dazed (save ends both).",
+        "Miss: Half damage, and the target is dazed until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Lightning Barrage — Warden Attack 19 (PHB2 p. 162)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-thundering-bolts",
+      "name": "Thundering Bolts",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Primal",
+        "Thunder",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "types": "Thunder"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved"
+        }
+      ],
+      "text": [
+        "Daily ✦ Primal, Thunder, Weapon · Standard Action · Close blast 3",
+        "Target: Each enemy in blast",
+        "Attack: Strength vs. Fortitude",
+        "Hit: 2[W] + Strength modifier thunder damage.",
+        "Miss: Half damage.",
+        "Effect: You knock each target prone."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Thundering Bolts — Warden Attack 19 (PHB2 p. 162)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-eagle-s-wings",
+      "name": "Eagle’s Wings",
+      "owner": "warden",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Daily",
+      "keywords": [
+        "Polymorph",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Polymorph, Primal · Minor Action · Personal",
+        "Effect: You sprout wings that last until the end of the encounter. While you have the wings, you have a fly speed equal to your speed, and you can hover."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Eagle’s Wings — Warden Utility 22 (PHB2 p. 162)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "Flight",
+          "applies": "User",
+          "amount": 0,
+          "duration": "EndOfEncounter"
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-panacea",
+      "name": "Panacea",
+      "owner": "warden",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Daily",
+      "keywords": [
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Primal · Minor Action · Personal",
+        "Effect: You make a saving throw with a +4 power bonus. You also gain a +4 power bonus to saving throws until the end of the encounter."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Panacea — Warden Utility 22 (PHB2 p. 162)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "SavingThrow",
+          "applies": "User",
+          "amount": 4
+        },
+        {
+          "kind": "SaveBonus",
+          "applies": "User",
+          "amount": 4,
+          "duration": "EndOfEncounter"
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-renewal",
+      "name": "Renewal",
+      "owner": "warden",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Daily",
+      "keywords": [
+        "Healing",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Healing, Primal · Minor Action · Personal",
+        "Effect: You spend a healing surge. In addition, you regain the use of an encounter attack power you have already used during this encounter."
+      ],
+      "unsupported": "regains an expended encounter attack power",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Renewal — Warden Utility 22 (PHB2 p. 163)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-wellspring-of-life",
+      "name": "Wellspring of Life",
+      "owner": "warden",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Daily",
+      "keywords": [
+        "Healing",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Healing, Primal · Minor Action · Personal",
+        "Effect: You spend a healing surge. In addition, you gain regeneration equal to 5 + your Strength modifier until the end of the encounter."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Wellspring of Life — Warden Utility 22 (PHB2 p. 163)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "User"
+        },
+        {
+          "kind": "Regeneration",
+          "applies": "User",
+          "amount": 5,
+          "duration": "EndOfEncounter",
+          "ability": "Strength"
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-guardian-s-wrath",
+      "name": "Guardian’s Wrath",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Mark",
+          "applies": "Target",
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 4[W] + Strength modifier damage. Until the end of your next turn, the target is marked, and it provokes an opportunity attack from you if it makes an attack that does not include you as a target."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Guardian’s Wrath — Warden Attack 23 (PHB2 p. 163)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-nature-s-ally",
+      "name": "Nature’s Ally",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Reflex"
+      },
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "attack": {
+          "ability": "Strength",
+          "powerBonus": 2,
+          "defense": "AC"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "weaponDice": 3,
+            "ability": "Strength",
+            "hook": "None",
+            "types": "None",
+            "trick": "None",
+            "duration": "SaveEnds",
+            "regain": "AtWill"
+          }
+        ]
+      },
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Close burst 3",
+        "Target: One creature in burst",
+        "Primary Attack: Strength vs. Reflex",
+        "Hit: You pull the target 2 squares to a space that must be adjacent to you. Make a secondary attack that is a melee attack against the target.",
+        "Secondary Attack: Strength + 2 vs. AC",
+        "Hit: 3[W] + Strength modifier damage. Earthstrength: If either attack hits, the target is also slowed until the start of your next turn."
+      ],
+      "unsupported": "pulls the target adjacent and makes a melee follow-up",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Nature’s Ally — Warden Attack 23 (PHB2 p. 163)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-startling-savagery",
+      "name": "Startling Savagery",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "when": "UserHasRiderFeature",
+          "steps": [
+            {
+              "kind": "AttackModifier",
+              "applies": "User",
+              "amount": 0,
+              "duration": "EndOfNextTurn",
+              "powerBonus": true,
+              "rider": {
+                "feature": "Wildblood",
+                "ability": "Wisdom"
+              }
+            }
+          ],
+          "rider": {
+            "feature": "Wildblood"
+          }
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and the target is dazed until the end of your next turn. Wildblood: Until the end of your next turn, you gain a power bonus to attack rolls equal to your Wisdom modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Startling Savagery — Warden Attack 23 (PHB2 p. 163)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-whirlwind-assault",
+      "name": "Whirlwind Assault",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "amount": 2,
+          "duration": "EndOfNextTurn",
+          "defense": "AC",
+          "powerBonus": true
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "amount": 2,
+          "duration": "EndOfNextTurn",
+          "defense": "Reflex",
+          "powerBonus": true
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Close burst 1",
+        "Target: Each enemy in burst",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage.",
+        "Effect: You gain a +2 power bonus to AC and Reflex until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Whirlwind Assault — Warden Attack 23 (PHB2 p. 163)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-form-of-the-blood-wolf",
+      "name": "Form of the Blood Wolf",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Polymorph",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the blood wolf until the end of the encounter. While you are in this form, you gain a +2 bonus to speed and a +4 bonus to damage rolls for melee attacks against bloodied targets. In addition, if you have combat advantage against a target that you hit with a melee attack, you can knock that target prone. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 5[W] + Strength modifier damage, and the target grants combat advantage to you (save ends).",
+        "Miss: Half damage, and the target grants combat advantage to you until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Blood Wolf — Warden Attack 25 (PHB2 p. 163)",
+        "book": "PHB2"
+      },
+      "target": {
+        "kind": "Self"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Speed",
+            "form": true,
+            "amount": 2
+          }
+        },
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "DamageVsBloodied",
+            "form": true,
+            "amount": 4,
+            "meleeOnly": true
+          }
+        },
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "ProneWithAdvantage",
+            "form": true
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-form-of-the-displacer-beast",
+      "name": "Form of the Displacer Beast",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Polymorph",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the displacer beast until the end of the encounter. While you are in this form, roll a d20 whenever a melee attack hits you. On a roll of 10 or higher, you take half damage from the attack. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage.",
+        "Miss: Half damage.",
+        "Effect: Make the attack one more time against the target."
+      ],
+      "unsupported": "halves the damage of melee hits on a d20 roll",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Displacer Beast — Warden Attack 25 (PHB2 p. 163)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-form-of-the-jungle-lord",
+      "name": "Form of the Jungle Lord",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Polymorph",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the jungle lord until the end of the encounter. While you are in this form, you gain a climb speed equal to your speed and a +2 bonus to Reflex. In addition, whenever you hit a target with a melee attack, you slide the target 2 squares. If that attack already pulls, pushes, or slides the target, you slide the target 2 squares after that forced movement. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 4[W] + Strength modifier damage, and you slide the target 1 square.",
+        "Miss: Half damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Jungle Lord — Warden Attack 25 (PHB2 p. 164)",
+        "book": "PHB2"
+      },
+      "target": {
+        "kind": "Self"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Defense",
+            "form": true,
+            "amount": 2,
+            "defense": "Reflex"
+          }
+        },
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "OnHitSlide",
+            "form": true,
+            "meleeOnly": true
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-form-of-the-autumn-reaper",
+      "name": "Form of the Autumn Reaper",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Necrotic",
+        "Polymorph",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Necrotic, Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the autumn reaper until the end of the encounter. While you are in this form, you gain resist 10 necrotic, and your melee reach increases by 1. In addition, your melee attacks deal extra necrotic damage equal to your Strength modifier. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. Fortitude",
+        "Hit: 2[W] + Strength modifier necrotic damage, and the target is weakened (save ends).",
+        "Miss: Half damage, and the target is weakened until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Autumn Reaper — Warden Attack 25 (PHB2 p. 164)",
+        "book": "PHB2"
+      },
+      "target": {
+        "kind": "Self"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Resist",
+            "form": true,
+            "amount": 10,
+            "types": "Necrotic"
+          }
+        },
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Damage",
+            "form": true,
+            "ability": "Strength",
+            "meleeOnly": true
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-earth-tomb",
+      "name": "Earth Tomb",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "when": "UserHasRiderFeature",
+          "steps": [
+            {
+              "kind": "Slide",
+              "applies": "Target",
+              "distance": 0,
+              "distanceAbility": "Constitution"
+            }
+          ],
+          "rider": {
+            "feature": "Earthstrength"
+          }
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and the target is knocked prone and can’t stand up until the end of your next turn. Earthstrength: You also slide the target a number of squares equal to your Constitution modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Earth Tomb — Warden Attack 27 (PHB2 p. 164)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-guardian-s-storm",
+      "name": "Guardian’s Storm",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Lightning",
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Lightning, Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 4[W] + Strength modifier damage, and the target takes 15 lightning damage if it moves before the end of your next turn. Wildblood: The lightning damage equals 15 + your Wisdom modifier."
+      ],
+      "unsupported": "damage if the target moves",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Guardian’s Storm — Warden Attack 27 (PHB2 p. 164)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-screaming-wind-strike",
+      "name": "Screaming Wind Strike",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Stunned"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. Reflex",
+        "Hit: 2[W] + Strength modifier damage, and the target is stunned until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Screaming Wind Strike — Warden Attack 27 (PHB2 p. 164)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-weight-of-the-mountain",
+      "name": "Weight of the Mountain",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "secondary": {
+        "target": {
+          "kind": "EachEnemy",
+          "count": 1
+        },
+        "withinOfUser": 5,
+        "allInRange": true,
+        "attack": {
+          "ability": "Strength",
+          "defense": "Fortitude"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "dice": "2d6"
+          },
+          {
+            "kind": "Condition",
+            "applies": "Target",
+            "conditions": [
+              "Slowed"
+            ],
+            "duration": "EndOfNextTurn"
+          }
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength"
+        },
+        {
+          "kind": "SecondaryAttack",
+          "applies": "Target"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Primal, Weapon · Standard Action · Melee weapon",
+        "Primary Target: One creature",
+        "Primary Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage. Make a secondary attack that is a close burst 5.",
+        "Secondary Target: Each enemy in burst",
+        "Secondary Attack: Strength vs. Fortitude",
+        "Hit: 2d6 damage.",
+        "Effect: Each secondary target is slowed until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Weight of the Mountain — Warden Attack 27 (PHB2 p. 164)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "warden-form-of-the-chimera",
+      "name": "Form of the Chimera",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Fire",
+        "Polymorph",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Fire, Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the chimera until the end of the encounter. While you are in this form, flanking enemies don’t gain combat advantage against you. In addition, whenever you hit a target with a charge attack, you can either push the target 1 square or knock it prone. Once during this encounter, you can make the following attack while you are in this form.",
+        "Granted attack: Standard Action Close blast 5",
+        "Target: Each creature in blast",
+        "Attack: Strength + 6 vs. Reflex",
+        "Hit: 2d10 fire damage, and ongoing 5 fire damage (save ends).",
+        "Miss: Half damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Chimera — Warden Attack 29 (PHB2 p. 165)",
+        "book": "PHB2"
+      },
+      "target": {
+        "kind": "Self"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "ChargeProne",
+            "form": true
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-form-of-spring-renewal",
+      "name": "Form of Spring Renewal",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Healing",
+        "Polymorph",
+        "Primal",
+        "Radiant"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Healing, Polymorph, Primal, Radiant · Minor Action · Personal",
+        "Effect: You assume the guardian form of spring renewal until the end of the encounter. While you are in this form, you gain resist 10 necrotic. In addition, you gain a fly speed of 8, and you can hover. Once during this encounter, you can make the following attack while you are in this form.",
+        "Granted attack: Standard Action Close burst 2",
+        "Target: Each enemy in burst",
+        "Attack: Strength + 6 vs. Reflex",
+        "Hit: 4d10 radiant damage.",
+        "Miss: Half damage.",
+        "Effect: You regain all your hit points, but you are stunned until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of Spring Renewal — Warden Attack 29 (PHB2 p. 165)",
+        "book": "PHB2"
+      },
+      "target": {
+        "kind": "Self"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Resist",
+            "form": true,
+            "amount": 10,
+            "types": "Necrotic"
+          }
+        },
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Fly",
+            "form": true,
+            "amount": 8
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-form-of-the-starmetal-warrior",
+      "name": "Form of the Starmetal Warrior",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Polymorph",
+        "Primal"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the starmetal warrior until the end of the encounter. While you are in this form, you gain a +3 bonus to AC. In addition, while any flying enemy is within 10 squares of you, its fly speed is 1. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Close burst 2",
+        "Target: Each enemy in burst",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage. This damage ignores any of the target’s resistances.",
+        "Miss: Half damage. This damage ignores any of the target’s resistances."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Starmetal Warrior — Warden Attack 29 (PHB2 p. 165)",
+        "book": "PHB2"
+      },
+      "target": {
+        "kind": "Self"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Defense",
+            "form": true,
+            "amount": 3,
+            "defense": "AC"
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "warden-form-of-the-soul-serpent",
+      "name": "Form of the Soul Serpent",
+      "owner": "warden",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Polymorph",
+        "Primal",
+        "Psychic"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Polymorph, Primal, Psychic · Minor Action · Personal",
+        "Effect: You assume the guardian form of the soul serpent until the end of the encounter. While you are in this form, you gain a +2 bonus to AC and Fortitude. You also gain tremorsense 5. Once during this encounter, you can make the following attack while you are in this form.",
+        "Granted attack: Standard Action Close blast 5",
+        "Target: Each enemy in blast",
+        "Attack: Strength + 6 vs. Will",
+        "Hit: 2d10 psychic damage, and you slide the target 5 squares.",
+        "Miss: Half damage.",
+        "Effect: Each target is dazed (save ends)."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Soul Serpent — Warden Attack 29 (PHB2 p. 165)",
+        "book": "PHB2"
+      },
+      "target": {
+        "kind": "Self"
+      },
+      "effect": [
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Defense",
+            "form": true,
+            "amount": 2,
+            "defense": "AC"
+          }
+        },
+        {
+          "kind": "Primal",
+          "applies": "User",
+          "duration": "EndOfEncounter",
+          "primal": {
+            "trick": "Defense",
+            "form": true,
+            "amount": 2,
+            "defense": "Fortitude"
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "owner": "warden",
+      "kind": "Attack",
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Fearsome Ram — Warden Attack 1 (PHB2 p. 155)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "id": "warden-form-of-the-fearsome-ram-granted",
+      "name": "Form of the Fearsome Ram (granted attack)",
+      "whileEffectOf": "Form of the Fearsome Ram",
+      "text": [
+        "Daily ✦ Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the fearsome ram until the end of the encounter. While you are in this form, you gain a +2 power bonus to speed and a +2 bonus to charge attack rolls. In addition, when you hit a target with an at-will attack, you push the target 1 square. If the attack already pushes the target, the distance of the push increases by 1 square. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Effect: Before the attack, you shift your speed.",
+        "Target: One creature",
+        "Attack: Strength vs. Fortitude",
+        "Hit: 2[W] + Strength modifier damage, and you push the target 3 squares and knock it prone. You then shift into a space that must be adjacent to the target.",
+        "Miss: Half damage, and you push the target 1 square. You then shift into a square the target vacated."
+      ],
+      "action": "Standard",
+      "maneuver": {
+        "speed": true,
+        "before": true,
+        "shift": true
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "distance": 3
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "distance": 1
+        }
+      ]
+    },
+    {
+      "owner": "warden",
+      "kind": "Attack",
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Reflex"
+      },
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Relentless Panther — Warden Attack 1 (PHB2 p. 155)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "id": "warden-form-of-the-relentless-panther-granted",
+      "name": "Form of the Relentless Panther (granted attack)",
+      "whileEffectOf": "Form of the Relentless Panther",
+      "text": [
+        "Daily ✦ Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the relentless panther until the end of the encounter. While you are in this form, you gain a +2 bonus to Reflex and a +1 bonus to attack rolls against enemies marked by you. In addition, you can shift 2 squares as a move action. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Effect: Before the attack, you shift your speed.",
+        "Target: One creature",
+        "Attack: Strength vs. Reflex",
+        "Hit: 2[W] + Strength modifier damage, and ongoing 5 damage (save ends).",
+        "Miss: Half damage, and ongoing 2 damage (save ends)."
+      ],
+      "action": "Standard",
+      "maneuver": {
+        "speed": true,
+        "before": true,
+        "shift": true
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "amount": 5,
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "amount": 2,
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ]
+    },
+    {
+      "owner": "warden",
+      "kind": "Attack",
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "YouOrAllyAttacked",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Willow Sentinel — Warden Attack 1 (PHB2 p. 156)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "id": "warden-form-of-the-willow-sentinel-granted",
+      "name": "Form of the Willow Sentinel (granted attack)",
+      "whileEffectOf": "Form of the Willow Sentinel",
+      "text": [
+        "Daily ✦ Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the willow sentinel until the end of the encounter. While you are in this form, you can negate being pulled, pushed, or slid. In addition, any ally gains a +2 power bonus to Fortitude while adjacent to you. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Immediate Interrupt Melee 1",
+        "Trigger: An enemy adjacent to you makes an attack roll against your ally",
+        "Target: The triggering enemy",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage, and the target takes a –4 penalty to the triggering attack roll.",
+        "Miss: Half damage, and the target takes a –2 penalty to the triggering attack roll."
+      ],
+      "action": "ImmediateInterrupt",
+      "isTriggered": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength"
+        },
+        {
+          "kind": "AttackInterrupt",
+          "applies": "User",
+          "amount": 4,
+          "interrupt": "PenalizeAttack"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "AttackInterrupt",
+          "applies": "User",
+          "amount": 2,
+          "interrupt": "PenalizeAttack"
+        }
+      ]
+    },
+    {
+      "owner": "warden",
+      "kind": "Attack",
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of Winter’s Herald — Warden Attack 1 (PHB2 p. 156)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "id": "warden-form-of-winter-s-herald-granted",
+      "name": "Form of Winter’s Herald (granted attack)",
+      "whileEffectOf": "Form of Winter’s Herald",
+      "text": [
+        "Daily ✦ Cold, Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of winter’s herald until the end of the encounter. While you are in this form, you gain a +1 bonus to AC and resist 5 cold. In addition, each square within 2 squares of you, wherever you move, is difficult terrain for your enemies. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Close burst 1",
+        "Target: Each enemy in burst",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier cold damage, and the target is immobilized (save ends).",
+        "Miss: Half damage, and the target is immobilized until the end of your next turn."
+      ],
+      "action": "Standard",
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "types": "Cold"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ]
+    },
+    {
+      "owner": "warden",
+      "kind": "Attack",
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Frenzied Wolverine — Warden Attack 9 (PHB2 p. 159)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "id": "warden-form-of-the-frenzied-wolverine-granted",
+      "name": "Form of the Frenzied Wolverine (granted attack)",
+      "whileEffectOf": "Form of the Frenzied Wolverine",
+      "text": [
+        "Daily ✦ Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the frenzied wolverine until the end of the encounter. While you are in this form, you gain a +2 bonus to attack rolls against any enemy that is bloodied or taking ongoing damage. In addition, you can use your second wind as a minor action. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage, and ongoing 5 damage (save ends).",
+        "Miss: Half damage, and ongoing 2 damage (save ends)."
+      ],
+      "action": "Standard",
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "amount": 5,
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "amount": 2,
+          "types": "None",
+          "duration": "SaveEnds"
+        }
+      ]
+    },
+    {
+      "owner": "warden",
+      "kind": "Attack",
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Stone Sentinel — Warden Attack 9 (PHB2 p. 159)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "id": "warden-form-of-the-stone-sentinel-granted",
+      "name": "Form of the Stone Sentinel (granted attack)",
+      "whileEffectOf": "Form of the Stone Sentinel",
+      "text": [
+        "Daily ✦ Healing, Polymorph, Primal · Minor Action · Personal",
+        "Effect: You regain hit points as if you had spent a healing surge. You also assume the guardian form of the stone sentinel until the end of the encounter. While you are in this form, you gain regeneration equal to your Constitution modifier. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier damage.",
+        "Miss: Half damage.",
+        "Effect: You can spend a healing surge."
+      ],
+      "action": "Standard",
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength"
+        },
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "User"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "User"
+        }
+      ]
+    },
+    {
+      "owner": "warden",
+      "kind": "Attack",
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Storm Eagle — Warden Attack 9 (PHB2 p. 159)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "id": "warden-form-of-the-storm-eagle-granted",
+      "name": "Form of the Storm Eagle (granted attack)",
+      "whileEffectOf": "Form of the Storm Eagle",
+      "text": [
+        "Daily ✦ Lightning, Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the storm eagle until the end of the encounter. While you are in this form, you gain resist 5 lightning. You can fly your speed as a move action and must land at the end of the action. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Effect: Before the attack, you move your speed.",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier lightning damage, and the target is dazed (save ends).",
+        "Miss: Half damage, and the target is dazed until the end of your next turn."
+      ],
+      "action": "Standard",
+      "maneuver": {
+        "speed": true,
+        "before": true
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength",
+          "types": "Lightning"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ]
+    },
+    {
+      "owner": "warden",
+      "kind": "Attack",
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "range": {
+        "kind": "CloseBurst",
+        "size": 2,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of Summer Fire — Warden Attack 15 (PHB2 p. 160)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "id": "warden-form-of-summer-fire-granted",
+      "name": "Form of Summer Fire (granted attack)",
+      "whileEffectOf": "Form of Summer Fire",
+      "text": [
+        "Daily ✦ Fire, Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of summer fire until the end of the encounter. While you are in this form, you gain resist 10 fire and a +3 bonus to damage rolls. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Close burst 2",
+        "Target: Each enemy in burst",
+        "Attack: Strength vs. Reflex",
+        "Hit: 2[W] + Strength modifier fire damage.",
+        "Miss: Half damage."
+      ],
+      "action": "Standard",
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "types": "Fire"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        }
+      ]
+    },
+    {
+      "owner": "warden",
+      "kind": "Attack",
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Charging Boar — Warden Attack 15 (PHB2 p. 160)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "id": "warden-form-of-the-charging-boar-granted",
+      "name": "Form of the Charging Boar (granted attack)",
+      "whileEffectOf": "Form of the Charging Boar",
+      "text": [
+        "Daily ✦ Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the charging boar until the end of the encounter. While you are in this form, you gain resist 5 to all damage and a +2 power bonus to Fortitude and Will. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Effect: Before the attack, you move your speed.",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage, and you slide the target 2 squares.",
+        "Miss: Half damage, and you slide the target 1 square."
+      ],
+      "action": "Standard",
+      "maneuver": {
+        "speed": true,
+        "before": true
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Slide",
+          "applies": "Target",
+          "distance": 2
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Slide",
+          "applies": "Target",
+          "distance": 1
+        }
+      ]
+    },
+    {
+      "owner": "warden",
+      "kind": "Attack",
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Rowan Sentinel — Warden Attack 15 (PHB2 p. 161)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "id": "warden-form-of-the-rowan-sentinel-granted",
+      "name": "Form of the Rowan Sentinel (granted attack)",
+      "whileEffectOf": "Form of the Rowan Sentinel",
+      "text": [
+        "Daily ✦ Lightning, Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the rowan sentinel until the end of the encounter. While you are in this form, you gain resist 10 lightning, and your melee reach increases by 1. In addition, if any enemy starts its turn within 3 squares of you and you are able to take actions, that enemy is marked until the end of your next turn. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 2[W] + Strength modifier lightning damage, and the target is dazed and takes ongoing 5 lightning damage (save ends both).",
+        "Miss: Half damage, and the target is dazed until the end of your next turn."
+      ],
+      "action": "Standard",
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "types": "Lightning"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "amount": 5,
+          "types": "Lightning",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ]
+    },
+    {
+      "owner": "warden",
+      "kind": "Attack",
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Stonecrusher — Warden Attack 15 (PHB2 p. 161)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "id": "warden-form-of-the-stonecrusher-granted",
+      "name": "Form of the Stonecrusher (granted attack)",
+      "whileEffectOf": "Form of the Stonecrusher",
+      "text": [
+        "Daily ✦ Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the stonecrusher until the end of the encounter. While you are in this form, you gain a +2 bonus to AC. If you are pulled, pushed, or slid, you can reduce the distance of the forced movement by 2 squares. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Close burst 1",
+        "Target: Each enemy in burst you can see",
+        "Attack: Strength vs. AC",
+        "Hit: 1[W] + Strength modifier damage, and the target is immobilized (save ends).",
+        "Miss: Half damage.",
+        "Effect: You knock the target prone."
+      ],
+      "action": "Standard",
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved"
+        }
+      ]
+    },
+    {
+      "owner": "warden",
+      "kind": "Attack",
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Blood Wolf — Warden Attack 25 (PHB2 p. 163)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "id": "warden-form-of-the-blood-wolf-granted",
+      "name": "Form of the Blood Wolf (granted attack)",
+      "whileEffectOf": "Form of the Blood Wolf",
+      "text": [
+        "Daily ✦ Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the blood wolf until the end of the encounter. While you are in this form, you gain a +2 bonus to speed and a +4 bonus to damage rolls for melee attacks against bloodied targets. In addition, if you have combat advantage against a target that you hit with a melee attack, you can knock that target prone. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 5[W] + Strength modifier damage, and the target grants combat advantage to you (save ends).",
+        "Miss: Half damage, and the target grants combat advantage to you until the end of your next turn."
+      ],
+      "action": "Standard",
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 5,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [],
+          "duration": "SaveEnds",
+          "grantsCombatAdvantage": true
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [],
+          "duration": "EndOfNextTurn",
+          "grantsCombatAdvantage": true
+        }
+      ]
+    },
+    {
+      "owner": "warden",
+      "kind": "Attack",
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Jungle Lord — Warden Attack 25 (PHB2 p. 164)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "id": "warden-form-of-the-jungle-lord-granted",
+      "name": "Form of the Jungle Lord (granted attack)",
+      "whileEffectOf": "Form of the Jungle Lord",
+      "text": [
+        "Daily ✦ Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the jungle lord until the end of the encounter. While you are in this form, you gain a climb speed equal to your speed and a +2 bonus to Reflex. In addition, whenever you hit a target with a melee attack, you slide the target 2 squares. If that attack already pulls, pushes, or slides the target, you slide the target 2 squares after that forced movement. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. AC",
+        "Hit: 4[W] + Strength modifier damage, and you slide the target 1 square.",
+        "Miss: Half damage."
+      ],
+      "action": "Standard",
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Strength"
+        },
+        {
+          "kind": "Slide",
+          "applies": "Target",
+          "distance": 1
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        }
+      ]
+    },
+    {
+      "owner": "warden",
+      "kind": "Attack",
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Autumn Reaper — Warden Attack 25 (PHB2 p. 164)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "id": "warden-form-of-the-autumn-reaper-granted",
+      "name": "Form of the Autumn Reaper (granted attack)",
+      "whileEffectOf": "Form of the Autumn Reaper",
+      "text": [
+        "Daily ✦ Necrotic, Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the autumn reaper until the end of the encounter. While you are in this form, you gain resist 10 necrotic, and your melee reach increases by 1. In addition, your melee attacks deal extra necrotic damage equal to your Strength modifier. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Melee weapon",
+        "Target: One creature",
+        "Attack: Strength vs. Fortitude",
+        "Hit: 2[W] + Strength modifier necrotic damage, and the target is weakened (save ends).",
+        "Miss: Half damage, and the target is weakened until the end of your next turn."
+      ],
+      "action": "Standard",
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Strength",
+          "types": "Necrotic"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Weakened"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Weakened"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ]
+    },
+    {
+      "owner": "warden",
+      "kind": "Attack",
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "range": {
+        "kind": "CloseBlast",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Reflex"
+      },
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Chimera — Warden Attack 29 (PHB2 p. 165)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "id": "warden-form-of-the-chimera-granted",
+      "name": "Form of the Chimera (granted attack)",
+      "whileEffectOf": "Form of the Chimera",
+      "text": [
+        "Daily ✦ Fire, Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the chimera until the end of the encounter. While you are in this form, flanking enemies don’t gain combat advantage against you. In addition, whenever you hit a target with a charge attack, you can either push the target 1 square or knock it prone. Once during this encounter, you can make the following attack while you are in this form.",
+        "Granted attack: Standard Action Close blast 5",
+        "Target: Each creature in blast",
+        "Attack: Strength + 6 vs. Reflex",
+        "Hit: 2d10 fire damage, and ongoing 5 fire damage (save ends).",
+        "Miss: Half damage."
+      ],
+      "action": "Standard",
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d10",
+          "types": "Fire"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "amount": 5,
+          "types": "Fire",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        }
+      ]
+    },
+    {
+      "owner": "warden",
+      "kind": "Attack",
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "range": {
+        "kind": "CloseBurst",
+        "size": 2,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Reflex"
+      },
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of Spring Renewal — Warden Attack 29 (PHB2 p. 165)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "id": "warden-form-of-spring-renewal-granted",
+      "name": "Form of Spring Renewal (granted attack)",
+      "whileEffectOf": "Form of Spring Renewal",
+      "text": [
+        "Daily ✦ Healing, Polymorph, Primal, Radiant · Minor Action · Personal",
+        "Effect: You assume the guardian form of spring renewal until the end of the encounter. While you are in this form, you gain resist 10 necrotic. In addition, you gain a fly speed of 8, and you can hover. Once during this encounter, you can make the following attack while you are in this form.",
+        "Granted attack: Standard Action Close burst 2",
+        "Target: Each enemy in burst",
+        "Attack: Strength + 6 vs. Reflex",
+        "Hit: 4d10 radiant damage.",
+        "Miss: Half damage.",
+        "Effect: You regain all your hit points, but you are stunned until the end of your next turn."
+      ],
+      "action": "Standard",
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "4d10",
+          "types": "Radiant"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "RegainHitPoints",
+          "applies": "User",
+          "toHalfHitPoints": false,
+          "amount": 9999
+        },
+        {
+          "kind": "Condition",
+          "applies": "User",
+          "conditions": [
+            "Stunned"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ]
+    },
+    {
+      "owner": "warden",
+      "kind": "Attack",
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "range": {
+        "kind": "CloseBurst",
+        "size": 2,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "AC"
+      },
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Starmetal Warrior — Warden Attack 29 (PHB2 p. 165)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "id": "warden-form-of-the-starmetal-warrior-granted",
+      "name": "Form of the Starmetal Warrior (granted attack)",
+      "whileEffectOf": "Form of the Starmetal Warrior",
+      "text": [
+        "Daily ✦ Polymorph, Primal · Minor Action · Personal",
+        "Effect: You assume the guardian form of the starmetal warrior until the end of the encounter. While you are in this form, you gain a +3 bonus to AC. In addition, while any flying enemy is within 10 squares of you, its fly speed is 1. Once during this encounter, you can make the following weapon attack while you are in this form.",
+        "Granted attack: Standard Action Close burst 2",
+        "Target: Each enemy in burst",
+        "Attack: Strength vs. AC",
+        "Hit: 3[W] + Strength modifier damage. This damage ignores any of the target’s resistances.",
+        "Miss: Half damage. This damage ignores any of the target’s resistances."
+      ],
+      "action": "Standard",
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Strength"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        }
+      ]
+    },
+    {
+      "owner": "warden",
+      "kind": "Attack",
+      "usage": "Encounter",
+      "keywords": [
+        "Primal",
+        "Weapon"
+      ],
+      "range": {
+        "kind": "CloseBlast",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Strength",
+        "defense": "Will"
+      },
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Form of the Soul Serpent — Warden Attack 29 (PHB2 p. 165)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "id": "warden-form-of-the-soul-serpent-granted",
+      "name": "Form of the Soul Serpent (granted attack)",
+      "whileEffectOf": "Form of the Soul Serpent",
+      "text": [
+        "Daily ✦ Polymorph, Primal, Psychic · Minor Action · Personal",
+        "Effect: You assume the guardian form of the soul serpent until the end of the encounter. While you are in this form, you gain a +2 bonus to AC and Fortitude. You also gain tremorsense 5. Once during this encounter, you can make the following attack while you are in this form.",
+        "Granted attack: Standard Action Close blast 5",
+        "Target: Each enemy in blast",
+        "Attack: Strength + 6 vs. Will",
+        "Hit: 2d10 psychic damage, and you slide the target 5 squares.",
+        "Miss: Half damage.",
+        "Effect: Each target is dazed (save ends)."
+      ],
+      "action": "Standard",
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d10",
+          "types": "Psychic"
+        },
+        {
+          "kind": "Slide",
+          "applies": "Target",
+          "distance": 5
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "SaveEnds"
+        }
+      ]
+    },
+    {
+      "owner": "warden",
+      "keywords": [
+        "Primal"
+      ],
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Nature’s Wrath (PHB2 p. 153)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "id": "warden-nature-s-wrath",
+      "name": "Nature's Wrath",
+      "kind": "Feature",
+      "usage": "AtWill",
+      "action": "Free",
+      "oncePerTurn": true,
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "effect": [
+        {
+          "kind": "Mark",
+          "applies": "Target",
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "text": [
+        "At-Will ✦ Primal · Free Action · Close burst 1",
+        "Effect: Once during each of your turns, you can mark each adjacent enemy as a free action until the end of your next turn."
+      ]
+    }
+  ]
+}

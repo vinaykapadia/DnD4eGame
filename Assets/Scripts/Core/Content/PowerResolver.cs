@@ -452,6 +452,10 @@ namespace DnD4e.Core.Content
                     return user.Shield == null ? "requires a shield" : null;
                 case RequirementKind.DyingAllyNoActionPoint:
                     return user.ActionPoints.UsedThisEncounter ? "you have spent an action point this encounter" : null;
+                case RequirementKind.TwoHandedMelee:
+                    return melee != null && user.WieldingTwoHanded ? null : "requires a melee weapon wielded in two hands";
+                case RequirementKind.Raging:
+                    return PrimalFeatures.Raging(user) ? null : "you must be raging";
                 case RequirementKind.UserBloodied:
                     return user.HitPoints.IsBloodied ? null : "requires being bloodied";
                 case RequirementKind.LightBlade:
@@ -1434,6 +1438,7 @@ namespace DnD4e.Core.Content
                     }
                 AttackRollResult roll;
                 AvengerAttackBonus(target, tr, parts);
+                PrimalAttackBonus(target, tr, parts);
                 var ward2 = natural == null && !redirected ? target.Effects.FirstOrDefault(e => e.AttackersRollTwice) : null;
                 var twice = natural == null ? _user.Effects.FirstOrDefault(e => e.RollTwiceLower) : null;
                 if (twice != null)
@@ -1945,6 +1950,7 @@ namespace DnD4e.Core.Content
                         if (CanOffer(target, p)) _outcome.Triggers.Add(new TriggerOffer(target, p, _user));
                 AfterAttackReactions(target, tr, roll, kind);
                 AvengerAfterAttack(target, tr, roll, kind, hit);
+                PrimalAfterAttack(target, tr, roll, kind);
                 if (!target.IsAllyOf(_user))
                     foreach (var p in target.PowerDefinitions)
                     {
@@ -2760,6 +2766,7 @@ namespace DnD4e.Core.Content
                     {
                         var (extra, notes) = ClassFeatures.ExtraDamage(_user, target, _weapon, _combatAdvantage, crit, _random);
                         extra += AvengerExtraDamage(target, crit, notes);
+                        extra += PrimalExtraDamage(target, crit, notes);
                         extra += InvokerExtraDamage(target, crit, notes);
                         extra += SorcererExtraDamage(notes);
                         if (_nextAttackDamage > 0)
@@ -3044,6 +3051,8 @@ namespace DnD4e.Core.Content
                         return _outcome.Targets.Any(t => t.Hit);
                     case StepCondition.TargetHasNoAdjacentEnemy:
                         return target != null && NoEnemyNextTo(target);
+                    case StepCondition.UserRaging:
+                        return PrimalFeatures.Raging(_user);
                     case StepCondition.NoTargetHit:
                         return !_outcome.Targets.Any(t => t.Hit);
                     case StepCondition.TargetHasKeyword:
@@ -4080,6 +4089,9 @@ namespace DnD4e.Core.Content
                     default:
                         ApplyEpic(step, who, target);
                         break;
+                    case StepKind.Primal:
+                        ApplyPrimal(step, who);
+                        break;
                     case StepKind.Avenger:
                         ApplyAvenger(step, who, target);
                         break;
@@ -4432,6 +4444,7 @@ namespace DnD4e.Core.Content
             private int TemporaryHitPointsOf(EffectStep step, Combatant target = null) =>
                 step.Amount + (step.Ability != null && (!step.ExtraIfTargetDropped || (target != null && target.HitPoints.State != LifeState.Conscious))
                     ? _user.AbilityModifier(step.Ability.Value) : 0) + (step.HalfLevel ? _user.Level / 2 : 0)
+                + (step.ExtraAbility != null ? _user.AbilityModifier(step.ExtraAbility.Value) : 0)
                 + (string.IsNullOrEmpty(step.Dice) ? 0 : DiceExpression.Parse(step.Dice).Roll(_random).Total);
 
             /// <summary>

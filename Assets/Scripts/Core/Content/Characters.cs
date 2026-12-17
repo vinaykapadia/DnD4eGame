@@ -375,6 +375,45 @@ namespace DnD4e.Core.Content
         ImmortalFoe,
         ManifestTheDivine,
         BestowGrace,
+        // Barbarian and warden class features (PHB2 pp. 48-52, 152-155).
+        RagebloodVigor,
+        ThanebornTriumph,
+        Rampage,
+        BarbarianAgility,
+        FontOfLife,
+        Earthstrength,
+        Wildblood,
+        // Barbarian and warden paragon paths and primal epic destinies (PHB2 pp. 62-65, 166-174).
+        BearsToughness,
+        BearForm,
+        WildPush,
+        StaggeringFury,
+        InspireFerocity,
+        DominatingPresence,
+        FrenziedBlood,
+        Warpath,
+        UnfeelingRage,
+        HuntersFury,
+        WildrunnersSwiftness,
+        WildResilience,
+        FuriousAction,
+        BloodwrathStride,
+        BloodwrathFury,
+        ViciousAction,
+        FervantPursuit,
+        BlessingOfSpring,
+        InvigoratingAction,
+        CriticalJolt,
+        UndyingWind,
+        ReachingAction,
+        WrithingRoots,
+        IronBoughs,
+        WorthyFoe,
+        SeekerOfFoes,
+        BearerOfDoom,
+        PrimalTravel,
+        SpiritBoon,
+        EternalReturn,
 
         // Invoker (invoker.md "Class Traits (PHB2 p. 100)") and its paragon paths (PHB2 pp. 114-117)
         /// <summary>The Divine Covenant class feature itself: the prerequisite of Resonating Covenant.</summary>
@@ -493,6 +532,8 @@ namespace DnD4e.Core.Content
         public List<FeatureChoice> FeatureChoices { get; set; } = new List<FeatureChoice>();
         /// <summary>Powers every member of the class has (healing word, divine challenge, eldritch blast...).</summary>
         public List<string> FeaturePowers { get; set; } = new List<string>();
+        /// <summary>The level at which a feature power is gained, where it is not the first ( "At 5th level you gain the rage strike power").</summary>
+        public Dictionary<string, int> FeaturePowerLevels { get; set; } = new Dictionary<string, int>();
         public List<string> BonusFeats { get; set; } = new List<string>();
         /// <summary>1st-level at-will attack powers to choose (the Character Advancement Table's 2; the warlock's are set by its features).</summary>
         public int AtWillPicks { get; set; } = 2;

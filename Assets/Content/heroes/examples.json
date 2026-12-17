@@ -157,6 +157,83 @@
       "design": "Brief 07 §3.2: the control wizard (wizard_part1of2.md 'Wizard Builds (PHB p. 157)') with Wand of Accuracy."
     },
     {
+      "id": "example-barbarian",
+      "name": "Barbarian",
+      "race": "half-orc",
+      "class": "barbarian",
+      "abilityScores": {
+        "Strength": 16,
+        "Constitution": 16,
+        "Dexterity": 11,
+        "Intelligence": 8,
+        "Wisdom": 10,
+        "Charisma": 13
+      },
+      "racialAbility": "Strength",
+      "classOptions": {
+        "feral-might": "rageblood"
+      },
+      "skills": [
+        "athletics",
+        "endurance",
+        "perception"
+      ],
+      "feats": [
+        {
+          "id": "durable"
+        }
+      ],
+      "powers": [
+        "barbarian-devastating-strike",
+        "barbarian-recuperating-strike",
+        "barbarian-avalanche-strike",
+        "barbarian-bloodhunt-rage"
+      ],
+      "armor": "hide-armor",
+      "mainWeapon": "greataxe",
+      "alignment": "Unaligned",
+      "design": "Barbarian (PHB2 build line)"
+    },
+    {
+      "id": "example-warden",
+      "name": "Warden",
+      "race": "dwarf",
+      "class": "warden",
+      "abilityScores": {
+        "Strength": 16,
+        "Constitution": 15,
+        "Dexterity": 10,
+        "Intelligence": 8,
+        "Wisdom": 14,
+        "Charisma": 11
+      },
+      "racialAbility": "Wisdom",
+      "classOptions": {
+        "guardian-might": "earthstrength"
+      },
+      "skills": [
+        "athletics",
+        "heal",
+        "perception"
+      ],
+      "feats": [
+        {
+          "id": "durable"
+        }
+      ],
+      "powers": [
+        "warden-earth-shield-strike",
+        "warden-strength-of-stone",
+        "warden-thunder-ram-assault",
+        "warden-form-of-the-fearsome-ram"
+      ],
+      "armor": "hide-armor",
+      "mainWeapon": "warhammer",
+      "shield": "heavy-shield",
+      "alignment": "Unaligned",
+      "design": "Warden (PHB2 build line)"
+    },
+    {
       "id": "example-invoker",
       "name": "Invoker",
       "race": "elf",

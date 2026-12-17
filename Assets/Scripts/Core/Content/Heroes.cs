@@ -228,6 +228,7 @@ namespace DnD4e.Core.Content
             // PHB p. 41).
             var ids = new[] { MeleeBasicAttack, RangedBasicAttack, BullRush }
                 .Concat(sheet.Powers)
+                .Concat(sheet.Powers.Select(id => id + "-granted").Where(id => library.TryPower(id) != null))
                 .Concat(sheet.FeatDefinitions.Where(f => f.GrantsPower != null).Select(f => f.GrantsPower))
                 .Where(id => !IsUnprepared(id, build, sheet, library))
                 .Concat(sheet.Magic.Values.Where(i => i.Definition.Power != null).Select(i => i.Definition.Power))
@@ -254,6 +255,7 @@ namespace DnD4e.Core.Content
                 }
                 c.Powers.Register(p.Id, usage, p.RechargeOn.ToArray());
                 if (p.UsesPerEncounter > 0 && !overridden) c.Powers.SetUsesPerEncounter(p.Id, p.UsesPerEncounter);
+                if (p.UsesPerDay > 0) c.Powers.SetUsesPerDay(p.Id, p.UsesPerDay);
                 if (p.OncePerRound) c.Powers.SetOncePerRound(p.Id);
                 if (p.OncePerTurn) c.Powers.SetOncePerTurn(p.Id);
                 if (p.UsesAbility != null) c.Powers.SetUsesPerEncounter(p.Id, Math.Max(1, c.AbilityModifier(p.UsesAbility.Value)));

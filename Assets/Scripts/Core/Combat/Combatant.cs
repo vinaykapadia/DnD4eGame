@@ -678,6 +678,7 @@ namespace DnD4e.Core.Combat
             }
             if (result.Final > 0) RacesInCombat.OnDamaged(this, bloodiedBefore, stateBefore, damage, result);
             DestinyFeatures.OnDamaged(this, stateBefore, DamageNotes);
+            PrimalFeatures.OnDamaged(this, stateBefore, DamageNotes);
             return result;
         }
 

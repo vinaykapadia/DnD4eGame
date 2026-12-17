@@ -27,6 +27,8 @@ namespace DnD4e.Core.Combat
             public bool Expended;
             public int UsesPerEncounter;
             public int UsedThisEncounter;
+            public int UsesPerDay;
+            public int UsedToday;
             public bool OncePerRound;
             public bool UsedThisRound;
             public bool OncePerTurn;
@@ -78,6 +80,9 @@ namespace DnD4e.Core.Combat
             Get(powerId).UsesPerEncounter = uses;
         }
 
+        /// <summary>"You can use this power twice per day" (rage strike); the count returns after an extended rest.</summary>
+        public void SetUsesPerDay(string powerId, int uses) => Get(powerId).UsesPerDay = uses;
+
         /// <summary>"Only once per round" (healing word, inspiring word).</summary>
         public void SetOncePerRound(string powerId) => Get(powerId).OncePerRound = true;
 
@@ -92,7 +97,7 @@ namespace DnD4e.Core.Combat
         public bool IsAvailable(string powerId)
         {
             var s = Get(powerId);
-            return !s.Expended && (s.UsesPerEncounter == 0 || s.UsedThisEncounter < s.UsesPerEncounter) && !(s.OncePerRound && s.UsedThisRound)
+            return !s.Expended && (s.UsesPerDay == 0 || s.UsedToday < s.UsesPerDay) && (s.UsesPerEncounter == 0 || s.UsedThisEncounter < s.UsesPerEncounter) && !(s.OncePerRound && s.UsedThisRound)
                    && !(s.OncePerTurn && s.UsedThisTurn) && !(s.Group != null && _groupsUsed.Contains(s.Group));
         }
 
@@ -110,6 +115,7 @@ namespace DnD4e.Core.Combat
             // An encounter power with a use count ("twice per encounter") is limited by the count instead.
             if (s.Usage != PowerUsage.AtWill && !(s.Usage == PowerUsage.Encounter && s.UsesPerEncounter > 0)) s.Expended = true;
             s.UsedThisEncounter++;
+            s.UsedToday++;
             s.UsedThisRound = true;
             s.UsedThisTurn = true;
             if (s.Group != null) _groupsUsed.Add(s.Group);
@@ -159,6 +165,7 @@ namespace DnD4e.Core.Combat
             {
                 s.Expended = false;
                 s.UsedThisEncounter = 0;
+                s.UsedToday = 0;
             }
         }
 

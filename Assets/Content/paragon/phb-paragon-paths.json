@@ -1136,6 +1136,271 @@
       }
     },
     {
+      "id": "bear-warrior",
+      "name": "Bear Warrior",
+      "class": "barbarian",
+      "features": [
+        {
+          "feature": "BearsToughness",
+          "level": 11,
+          "name": "Bear’s Toughness",
+          "text": "When you spend an action point to take an extra action, you can also spend a healing surge.",
+          "note": "Not applied in combat yet."
+        },
+        {
+          "feature": "BearForm",
+          "level": 11,
+          "name": "Bear Form",
+          "text": "While you are raging, you take on a bearlike appearance. Until the rage ends, you gain a +1 bonus to AC and can use your second wind as a free action.",
+          "note": "The +1 AC and the free second wind are not applied yet."
+        },
+        {
+          "feature": "WildPush",
+          "level": 16,
+          "name": "Wild Push",
+          "text": "Whenever you score a critical hit with a melee attack while you are raging, you push the target a number of squares equal to your Strength modifier.",
+          "note": "Not applied in combat yet."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Bear Warrior — Paragon Path (PHB2 p. 62)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "fearbringer-thane",
+      "name": "Fearbringer Thane",
+      "class": "barbarian",
+      "features": [
+        {
+          "feature": "StaggeringFury",
+          "level": 11,
+          "name": "Staggering Fury",
+          "text": "When you spend an action point to make a melee attack while you are raging, each enemy that can see you takes a –2 penalty to attack rolls until the end of your next turn.",
+          "note": "Not applied in combat yet."
+        },
+        {
+          "feature": "InspireFerocity",
+          "level": 11,
+          "name": "Inspire Ferocity",
+          "text": "While you are raging, any ally within 5 squares of you who hits with a melee attack gains a +2 bonus to the damage roll.",
+          "note": "Not applied in combat yet."
+        },
+        {
+          "feature": "DominatingPresence",
+          "level": 16,
+          "name": "Dominating Presence",
+          "text": "Whenever you score a critical hit, your allies gain a +2 bonus to attack rolls against the target until the end of your next turn.",
+          "note": "Not applied in combat yet."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Fearbringer Thane — Paragon Path (PHB2 p. 63)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "frenzied-berserker",
+      "name": "Frenzied Berserker",
+      "class": "barbarian",
+      "features": [
+        {
+          "feature": "FrenziedBlood",
+          "level": 11,
+          "name": "Frenzied Blood",
+          "text": "If you spend an action point to make a melee attack and that attack misses, you deal half of that attack’s damage on the miss. This benefit does not apply to attacks that already deal damage on a miss.",
+          "note": "Not applied in combat yet."
+        },
+        {
+          "feature": "Warpath",
+          "level": 11,
+          "name": "Warpath",
+          "text": "Whenever you hit with a melee attack while raging, the attack deals 2 extra damage. In addition, whenever you start your turn adjacent to one or more enemies while you are raging and are able to take actions, you must make either a melee or a close attack against one of those enemies during your turn or be stunned until the end of your next turn.",
+          "note": "Not applied in combat yet."
+        },
+        {
+          "feature": "UnfeelingRage",
+          "level": 16,
+          "name": "Unfeeling Rage",
+          "text": "You gain resist 5 to all damage while you are bloodied and raging.",
+          "note": "Not applied in combat yet."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Frenzied Berserker — Paragon Path (PHB2 p. 64)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "wildrunner",
+      "name": "Wildrunner",
+      "class": "barbarian",
+      "requiredTrainedSkill": "nature",
+      "features": [
+        {
+          "feature": "HuntersFury",
+          "level": 11,
+          "name": "Hunter’s Fury",
+          "text": "When you spend an action point to make a melee attack, you can shift a number of squares equal to your Strength modifier after the attack.",
+          "note": "Not applied in combat yet."
+        },
+        {
+          "feature": "WildrunnersSwiftness",
+          "level": 11,
+          "name": "Wildrunner’s Swiftness",
+          "text": "You gain a +1 bonus to your speed, or a +2 bonus while you are raging.",
+          "note": "The +1 is applied; the extra +1 while raging is not."
+        },
+        {
+          "feature": "WildResilience",
+          "level": 16,
+          "name": "Wild Resilience",
+          "text": "While you are raging, you gain a +2 bonus to saving throws.",
+          "note": "Not applied in combat yet."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Wildrunner — Paragon Path (PHB2 p. 65)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "bloodwrath-guardian",
+      "name": "Bloodwrath Guardian",
+      "class": "warden",
+      "features": [
+        {
+          "feature": "FuriousAction",
+          "level": 11,
+          "name": "Furious Action",
+          "text": "You can spend an action point to gain a bonus to attack rolls equal to your Wisdom modifier until the end of your turn, instead of taking an extra action.",
+          "note": "Not applied in combat yet."
+        },
+        {
+          "feature": "BloodwrathStride",
+          "level": 11,
+          "name": "Bloodwrath Stride",
+          "text": "While you are in a guardian form, you gain a +2 bonus to speed.",
+          "note": "Not applied in combat yet."
+        },
+        {
+          "feature": "BloodwrathFury",
+          "level": 16,
+          "name": "Bloodwrath Fury",
+          "text": "When you hit an enemy with a melee attack and the enemy is marked by you, you gain a +2 bonus to the damage roll.",
+          "note": "Not applied in combat yet."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Bloodwrath Guardian — Paragon Path (PHB2 p. 166)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "horned-champion",
+      "name": "Horned Champion",
+      "class": "warden",
+      "features": [
+        {
+          "feature": "ViciousAction",
+          "level": 11,
+          "name": "Vicious Action",
+          "text": "When you spend an action point to make an attack and that attack misses, you can reroll that attack roll but must use the second result.",
+          "note": "Not applied in combat yet."
+        },
+        {
+          "feature": "FervantPursuit",
+          "level": 11,
+          "name": "Fervent Pursuit",
+          "text": "When you hit an enemy with an opportunity attack, that enemy is slowed until the end of its turn.",
+          "note": "Not applied in combat yet."
+        },
+        {
+          "feature": "BlessingOfSpring",
+          "level": 16,
+          "name": "Blessing of Spring",
+          "text": "Whenever you use a warden daily attack power that has the polymorph keyword, you can spend a healing surge as a free action.",
+          "note": "Not applied in combat yet."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Horned Champion — Paragon Path (PHB2 p. 167)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "storm-sentinel",
+      "name": "Storm Sentinel",
+      "class": "warden",
+      "features": [
+        {
+          "feature": "InvigoratingAction",
+          "level": 11,
+          "name": "Invigorating Action",
+          "text": "When you spend an action point to make an attack, you can spend a healing surge as a free action after the attack.",
+          "note": "Not applied in combat yet."
+        },
+        {
+          "feature": "CriticalJolt",
+          "level": 11,
+          "name": "Critical Jolt",
+          "text": "Whenever you score a critical hit, it deals extra lightning damage equal to your Strength modifier.",
+          "note": "Not applied in combat yet."
+        },
+        {
+          "feature": "UndyingWind",
+          "level": 16,
+          "name": "Undying Wind",
+          "text": "Whenever you spend a healing surge, you regain additional hit points equal to your Constitution modifier.",
+          "note": "Not applied in combat yet."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Storm Sentinel — Paragon Path (PHB2 p. 168)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "verdant-lord",
+      "name": "Verdant Lord",
+      "class": "warden",
+      "features": [
+        {
+          "feature": "ReachingAction",
+          "level": 11,
+          "name": "Reaching Action",
+          "text": "When you spend an action point to take an extra action while you are in a guardian form, your melee reach increases by 1 until the end of your turn.",
+          "note": "Not applied in combat yet."
+        },
+        {
+          "feature": "WrithingRoots",
+          "level": 11,
+          "name": "Writhing Roots",
+          "text": "While you are in a guardian form, enemies treat each square adjacent to you as difficult terrain, and each ally adjacent to you gains a +1 bonus to AC.",
+          "note": "Not applied in combat yet."
+        },
+        {
+          "feature": "IronBoughs",
+          "level": 16,
+          "name": "Iron Boughs",
+          "text": "When you hit an enemy with a melee attack and the enemy is marked by you, you gain a +2 bonus to the damage roll.",
+          "note": "Not applied in combat yet."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/04_paths_primal_psionic_shadow_part1of2.md",
+        "heading": "Verdant Lord — Paragon Path (PHB2 p. 169)",
+        "book": "PHB2"
+      }
+    },
+    {
       "id": "angelic-aspect",
       "name": "Angelic Aspect",
       "class": "invoker",
@@ -1532,4 +1797,4 @@
       }
     }
   ]
-}
+}

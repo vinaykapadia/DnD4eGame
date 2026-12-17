@@ -1,0 +1,95 @@
+{
+  "classes": [
+    {
+      "id": "warden",
+      "name": "Warden",
+      "role": "Defender",
+      "powerSource": "Primal",
+      "keyAbilities": [
+        "Strength",
+        "Constitution",
+        "Wisdom"
+      ],
+      "hitPointsAtFirstLevel": 17,
+      "hitPointsPerLevel": 7,
+      "healingSurgesPerDay": 9,
+      "defenseBonuses": {
+        "Fortitude": 1,
+        "Will": 1
+      },
+      "armorProficiencies": [
+        "cloth",
+        "leather",
+        "hide"
+      ],
+      "shieldProficiencies": [
+        "light",
+        "heavy"
+      ],
+      "weaponProficiencies": [
+        "simple-melee",
+        "military-melee",
+        "simple-ranged"
+      ],
+      "implements": [],
+      "fixedSkills": [
+        "nature"
+      ],
+      "skillChoiceGroups": [],
+      "extraSkills": 3,
+      "classSkills": [
+        "athletics",
+        "dungeoneering",
+        "endurance",
+        "heal",
+        "intimidate",
+        "nature",
+        "perception"
+      ],
+      "features": [
+        "FontOfLife"
+      ],
+      "featureChoices": [
+        {
+          "id": "guardian-might",
+          "name": "Guardian Might",
+          "options": [
+            {
+              "id": "earthstrength",
+              "name": "Earthstrength",
+              "features": [
+                "Earthstrength"
+              ],
+              "powers": [],
+              "bonusFeats": []
+            },
+            {
+              "id": "wildblood",
+              "name": "Wildblood",
+              "features": [
+                "Wildblood"
+              ],
+              "powers": [],
+              "bonusFeats": []
+            }
+          ]
+        }
+      ],
+      "featurePowers": [
+        "warden-nature-s-wrath",
+        "warden-warden-s-fury",
+        "warden-warden-s-grasp"
+      ],
+      "bonusFeats": [],
+      "atWillPicks": 2,
+      "encounterPicks": 1,
+      "dailyPicks": 1,
+      "deityRule": "None",
+      "source": {
+        "file": "04_character_creation_and_classes/05_classes_primal_psionic_shadow/warden.md",
+        "heading": "Class Traits (PHB2 p. 152)",
+        "book": "PHB2"
+      }
+    }
+  ]
+}

@@ -182,6 +182,7 @@ namespace DnD4e.Core.Play
                 BanishedTurnStarts(c);
                 DestinyTurnStarts(c);
                 AvengerTurnStarts(c);
+                PrimalTurnStarts(c);
             }
             Announce();
             if (CheckEnd()) return;
@@ -357,6 +358,7 @@ namespace DnD4e.Core.Play
                     if (!Encounter.SecondWind()) return "can't use second wind now";
                     Say($"{c.Id} uses second wind.");
                     PathSecondWind(c);
+                    PrimalSecondWind(c);
                     return null;
                 case CommandKind.TotalDefense:
                     if (!Encounter.TotalDefense()) return "no standard action left";
@@ -734,7 +736,7 @@ namespace DnD4e.Core.Play
         {
             var target = cmd.Targets.FirstOrDefault();
             // "Make a melee basic attack or bull rush against the target, with +1 to the attack roll."
-            var mba = cmd.PowerId == null ? c.MeleeBasicAttack : c.PowerDefinitions.FirstOrDefault(p => p.Id == cmd.PowerId && (p.IsBullRush || SteelGraceCharge(c, p) || AvengerCharge(p)));
+            var mba = cmd.PowerId == null ? c.MeleeBasicAttack : c.PowerDefinitions.FirstOrDefault(p => p.Id == cmd.PowerId && (p.IsBullRush || SteelGraceCharge(c, p) || AvengerCharge(p) || PrimalCharge(p)));
             if (target == null || mba == null) return "a charge needs a target and a melee basic attack or bull rush";
             var start = Grid.PositionOf(c);
             AvengerChargeStarts(c, mba);
@@ -1629,6 +1631,7 @@ namespace DnD4e.Core.Play
             // Shadow form: no standard action for the rest of the turn.
             if (user == Encounter.Active && user.NoStandardActions) Encounter.Budget?.ForbidStandard();
             PathAfterAttack(user, outcome);
+            PrimalAfterPower(user);
             InvokerAfterAttack(user, outcome);
             BardAfterAttack(user, outcome);
             SorcererAfterAttack(user, outcome);

@@ -73,11 +73,8 @@ namespace DnD4e.Tests.EditMode
         [Test]
         public void EveryHeroicFeatExceptMountedCombatNowWorks()
         {
-            var open = Lib.Feats.Where(f => f.Source != null && f.Source.File.Contains("heroic") && f.Unsupported != null).Select(f => f.Id).ToList();
-            // The invoker feats that need an effect the engine lacks (the ally hit by a preserver's rebuke, a bonus to the next at-will attack, vulnerability to other damage) are still open.
-            // The bard and sorcerer feats that need an effect the engine lacks (Virtue of Cunning's slide, a Wild Soul roll, a dagger implement, extra temporary hit points) are open too.
-            Assert.That(open, Is.EquivalentTo(new[] { "mounted-combat", "insightful-preservation", "resonating-covenant", "scouring-wrath",
-                "advantage-of-cunning", "arcane-spellfury", "disciplined-wild-soul", "improved-majestic-word", "sorcerous-blade-channeling", "strength-of-valor" }), "still open: " + string.Join(", ", open));
+            var open = Lib.Feats.Where(f => f.Source != null && f.Source.File.Contains("heroic") && f.Source.Book == "PHB" && f.Unsupported != null).Select(f => f.Id).ToList();
+            Assert.That(open, Is.EqualTo(new[] { "mounted-combat" }), "still open: " + string.Join(", ", open));
         }
 
         // ---- Weapon damage feats

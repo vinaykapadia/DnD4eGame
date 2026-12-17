@@ -199,6 +199,8 @@ namespace DnD4e.Core.Combat
         /// <summary>What the effect waits for (riposte, hellish rebuke...); see <see cref="EffectHook"/>.</summary>
         /// <summary>What an avenger power's effect waits for.</summary>
         public AvengerHold Avenger { get; set; }
+        /// <summary>What a barbarian rage, warden guardian form or stance does while it lasts.</summary>
+        public PrimalHold Primal { get; set; }
         public EffectHook Hook { get; set; }
         /// <summary>The other creature a hook involves (the riposting rogue, the rebuked target...).</summary>
         public string HookCreatureId { get; set; }

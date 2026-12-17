@@ -199,6 +199,74 @@
       }
     },
     {
+      "id": "glorious-spirit",
+      "name": "Glorious Spirit",
+      "powerSource": "Primal",
+      "features": [
+        {
+          "feature": "WorthyFoe",
+          "level": 21,
+          "name": "Worthy Foe",
+          "text": "Once per encounter as a minor action, you can designate the enemy nearest to you as a worthy foe until the end of the encounter. Until the start of your next turn, your attacks against the worthy foe ignore any resistance and the insubstantial quality. In addition, once per round, you can deal 2d8 extra damage to the worthy foe on a hit. If you can make multiple attacks against the worthy foe during your turn, you decide which attack to apply the extra damage to after all the attacks are rolled. Finally, if you reduce the worthy foe to 0 hit points, you can spend a healing surge as a free action.",
+          "note": "Not applied in combat yet."
+        },
+        {
+          "feature": "SeekerOfFoes",
+          "level": 24,
+          "name": "Seeker of Foes",
+          "text": "Once per encounter as a move action, you can teleport to a space adjacent to any creature that you can see.",
+          "note": "Not applied in combat yet."
+        },
+        {
+          "feature": "BearerOfDoom",
+          "level": 30,
+          "name": "Bearer of Doom",
+          "text": "If your worthy foe is the only target of your attack and that attack misses, you retain the use of that attack power. Any effect that normally occurs when you miss with the power still applies.",
+          "note": "Not applied in combat yet."
+        }
+      ],
+      "choices": [],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/06_epic_destinies.md",
+        "heading": "Glorious Spirit (PHB2 p. 171)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "primal-avatar",
+      "name": "Primal Avatar",
+      "powerSource": "Primal",
+      "features": [
+        {
+          "feature": "PrimalTravel",
+          "level": 21,
+          "name": "Primal Travel",
+          "text": "When any enemy hits you with a melee attack, you can teleport 3 squares as an immediate reaction.",
+          "note": "Not applied in combat yet."
+        },
+        {
+          "feature": "SpiritBoon",
+          "level": 24,
+          "name": "Spirit Boon",
+          "text": "After each extended rest, choose one ability score. Until the end of your next extended rest, you gain a +1 bonus to attack rolls, skill checks, and ability checks related to that ability.",
+          "note": "Not applied in combat yet."
+        },
+        {
+          "feature": "EternalReturn",
+          "level": 30,
+          "name": "Eternal Return",
+          "text": "Once per day, when you die and have at least two healing surges remaining, you can will yourself back to life. At the start of one of your turns within 10 rounds of your death, you can spend two healing surges to return to life. You return with hit points equal to your bloodied value and free of any effects that a save can end. You then take your turn normally.",
+          "note": "Not applied in combat yet."
+        }
+      ],
+      "choices": [],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/06_epic_destinies.md",
+        "heading": "Primal Avatar (PHB2 p. 174)",
+        "book": "PHB2"
+      }
+    },
+    {
       "id": "fatesinger",
       "name": "Fatesinger",
       "powerSource": "Arcane",

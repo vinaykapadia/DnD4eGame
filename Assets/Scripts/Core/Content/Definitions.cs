@@ -1052,6 +1052,8 @@ namespace DnD4e.Core.Content
         EpicTrick,
         /// <summary>One of the avenger's special effects; <see cref="EffectStep.Trick"/> says which.</summary>
         Avenger,
+        /// <summary>A barbarian or warden effect; <see cref="EffectStep.Primal"/> says which.</summary>
+        Primal,
         /// <summary>
         /// "Whenever an ally hits the target, that ally regains hit points equal to your Charisma modifier" (stirring shout), "any ally who
         /// hits the target gains temporary hit points" (war song strike): until the step's duration ends, each hit on the target by the user
@@ -1205,6 +1207,8 @@ namespace DnD4e.Core.Content
         ThreeDefensesHit,
         /// <summary>The user has the feature named by the step's <see cref="EffectStep.Rider"/> (a class build's extra line).</summary>
         UserHasRiderFeature,
+        /// <summary>"If you are raging".</summary>
+        UserRaging,
         /// <summary>The power was aimed at exactly one creature (thunder of judgment's 2d6).</summary>
         OnlyOneTarget,
         /// <summary>A bloodied ally of the user is adjacent to the target (avenging light).</summary>
@@ -1311,6 +1315,8 @@ namespace DnD4e.Core.Content
         public int Amount { get; set; }
         /// <summary>Which avenger effect a <see cref="StepKind.Avenger"/> step is.</summary>
         public AvengerTrick Trick { get; set; }
+        /// <summary>For a <see cref="StepKind.Primal"/> step.</summary>
+        public PrimalDefinition Primal { get; set; }
 
         // Condition and durations
         public List<Condition> Conditions { get; set; } = new List<Condition>();
@@ -1678,6 +1684,8 @@ namespace DnD4e.Core.Content
         EnemyCritsYou,
         /// <summary>An ally's attack roll against your oath of enmity target (divine guidance).</summary>
         AllyAttacksOathTarget,
+        /// <summary>"Your attack reduces an enemy to 0 hit points" (roar of triumph, swift charge).</summary>
+        YouDropEnemy,
     }
 
     public static class TriggerInfo
@@ -1713,6 +1721,10 @@ namespace DnD4e.Core.Content
         UserBloodied,
         /// <summary>"An ally within 10 squares of you must be dying, and you must not have spent an action point during this encounter."</summary>
         DyingAllyNoActionPoint,
+        /// <summary>"You must be wielding a melee weapon in two hands" (barbarian at-wills).</summary>
+        TwoHandedMelee,
+        /// <summary>"You must be raging".</summary>
+        Raging,
     }
 
     /// <summary>What kind of power a power is, for choosing powers at creation.</summary>
@@ -1786,6 +1798,8 @@ namespace DnD4e.Core.Content
         public List<int> RechargeOn { get; set; } = new List<int>();
         /// <summary>"At-Will (3/encounter)": uses per encounter; 0 means no such limit.</summary>
         public int UsesPerEncounter { get; set; }
+        /// <summary>"You can use this power twice per day".</summary>
+        public int UsesPerDay { get; set; }
         public List<string> Keywords { get; set; } = new List<string>();
         public PowerAction Action { get; set; }
         /// <summary>Melee or ranged basic attack.</summary>
