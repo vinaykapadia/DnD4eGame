@@ -6923,6 +6923,677 @@
         }
       ],
       "handAuthored": true
+    },
+    {
+      "id": "angelic-aspect-angelic-blades",
+      "name": "Angelic Blades",
+      "owner": "angelic-aspect",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 2,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement · Standard Action · Close burst 2",
+        "Target: Each enemy in burst",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 2d6 + Wisdom modifier damage, and the target is slowed until the end of your next turn.",
+        "Effect: You gain a fly speed of 8 until the end of your next turn."
+      ],
+      "unsupported": "effect: 'You gain a fly speed of 8 until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Angelic Blades — Angelic Aspect Attack 11 (PHB2 p. 114)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "angelic-aspect-shielding-nimbus",
+      "name": "Shielding Nimbus",
+      "owner": "angelic-aspect",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine · Minor Action · Personal",
+        "Effect: Choose a damage type: acid, cold, fire, force, lightning, necrotic, poison, psychic, radiant, or thunder. You gain resist 10 to that damage type until the end of the encounter. If you already have resistance to that damage type, the resistance increases by 5 until the end of the encounter."
+      ],
+      "unsupported": "effect: 'Choose a damage type: acid, cold, fire, force, lightning, necrotic, poison, psychic, radiant, or thunder'; effect: 'You gain resist 10 to that damage type until the end of the encounter'; effect: 'If you already have resistance to that damage type, the resistance increases by 5 until the end of the encounter'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Shielding Nimbus — Angelic Aspect Utility 12 (PHB2 p. 114)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "angelic-aspect-coldfire-pillar",
+      "name": "Coldfire Pillar",
+      "owner": "angelic-aspect",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Cold",
+        "Divine",
+        "Fire",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Cold, Divine, Fire, Implement · Standard Action · Close burst 3",
+        "Target: Each enemy in burst",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 4d8 + Wisdom modifier cold and fire damage.",
+        "Miss: Half damage.",
+        "Effect: You are immune to cold damage and fire damage until the start of your next turn."
+      ],
+      "unsupported": "hit: '4d8 + Wisdom modifier cold and fire damage'; effect: 'You are immune to cold damage and fire damage until the start of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Coldfire Pillar — Angelic Aspect Attack 20 (PHB2 p. 114)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "blightspeaker-chains-of-death",
+      "name": "Chains of Death",
+      "owner": "blightspeaker",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Necrotic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Necrotic",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement, Necrotic · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Wisdom vs. Will",
+        "Hit: 2d6 + Wisdom modifier necrotic damage, and the target is restrained until the end of your next turn."
+      ],
+      "unsupported": "hit: 'the target is restrained until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Chains of Death — Blightspeaker Attack 11 (PHB2 p. 115)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "blightspeaker-false-life",
+      "name": "False Life",
+      "owner": "blightspeaker",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine · Minor Action · Personal",
+        "Effect: You gain temporary hit points equal to one-half your level + your Wisdom modifier. If you have hit an enemy since the end of your last turn, you instead gain temporary hit points equal to your level + your Wisdom modifier."
+      ],
+      "unsupported": "effect: 'You gain temporary hit points equal to one-half your level + your Wisdom modifier'; effect: 'If you have hit an enemy since the end of your last turn, you instead gain temporary hit points equal to your level + your Wisdom modifier'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "False Life — Blightspeaker Utility 12 (PHB2 p. 115)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "blightspeaker-endbringer",
+      "name": "Endbringer",
+      "owner": "blightspeaker",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Necrotic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Necrotic",
+          "amount": 15,
+          "trick": "None",
+          "conditions": [
+            "Blinded"
+          ],
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Necrotic",
+          "amount": 10,
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement, Necrotic · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Wisdom vs. Will",
+        "Hit: 2d6 + Wisdom modifier damage, and the target takes ongoing 15 necrotic damage and is blinded (save ends both).",
+        "Miss: Half damage, and the target takes ongoing 10 necrotic damage (save ends)."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Endbringer — Blightspeaker Attack 20 (PHB2 p. 115)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "flame-of-hope-numinous-cascade",
+      "name": "Numinous Cascade",
+      "owner": "flame-of-hope",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Fire",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "attack": {
+          "ability": "Wisdom",
+          "defense": "Reflex"
+        }
+      },
+      "effect": [
+        {
+          "kind": "SecondaryAttack",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Fire, Implement, Radiant · Standard Action · Ranged 10",
+        "Primary Target: One creature",
+        "Primary Attack: Wisdom vs. Reflex",
+        "Hit: 2d10 + Wisdom modifier fire and radiant damage. Until the end of your next turn, your allies gain a +2 bonus to attack rolls against the primary target.",
+        "Effect: Make a secondary attack.",
+        "Secondary Target: One creature within 5 squares of the primary target",
+        "Secondary Attack: Wisdom vs. Reflex",
+        "Hit: 1d10 + Wisdom modifier fire and radiant damage. Until the end of your next turn, your allies gain a +2 bonus to attack rolls against the secondary target."
+      ],
+      "unsupported": "hit: '2d10 + Wisdom modifier fire and radiant damage'; hit: 'your allies gain a +2 bonus to attack rolls against the primary target Until the end of your next turn'; secondary target: 'One creature within 5 squares of the primary target'; secondary hit: '1d10 + Wisdom modifier fire and radiant damage'; secondary hit: 'your allies gain a +2 bonus to attack rolls against the secondary target Until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Numinous Cascade — Flame of Hope Attack 11 (PHB2 p. 116)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "flame-of-hope-blinding-ward",
+      "name": "Blinding Ward",
+      "owner": "flame-of-hope",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Blinded"
+          ],
+          "duration": "StartOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine · Immediate Interrupt · Ranged 10",
+        "Trigger: An enemy within 10 squares of you makes an attack roll against you or your ally",
+        "Target: The triggering enemy",
+        "Effect: The target is blinded until the start of your next turn."
+      ],
+      "unsupported": "trigger: 'An enemy within 10 squares of you makes an attack roll against you or your ally'; target: 'The triggering enemy'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Blinding Ward — Flame of Hope Utility 12 (PHB2 p. 116)",
+        "book": "PHB2"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "flame-of-hope-sunburst-bulwark",
+      "name": "Sunburst Bulwark",
+      "owner": "flame-of-hope",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Fire",
+        "Healing",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Fire, Healing, Implement, Radiant · Standard Action · Close burst 3",
+        "Target: Each enemy in burst",
+        "Attack: Wisdom vs. Fortitude",
+        "Hit: 2d8 + Wisdom modifier fire and radiant damage, and the target is immobilized until the end of your next turn.",
+        "Effect: Each ally in the burst can spend a healing surge and regains additional hit points equal to your Intelligence modifier."
+      ],
+      "unsupported": "hit: '2d8 + Wisdom modifier fire and radiant damage'; effect: 'Each ally in the burst can spend a healing surge and regains additional hit points equal to your Intelligence modifier'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Sunburst Bulwark — Flame of Hope Attack 20 (PHB2 p. 116)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "hammer-of-vengeance-mark-of-castigation",
+      "name": "Mark of Castigation",
+      "owner": "hammer-of-vengeance",
+      "kind": "Attack",
+      "level": 11,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Thunder"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d10",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Thunder",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement, Thunder · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Wisdom vs. Will",
+        "Hit: 1d10 + Wisdom modifier thunder damage. If the target hits or misses you or your ally before the end of your next turn, the target takes 3d10 + your Wisdom modifier thunder damage."
+      ],
+      "unsupported": "hit: 'If the target hits or misses you or your ally before the end of your next turn, the target takes 3d10 + your Wisdom modifier thunder damage'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Mark of Castigation — Hammer of Vengeance Attack 11 (PHB2 p. 117)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "hammer-of-vengeance-thundering-summons",
+      "name": "Thundering Summons",
+      "owner": "hammer-of-vengeance",
+      "kind": "Utility",
+      "level": 12,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Teleportation"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 10,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Divine, Teleportation · Move Action · Close burst 10",
+        "Target: One or two allies in burst",
+        "Effect: You teleport each target to a space adjacent to you."
+      ],
+      "unsupported": "target: 'One or two allies in burst'; effect: 'You teleport each target to a space adjacent to you'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Thundering Summons — Hammer of Vengeance Utility 12 (PHB2 p. 117)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "hammer-of-vengeance-warding-thunder",
+      "name": "Warding Thunder",
+      "owner": "hammer-of-vengeance",
+      "kind": "Attack",
+      "level": 20,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Thunder",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 2,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "5d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Thunder",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement, Thunder, Zone · Standard Action · Area burst 2 within 10 squares",
+        "Target: Each enemy in burst",
+        "Attack: Wisdom vs. Fortitude",
+        "Hit: 5d6 + Wisdom modifier thunder damage.",
+        "Effect: The burst creates a zone of warding thunder that lasts until the end of your next turn. Choose an ally when the zone is created. If any enemy attacks that ally, you can make the following attack against each enemy within the zone as a free action:",
+        "Attack (zone): Wisdom vs. Fortitude",
+        "Hit (zone): 5d6 + Wisdom modifier thunder damage.",
+        "Sustain Minor: The zone persists."
+      ],
+      "unsupported": "effect: 'Choose an ally when the zone is created'; effect: 'If any enemy attacks that ally, you can make the following attack against each enemy within the zone as a free action:'; attack (zone) rider; hit (zone) rider",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Warding Thunder — Hammer of Vengeance Attack 20 (PHB2 p. 117)",
+        "book": "PHB2"
+      }
     }
   ]
 }

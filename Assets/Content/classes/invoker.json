@@ -1,0 +1,102 @@
+{
+  "classes": [
+    {
+      "id": "invoker",
+      "name": "Invoker",
+      "role": "Controller",
+      "powerSource": "Divine",
+      "keyAbilities": [
+        "Wisdom",
+        "Constitution",
+        "Intelligence"
+      ],
+      "hitPointsAtFirstLevel": 10,
+      "hitPointsPerLevel": 4,
+      "healingSurgesPerDay": 6,
+      "defenseBonuses": {
+        "Fortitude": 1,
+        "Reflex": 1,
+        "Will": 1
+      },
+      "armorProficiencies": [
+        "cloth",
+        "leather",
+        "hide",
+        "chain"
+      ],
+      "shieldProficiencies": [],
+      "weaponProficiencies": [
+        "simple-melee",
+        "simple-ranged"
+      ],
+      "implements": [
+        "rod",
+        "staff"
+      ],
+      "fixedSkills": [
+        "religion"
+      ],
+      "skillChoiceGroups": [],
+      "extraSkills": 3,
+      "classSkills": [
+        "arcana",
+        "diplomacy",
+        "endurance",
+        "history",
+        "insight",
+        "intimidate",
+        "religion"
+      ],
+      "features": [
+        "ChannelDivinity",
+        "DivineCovenant",
+        "RitualCasting"
+      ],
+      "featureChoices": [
+        {
+          "id": "covenant",
+          "name": "Divine Covenant",
+          "options": [
+            {
+              "id": "preservation",
+              "name": "Covenant of Preservation",
+              "features": [
+                "CovenantOfPreservation"
+              ],
+              "powers": [
+                "invoker-preserver-s-rebuke"
+              ],
+              "bonusFeats": []
+            },
+            {
+              "id": "wrath",
+              "name": "Covenant of Wrath",
+              "features": [
+                "CovenantOfWrath"
+              ],
+              "powers": [
+                "invoker-armor-of-wrath"
+              ],
+              "bonusFeats": []
+            }
+          ]
+        }
+      ],
+      "featurePowers": [
+        "invoker-rebuke-undead"
+      ],
+      "bonusFeats": [
+        "ritual-caster"
+      ],
+      "atWillPicks": 2,
+      "encounterPicks": 1,
+      "dailyPicks": 1,
+      "deityRule": "Compatible",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Class Traits (PHB2 p. 100)",
+        "book": "PHB2"
+      }
+    }
+  ]
+}

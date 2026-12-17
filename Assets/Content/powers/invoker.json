@@ -1,0 +1,5325 @@
+{
+  "powers": [
+    {
+      "id": "invoker-armor-of-wrath",
+      "name": "Channel Divinity: Armor of Wrath",
+      "owner": "invoker",
+      "kind": "Feature",
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Radiant"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Enemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "EnemyHitsYouWithin",
+      "channelDivinity": true,
+      "effect": [
+        {
+          "applies": "Target",
+          "hook": "None",
+          "types": "Radiant",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "kind": "Damage",
+          "dice": "0d6",
+          "ability": "Constitution"
+        },
+        {
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "kind": "Push",
+          "distance": 2
+        }
+      ],
+      "scaling": [
+        {
+          "level": 11,
+          "dice": "1d6"
+        },
+        {
+          "level": 21,
+          "dice": "2d6"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Radiant · Immediate Reaction · Close burst 5",
+        "Trigger: An enemy within 5 squares of you hits you",
+        "Target: The triggering enemy in burst",
+        "Effect: The target takes radiant damage equal to your Constitution modifier, and you push the target 2 squares.",
+        "Level 11: 1d6 + Constitution modifier radiant damage.",
+        "Level 21: 2d6 + Constitution modifier radiant damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Channel Divinity: Armor of Wrath — Invoker Feature (PHB2 p. 102)",
+        "book": "PHB2"
+      },
+      "isTriggered": true,
+      "handAuthored": true
+    },
+    {
+      "id": "invoker-preserver-s-rebuke",
+      "name": "Channel Divinity: Preserver’s Rebuke",
+      "owner": "invoker",
+      "kind": "Feature",
+      "usage": "Encounter",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 10,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Enemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "AllyHitByAttack",
+      "channelDivinity": true,
+      "text": [
+        "Encounter ✦ Divine · Immediate Reaction · Personal",
+        "Trigger: An enemy within 10 squares of you hits your ally",
+        "Effect: Before the end of your next turn, you gain a bonus to your next attack roll against the triggering enemy equal to your Intelligence modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Channel Divinity: Preserver’s Rebuke — Invoker Feature (PHB2 p. 102)",
+        "book": "PHB2"
+      },
+      "isTriggered": true,
+      "effect": [
+        {
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill",
+          "kind": "AttackModifier",
+          "amount": 0,
+          "ability": "Intelligence",
+          "againstTarget": true,
+          "nextAttackOnly": true
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "invoker-rebuke-undead",
+      "name": "Channel Divinity: Rebuke Undead",
+      "owner": "invoker",
+      "kind": "Feature",
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachUndead",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "channelDivinity": true,
+      "hit": [
+        {
+          "applies": "Target",
+          "hook": "None",
+          "types": "Radiant",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "kind": "Damage",
+          "dice": "1d10",
+          "ability": "Wisdom"
+        },
+        {
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "kind": "Push",
+          "distance": 2
+        },
+        {
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill",
+          "kind": "Condition",
+          "conditions": [
+            "Dazed"
+          ]
+        }
+      ],
+      "miss": [
+        {
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "kind": "HalfDamage"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 5,
+          "dice": "2d10"
+        },
+        {
+          "level": 11,
+          "dice": "3d10"
+        },
+        {
+          "level": 15,
+          "dice": "4d10"
+        },
+        {
+          "level": 21,
+          "dice": "5d10"
+        },
+        {
+          "level": 25,
+          "dice": "6d10"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement, Radiant · Standard Action · Close blast 5",
+        "Target: Each undead creature in blast",
+        "Attack: Wisdom vs. Will",
+        "Hit: 1d10 + Wisdom modifier radiant damage. You push the target 2 squares, and it is dazed until the end of your next turn. Level 5: 2d10 + Wisdom modifier radiant damage.",
+        "Level 11: 3d10 + Wisdom modifier radiant damage. Level 15: 4d10 + Wisdom modifier radiant damage.",
+        "Level 21: 5d10 + Wisdom modifier radiant damage. Level 25: 6d10 + Wisdom modifier radiant damage.",
+        "Miss: Half damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Channel Divinity: Rebuke Undead — Invoker Feature (PHB2 p. 103)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "invoker-avenging-light",
+      "name": "Avenging Light",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "basicAttack": true,
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d10",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "kind": "Conditional",
+          "when": "BloodiedAllyNextToTarget",
+          "steps": [
+            {
+              "applies": "Target",
+              "hook": "None",
+              "types": "Radiant",
+              "duration": "SaveEnds",
+              "regain": "AtWill",
+              "kind": "Damage",
+              "ability": "Constitution"
+            }
+          ]
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "dice": "2d10"
+        }
+      ],
+      "text": [
+        "At-Will ✦ Divine, Implement, Radiant · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Wisdom vs. Fortitude",
+        "Hit: 1d10 + Wisdom modifier radiant damage. If a bloodied ally is adjacent to the target, the attack deals extra radiant damage equal to your Constitution modifier.",
+        "Level 21: 2d10 + Wisdom modifier radiant damage.",
+        "Special: You can use this power as a ranged basic attack."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Avenging Light — Invoker Attack 1 (PHB2 p. 103)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "invoker-divine-bolts",
+      "name": "Divine Bolts",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Lightning"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 2
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Lightning",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "dice": "2d6"
+        }
+      ],
+      "text": [
+        "At-Will ✦ Divine, Implement, Lightning · Standard Action · Ranged 10",
+        "Target: One or two creatures",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 1d6 + Wisdom modifier lightning damage.",
+        "Level 21: 2d6 + Wisdom modifier lightning damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Divine Bolts — Invoker Attack 1 (PHB2 p. 103)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-grasping-shards",
+      "name": "Grasping Shards",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "dice": "1d10"
+        }
+      ],
+      "text": [
+        "At-Will ✦ Divine, Implement, Radiant · Standard Action · Area burst 1 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Wisdom vs. Fortitude",
+        "Hit: Wisdom modifier radiant damage, and the target is slowed until the end of your next turn.",
+        "Level 21: 1d10 + Wisdom modifier radiant damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Grasping Shards — Invoker Attack 1 (PHB2 p. 103)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-sun-strike",
+      "name": "Sun Strike",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "basicAttack": true,
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d8",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Slide",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "regain": "AtWill"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "dice": "2d8"
+        }
+      ],
+      "text": [
+        "At-Will ✦ Divine, Implement, Radiant · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 1d8 + Wisdom modifier radiant damage, and you slide the target 1 square.",
+        "Level 21: 2d8 + Wisdom modifier radiant damage.",
+        "Special: You can use this power as a ranged basic attack."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Sun Strike — Invoker Attack 1 (PHB2 p. 103)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-vanguard-s-lightning",
+      "name": "Vanguard’s Lightning",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Lightning"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Lightning",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "applies": "Target",
+          "hook": "DamagedWhenOpportunity",
+          "types": "Lightning",
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill",
+          "kind": "Hook",
+          "ability": "Intelligence"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "dice": "2d6"
+        }
+      ],
+      "text": [
+        "At-Will ✦ Divine, Implement, Lightning · Standard Action · Area burst 1 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 1d6 + Wisdom modifier lightning damage. Whenever the target makes an opportunity attack before the end of your next turn, the target takes lightning damage equal to your Intelligence modifier.",
+        "Level 21: 2d6 + Wisdom modifier lightning damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Vanguard’s Lightning — Invoker Attack 1 (PHB2 p. 103)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "invoker-astral-terror",
+      "name": "Astral Terror",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Fear",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Psychic",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "distance": 2,
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Fear, Implement, Psychic · Standard Action · Close burst 3",
+        "Target: Each enemy in burst",
+        "Attack: Wisdom vs. Will",
+        "Hit: 1d6 + Wisdom modifier psychic damage, and you push the target 2 squares."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Astral Terror — Invoker Attack 1 (PHB2 p. 103)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-blades-of-astral-fire",
+      "name": "Blades of Astral Fire",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement, Radiant · Standard Action · Area burst 1 within 10 squares",
+        "Target: Each enemy in burst",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 1d6 + Wisdom modifier radiant damage.",
+        "Effect: Each ally in the burst gains a +2 power bonus to AC until the end of your next turn. Covenant of Preservation: The bonus to AC equals 1 + your Intelligence modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Blades of Astral Fire — Invoker Attack 1 (PHB2 p. 103)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "applies": "AlliesInArea",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill",
+          "kind": "DefenseModifier",
+          "defense": "AC",
+          "amount": 2,
+          "powerBonus": true,
+          "rider": {
+            "feature": "CovenantOfPreservation",
+            "amount": 1,
+            "ability": "Intelligence"
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "invoker-spear-of-the-inquisitor",
+      "name": "Spear of the Inquisitor",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d10",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement, Radiant · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 1d10 + Wisdom modifier radiant damage, and the target is immobilized until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Spear of the Inquisitor — Invoker Attack 1 (PHB2 p. 103)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-thunder-of-judgment",
+      "name": "Thunder of Judgment",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Thunder"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 3
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "applies": "Target",
+          "hook": "None",
+          "types": "Thunder",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "kind": "Damage",
+          "dice": "1d6",
+          "ability": "Wisdom"
+        },
+        {
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "kind": "Conditional",
+          "when": "OnlyOneTarget",
+          "steps": [
+            {
+              "applies": "Target",
+              "hook": "None",
+              "types": "Thunder",
+              "duration": "SaveEnds",
+              "regain": "AtWill",
+              "kind": "Damage",
+              "dice": "1d6"
+            }
+          ]
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "rider": {
+            "feature": "CovenantOfWrath",
+            "ability": "Constitution"
+          }
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement, Thunder · Standard Action · Ranged 10",
+        "Target: One, two, or three creatures",
+        "Attack: Wisdom vs. Fortitude",
+        "Hit: 1d6 + Wisdom modifier thunder damage, or 2d6 + Wisdom modifier thunder damage if you target only one creature. In addition, the target is dazed until the end of your next turn. Covenant of Wrath: You also push the target a number of squares equal to your Constitution modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Thunder of Judgment — Invoker Attack 1 (PHB2 p. 104)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "invoker-angelic-echelon",
+      "name": "Angelic Echelon",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "applies": "Target",
+          "hook": "DamagedWhenAttacks",
+          "types": "Radiant",
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill",
+          "kind": "Hook",
+          "flat": 5
+        }
+      ],
+      "miss": [
+        {
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "kind": "HalfDamage"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement, Radiant · Standard Action · Close burst 3",
+        "Target: Each enemy in burst",
+        "Attack: Wisdom vs. Will",
+        "Hit: 1d6 + Wisdom modifier radiant damage. Whenever the target attacks before the end of your next turn, the target takes 5 radiant damage.",
+        "Miss: Half damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Angelic Echelon — Invoker Attack 1 (PHB2 p. 104)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "invoker-binding-invocation-of-chains",
+      "name": "Binding Invocation of Chains",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 10,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement · Standard Action · Close burst 10",
+        "Target: Each enemy in burst",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: The target is slowed (save ends).",
+        "Miss: The target is slowed until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Binding Invocation of Chains — Invoker Attack 1 (PHB2 p. 104)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-purging-flame",
+      "name": "Purging Flame",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Fire",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d10",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Fire",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Fire",
+          "amount": 10,
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Fire",
+          "amount": 5,
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Fire, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 1d10 + Wisdom modifier fire damage, and ongoing 10 fire damage (save ends).",
+        "Miss: Half damage, and ongoing 5 fire damage (save ends)."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Purging Flame — Invoker Attack 1 (PHB2 p. 104)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-summon-angel-of-fire",
+      "name": "Summon Angel of Fire",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Fire",
+        "Implement",
+        "Summoning"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d8",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Fire",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d8",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Fire",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Fire, Implement, Summoning · Minor Action · Ranged 5",
+        "Effect: You summon a Medium angel of fire in an unoccupied square within range. The angel has speed 6 and fly 6 (hover). You can give the angel the following special commands. Standard Action: Close burst 1; targets each creature in burst; Wisdom vs. Reflex; 1d8 + Wisdom modifier fire damage. Opportunity Attack: Melee 1; targets one creature; Wisdom vs. Reflex; 1d8 + Wisdom modifier fire damage."
+      ],
+      "unsupported": "effect: 'You summon a Medium angel of fire in an unoccupied square within range'; effect: 'The angel has speed 6 and fly 6 (hover)'; effect: 'You can give the angel the following special commands'; effect: 'Standard Action: Close burst 1'; effect: 'targets each creature in burst'; effect: 'Wisdom vs. Reflex'; effect: 'Opportunity Attack: Melee 1'; effect: 'targets one creature'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Summon Angel of Fire — Invoker Attack 1 (PHB2 p. 104)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-divine-call",
+      "name": "Divine Call",
+      "owner": "invoker",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Ally",
+        "count": 2
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Divine · Minor Action · Ranged 10",
+        "Target: One or two allies",
+        "Effect: You pull each target 3 squares."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Divine Call — Invoker Utility 2 (PHB2 p. 104)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "kind": "Pull",
+          "distance": 3
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "invoker-emissary-of-the-gods",
+      "name": "Emissary of the Gods",
+      "owner": "invoker",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine · Minor Action · Personal",
+        "Effect: You gain a +5 power bonus to your next Diplomacy check or Intimidate check during this encounter. If you make this check as part of a skill challenge, you gain 2 successes if the check is successful and don’t gain a failure if the check fails."
+      ],
+      "unsupported": "effect: 'You gain a +5 power bonus to your next Diplomacy check or Intimidate check during this encounter'; effect: 'If you make this check as part of a skill challenge, you gain 2 successes if the check is successful and don’t gain a failure if the check fails'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Emissary of the Gods — Invoker Utility 2 (PHB2 p. 104)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-shroud-of-awe",
+      "name": "Shroud of Awe",
+      "owner": "invoker",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Divine · Minor Action · Personal",
+        "Effect: You can speak with a thunderous voice that allows creatures within 500 feet of you to hear you clearly. Before the end of your turn, you gain a power bonus to your next Intimidate check equal to your Constitution modifier."
+      ],
+      "unsupported": "effect: 'You can speak with a thunderous voice that allows creatures within 500 feet of you to hear you clearly'; effect: 'Before the end of your turn, you gain a power bonus to your next Intimidate check equal to your Constitution modifier'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Shroud of Awe — Invoker Utility 2 (PHB2 p. 104)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-shroud-of-warning",
+      "name": "Shroud of Warning",
+      "owner": "invoker",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "NoAction",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 10,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "SelfAndAllies",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine · No Action · Close burst 10",
+        "Trigger: You and your allies roll initiative at the beginning of an encounter",
+        "Target: You and each ally in burst",
+        "Effect: Each target gains a bonus to the initiative check equal to 2 + your Intelligence modifier."
+      ],
+      "unsupported": "trigger: 'You and your allies roll initiative at the beginning of an encounter'; effect: 'Each target gains a bonus to the initiative check equal to 2 + your Intelligence modifier'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Shroud of Warning — Invoker Utility 2 (PHB2 p. 104)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-wall-of-light",
+      "name": "Wall of Light",
+      "owner": "invoker",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Daily",
+      "keywords": [
+        "Conjuration",
+        "Divine"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "AreaWall",
+        "distance": 10,
+        "size": 5,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Conjuration, Divine · Minor Action · Area wall 5 within 10 squares",
+        "Effect: You conjure a wall of divine energy. The wall is 1 square high, and it lasts until the end of your next turn. While within the wall, any ally gains a +1 power bonus to AC, and each ally who starts his or her turn in the wall gains 5 temporary hit points.",
+        "Sustain Minor: The wall persists."
+      ],
+      "unsupported": "effect: 'You conjure a wall of divine energy'; effect: 'The wall is 1 square high'; effect: 'it lasts until the end of your next turn'; effect: 'While within the wall, any ally gains a +1 power bonus to AC'; effect: 'each ally who starts his or her turn in the wall gains 5 temporary hit points'; sustain; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Wall of Light — Invoker Utility 2 (PHB2 p. 105)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-chains-of-carceri",
+      "name": "Chains of Carceri",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement · Standard Action · Area burst 1 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 2d8 + Wisdom modifier damage, and the target is slowed until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Chains of Carceri — Invoker Attack 3 (PHB2 p. 105)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-glyph-of-imprisonment",
+      "name": "Glyph of Imprisonment",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d8",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "applies": "Target",
+          "hook": "None",
+          "types": "Radiant",
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill",
+          "kind": "DamageIfMoves",
+          "flat": 5
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement, Radiant · Standard Action · Area burst 1 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Wisdom vs. Will",
+        "Hit: 1d8 + Wisdom modifier radiant damage. If the target moves before the end of its next turn, the target takes 5 radiant damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Glyph of Imprisonment — Invoker Attack 3 (PHB2 p. 105)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "invoker-offering-of-justice",
+      "name": "Offering of Justice",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Divine, Implement, Radiant · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Effect: If the target attacks you or your allies before the end of its next turn, the target takes 2d10 + your Wisdom modifier radiant damage at the end of that turn. If the target doesn’t attack you or your allies before the end of its next turn, the target instead gains 5 temporary hit points at the end of that turn."
+      ],
+      "unsupported": "effect: 'If the target attacks you or your allies before the end of its next turn, the target takes 2d10 + your Wisdom modifier radiant damage at the end of that turn'; effect: 'If the target doesn’t attack you or your allies before the end of its next turn, the target instead gains 5 temporary hit points at the end of that turn'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Offering of Justice — Invoker Attack 3 (PHB2 p. 105)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-sun-hammer",
+      "name": "Sun Hammer",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d10",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement, Radiant · Standard Action · Area burst 1 within 10 squares",
+        "Target: Each enemy in burst",
+        "Attack: Wisdom vs. Fortitude",
+        "Hit: 1d10 + Wisdom modifier radiant damage. If any bloodied allies are in the burst, the attack deals 2 extra radiant damage."
+      ],
+      "unsupported": "hit: 'If any bloodied allies are in the burst, the attack deals 2 extra radiant damage'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Sun Hammer — Invoker Attack 3 (PHB2 p. 105)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-blade-of-vengeance",
+      "name": "Blade of Vengeance",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Conjuration",
+        "Divine",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d8",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "conjuration": true,
+            "name": "blade of vengeance",
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Conjuration, Divine, Implement · Standard Action · Ranged 10",
+        "Effect: You conjure a blade of vengeance in an unoccupied square within range. The blade lasts until the end of your next turn. The blade occupies 1 square. Enemies cannot move through its space, but allies can. The blade can flank enemies with you and your allies. In addition, you can make the following attack with the blade.",
+        "Granted attack: Immediate Interrupt Melee 1",
+        "Trigger: An enemy within 10 squares of the blade hits your ally",
+        "Effect: Before the attack, you move the blade to a square adjacent to the triggering enemy.",
+        "Target: The triggering enemy",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 1d8 + Wisdom modifier damage.",
+        "Sustain Minor: The blade persists, and you can move it 5 squares."
+      ],
+      "unsupported": "effect: 'The blade occupies 1 square'; effect: 'Enemies cannot move through its space, but allies can'; effect: 'The blade can flank enemies with you and your allies'; effect: 'In addition, you can make the following attack with the blade'; granted attack rider; trigger: 'An enemy within 10 squares of the blade hits your ally'; effect: 'Before the attack, you move the blade to a square adjacent to the triggering enemy'; target: 'The triggering enemy'; sustain: 'The blade persists, and you can move it 5 squares'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Blade of Vengeance — Invoker Attack 5 (PHB2 p. 106)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-grasping-chains-of-the-justiciar",
+      "name": "Grasping Chains of the Justiciar",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Force",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 2,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Force",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Force, Implement · Standard Action · Area burst 2 within 10 squares",
+        "Target: Each enemy in burst",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 1d6 + Wisdom modifier force damage, and the target is immobilized (save ends).",
+        "Miss: Half damage, and the target is slowed until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Grasping Chains of the Justiciar — Invoker Attack 5 (PHB2 p. 106)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-icon-of-terror",
+      "name": "Icon of Terror",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Fear",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Psychic",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "distance": 2,
+          "regain": "AtWill",
+          "rider": {
+            "feature": "CovenantOfWrath",
+            "ability": "Constitution"
+          }
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Fear, Implement, Psychic · Standard Action · Close blast 5",
+        "Target: Each creature in blast",
+        "Attack: Wisdom vs. Will",
+        "Hit: 2d6 + Wisdom modifier psychic damage, and you push the target 2 squares. Covenant of Wrath: The number of squares you push the target equals your Constitution modifier.",
+        "Miss: Half damage, and you push the target 1 square."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Icon of Terror — Invoker Attack 5 (PHB2 p. 106)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-searing-orb",
+      "name": "Searing Orb",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d8",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Blinded"
+          ],
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "kind": "Conditional",
+          "when": "UserHasRiderFeature",
+          "rider": {
+            "feature": "CovenantOfPreservation"
+          },
+          "steps": [
+            {
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "duration": "EndOfNextTurn",
+              "regain": "AtWill",
+              "kind": "Condition",
+              "conditions": [
+                "Dazed"
+              ]
+            }
+          ]
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Blinded"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement, Radiant · Standard Action · Area burst 1 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Wisdom vs. Fortitude",
+        "Hit: 1d8 + Wisdom modifier radiant damage, and the target is blinded (save ends). Covenant of Preservation: The target is also dazed until the end of your next turn.",
+        "Miss: Half damage, and the target is blinded until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Searing Orb — Invoker Attack 5 (PHB2 p. 106)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "invoker-astral-step",
+      "name": "Astral Step",
+      "owner": "invoker",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Teleportation"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "SelfAndAllies",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine, Teleportation · Move Action · Close burst 5",
+        "Target: You and each ally in burst",
+        "Effect: You teleport each target 3 squares. Covenant of Preservation: The number of squares you teleport each target equals 3 + your Intelligence modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Astral Step — Invoker Utility 6 (PHB2 p. 106)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "kind": "TeleportTarget",
+          "distance": 3,
+          "rider": {
+            "feature": "CovenantOfPreservation",
+            "amount": 3,
+            "ability": "Intelligence"
+          }
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "invoker-demand-justice",
+      "name": "Demand Justice",
+      "owner": "invoker",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Divine · Immediate Interrupt · Ranged 10",
+        "Trigger: A creature within 10 squares of you makes a saving throw",
+        "Target: The triggering creature",
+        "Effect: The target rerolls the saving throw and must use the new result."
+      ],
+      "unsupported": "trigger: 'A creature within 10 squares of you makes a saving throw'; target: 'The triggering creature'; effect: 'The target rerolls the saving throw and must use the new result'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Demand Justice — Invoker Utility 6 (PHB2 p. 106)",
+        "book": "PHB2"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "invoker-shared-endurance",
+      "name": "Shared Endurance",
+      "owner": "invoker",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine · Immediate Interrupt · Ranged 10",
+        "Trigger: An ally within 10 squares of you takes damage from an attack",
+        "Target: The triggering ally",
+        "Effect: You or an ally within 10 squares of you takes the damage from the triggering attack instead of the target, but the target takes any other effect caused by the attack."
+      ],
+      "unsupported": "trigger: 'An ally within 10 squares of you takes damage from an attack'; target: 'The triggering ally'; effect: 'You or an ally within 10 squares of you takes the damage from the triggering attack instead of the target, but the target takes any other effect caused by the attack'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Shared Endurance — Invoker Utility 6 (PHB2 p. 106)",
+        "book": "PHB2"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "invoker-shield-of-light",
+      "name": "Shield of Light",
+      "owner": "invoker",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Divine · Immediate Interrupt · Ranged 10",
+        "Trigger: An enemy within 10 squares of you makes an attack roll against your ally",
+        "Target: The triggering enemy",
+        "Effect: The target takes a –3 penalty to the triggering attack roll. If the attack hits and deals damage, you slide the ally 1 square after the damage is dealt."
+      ],
+      "unsupported": "trigger: 'An enemy within 10 squares of you makes an attack roll against your ally'; target: 'The triggering enemy'; effect: 'The target takes a –3 penalty to the triggering attack roll'; effect: 'If the attack hits and deals damage, you slide the ally 1 square after the damage is dealt'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Shield of Light — Invoker Utility 6 (PHB2 p. 107)",
+        "book": "PHB2"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "invoker-symbol-of-hope",
+      "name": "Symbol of Hope",
+      "owner": "invoker",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Daily",
+      "keywords": [
+        "Conjuration",
+        "Divine"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "None",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "conjuration": true,
+            "name": "symbol of hope",
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Conjuration, Divine · Minor Action · Ranged 10",
+        "Effect: You conjure a symbol of hope in an unoccupied square within range. The symbol lasts until the end of your next turn. Any ally within 5 squares of the symbol gains a +2 power bonus to saving throws, and any ally who starts his or her turn within 5 squares of the symbol gains 5 temporary hit points.",
+        "Sustain Minor: The symbol persists."
+      ],
+      "unsupported": "effect: 'Any ally within 5 squares of the symbol gains a +2 power bonus to saving throws, and any ally who starts his or her turn within 5 squares of the symbol gains 5 temporary hit points'; sustain: 'The symbol persists'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Symbol of Hope — Invoker Utility 6 (PHB2 p. 107)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-baleful-eye-of-judgment",
+      "name": "Baleful Eye of Judgment",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Fear",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Psychic",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "AttackModifier",
+          "applies": "Target",
+          "hook": "None",
+          "targetsTurn": true,
+          "types": "None",
+          "amount": -2,
+          "trick": "None",
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Fear, Implement, Psychic · Standard Action · Area burst 1 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Wisdom vs. Will",
+        "Hit: 2d8 + Wisdom modifier psychic damage, and the target takes a –2 penalty to attack rolls until the end of its next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Baleful Eye of Judgment — Invoker Attack 7 (PHB2 p. 107)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-bolt-of-the-rising-sun",
+      "name": "Bolt of the Rising Sun",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d10",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement, Radiant · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 1d10 + Wisdom modifier radiant damage. Until the end of your next turn, the target doesn’t have line of sight to any creature more than 3 squares away from it."
+      ],
+      "unsupported": "hit: 'the target doesn’t have line of sight to any creature more than 3 squares away from it Until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Bolt of the Rising Sun — Invoker Attack 7 (PHB2 p. 107)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-invoke-obedience",
+      "name": "Invoke Obedience",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "powerBonus": 5,
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Psychic",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement, Psychic · Standard Action · Area burst 1 within 10 squares",
+        "Target: Each creature in burst",
+        "Effect: Before the attack, each target can fall prone as a free action. The attack automatically misses a prone target. Covenant of Wrath: Each prone target takes 1d6 psychic damage.",
+        "Attack: Wisdom + 5 vs. Will",
+        "Hit: 2d6 + Wisdom modifier psychic damage."
+      ],
+      "unsupported": "effect: 'Before the attack, each target can fall prone as a free action'; effect: 'The attack automatically misses a prone target'; covenant of wrath rider",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Invoke Obedience — Invoker Attack 7 (PHB2 p. 107)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-thunderbolt-of-the-heavens",
+      "name": "Thunderbolt of the Heavens",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Thunder"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Thunder",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "regain": "AtWill",
+          "rider": {
+            "feature": "CovenantOfPreservation",
+            "amount": 1,
+            "ability": "Intelligence"
+          }
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement, Thunder · Standard Action · Area burst 1 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Wisdom vs. Fortitude",
+        "Hit: 2d8 + Wisdom modifier thunder damage, and you push the target 1 square. Covenant of Preservation: The number of squares you push the target equals 1 + your Intelligence modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Thunderbolt of the Heavens — Invoker Attack 7 (PHB2 p. 107)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-cerulean-flames",
+      "name": "Cerulean Flames",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement, Radiant, Zone · Standard Action · Area burst 1 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 3d6 + Wisdom modifier radiant damage.",
+        "Miss: Half damage.",
+        "Effect: The burst creates a zone of cerulean light that lasts until the end of your next turn. Any creature that starts its turn within the zone and leaves it is blinded (save ends).",
+        "Sustain Minor: The zone persists."
+      ],
+      "unsupported": "effect: 'Any creature that starts its turn within the zone and leaves it is blinded (save ends)'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Cerulean Flames — Invoker Attack 9 (PHB2 p. 107)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-fourfold-invocation-of-doom",
+      "name": "Fourfold Invocation of Doom",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Fear",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 10,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Fear, Implement, Psychic · Standard Action · Close burst 10",
+        "Target: Each enemy in burst",
+        "Attack: Wisdom vs. Will",
+        "Hit: The target is dazed (save ends).",
+        "Miss: The target is dazed until the end of your next turn.",
+        "Effect: Until the end of the encounter, any creature that hits or misses you takes 5 psychic damage."
+      ],
+      "unsupported": "effect: 'any creature that hits or misses you takes 5 psychic damage Until the end of the encounter'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Fourfold Invocation of Doom — Invoker Attack 9 (PHB2 p. 107)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-summon-blade-angel",
+      "name": "Summon Blade Angel",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Summoning"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d8",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d8",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement, Summoning · Minor Action · Ranged 5",
+        "Effect: You summon a Medium blade angel in an unoccupied square within range. The angel has speed 6 and fly 6 (hover). It has a +4 bonus to AC. You can give the angel the following special commands. Minor Action: Melee 1; targets one creature; Wisdom vs. Fortitude; 1d8 + Wisdom modifier damage. Opportunity Attack: Melee 1; targets one creature; Wisdom vs. Reflex; 1d8 + Wisdom modifier damage, and the target is slowed until the end of its turn."
+      ],
+      "unsupported": "effect: 'You summon a Medium blade angel in an unoccupied square within range'; effect: 'The angel has speed 6 and fly 6 (hover)'; effect: 'It has a +4 bonus to AC'; effect: 'You can give the angel the following special commands'; effect: 'Minor Action: Melee 1'; effect: 'targets one creature'; effect: 'Wisdom vs. Fortitude'; effect: 'Opportunity Attack: Melee 1'; effect: 'Wisdom vs. Reflex'; effect: 'the target is slowed until the end of its turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Summon Blade Angel — Invoker Attack 9 (PHB2 p. 107)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-visions-of-paradise",
+      "name": "Visions of Paradise",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Charm",
+        "Divine",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "text": [
+        "Daily ✦ Charm, Divine, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Wisdom vs. Will",
+        "Hit: The target is unable to make attacks (save ends). Whenever the target is attacked, it can make a saving throw against this effect.",
+        "Miss: The target is unable to make attacks until the end of its next turn. If the target is attacked before the end of its next turn, this effect ends."
+      ],
+      "unsupported": "hit: 'The target is unable to make attacks (save ends)'; hit: 'Whenever the target is attacked, it can make a saving throw against this effect'; miss: 'The target is unable to make attacks until the end of your next turn'; miss: 'If the target is attacked before the end of its next turn, this effect ends'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Visions of Paradise — Invoker Attack 9 (PHB2 p. 108)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-angelic-visage",
+      "name": "Angelic Visage",
+      "owner": "invoker",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Fear"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Divine, Fear · Immediate Interrupt · Close burst 5",
+        "Trigger: An enemy within 5 squares of you makes an attack roll against you",
+        "Target: The triggering enemy",
+        "Effect: The target takes a –2 penalty to the triggering attack roll. After the attack is resolved, you push the target 3 squares."
+      ],
+      "unsupported": "trigger: 'An enemy within 5 squares of you makes an attack roll against you'; target: 'The triggering enemy'; effect: 'The target takes a –2 penalty to the triggering attack roll'; effect: 'After the attack is resolved, you push the target 3 squares'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Angelic Visage — Invoker Utility 10 (PHB2 p. 108)",
+        "book": "PHB2"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "invoker-covenant-of-endurance",
+      "name": "Covenant of Endurance",
+      "owner": "invoker",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine · Minor Action · Personal",
+        "Effect: Until the end of the encounter, whenever an ally within 10 squares of you has an opportunity to spend a healing surge, you can spend a healing surge on that ally’s behalf as a free action. You spend the healing surge but regain no hit points, and the ally regains hit points as if he or she had spent a healing surge."
+      ],
+      "unsupported": "effect: 'whenever an ally within 10 squares of you has an opportunity to spend a healing surge, you can spend a healing surge on that ally’s behalf as a free action Until the end of the encounter'; effect: 'You spend the healing surge but regain no hit points'; effect: 'the ally regains hit points as if he or she had spent a healing surge'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Covenant of Endurance — Invoker Utility 10 (PHB2 p. 108)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-divine-renewal",
+      "name": "Divine Renewal",
+      "owner": "invoker",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine · Standard Action · Ranged 10",
+        "Target: One or two allies who each have two healing surges or fewer",
+        "Effect: Each target regains a healing surge."
+      ],
+      "unsupported": "target: 'One or two allies who each have two healing surges or fewer'; effect: 'Each target regains a healing surge'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Divine Renewal — Invoker Utility 10 (PHB2 p. 108)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-martyr-s-ward",
+      "name": "Martyr’s Ward",
+      "owner": "invoker",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 10,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine · Immediate Interrupt · Close burst 10",
+        "Trigger: An ally within 10 squares of you is hit by an area or a close attack",
+        "Effect: The triggering attack hits you instead of the ally."
+      ],
+      "unsupported": "trigger: 'An ally within 10 squares of you is hit by an area or a close attack'; effect: 'The triggering attack hits you instead of the ally'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Martyr’s Ward — Invoker Utility 10 (PHB2 p. 108)",
+        "book": "PHB2"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "invoker-compel-attention",
+      "name": "Compel Attention",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d8",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Psychic",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement, Psychic · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Wisdom vs. Will",
+        "Hit: 3d8 + Wisdom modifier psychic damage, and the target is dazed until the end of your next turn.",
+        "Effect: You gain a +5 bonus to Diplomacy checks and Intimidate checks against the target until the end of your next turn."
+      ],
+      "unsupported": "effect: 'You gain a +5 bonus to Diplomacy checks and Intimidate checks against the target until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Compel Attention — Invoker Attack 13 (PHB2 p. 108)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-pillar-of-guardian-flame",
+      "name": "Pillar of Guardian Flame",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Fire",
+        "Implement",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Fire",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "EndOfYourNextTurn",
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Fire, Implement, Zone · Standard Action · Area burst 1 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 3d6 + Wisdom modifier fire damage.",
+        "Effect: The burst creates a zone of divine fire that lasts until the end of your next turn. When any enemy within the zone leaves it or hits or misses you or your allies outside it, that enemy takes 5 fire damage."
+      ],
+      "unsupported": "effect: 'When any enemy within the zone leaves it or hits or misses you or your allies outside it, that enemy takes 5 fire damage'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Pillar of Guardian Flame — Invoker Attack 13 (PHB2 p. 108)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-seal-of-the-heretic",
+      "name": "Seal of the Heretic",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 3
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "text": [
+        "Encounter ✦ Divine, Implement · Standard Action · Ranged 10",
+        "Target: One, two, or three creatures",
+        "Attack: Wisdom vs. Will",
+        "Hit: 2d8 + Wisdom modifier damage, or 3d8 + Wisdom modifier damage if you target only one creature. The target takes a –5 penalty to a saving throw of your choice before the end of your next turn. Covenant of Wrath: The target takes the –5 penalty to all saving throws before the end of your next turn."
+      ],
+      "unsupported": "hit: '2d8 + Wisdom modifier damage, or 3d8 + Wisdom modifier damage if you target only one creature'; hit: 'The target takes a –5 penalty to a saving throw of your choice before the end of your next turn'; covenant of wrath rider",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Seal of the Heretic — Invoker Attack 13 (PHB2 p. 109)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-winds-of-celestia",
+      "name": "Winds of Celestia",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement · Standard Action · Area burst 1 within 10 squares",
+        "Target: Each enemy in burst",
+        "Attack: Wisdom vs. Fortitude",
+        "Hit: 3d6 + Wisdom modifier damage, and you either slide the target 2 squares or knock it prone. Covenant of Preservation: Either the number of squares you slide the target equals 1 + your Intelligence modifier, or you slide the target 1 square before knocking it prone."
+      ],
+      "unsupported": "hit: 'you either slide the target 2 squares or knock it prone'; covenant of preservation rider",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Winds of Celestia — Invoker Attack 13 (PHB2 p. 109)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-god-hammer",
+      "name": "God Hammer",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Thunder",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 2,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "4d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Thunder",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement, Thunder, Zone · Standard Action · Area burst 2 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 4d6 + Wisdom modifier thunder damage.",
+        "Miss: Half damage.",
+        "Effect: Each target drops prone. In addition, the burst creates a zone of resounding thunder that lasts until the end of your next turn. At the start of your next turn, any creature within the zone drops prone.",
+        "Sustain Minor: The zone persists."
+      ],
+      "unsupported": "effect: 'Each target drops prone'; effect: 'the burst creates a zone of resounding thunder that lasts until the end of your next turn'; effect: 'At the start of your next turn, any creature within the zone drops prone'; sustain",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "God Hammer — Invoker Attack 15 (PHB2 p. 109)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-mark-of-anathema",
+      "name": "Mark of Anathema",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d10",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Radiant",
+          "amount": 10,
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Radiant",
+          "amount": 5,
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement, Radiant · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Wisdom vs. Fortitude",
+        "Hit: 2d10 + Wisdom modifier radiant damage, and ongoing 10 radiant damage (save ends).",
+        "First Failed Saving Throw: Ongoing 15 radiant damage (save ends).",
+        "Miss: Half damage, and ongoing 5 radiant damage (save ends).",
+        "Effect: Whenever the target fails a saving throw against the ongoing damage, each enemy within 5 squares of the target takes 5 radiant damage."
+      ],
+      "unsupported": "first failed saving throw rider; effect: 'Whenever the target fails a saving throw against the ongoing damage, each enemy within 5 squares of the target takes 5 radiant damage'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Mark of Anathema — Invoker Attack 15 (PHB2 p. 109)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-three-beacons-of-twilight",
+      "name": "Three Beacons of Twilight",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 2,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "4d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Encounter",
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement, Radiant, Zone · Standard Action · Area burst 2 within 10 squares",
+        "Target: Each enemy in burst",
+        "Attack: Wisdom vs. Will",
+        "Hit: 4d6 + Wisdom modifier radiant damage.",
+        "Miss: Half damage.",
+        "Effect: The burst creates a zone of glimmering light that lasts until the end of the encounter. As a minor action, you can teleport a creature within the zone 5 squares."
+      ],
+      "unsupported": "effect: 'As a minor action, you can teleport a creature within the zone 5 squares'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Three Beacons of Twilight — Invoker Attack 15 (PHB2 p. 109)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-wall-of-blades",
+      "name": "Wall of Blades",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Conjuration",
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaWall",
+        "distance": 20,
+        "size": 8,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d10",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Conjuration, Divine, Implement, Radiant · Standard Action · Area wall 8 within 20 squares",
+        "Effect: You conjure a wall in unoccupied squares that consists of radiant blades. The wall can be up to 4 squares high, and it lasts until the end of your next turn. The wall provides cover to you and your allies. Any creature that enters the wall or starts its turn there takes 2d10 + your Wisdom modifier radiant damage. While you are within 5 squares of the wall, you can make the following attack. A creature can take this damage only once per turn.",
+        "Granted attack: Standard Action Ranged 10",
+        "Effect: Before the attack, remove a square of the wall.",
+        "Target: One creature",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 2d10 + Wisdom modifier radiant damage.",
+        "Sustain Minor: The wall persists."
+      ],
+      "unsupported": "effect: 'You conjure a wall in unoccupied squares that consists of radiant blades'; effect: 'The wall can be up to 4 squares high'; effect: 'it lasts until the end of your next turn'; effect: 'The wall provides cover to you and your allies'; effect: 'Any creature that enters the wall or starts its turn there takes 2d10 + your Wisdom modifier radiant damage'; effect: 'While you are within 5 squares of the wall, you can make the following attack'; effect: 'A creature can take this damage only once per turn'; granted attack rider; effect: 'Before the attack, remove a square of the wall'; sustain",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Wall of Blades — Invoker Attack 15 (PHB2 p. 109)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-covenant-of-life",
+      "name": "Covenant of Life",
+      "owner": "invoker",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 10,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "SelfOrAlly",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine · Minor Action · Close burst 10",
+        "Target: You or one ally in burst",
+        "Effect: Until the end of the encounter, you and your allies can use second wind either to gain the normal benefits or to grant the benefits to the target. A donor character uses his or her second wind but neither regains hit points nor gains a bonus to all defenses, and the target regains hit points as if he or she had spent a healing surge and gains a +2 bonus to all defenses until the start of the donor’s next turn."
+      ],
+      "unsupported": "effect: 'you and your allies can use second wind either to gain the normal benefits or to grant the benefits to the target Until the end of the encounter'; effect: 'A donor character uses his or her second wind but neither regains hit points nor gains a bonus to all defenses'; effect: 'the target regains hit points as if he or she had spent a healing surge and gains a +2 bonus to all defenses until the start of the donor’s next turn'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Covenant of Life — Invoker Utility 16 (PHB2 p. 109)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-icon-of-life",
+      "name": "Icon of Life",
+      "owner": "invoker",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Zone"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 20,
+        "size": 5,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "None",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Encounter",
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Zone · Minor Action · Area burst 5 within 20 squares",
+        "Effect: The burst creates a zone of golden light that lasts until the end of the encounter. While within the zone, any ally gains a +5 bonus to death saving throws, and if the ally rolls a natural 20 on a death saving throw, that ally can spend two healing surges rather than one."
+      ],
+      "unsupported": "effect: 'While within the zone, any ally gains a +5 bonus to death saving throws, and if the ally rolls a natural 20 on a death saving throw, that ally can spend two healing surges rather than one'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Icon of Life — Invoker Utility 16 (PHB2 p. 110)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-shield-of-justice",
+      "name": "Shield of Justice",
+      "owner": "invoker",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Divine · Immediate Interrupt · Ranged 10",
+        "Trigger: An enemy within 10 squares of you makes an attack roll against your ally",
+        "Target: The triggering enemy",
+        "Effect: The target takes a –4 penalty to the triggering attack roll. Until the end of your next turn, any attacker gains a +2 power bonus to attack rolls against the target."
+      ],
+      "unsupported": "trigger: 'An enemy within 10 squares of you makes an attack roll against your ally'; target: 'The triggering enemy'; effect: 'The target takes a –4 penalty to the triggering attack roll'; effect: 'any attacker gains a +2 power bonus to attack rolls against the target Until the end of your next turn'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Shield of Justice — Invoker Utility 16 (PHB2 p. 110)",
+        "book": "PHB2"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "invoker-walk-between-worlds",
+      "name": "Walk Between Worlds",
+      "owner": "invoker",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "SelfOrAlly",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine · Minor Action · Ranged 10",
+        "Target: You or one ally",
+        "Effect: The target gains phasing until the end of your next turn.",
+        "Sustain Minor: The effect persists."
+      ],
+      "unsupported": "effect: 'The target gains phasing until the end of your next turn'; sustain; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Walk Between Worlds — Invoker Utility 16 (PHB2 p. 110)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-blood-debt",
+      "name": "Blood Debt",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d10",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement, Radiant · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Wisdom vs. Will",
+        "Hit: 3d10 + Wisdom modifier radiant damage. Until the end of your next turn, each creature that the target attacks gains a +2 bonus to its next attack roll against the target. Covenant of Wrath: The bonus to the attack roll equals 1 + your Constitution modifier."
+      ],
+      "unsupported": "hit: 'each creature that the target attacks gains a +2 bonus to its next attack roll against the target Until the end of your next turn'; covenant of wrath rider",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Blood Debt — Invoker Attack 17 (PHB2 p. 110)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-curse-of-haemnathuun",
+      "name": "Curse of Haemnathuun",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Dazed",
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement · Standard Action · Close blast 5",
+        "Target: Each creature in blast",
+        "Attack: Wisdom vs. Fortitude",
+        "Hit: 2d8 + Wisdom modifier damage, and the target is dazed and immobilized until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Curse of Haemnathuun — Invoker Attack 17 (PHB2 p. 110)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-glyph-of-radiance",
+      "name": "Glyph of Radiance",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Blinded"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement, Radiant · Standard Action · Area burst 1 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Wisdom vs. Will",
+        "Hit: 2d6 + Wisdom modifier radiant damage, and the target is blinded until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Glyph of Radiance — Invoker Attack 17 (PHB2 p. 110)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-glyph-of-three-blades",
+      "name": "Glyph of Three Blades",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill",
+          "kind": "DamageIfMoves",
+          "flat": 5,
+          "rider": {
+            "feature": "CovenantOfPreservation",
+            "amount": 5,
+            "ability": "Intelligence"
+          }
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement · Standard Action · Area burst 1 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 2d8 + Wisdom modifier damage. If the target moves more than 1 square before the end of your next turn, the target takes 5 damage. Covenant of Preservation: The damage the target takes from moving more than 1 square equals 5 + your Intelligence modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Glyph of Three Blades — Invoker Attack 17 (PHB2 p. 110)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "invoker-astral-tempest",
+      "name": "Astral Tempest",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 2,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "7d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Slide",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "distance": 5,
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Slide",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "distance": 3,
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement · Standard Action · Area burst 2 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Wisdom vs. Fortitude",
+        "Hit: 7d6 + Wisdom modifier damage, and you slide the target 5 squares and knock it prone.",
+        "Miss: Half damage, and you slide the target 3 squares and knock it prone."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Astral Tempest — Invoker Attack 19 (PHB2 p. 110)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-malediction-of-gartak",
+      "name": "Malediction of Gartak",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "5d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Wisdom vs. Will",
+        "Hit: 5d6 + Wisdom modifier damage.",
+        "Effect: Whenever the target hits with an attack, the target takes 10 damage. This effect ends at the end of the target’s turn if it has not attacked since the end of its last turn."
+      ],
+      "unsupported": "effect: 'Whenever the target hits with an attack, the target takes 10 damage'; effect: 'This effect ends at the end of the target’s turn if it has not attacked since the end of its last turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Malediction of Gartak — Invoker Attack 19 (PHB2 p. 110)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-summon-angel-of-light",
+      "name": "Summon Angel of Light",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant",
+        "Summoning"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d10",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d10",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement, Radiant, Summoning · Minor Action · Ranged 10",
+        "Effect: You summon a Medium angel of light in an unoccupied square within range. The angel has speed 6 and fly 8 (hover). It has a +4 bonus to AC and a +2 bonus to its other defenses. Any enemy that starts its turn adjacent to the angel is marked by the angel until the end of your next turn. You can give the angel the following special commands. Minor Action: Melee 1; targets one creature; Wisdom vs. Reflex; 1d10 + Wisdom modifier radiant damage, and until the end of your next turn, the target doesn’t have line of sight to creatures more than 5 squares away from it. Opportunity Attack: Melee 1; targets one creature; Wisdom vs. Reflex; 1d10 + Wisdom modifier radiant damage."
+      ],
+      "unsupported": "effect: 'You summon a Medium angel of light in an unoccupied square within range'; effect: 'The angel has speed 6 and fly 8 (hover)'; effect: 'It has a +4 bonus to AC and a +2 bonus to its other defenses'; effect: 'Any enemy that starts its turn adjacent to the angel is marked by the angel until the end of your next turn'; effect: 'You can give the angel the following special commands'; effect: 'Minor Action: Melee 1'; effect: 'targets one creature'; effect: 'Wisdom vs. Reflex'; effect: 'until the end of your next turn, the target doesn’t have line of sight to creatures more than 5 squares away from it'; effect: 'Opportunity Attack: Melee 1'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Summon Angel of Light — Invoker Attack 19 (PHB2 p. 111)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-tomb-of-magrym",
+      "name": "Tomb of Magrym",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Conjuration",
+        "Divine",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Conjuration, Divine, Implement · Standard Action · Area burst 1 within 10 squares",
+        "Effect: The burst conjures a tomb of white stone. The tomb fills the burst and must be on a solid surface. The tomb is a solid obstacle, and it can be attacked as an object: AC 6, Fortitude 10, Reflex 5, and 60 hit points. When the tomb is destroyed, it crumbles into difficult terrain. As the tomb appears, make the following attack.",
+        "Target: Each creature in burst",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 3d6 + Wisdom modifier damage, and the target disappears into the tomb. While inside the tomb, the target is dazed and doesn’t have line of sight or line of effect to anything other than the tomb. The target can make melee and close attacks only against the tomb. When the tomb is destroyed, the target reappears in the space it last occupied or in the nearest unoccupied space.",
+        "Miss: Half damage, and you slide the target to the nearest space outside the burst."
+      ],
+      "unsupported": "effect: 'The burst conjures a tomb of white stone'; effect: 'The tomb fills the burst and must be on a solid surface'; effect: 'The tomb is a solid obstacle'; effect: 'it can be attacked as an object: AC 6, Fortitude 10, Reflex 5'; effect: '60 hit points'; effect: 'When the tomb is destroyed, it crumbles into difficult terrain'; effect: 'As the tomb appears, make the following attack'; hit: 'the target disappears into the tomb'; hit: 'While inside the tomb, the target is dazed and doesn’t have line of sight or line of effect to anything other than the tomb'; hit: 'The target can make melee and close attacks only against the tomb'; hit: 'When the tomb is destroyed, the target reappears in the space it last occupied or in the nearest unoccupied space'; miss: 'you slide the target to the nearest space outside the burst'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Tomb of Magrym — Invoker Attack 19 (PHB2 p. 111)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-covenant-of-vengeance",
+      "name": "Covenant of Vengeance",
+      "owner": "invoker",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 10,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "SelfOrAlly",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine · Minor Action · Close burst 10",
+        "Target: You or one ally in burst",
+        "Effect: All of the target’s marks end. Until the end of the encounter or until the target marks a creature, if a creature attacks the target, you and your allies gain a +4 power bonus to attack rolls against that creature until the end of your next turn."
+      ],
+      "unsupported": "effect: 'All of the target’s marks end'; effect: 'Until the end of the encounter or until the target marks a creature, if a creature attacks the target, you and your allies gain a +4 power bonus to attack rolls against that creature until the end of your next turn'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Covenant of Vengeance — Invoker Utility 22 (PHB2 p. 111)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-invoke-angelic-form",
+      "name": "Invoke Angelic Form",
+      "owner": "invoker",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Polymorph"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "SelfOrAlly",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine, Polymorph · Minor Action · Ranged 10",
+        "Target: You or one ally",
+        "Effect: Until the end of the encounter, the target gains a fly speed of 8 and can hover."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Invoke Angelic Form — Invoker Utility 22 (PHB2 p. 111)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "EndOfEncounter",
+          "regain": "AtWill",
+          "kind": "Flight",
+          "amount": 8
+        }
+      ],
+      "handAuthored": true
+    },
+    {
+      "id": "invoker-invoke-heroism",
+      "name": "Invoke Heroism",
+      "owner": "invoker",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Ranged",
+        "distance": 20,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Ally",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine · Minor Action · Ranged 20",
+        "Target: One ally",
+        "Effect: The target can take an extra standard action during his or her next turn."
+      ],
+      "unsupported": "effect: 'The target can take an extra standard action during his or her next turn'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Invoke Heroism — Invoker Utility 22 (PHB2 p. 111)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-ward-of-divine-light",
+      "name": "Ward of Divine Light",
+      "owner": "invoker",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Healing"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine, Healing · Standard Action · Personal",
+        "Effect: You can spend two healing surges, and you are immune to all damage until the start of your next turn. If you willingly attack before the end of your next turn, you take damage equal to your bloodied value."
+      ],
+      "unsupported": "effect: 'You can spend two healing surges'; effect: 'you are immune to all damage until the start of your next turn'; effect: 'If you willingly attack before the end of your next turn, you take damage equal to your bloodied value'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Ward of Divine Light — Invoker Utility 22 (PHB2 p. 111)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-cascade-of-five-suns",
+      "name": "Cascade of Five Suns",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 2,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "4d8",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement, Radiant · Standard Action · Area burst 2 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Wisdom vs. Reflex. Make a number of attack rolls equal to the number of targets, and then assign each roll to a target.",
+        "Hit: 4d8 + Wisdom modifier radiant damage."
+      ],
+      "unsupported": "attack: 'Wisdom vs. Reflex. Make a number of attack rolls equal to the number of targets, and then assign each roll to a target.'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Cascade of Five Suns — Invoker Attack 23 (PHB2 p. 111)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-storm-of-celestia",
+      "name": "Storm of Celestia",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Thunder"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 2,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "5d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Thunder",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement, Thunder · Standard Action · Area burst 2 within 10 squares",
+        "Target: Each enemy in burst",
+        "Attack: Wisdom vs. Fortitude",
+        "Hit: 5d6 + Wisdom modifier thunder damage, and you slide the target to any unoccupied space in the burst."
+      ],
+      "unsupported": "hit: 'you slide the target to any unoccupied space in the burst'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Storm of Celestia — Invoker Attack 23 (PHB2 p. 111)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-vindicating-flames",
+      "name": "Vindicating Flames",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Fire",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 2,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Fire",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "applies": "Target",
+          "hook": "None",
+          "types": "Fire",
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill",
+          "kind": "DamageIfMoves",
+          "flat": 10,
+          "rider": {
+            "feature": "CovenantOfWrath",
+            "amount": 10,
+            "ability": "Constitution"
+          }
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Fire, Implement · Standard Action · Area burst 2 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 2d6 + Wisdom modifier fire damage, and if the target moves before the end of your next turn, it takes 10 fire damage. Covenant of Wrath: If the target moves before the end of your next turn, the fire damage equals 10 + your Constitution modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Vindicating Flames — Invoker Attack 23 (PHB2 p. 112)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "invoker-word-of-rebuke",
+      "name": "Word of Rebuke",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "5d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        },
+        {
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "kind": "Conditional",
+          "when": "UserHasRiderFeature",
+          "rider": {
+            "feature": "CovenantOfPreservation"
+          },
+          "steps": [
+            {
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "duration": "EndOfNextTurn",
+              "regain": "AtWill",
+              "kind": "AttackModifier",
+              "amount": 0,
+              "ability": "Intelligence",
+              "penalty": true
+            }
+          ]
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Wisdom vs. Will",
+        "Hit: 5d6 + Wisdom modifier damage, and the target is dazed until the end of your next turn. Covenant of Preservation: Until the end of your next turn, the target also takes a penalty to attack rolls equal to your Intelligence modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Word of Rebuke — Invoker Attack 23 (PHB2 p. 112)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "invoker-anthem-of-the-first-dawn",
+      "name": "Anthem of the First Dawn",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Healing",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 10,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "6d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Healing, Implement, Radiant · Standard Action · Close burst 10",
+        "Target: Each enemy in burst",
+        "Attack: Wisdom vs. Will",
+        "Hit: 6d6 + Wisdom modifier radiant damage.",
+        "Miss: Half damage.",
+        "Effect: Each ally in the burst can spend a healing surge."
+      ],
+      "unsupported": "effect: 'Each ally in the burst can spend a healing surge'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Anthem of the First Dawn — Invoker Attack 25 (PHB2 p. 112)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-invoke-the-fallen",
+      "name": "Invoke the Fallen",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 2,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": 10,
+          "trick": "None",
+          "conditions": [
+            "Blinded"
+          ],
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Blinded"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Encounter",
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement, Zone · Standard Action · Area burst 2 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Wisdom vs. Fortitude",
+        "Hit: 2d8 + Wisdom modifier damage, and the target takes ongoing 10 damage and is blinded (save ends both).",
+        "Miss: Half damage, and the target is blinded until the end of your next turn.",
+        "Effect: The burst creates a zone of lightly obscured terrain until the end of the encounter. While within the zone, you and your allies gain a +2 bonus to attack rolls with divine powers."
+      ],
+      "unsupported": "effect: 'While within the zone, you and your allies gain a +2 bonus to attack rolls with divine powers'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Invoke the Fallen — Invoker Attack 25 (PHB2 p. 112)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-racking-invocation-of-pain",
+      "name": "Racking Invocation of Pain",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 20,
+        "size": 2,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "4d8",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement · Standard Action · Area burst 2 within 20 squares",
+        "Target: Each creature in burst",
+        "Attack: Wisdom vs. Fortitude",
+        "Hit: 4d8 + Wisdom modifier damage, and the target is dazed and takes 10 extra damage whenever it is hit by a melee attack (save ends both).",
+        "Miss: Half damage, and the target is dazed (save ends)."
+      ],
+      "unsupported": "hit: 'the target is dazed and takes 10 extra damage whenever it is hit by a melee attack (save ends both)'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Racking Invocation of Pain — Invoker Attack 25 (PHB2 p. 112)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-rain-of-colorless-fire",
+      "name": "Rain of Colorless Fire",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Fire",
+        "Implement",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 2,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d10",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Fire",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Fire, Implement, Zone · Standard Action · Area burst 2 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 3d10 + Wisdom modifier fire damage.",
+        "Miss: Half damage.",
+        "Effect: The burst creates a zone of colorless fire that lasts until the end of your next turn. At the start of your turn, each creature within the zone takes 3d10 + your Wisdom modifier fire damage.",
+        "Sustain Minor: The zone persists."
+      ],
+      "unsupported": "effect: 'At the start of your turn, each creature within the zone takes 3d10 + your Wisdom modifier fire damage'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Rain of Colorless Fire — Invoker Attack 25 (PHB2 p. 112)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-invoke-terror",
+      "name": "Invoke Terror",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Fear",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 2,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d8",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Psychic",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Fear, Implement, Psychic · Standard Action · Area burst 2 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Wisdom vs. Will",
+        "Hit: 3d8 + Wisdom modifier psychic damage, and the target moves half its speed away from you, avoiding unsafe squares and difficult terrain if it can. Covenant of Wrath: Until the start of your next turn, opportunity attacks that hit the target deal extra damage equal to your Constitution modifier."
+      ],
+      "unsupported": "hit: 'the target moves half its speed away from you, avoiding unsafe squares and difficult terrain if it can'; covenant of wrath rider",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Invoke Terror — Invoker Attack 27 (PHB2 p. 112)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-offering-of-peace",
+      "name": "Offering of Peace",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Divine, Implement, Radiant · Standard Action · Ranged 10",
+        "Target: One enemy",
+        "Effect: If the target attacks before the end of your next turn, it takes 4d10 + your Wisdom modifier radiant damage. If you or an ally attacks the target before the end of your next turn, the target gains 10 temporary hit points and a +5 bonus to its next attack roll. Covenant of Preservation: You and your allies gain a +2 power bonus to all defenses until the end of your next turn."
+      ],
+      "unsupported": "target: 'One enemy'; effect: 'If the target attacks before the end of your next turn, it takes 4d10 + your Wisdom modifier radiant damage'; effect: 'If you or an ally attacks the target before the end of your next turn, the target gains 10 temporary hit points and a +5 bonus to its next attack roll'; covenant of preservation rider; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Offering of Peace — Invoker Attack 27 (PHB2 p. 112)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-swarm-of-astral-steel",
+      "name": "Swarm of Astral Steel",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 2,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "EndOfYourNextTurn",
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement, Zone · Standard Action · Area burst 2 within 10 squares",
+        "Target: Each enemy in burst",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 2d6 + Wisdom modifier damage.",
+        "Effect: The burst creates a zone of blades that lasts until the end of your next turn. Choose the zone’s effect: Each target hit by the attack either takes 10 damage if it ends its next turn within the zone or takes 10 damage if it ends its next turn outside the zone."
+      ],
+      "unsupported": "effect: 'Choose the zone’s effect: Each target hit by the attack either takes 10 damage if it ends its next turn within the zone or takes 10 damage if it ends its next turn outside the zone'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Swarm of Astral Steel — Invoker Attack 27 (PHB2 p. 113)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-word-of-annihilation",
+      "name": "Word of Annihilation",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "4d10",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement · Standard Action · Close blast 3",
+        "Target: Each creature in blast",
+        "Attack: Wisdom vs. Will",
+        "Hit: 4d10 + Wisdom modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Word of Annihilation — Invoker Attack 27 (PHB2 p. 113)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-fires-of-the-silver-gate",
+      "name": "Fires of the Silver Gate",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 20,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "7d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Radiant",
+          "amount": 10,
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement, Radiant · Standard Action · Ranged 20",
+        "Target: One creature",
+        "Attack: Wisdom vs. Will",
+        "Hit: 7d6 + Wisdom modifier radiant damage.",
+        "Miss: Half damage.",
+        "Effect: The target takes ongoing 10 radiant damage (save ends). Until the target saves against this ongoing damage, any enemy takes 10 radiant damage when it ends its turn within 5 squares of the target."
+      ],
+      "unsupported": "effect: 'Until the target saves against this ongoing damage, any enemy takes 10 radiant damage when it ends its turn within 5 squares of the target'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Fires of the Silver Gate — Invoker Attack 29 (PHB2 p. 113)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-invoke-the-absolute-dark",
+      "name": "Invoke the Absolute Dark",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 20,
+        "size": 2,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "6d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement, Zone · Standard Action · Area burst 2 within 20 squares",
+        "Target: Each creature in burst",
+        "Attack: Wisdom vs. Fortitude",
+        "Hit: 6d6 + Wisdom modifier damage.",
+        "Miss: Half damage.",
+        "Effect: The burst creates a zone of darkness that lasts until the end of your next turn. The zone is totally obscured. In addition, any creature that starts its turn within the zone takes 10 damage, slides 1 square toward the zone’s center, and is slowed until the end of its turn. You can dismiss the zone as a minor action.",
+        "Sustain Minor: The zone persists, and you can increase its size by 1 to a maximum of burst 5."
+      ],
+      "unsupported": "effect: 'The zone is totally obscured'; effect: 'In addition, any creature that starts its turn within the zone takes 10 damage, slides 1 square toward the zone’s center, and is slowed until the end of its turn'; effect: 'You can dismiss the zone as a minor action'; sustain: 'The zone persists, and you can increase its size by 1 to a maximum of burst 5'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Invoke the Absolute Dark — Invoker Attack 29 (PHB2 p. 113)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-summon-angel-of-victory",
+      "name": "Summon Angel of Victory",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Summoning"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Ranged",
+        "distance": 20,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d10",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d10",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Implement, Summoning · Minor Action · Ranged 20",
+        "Effect: You summon a Medium angel of victory in an unoccupied square within range. The angel has speed 6 and fly 8 (hover). It has a +4 bonus to AC and a +2 bonus to its other defenses. You can give the angel the following special commands. Minor Action: Melee 1; targets one creature; Wisdom vs. Will; 2d10 + Wisdom modifier damage, and the target takes a –2 penalty to all defenses until the end of your next turn. Standard Action: Close burst 2; targets each enemy in burst; Wisdom vs. Reflex; the angel pulls the target 1 square, and the target is slowed until the end of your next turn. Opportunity Attack: Melee 1; targets one creature; Wisdom vs. Will; 2d10 + Wisdom modifier damage."
+      ],
+      "unsupported": "effect: 'You summon a Medium angel of victory in an unoccupied square within range'; effect: 'The angel has speed 6 and fly 8 (hover)'; effect: 'It has a +4 bonus to AC and a +2 bonus to its other defenses'; effect: 'You can give the angel the following special commands'; effect: 'Minor Action: Melee 1'; effect: 'targets one creature'; effect: 'Wisdom vs. Will'; effect: 'the target takes a –2 penalty to all defenses until the end of your next turn'; effect: 'Standard Action: Close burst 2'; effect: 'targets each enemy in burst'; effect: 'Wisdom vs. Reflex'; effect: 'the angel pulls the target 1 square'; effect: 'Opportunity Attack: Melee 1'",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Summon Angel of Victory — Invoker Attack 29 (PHB2 p. 113)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invoker-word-of-the-gods",
+      "name": "Word of the Gods",
+      "owner": "invoker",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Charm",
+        "Divine",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "miss": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "6d6",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Psychic",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Charm, Divine, Implement, Psychic · Standard Action · Close blast 5",
+        "Target: Each enemy in blast",
+        "Attack: Wisdom vs. Will",
+        "Hit: The target is dominated (save ends).",
+        "Aftereffect: 3d6 + Wisdom modifier psychic damage.",
+        "Miss: 6d6 + Wisdom modifier psychic damage."
+      ],
+      "unsupported": "hit: 'The target is dominated (save ends)'; aftereffect rider",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/invoker.md",
+        "heading": "Word of the Gods — Invoker Attack 29 (PHB2 p. 113)",
+        "book": "PHB2"
+      }
+    }
+  ]
+}

@@ -155,6 +155,46 @@
       "mainWeapon": "dagger",
       "implement": "wand",
       "design": "Brief 07 §3.2: the control wizard (wizard_part1of2.md 'Wizard Builds (PHB p. 157)') with Wand of Accuracy."
+    },
+    {
+      "id": "example-invoker",
+      "name": "Invoker",
+      "race": "elf",
+      "class": "invoker",
+      "abilityScores": {
+        "Strength": 8,
+        "Constitution": 14,
+        "Dexterity": 12,
+        "Intelligence": 13,
+        "Wisdom": 16,
+        "Charisma": 13
+      },
+      "racialAbility": "Wisdom",
+      "classOptions": {
+        "covenant": "wrath"
+      },
+      "skills": [
+        "endurance",
+        "insight",
+        "intimidate"
+      ],
+      "feats": [
+        {
+          "id": "invoker-defense"
+        }
+      ],
+      "powers": [
+        "invoker-avenging-light",
+        "invoker-grasping-shards",
+        "invoker-thunder-of-judgment",
+        "invoker-purging-flame"
+      ],
+      "armor": "cloth-armor",
+      "mainWeapon": "mace",
+      "implement": "rod",
+      "alignment": "Unaligned",
+      "deity": "raven-queen",
+      "design": "The Wrathful Invoker build (invoker.md 'Builds (PHB2 p. 102)'), Wisdom then Constitution."
     }
   ]
 }

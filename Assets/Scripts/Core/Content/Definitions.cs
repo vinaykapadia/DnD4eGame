@@ -1198,6 +1198,10 @@ namespace DnD4e.Core.Content
         ThreeDefensesHit,
         /// <summary>The user has the feature named by the step's <see cref="EffectStep.Rider"/> (a class build's extra line).</summary>
         UserHasRiderFeature,
+        /// <summary>The power was aimed at exactly one creature (thunder of judgment's 2d6).</summary>
+        OnlyOneTarget,
+        /// <summary>A bloodied ally of the user is adjacent to the target (avenging light).</summary>
+        BloodiedAllyNextToTarget,
     }
 
     /// <summary>

@@ -82,6 +82,8 @@ namespace DnD4e.Core.Content
     public sealed class PowerOutcome
     {
         public bool Used { get; internal set; }
+        /// <summary>The power was an opportunity attack.</summary>
+        public bool Opportunity { get; internal set; }
         /// <summary>The power that was resolved.</summary>
         public PowerDefinition Power { get; internal set; }
         public string Reason { get; internal set; }
@@ -233,7 +235,7 @@ namespace DnD4e.Core.Content
 
             // Entombed creatures and creatures in a sphere of force: attacks can't reach them.
             targets = targets.Where(t => t == user || !t.Effects.Any(e => e.Untargetable && e.UntargetableExceptId != user.Id)).ToList();
-            var outcome = new PowerOutcome { Used = true, Power = power };
+            var outcome = new PowerOutcome { Used = true, Power = power, Opportunity = options.OpportunityAttack };
             outcome.Log.Add(options.Zone != null
                 ? $"{user.Id}'s {options.Zone.Name} attacks {string.Join(", ", targets.Select(t => t.Id))} ({power.Name})."
                 : $"{user.Id} uses {power.Name}" + (targets.Count > 0 ? $" on {string.Join(", ", targets.Select(t => t.Id))}." : "."));
@@ -296,6 +298,7 @@ namespace DnD4e.Core.Content
             bool extraAttack = a?.ExtraAttack != null && !ranged && ExtraAttackAllowed(user, a.ExtraAttack);
             int attackCount = order.Count + (extraAttack ? 1 : 0);
             ctx.TargetsChosen = targets.Count;
+            ctx.EnemiesChosen = targets.Count(t => !t.IsAllyOf(user));
             for (int i = 0; i < attackCount; i++)
             {
                 if (i == order.Count)
@@ -2744,6 +2747,7 @@ namespace DnD4e.Core.Content
                     {
                         var (extra, notes) = ClassFeatures.ExtraDamage(_user, target, _weapon, _combatAdvantage, crit, _random);
                         extra += AvengerExtraDamage(target, crit, notes);
+                        extra += InvokerExtraDamage(target, crit, notes);
                         if (_nextAttackDamage > 0)
                         {
                             extra += _nextAttackDamage;
@@ -3045,6 +3049,10 @@ namespace DnD4e.Core.Content
                         return _grid.IsPlaced(_user) && _grid.Combatants.Count(c => c != _user && c.IsAllyOf(_user)
                             && c.HitPoints.State != LifeState.Dead && _grid.IsPlaced(c)
                             && Targeting.Range(_grid, _grid.SpaceOf(_user), _grid.SpaceOf(c)) <= step.Within) >= 3;
+                    case StepCondition.OnlyOneTarget:
+                        return TargetsChosen == 1;
+                    case StepCondition.BloodiedAllyNextToTarget:
+                        return target != null && BloodiedAllyNextTo(target);
                     default:
                         return false;
                 }
@@ -4301,6 +4309,7 @@ namespace DnD4e.Core.Content
                     case EffectHook.SlideOnHit: what = $"each time {who.Id} hits {other.Id}, it slides it {Math.Max(1, step.Distance)} square"; break;
                     case EffectHook.MinorActionSlide: what = $"{other.Id} can slide {who.Id} {Math.Max(1, step.Distance)} square as a minor action once per round, from its next turn"; break;
                     case EffectHook.MinorActionPower: what = $"{other.Id} can use a minor action once per round, from its next turn, for the curse's follow-up on {who.Id}"; break;
+                    case EffectHook.DamagedWhenOpportunity: what = $"{who.Id} takes damage whenever it makes an opportunity attack"; break;
                     case EffectHook.DamagedWhenAttacks: what = $"{who.Id} takes damage whenever it attacks"; break;
                     case EffectHook.DamagedWhenAttacksOthers: what = $"{who.Id} takes damage whenever it makes an attack that doesn't include {other.Id}"; break;
                     case EffectHook.DamagedWhenAttacksHookCreature: what = $"each time {who.Id} attacks {other.Id}, it takes damage and {other.Id} can shift 1 square"; break;

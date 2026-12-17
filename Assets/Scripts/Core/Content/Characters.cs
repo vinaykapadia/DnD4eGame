@@ -375,6 +375,26 @@ namespace DnD4e.Core.Content
         ImmortalFoe,
         ManifestTheDivine,
         BestowGrace,
+
+        // Invoker (invoker.md "Class Traits (PHB2 p. 100)") and its paragon paths (PHB2 pp. 114-117)
+        /// <summary>The Divine Covenant class feature itself: the prerequisite of Resonating Covenant.</summary>
+        DivineCovenant,
+        /// <summary>Covenant of Preservation: slide an ally 1 square after a divine encounter or daily attack; the preserving riders of invoker powers.</summary>
+        CovenantOfPreservation,
+        /// <summary>Covenant of Wrath: a damage bonus for each enemy a divine encounter or daily attack targets; the wrathful riders of invoker powers.</summary>
+        CovenantOfWrath,
+        WingsOfAction,
+        AngelicResistance,
+        AngelicEmanation,
+        BlightingAction,
+        DissolutionsCall,
+        EchoedMalediction,
+        InspiringAttackAction,
+        EnduringHope,
+        RighteousResurgence,
+        LingeringRebuke,
+        EnduringCastigation,
+        Penance,
     }
 
     /// <summary>One choice inside a class feature (Fighter Weapon Talent, Rogue Tactics, Eldritch Pact...).</summary>

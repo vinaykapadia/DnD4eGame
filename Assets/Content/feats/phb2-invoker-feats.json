@@ -1,0 +1,173 @@
+{
+  "feats": [
+    {
+      "id": "insightful-preservation",
+      "name": "Insightful Preservation",
+      "prerequisites": {
+        "features": [
+          "CovenantOfPreservation"
+        ],
+        "classes": [
+          "invoker"
+        ]
+      },
+      "choice": "None",
+      "effects": [],
+      "benefit": "When you use your preserver’s rebuke power, one ally hit by the triggering attack gains temporary hit points equal to 3 + your Intelligence modifier.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Insightful Preservation (PHB2 p. 186)",
+        "book": "PHB2"
+      },
+      "unsupported": "the ally hit by the triggering attack is not tracked"
+    },
+    {
+      "id": "invoker-defense",
+      "name": "Invoker Defense",
+      "prerequisites": {
+        "classes": [
+          "invoker"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you hit an enemy within 3 squares of you with an invoker power, you gain a +2 feat bonus to AC until the start of your next turn.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Invoker Defense (PHB2 p. 187)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "resonating-covenant",
+      "name": "Resonating Covenant",
+      "prerequisites": {
+        "features": [
+          "DivineCovenant"
+        ],
+        "classes": [
+          "invoker"
+        ]
+      },
+      "choice": "None",
+      "effects": [],
+      "benefit": "Whenever you use a divine encounter or daily attack power on your turn, you gain a +1 feat bonus to your next attack roll with an at-will divine power before the end of your next turn.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Resonating Covenant (PHB2 p. 188)",
+        "book": "PHB2"
+      },
+      "unsupported": "the bonus to the next at-will attack is not built"
+    },
+    {
+      "id": "scouring-wrath",
+      "name": "Scouring Wrath",
+      "prerequisites": {
+        "features": [
+          "CovenantOfWrath"
+        ],
+        "classes": [
+          "invoker"
+        ]
+      },
+      "choice": "None",
+      "effects": [],
+      "benefit": "When you use your armor of wrath power, the target gains vulnerable 2 to all other damage until the end of your next turn.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Scouring Wrath (PHB2 p. 189)",
+        "book": "PHB2"
+      },
+      "unsupported": "vulnerability to all other damage is not built"
+    },
+    {
+      "id": "overbearing-retribution",
+      "name": "Overbearing Retribution",
+      "prerequisites": {
+        "minLevel": 11,
+        "features": [
+          "CovenantOfWrath"
+        ],
+        "classes": [
+          "invoker"
+        ]
+      },
+      "choice": "None",
+      "effects": [],
+      "benefit": "When you use your armor of wrath power, the target falls prone after you push it.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Overbearing Retribution (PHB2 p. 191)",
+        "book": "PHB2"
+      },
+      "unsupported": "armor of wrath's push cannot yet be followed by a feat's prone"
+    },
+    {
+      "id": "preservers-vengeance",
+      "name": "Preserver’s Vengeance",
+      "prerequisites": {
+        "minLevel": 11,
+        "features": [
+          "CovenantOfPreservation"
+        ],
+        "classes": [
+          "invoker"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "You gain a +2 bonus to damage rolls with divine attack powers while a bloodied ally is within 5 squares of you.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Preserver’s Vengeance (PHB2 p. 191)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "speaker-of-the-gods",
+      "name": "Speaker of the Gods",
+      "prerequisites": {
+        "minLevel": 11,
+        "classes": [
+          "invoker"
+        ]
+      },
+      "choice": "None",
+      "effects": [],
+      "benefit": "When you use any Channel Divinity power, you can score a critical hit on a roll of 18–20 with the next divine attack power that you use before the end of your next turn.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Speaker of the Gods (PHB2 p. 191)",
+        "book": "PHB2"
+      },
+      "unsupported": "the wider critical range is not built"
+    },
+    {
+      "id": "invoked-devastation",
+      "name": "Invoked Devastation",
+      "prerequisites": {
+        "minLevel": 21,
+        "classes": [
+          "invoker"
+        ]
+      },
+      "choice": "None",
+      "effects": [],
+      "benefit": "You can increase the size of any blast or burst you create with an invoker power by 1 (from blast 3 to blast 4, for example).",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part2of2.md",
+        "heading": "Invoked Devastation (PHB2 p. 194)",
+        "book": "PHB2"
+      },
+      "unsupported": "larger blasts and bursts are not built"
+    }
+  ]
+}

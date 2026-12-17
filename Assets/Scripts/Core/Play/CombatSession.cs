@@ -1334,7 +1334,8 @@ namespace DnD4e.Core.Play
             var attacked = outcome.Targets.Where(t => t.Roll != null).ToList();
             if (attacked.Count == 0 || !IsUp(user) && user.HitPoints.State == LifeState.Dead) return;
             OfferAfterAttack(user, outcome, attacked);
-            foreach (var e in user.Effects.Where(x => x.Hook == EffectHook.DamagedWhenAttacks || x.Hook == EffectHook.DamagedWhenAttacksOthers).ToList())
+            foreach (var e in user.Effects.Where(x => x.Hook == EffectHook.DamagedWhenAttacks || x.Hook == EffectHook.DamagedWhenAttacksOthers
+                         || (x.Hook == EffectHook.DamagedWhenOpportunity && outcome.Opportunity)).ToList())
             {
                 if (e.Hook == EffectHook.DamagedWhenAttacksOthers && attacked.Any(t => t.Target.Id == e.HookCreatureId)) continue;
                 Say(EffectHooks.Damage(user, e, _random, e.Name));
@@ -1628,6 +1629,7 @@ namespace DnD4e.Core.Play
             // Shadow form: no standard action for the rest of the turn.
             if (user == Encounter.Active && user.NoStandardActions) Encounter.Budget?.ForbidStandard();
             PathAfterAttack(user, outcome);
+            InvokerAfterAttack(user, outcome);
         }
 
         private static readonly PowerDefinition VillainsNightmareCancel = PowerResolver.Synthetic("warlord-villains-nightmare-cancel", "Villain's Nightmare", PowerAction.ImmediateInterrupt);

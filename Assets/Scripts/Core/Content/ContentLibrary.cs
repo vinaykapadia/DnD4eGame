@@ -468,7 +468,7 @@ namespace DnD4e.Core.Content
                 case StepKind.Pull:
                 case StepKind.Slide:
                 case StepKind.Shift:
-                    if (s.Distance < 1 && !s.IntoVacatedSquare && s.DistanceAbility == null && s.SpeedTimes < 1) _errors.Add($"{where}: {what} needs a distance");
+                    if (s.Distance < 1 && !s.IntoVacatedSquare && s.DistanceAbility == null && s.SpeedTimes < 1 && s.Rider == null) _errors.Add($"{where}: {what} needs a distance");
                     break;
                 case StepKind.RollTable:
                     if (s.Die < 2 || s.Entries == null || s.Entries.Count == 0)

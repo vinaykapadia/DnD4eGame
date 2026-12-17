@@ -42,11 +42,11 @@ namespace DnD4e.Core.Content
             "02_classes_martial/fighter.md", "02_classes_martial/ranger.md", "02_classes_martial/rogue.md",
             "02_classes_martial/warlord.md", "03_classes_arcane/warlock.md", "03_classes_arcane/wizard_part1of2.md",
             "04_classes_divine/cleric.md", "04_classes_divine/paladin.md",
-            "04_classes_divine/avenger.md",
+            "04_classes_divine/avenger.md", "04_classes_divine/invoker.md",
         };
 
         /// <summary>The PHB2 classes whose powers are imported.</summary>
-        public static readonly string[] Phb2Classes = { "Avenger" };
+        public static readonly string[] Phb2Classes = { "Avenger", "Invoker" };
 
         public const string RaceFile = "01a_races.md";
 
@@ -67,7 +67,7 @@ namespace DnD4e.Core.Content
         };
 
         /// <summary>The PHB2 paragon paths and epic destinies that are imported.</summary>
-        public static readonly string[] Phb2Paths = { "Hammer of Judgment", "Oathsworn", "Unveiled Visage", "Zealous Assassin" };
+        public static readonly string[] Phb2Paths = { "Hammer of Judgment", "Oathsworn", "Unveiled Visage", "Zealous Assassin", "Angelic Aspect", "Blightspeaker", "Flame of Hope", "Hammer of Vengeance" };
 
         public static readonly string[] Phb2Destinies = { "Revered One" };
 

@@ -105,14 +105,14 @@ namespace DnD4e.Tests.EditMode
         [Test]
         public void EveryPhbPathHasFeaturesAndThreePowers()
         {
-            Assert.AreEqual(35, Library.ParagonPaths.Count()); // 31 PHB and the four PHB2 avenger paths
+            Assert.AreEqual(39, Library.ParagonPaths.Count()); // 31 PHB, the four PHB2 avenger paths and the four PHB2 invoker paths
             foreach (var path in Library.ParagonPaths)
             {
                 var powers = Library.Powers.Where(p => p.Owner == path.Id).Select(p => p.Level).OrderBy(l => l).ToList();
                 CollectionAssert.AreEqual(new[] { 11, 12, 20 }, powers, path.Name);
                 Assert.IsTrue(path.Features.Any(f => f.Level == 11), path.Name);
                 Assert.IsTrue(path.Features.Any(f => f.Level == 16), path.Name);
-                Assert.AreEqual(path.Class == "avenger" ? "PHB2" : "PHB", path.Source.Book, path.Name);
+                Assert.AreEqual(path.Class == "avenger" || path.Class == "invoker" ? "PHB2" : "PHB", path.Source.Book, path.Name);
             }
         }
 

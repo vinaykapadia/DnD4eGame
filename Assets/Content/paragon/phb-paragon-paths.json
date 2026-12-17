@@ -1134,6 +1134,138 @@
         "heading": "Zealous Assassin — Paragon Path (PHB2 p. 47)",
         "book": "PHB2"
       }
+    },
+    {
+      "id": "angelic-aspect",
+      "name": "Angelic Aspect",
+      "class": "invoker",
+      "features": [
+        {
+          "feature": "WingsOfAction",
+          "level": 11,
+          "name": "Wings of Action",
+          "text": "When you spend an action point to take an extra action, you can fly 8 squares as a free action, and you gain a +2 bonus to AC until the start of your next turn.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        },
+        {
+          "feature": "AngelicResistance",
+          "level": 11,
+          "name": "Angelic Resistance",
+          "text": "You gain resist 10 necrotic and resist 10 radiant. If you already have either resistance, that resistance increases by 5.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        },
+        {
+          "feature": "AngelicEmanation",
+          "level": 16,
+          "name": "Angelic Emanation",
+          "text": "While you aren’t bloodied, attackers take a –2 penalty to attack rolls against you.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Angelic Aspect — Paragon Path (PHB2 p. 114)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "blightspeaker",
+      "name": "Blightspeaker",
+      "class": "invoker",
+      "features": [
+        {
+          "feature": "BlightingAction",
+          "level": 11,
+          "name": "Blighting Action",
+          "text": "When you spend an action point to take an extra action, each enemy within 5 squares of you gains vulnerable 5 necrotic until the end of your next turn. In addition, all damage you deal during this turn is necrotic in addition to its other damage types.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        },
+        {
+          "feature": "DissolutionsCall",
+          "level": 11,
+          "name": "Dissolution’s Call",
+          "text": "Whenever you score a critical hit with a divine attack power, you regain a number of hit points equal to 5 + your Wisdom modifier.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        },
+        {
+          "feature": "EchoedMalediction",
+          "level": 16,
+          "name": "Echoed Malediction",
+          "text": "When a creature saves against an effect caused by you, that creature takes 10 necrotic damage.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Blightspeaker — Paragon Path (PHB2 p. 115)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "flame-of-hope",
+      "name": "Flame of Hope",
+      "class": "invoker",
+      "features": [
+        {
+          "feature": "InspiringAttackAction",
+          "level": 11,
+          "name": "Inspiring Attack Action",
+          "text": "When you spend an action point to make an attack, you and each ally within 5 squares of you gain a bonus to attack rolls against each target of that attack until the start of your next turn. The bonus equals your Intelligence modifier.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        },
+        {
+          "feature": "EnduringHope",
+          "level": 11,
+          "name": "Enduring Hope",
+          "text": "While you aren’t bloodied, each ally within 5 squares of you gains a +1 bonus to saving throws.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        },
+        {
+          "feature": "RighteousResurgence",
+          "level": 16,
+          "name": "Righteous Resurgence",
+          "text": "When you use your second wind, each enemy within 5 squares of you takes 1d6 + your Intelligence modifier fire and radiant damage, and each ally within 5 squares of you gains temporary hit points equal to that damage.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Flame of Hope — Paragon Path (PHB2 p. 116)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "hammer-of-vengeance",
+      "name": "Hammer of Vengeance",
+      "class": "invoker",
+      "features": [
+        {
+          "feature": "LingeringRebuke",
+          "level": 11,
+          "name": "Lingering Rebuke",
+          "text": "When you spend an action point to take an extra action, each enemy that hits or misses you or an ally within 5 squares of you before the end of your next turn takes 1d6 + your Constitution modifier thunder damage.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        },
+        {
+          "feature": "EnduringCastigation",
+          "level": 11,
+          "name": "Enduring Castigation",
+          "text": "While you’re not bloodied, each enemy within 5 squares of you takes a –2 penalty to saving throws.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        },
+        {
+          "feature": "Penance",
+          "level": 16,
+          "name": "Penance",
+          "text": "Whenever you score a critical hit with a divine attack power, the target is dazed until the end of your next turn.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Hammer of Vengeance — Paragon Path (PHB2 p. 117)",
+        "book": "PHB2"
+      }
     }
   ]
 }

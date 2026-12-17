@@ -40,7 +40,7 @@ namespace DnD4e.Tests.EditMode
         [Test]
         public void EveryExampleHeroIsLegal_AndBuildsACombatant()
         {
-            Assert.AreEqual(9, Lib.Heroes.Select(h => h.Class).Distinct().Count(), "one per PHB class and the avenger");
+            Assert.AreEqual(10, Lib.Heroes.Select(h => h.Class).Distinct().Count(), "one per PHB class, the avenger and the invoker");
             Assert.AreEqual(8, Lib.Heroes.Select(h => h.Race).Distinct().Count(), "one per PHB race");
             foreach (var h in Lib.Heroes)
             {

@@ -215,10 +215,23 @@ namespace DnD4e.Core.Content
 
         // ------------------------------------------------------------------ entries
 
+        /// <summary>The invoker's covenant lines are printed inline ("... Covenant of Wrath: The number of squares ...");
+        /// each becomes a line of its own, labelled with the covenant, like a pact line. Ref: invoker.md power entries.</summary>
+        private static IEnumerable<KeyValuePair<string, string>> SplitCovenantLines(IEnumerable<KeyValuePair<string, string>> entries)
+        {
+            foreach (var kv in entries)
+            {
+                var m = Regex.Match(kv.Value, @"^(?<a>.*?)\s*\b(?<c>Covenant of (?:Preservation|Wrath)): (?<b>.*)$", RegexOptions.Singleline);
+                if (!m.Success || kv.Key.StartsWith("Covenant", StringComparison.Ordinal)) { yield return kv; continue; }
+                if (m.Groups["a"].Value.Trim().Length > 0) yield return new KeyValuePair<string, string>(kv.Key, m.Groups["a"].Value.Trim());
+                yield return new KeyValuePair<string, string>(m.Groups["c"].Value, m.Groups["b"].Value.Trim());
+            }
+        }
+
         private static void ReadEntries(CorpusPower p, PowerDefinition def, List<string> gaps)
         {
             SecondaryAttackDefinition sec = null;
-            foreach (var kv in p.Entries)
+            foreach (var kv in SplitCovenantLines(p.Entries))
             {
                 string label = kv.Key, text = kv.Value;
                 // A secondary attack's own lines: everything from its first "Secondary ..." line on (02 §5 power format).
@@ -297,7 +310,15 @@ namespace DnD4e.Core.Content
                         ReadSpecial(text, def, gaps);
                         break;
                     case "Trigger":
-                        if (TriggerTexts.TryGetValue(text.Trim().TrimEnd('.'), out var trig)) def.Trigger = trig;
+                        if (TriggerTexts.TryGetValue(text.Trim().TrimEnd('.'), out var trig))
+                        {
+                            def.Trigger = trig;
+                            // A personal power triggered by something "within N squares of you" answers within that range
+                            // (preserver's rebuke, PHB2 p. 102).
+                            var within = Regex.Match(text, @"within (\d+) squares", I);
+                            if (within.Success && def.Range != null && def.Range.Kind == RangeKind.Personal)
+                                def.Range = new RangeDefinition { Kind = RangeKind.CloseBurst, Size = Int(within.Groups[1]) };
+                        }
                         else gaps.Add($"trigger: '{text}'");
                         break;
                     case "Prerequisite":
@@ -433,6 +454,8 @@ namespace DnD4e.Core.Content
         private static readonly Dictionary<string, TriggerKind> TriggerTexts = new Dictionary<string, TriggerKind>(StringComparer.OrdinalIgnoreCase)
         {
             ["An enemy within 10 squares of you hits you"] = TriggerKind.EnemyHitsYouWithin,
+            ["An enemy within 5 squares of you hits you"] = TriggerKind.EnemyHitsYouWithin,
+            ["An enemy within 10 squares of you hits your ally"] = TriggerKind.AllyHitByAttack,
             ["You make an attack roll and dislike the result"] = TriggerKind.OwnAttackRoll,
             ["You are hit by an attack"] = TriggerKind.HitByAttack,
             ["You are hidden and lose cover or concealment against an opponent"] = TriggerKind.HiddenLosesCover,
@@ -810,7 +833,7 @@ namespace DnD4e.Core.Content
                 }
                 if (Regex.IsMatch(sentence, @"^(?:Once you make that choice, you can't change it later|These two choices remain throughout your character's life|This choice remains throughout|You also choose the power's damage type: )", I)) continue;
                 // "counts as a ranged basic attack", "you can use this power as a ranged basic attack".
-                if (Regex.IsMatch(sentence, @"^(?:This power counts as a ranged basic attack|In addition, you can use this power as a ranged basic attack|When a power allows you to make a ranged basic attack, you can use this power)$", I))
+                if (Regex.IsMatch(sentence, @"^(?:This power counts as a ranged basic attack|(?:In addition, y|Y)ou can use this power as a ranged basic attack|When a power allows you to make a ranged basic attack, you can use this power)$", I))
                 {
                     def.BasicAttack = true;
                     continue;
@@ -1599,6 +1622,8 @@ namespace DnD4e.Core.Content
             ["Brutal Scoundrel"] = ClassFeature.BrutalScoundrel,
             ["Inspiring Presence"] = ClassFeature.InspiringPresence,
             ["Tactical Presence"] = ClassFeature.TacticalPresence,
+            ["Covenant of Preservation"] = ClassFeature.CovenantOfPreservation,
+            ["Covenant of Wrath"] = ClassFeature.CovenantOfWrath,
         };
 
         /// <summary>
@@ -1625,6 +1650,24 @@ namespace DnD4e.Core.Content
             if ((m = Regex.Match(t, $@"^You (?:slide|push|pull) the target a number of squares equal to (?:(?<n>\d+) \+ )?your (?<a>{AbilityWord}) modifier$", I)).Success)
             {
                 step = Last(StepKind.Slide, StepKind.Push, StepKind.Pull);
+                rider = Rider(m);
+            }
+            else if ((m = Regex.Match(t, $@"^The number of squares you (?:slide|push|pull|teleport) (?:the target|each target) equals (?:(?<n>\d+) \+ )?your (?<a>{AbilityWord}) modifier$", I)).Success)
+            {
+                // Covenant riders (invoker): the distance of the power's own forced move or teleport.
+                step = Last(StepKind.Slide, StepKind.Push, StepKind.Pull, StepKind.TeleportTarget) ?? def.Effect.LastOrDefault(x => x.Kind == StepKind.Teleport || x.Kind == StepKind.TeleportTarget);
+                rider = Rider(m);
+            }
+            else if ((m = Regex.Match(t, $@"^You also push the target a number of squares equal to your (?<a>{AbilityWord}) modifier$", I)).Success)
+            {
+                // A push only the covenant gives (thunder of judgment).
+                hit.Add(new EffectStep { Kind = StepKind.Push, Rider = Rider(m) });
+                return true;
+            }
+            else if ((m = Regex.Match(t, $@"^The bonus to (?:attack rolls|AC|Fortitude|Reflex|Will)(?: defense)? equals (?:(?<n>\d+) \+ )?your (?<a>{AbilityWord}) modifier$", I)).Success)
+            {
+                // Covenant of Preservation: the ally bonus is 1 + the ability modifier instead of the printed number.
+                step = Last(StepKind.AttackModifier, StepKind.DefenseModifier);
                 rider = Rider(m);
             }
             else if ((m = Regex.Match(t, $@"^The penalty to (?:attack rolls|AC|Fortitude|Reflex|Will)(?: defense)? is equal to (?:(?<n>\d+) \+ )?your (?<a>{AbilityWord}) modifier$", I)).Success)

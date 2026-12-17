@@ -53,6 +53,8 @@ namespace DnD4e.Core.Combat
         DamagedWhenAttacks,
         /// <summary>Demonic challenge (MM3 Gnoll War Fang): the holder takes the hook damage whenever it makes an attack that doesn't include the hook creature as a target.</summary>
         DamagedWhenAttacksOthers,
+        /// <summary>The holder takes damage whenever it makes an opportunity attack (vanguard's lightning).</summary>
+        DamagedWhenOpportunity,
     }
 
     /// <summary>

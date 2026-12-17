@@ -56,6 +56,7 @@ namespace DnD4e.Core.Exploration
             switch (m.Sheet.Class.Id)
             {
                 case "cleric": return r.Level == 1 && taken.Count < 1;
+                case "invoker": return r.Level == 1 && taken.Count < 1; // PHB2 p. 101: Hand of Fate (not built) and one 1st-level ritual
                 case "wizard":
                     int first = taken.Count(t => t.Level == 1);
                     if (r.Level == 1 && first < 3) return true;
