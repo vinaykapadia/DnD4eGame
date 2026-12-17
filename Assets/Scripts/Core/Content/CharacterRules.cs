@@ -464,6 +464,9 @@ namespace DnD4e.Core.Content
             if (Features.Contains(ClassFeature.ArmorOptimization) && Armor != null) ac.Add(1, BonusType.Untyped, "Armor Optimization");
             if (Features.Contains(ClassFeature.WarpriestsTraining) && Armor != null && Armor.Heavy)
                 ac.Add(1, BonusType.Untyped, "Warpriest's Training");
+            // Armor of Faith: +3 AC in cloth or no armor without a shield (+1 more with Improved Armor of Faith).
+            if (Features.Contains(ClassFeature.ArmorOfFaith) && (Armor == null || Armor.Kind == "cloth") && Shield == null)
+                ac.Add(HasFeat("improved-armor-of-faith") ? 4 : 3, BonusType.Untyped, "Armor of Faith");
             if (ArmorSpecialized("chain") || ArmorSpecialized("hide") || ArmorSpecialized("plate") || ArmorSpecialized("scale"))
                 ac.Add(1, BonusType.Feat, "Armor Specialization");
             Defenses[DefenseKind.AC] = ac;
@@ -797,6 +800,10 @@ namespace DnD4e.Core.Content
                 if (epic.AnyTrainedSkill.Count > 0 && !epic.AnyTrainedSkill.Any(sheet.TrainedSkills.Contains))
                     return $"needs training in {string.Join(" or ", epic.AnyTrainedSkill)}";
             }
+            if (path.RequiredTrainedSkill != null && !sheet.TrainedSkills.Contains(path.RequiredTrainedSkill))
+                return $"needs training in {path.RequiredTrainedSkill}";
+            if (path.PowerSource != null && sheet.Class?.PowerSource != path.PowerSource)
+                return $"needs a {path.PowerSource.ToLowerInvariant()} class";
             foreach (var f in path.RequiredFeatures)
                 if (!sheet.Qualifies(f)) return $"needs {f}";
             if (path.RequiredWeapon != null && lib.TryWeapon(path.RequiredWeapon) is WeaponDefinition w && !sheet.IsProficientWith(w))

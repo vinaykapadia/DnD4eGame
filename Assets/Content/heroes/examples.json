@@ -18,6 +18,24 @@
       "design": "Brief 07 §3.2: the guardian fighter from the fighter builds (fighter.md 'Fighter Builds (PHB p. 76)'), sword and board, replacing the Brief 06 stand-in."
     },
     {
+      "id": "example-avenger",
+      "name": "Avenger",
+      "race": "elf",
+      "class": "avenger",
+      "abilityScores": { "Strength": 14, "Constitution": 12, "Dexterity": 14, "Intelligence": 11, "Wisdom": 16, "Charisma": 8 },
+      "racialAbility": "Wisdom",
+      "classOptions": { "censure": "pursuit" },
+      "skills": ["perception", "stealth", "acrobatics"],
+      "feats": [ { "id": "durable" } ],
+      "powers": ["avenger-overwhelming-strike", "avenger-radiant-vengeance", "avenger-avenging-echo", "avenger-aspect-of-might"],
+      "armor": "cloth-armor",
+      "mainWeapon": "greatsword",
+      "implement": "holy-symbol",
+      "alignment": "Unaligned",
+      "deity": "raven-queen",
+      "design": "The pursuing avenger (avenger.md 'Avenger Builds (PHB2 p. 33)'), Wisdom then Dexterity."
+    },
+    {
       "id": "example-cleric",
       "name": "Cleric",
       "race": "dwarf",

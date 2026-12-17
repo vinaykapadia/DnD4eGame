@@ -181,6 +181,7 @@ namespace DnD4e.Core.Play
                 PathTurnStart(c);
                 BanishedTurnStarts(c);
                 DestinyTurnStarts(c);
+                AvengerTurnStarts(c);
             }
             Announce();
             if (CheckEnd()) return;
@@ -219,6 +220,7 @@ namespace DnD4e.Core.Play
                 PathTurnEnd(c);
                 BanishedTurnEnds(c);
                 EndTurnWithJusticiar(c);
+                AvengerTurnEnds(c);
                 c.Feature.StoodAt = Grid.IsPlaced(c) ? Grid.PositionOf(c) : (GridPos?)null;
                 OfferReversals();
                 Announce();
@@ -391,6 +393,7 @@ namespace DnD4e.Core.Play
                     Say($"{c.Id} spends an action point for an extra {cmd.ExtraAction.ToString().ToLowerInvariant()} action.");
                     // Inspiring Presence heals; Tactical Presence helps an extra attack (an extra standard action).
                     foreach (var line in ClassFeatures.ActionPointSpent(Grid, c, cmd.ExtraAction == ActionType.Standard, _random)) Say(line);
+                    AvengerActionPoint(c);
                     if (c.HasFeat("action-surge")) c.Feature.ActionSurgeFor = cmd.ExtraAction; // +3 to the attack rolls of the extra action
                     PathActionPoint(c);
                     if (c.Has(ClassFeature.EternalAction)) c.Feature.ActionNextTurn = true;
@@ -654,6 +657,7 @@ namespace DnD4e.Core.Play
         private void CheckDefeated()
         {
             foreach (var line in ClassFeatures.CheckDefeated(Grid, Combatants, DecisionsFor, _random)) Say(line);
+            AvengerDefeated();
         }
 
         // ---- Weapons in hand (Brief 08 G11; 02 "Manipulating Objects (RC pp. 244–246)") ----
@@ -730,9 +734,10 @@ namespace DnD4e.Core.Play
         {
             var target = cmd.Targets.FirstOrDefault();
             // "Make a melee basic attack or bull rush against the target, with +1 to the attack roll."
-            var mba = cmd.PowerId == null ? c.MeleeBasicAttack : c.PowerDefinitions.FirstOrDefault(p => p.Id == cmd.PowerId && (p.IsBullRush || SteelGraceCharge(c, p)));
+            var mba = cmd.PowerId == null ? c.MeleeBasicAttack : c.PowerDefinitions.FirstOrDefault(p => p.Id == cmd.PowerId && (p.IsBullRush || SteelGraceCharge(c, p) || AvengerCharge(p)));
             if (target == null || mba == null) return "a charge needs a target and a melee basic attack or bull rush";
             var start = Grid.PositionOf(c);
+            AvengerChargeStarts(c, mba);
             var result = Encounter.MoveAsking(cmd.Path, MoveMode.Charge, target, false, oa => OpportunityAttack(oa, c));
             if (!result.Legal) return result.Reason;
             EmitMove(c, start, cmd.Path, result);
@@ -795,6 +800,7 @@ namespace DnD4e.Core.Play
             // Dire radiance: moving nearer the warlock on its own turn.
             var size = Grid.SpaceOf(c);
             foreach (var line in EffectHooks.Moved(Grid, c, new GridRect(start.X, start.Y, size.Width, size.Height), c == Encounter.Active, _random)) Say(line);
+            AvengerMoved(c, start);
             // Walking wounded: a move of more than half the creature's speed in one action ends with it prone.
             if (IsUp(c) && taken.Count > 0 && c.Effects.Any(e => e.FallsProneIfMovesFar) && result.Cost * 2 > Movement.Allowance(c, MoveMode.Walk))
             {

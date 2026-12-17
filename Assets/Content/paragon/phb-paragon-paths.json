@@ -1009,6 +1009,131 @@
         "heading": "Justiciar (PHB p. 102)",
         "book": "PHB"
       }
+    },
+    {
+      "id": "hammer-of-judgment",
+      "name": "Hammer of Judgment",
+      "class": "avenger",
+      "features": [
+        {
+          "feature": "AvalancheAction",
+          "level": 11,
+          "name": "Avalanche Action",
+          "text": "When you spend an action point to make an attack and that attack hits, you push each target you hit with that attack a number of squares equal to your Intelligence modifier."
+        },
+        {
+          "feature": "BoneCrusher",
+          "level": 11,
+          "name": "Bone Crusher",
+          "text": "Whenever you hit a creature with a daily attack power, that creature takes a –2 penalty to AC until the end of your next turn."
+        },
+        {
+          "feature": "BloodthirstyHammer",
+          "level": 16,
+          "name": "Bloodthirsty Hammer",
+          "text": "Whenever you pull, push, slide, or teleport a bloodied creature by using a power, you can move the creature an additional 2 squares.",
+          "note": "Teleports are not lengthened."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Hammer of Judgment — Paragon Path (PHB2 p. 44)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "oathsworn",
+      "name": "Oathsworn",
+      "class": "avenger",
+      "features": [
+        {
+          "feature": "BloodOath",
+          "level": 11,
+          "name": "Blood Oath",
+          "text": "You gain a +1 bonus to all defenses against attacks made by your oath of enmity target."
+        },
+        {
+          "feature": "SwornAction",
+          "level": 11,
+          "name": "Sworn Action",
+          "text": "When you spend an action point to make an attack, you make two attack rolls against each target of that attack and use either result."
+        },
+        {
+          "feature": "EnduringOath",
+          "level": 16,
+          "name": "Enduring Oath",
+          "text": "When your oath of enmity target drops to 0 hit points, you can spend a healing surge as a free action."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Oathsworn — Paragon Path (PHB2 p. 45)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "unveiled-visage",
+      "name": "Unveiled Visage",
+      "class": "avenger",
+      "features": [
+        {
+          "feature": "UnveiledAction",
+          "level": 11,
+          "name": "Unveiled Action",
+          "text": "When you spend an action point to take an extra action, you also gain an extra use of one of your Channel Divinity powers during this encounter."
+        },
+        {
+          "feature": "SoaringCharge",
+          "level": 11,
+          "name": "Soaring Charge",
+          "text": "When you charge, you can fly your speed as part of the charge. You also gain a +2 bonus to all defenses against opportunity attacks you provoke while moving during the charge.",
+          "note": "The charge is not flown."
+        },
+        {
+          "feature": "BloodiedMight",
+          "level": 16,
+          "name": "Bloodied Might",
+          "text": "The first time you become bloodied during an encounter, you regain the use of radiant visage if you have already used it during this encounter."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Unveiled Visage — Paragon Path (PHB2 p. 46)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "zealous-assassin",
+      "name": "Zealous Assassin",
+      "class": "avenger",
+      "requiredTrainedSkill": "stealth",
+      "features": [
+        {
+          "feature": "DivineShroudAction",
+          "level": 11,
+          "name": "Divine Shroud Action",
+          "text": "When you spend an action point to take an extra action, you also gain concealment until the end of your next turn, and you can teleport 3 squares as a free action before or after the extra action.",
+          "note": "The teleport is taken when the action point is spent."
+        },
+        {
+          "feature": "FinishingTechnique",
+          "level": 11,
+          "name": "Finishing Technique",
+          "text": "When you hit a bloodied target that is granting combat advantage to you, the attack deals 1d6 extra damage against the target."
+        },
+        {
+          "feature": "ZealotsVeil",
+          "level": 16,
+          "name": "Zealot’s Veil",
+          "text": "When you charge, you can make a Stealth check opposed by the passive Perception check of the target of your charge attack. If the check succeeds, you gain combat advantage for the attack.",
+          "note": "Not built yet."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/03_paths_divine.md",
+        "heading": "Zealous Assassin — Paragon Path (PHB2 p. 47)",
+        "book": "PHB2"
+      }
     }
   ]
 }

@@ -1,0 +1,182 @@
+{
+  "feats": [
+    {
+      "id": "guaranteed-retribution",
+      "name": "Guaranteed Retribution",
+      "prerequisites": {
+        "classes": [
+          "avenger"
+        ],
+        "features": [
+          "CensureOfRetribution"
+        ],
+        "powers": [
+          "avenger-oath-of-enmity"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When any enemy other than your oath of enmity target hits you, you gain a +1 bonus to attack rolls against your oath of enmity target until the end of your next turn.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Guaranteed Retribution (PHB2 p. 185)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "improved-armor-of-faith",
+      "name": "Improved Armor of Faith",
+      "prerequisites": {
+        "classes": [
+          "avenger"
+        ],
+        "features": [
+          "ArmorOfFaith"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "While you are wearing cloth armor or no armor and aren’t using a shield, you gain a +1 bonus to AC.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Improved Armor of Faith (PHB2 p. 185)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "invigorating-pursuit",
+      "name": "Invigorating Pursuit",
+      "prerequisites": {
+        "classes": [
+          "avenger"
+        ],
+        "features": [
+          "CensureOfPursuit"
+        ],
+        "powers": [
+          "avenger-oath-of-enmity"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you hit your oath of enmity target with a charge attack, you gain a +2 bonus to AC and damage rolls until the end of your next turn.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Invigorating Pursuit (PHB2 p. 187)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "inexorable-pursuit",
+      "name": "Inexorable Pursuit",
+      "prerequisites": {
+        "classes": [
+          "avenger"
+        ],
+        "features": [
+          "CensureOfPursuit"
+        ],
+        "powers": [
+          "avenger-oath-of-enmity"
+        ],
+        "minLevel": 11
+      },
+      "choice": "None",
+      "effects": [],
+      "benefit": "When you charge your oath of enmity target, you can ignore difficult terrain and move through enemies’ spaces during the charge.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Inexorable Pursuit (PHB2 p. 191)",
+        "book": "PHB2"
+      },
+      "unsupported": "moving through terrain and enemies on a charge is not built"
+    },
+    {
+      "id": "onslaught-of-enmity",
+      "name": "Onslaught of Enmity",
+      "prerequisites": {
+        "classes": [
+          "avenger"
+        ],
+        "powers": [
+          "avenger-oath-of-enmity"
+        ],
+        "minLevel": 11
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "When you use oath of enmity, you can shift 2 squares closer to the target as a free action.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Onslaught of Enmity (PHB2 p. 191)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "protected-isolation",
+      "name": "Protected Isolation",
+      "prerequisites": {
+        "classes": [
+          "avenger"
+        ],
+        "features": [
+          "CensureOfRetribution"
+        ],
+        "powers": [
+          "avenger-oath-of-enmity"
+        ],
+        "minLevel": 11
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "While you are adjacent to your oath of enmity target, you gain a +1 bonus to AC.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Protected Isolation (PHB2 p. 191)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "mighty-enmity",
+      "name": "Mighty Enmity",
+      "prerequisites": {
+        "classes": [
+          "avenger"
+        ],
+        "powers": [
+          "avenger-oath-of-enmity"
+        ],
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [],
+      "benefit": "The first time you use oath of enmity during an encounter, you can target two enemies you can see in the burst, instead of one.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part2of2.md",
+        "heading": "Mighty Enmity (PHB2 p. 194)",
+        "book": "PHB2"
+      },
+      "unsupported": "swearing against two enemies is not built"
+    }
+  ]
+}

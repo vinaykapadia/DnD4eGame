@@ -148,7 +148,7 @@ namespace DnD4e.Core.Content
             }
             // The two shifter lineages are two races whose powers the corpus files under "Shifter".
             foreach (var p in Powers.Where(p => !string.IsNullOrEmpty(p.Owner)))
-                if (!_classes.ContainsKey(p.Owner) && !_races.ContainsKey(p.Owner) && p.Owner != "shifter" && !PowerSelection.PhbPaths.Concat(PowerSelection.PhbDestinies).Any(n => PowerImport.Slug(n) == p.Owner))
+                if (!_classes.ContainsKey(p.Owner) && !_races.ContainsKey(p.Owner) && p.Owner != "shifter" && !PowerSelection.PhbPaths.Concat(PowerSelection.PhbDestinies).Concat(PowerSelection.Phb2Paths).Concat(PowerSelection.Phb2Destinies).Any(n => PowerImport.Slug(n) == p.Owner))
                     _errors.Add($"power {p.Id}: unknown owner '{p.Owner}'");
             foreach (var h in Heroes)
             {
@@ -462,7 +462,7 @@ namespace DnD4e.Core.Content
                 case StepKind.DefenseModifier:
                 case StepKind.DamageModifier:
                 case StepKind.TemporaryHitPoints:
-                    if (s.Amount == 0 && s.Ability == null && s.Rider == null) _errors.Add($"{where}: {what} needs an amount");
+                    if (s.Amount == 0 && s.Ability == null && s.Rider == null && !s.PlusSurgeValue) _errors.Add($"{where}: {what} needs an amount");
                     break;
                 case StepKind.Push:
                 case StepKind.Pull:

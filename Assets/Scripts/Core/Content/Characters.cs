@@ -351,6 +351,30 @@ namespace DnD4e.Core.Content
         MulticlassQuarry,
         /// <summary>Student of the Sword: +1 to one weapon attack per encounter, marking the target.</summary>
         MulticlassSword,
+
+        // Avenger (avenger.md "Avenger Class Features (PHB2 p. 32)")
+        /// <summary>+3 to AC in cloth or no armor without a shield.</summary>
+        ArmorOfFaith,
+        /// <summary>Damage bonus when the oath target moves away willingly.</summary>
+        CensureOfPursuit,
+        /// <summary>Damage bonus against the oath target when another enemy hits the avenger.</summary>
+        CensureOfRetribution,
+        // Avenger paragon paths (PHB2 pp. 44-47) and Revered One (PHB2 p. 175); each feature's text is in the content.
+        AvalancheAction,
+        BoneCrusher,
+        BloodthirstyHammer,
+        BloodOath,
+        SwornAction,
+        EnduringOath,
+        UnveiledAction,
+        SoaringCharge,
+        BloodiedMight,
+        DivineShroudAction,
+        FinishingTechnique,
+        ZealotsVeil,
+        ImmortalFoe,
+        ManifestTheDivine,
+        BestowGrace,
     }
 
     /// <summary>One choice inside a class feature (Fighter Weapon Talent, Rogue Tactics, Eldritch Pact...).</summary>
@@ -468,6 +492,10 @@ namespace DnD4e.Core.Content
         public string Class { get; set; }
         public List<ClassFeature> RequiredFeatures { get; set; } = new List<ClassFeature>();
         public string RequiredWeapon { get; set; }
+        /// <summary>"Prerequisite: ... trained in Stealth" (zealous assassin).</summary>
+        public string RequiredTrainedSkill { get; set; }
+        /// <summary>"Any divine class" (revered one).</summary>
+        public string PowerSource { get; set; }
         public string RequiredWeaponGroup { get; set; }
         public List<string> RequiredArmor { get; set; } = new List<string>();
         public List<ParagonChoice> Choices { get; set; } = new List<ParagonChoice>();

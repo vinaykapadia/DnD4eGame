@@ -202,6 +202,7 @@ namespace DnD4e.Core.Play
                                                      && (a.HitPoints.IsBloodied || KeepsDistanceSafe(a)) && Adjacent(grid, t, a));
             if (menacing) v += Has(me.Role, "Defender") ? 3 : 1.5;
             if (me.Feature.QuarryId == t.Id || ClassFeatures.IsCursed(t)) v += 1.5;
+            if (AvengerFeatures.OathTarget(me) == t.Id) v += 3; // two attack rolls against the sworn enemy
             if (Has(me.Role, "Defender") && t.MarkedBy == me.Id) v += 1;
             return v;
         }
@@ -347,6 +348,8 @@ namespace DnD4e.Core.Play
                 if ((current == null || !nearest.Contains(current)) && nearest.Count > 0)
                     return CombatCommand.Quarry(nearest.OrderByDescending(e => TargetValue(grid, me, e)).ThenBy(e => e.Id, StringComparer.Ordinal).First());
             }
+            var oath = SwearOath(s, me, enemies);
+            if (oath != null) return oath;
             var dreamer = EffectHooks.DreamSlideTargets(grid, me).FirstOrDefault(e => Adjacent(grid, me, e) && e.CanBeForceMoved);
             if (dreamer != null) return CombatCommand.Dream(dreamer);
             var curseUse = CurseFollowUp(s, me);
@@ -358,6 +361,25 @@ namespace DnD4e.Core.Play
                     return CombatCommand.Curse(nearest.OrderByDescending(e => TargetValue(grid, me, e)).ThenBy(e => e.Id, StringComparer.Ordinal).First());
             }
             return null;
+        }
+
+        /// <summary>
+        /// The avenger's oath of enmity: sworn as soon as an enemy is in the burst, on the most valuable one, the nearest
+        /// breaking ties (PHB2 p. 34). Not sworn on a minion while anything sturdier stands.
+        /// </summary>
+        private CombatCommand SwearOath(CombatSession s, Combatant me, List<Combatant> enemies)
+        {
+            const string id = "avenger-oath-of-enmity";
+            var grid = s.Grid;
+            if (!me.Powers.IsRegistered(id) || !me.Powers.IsAvailable(id)) return null;
+            string sworn = AvengerFeatures.OathTarget(me);
+            if (sworn != null && enemies.Any(e => e.Id == sworn)) return null;
+            bool sturdy = enemies.Any(e => !e.IsMinion);
+            var target = enemies.Where(e => (!sturdy || !e.IsMinion) && Targeting.Range(grid, grid.SpaceOf(me), grid.SpaceOf(e)) <= 10
+                                            && Targeting.CanTarget(grid, me, e, 10))
+                .OrderByDescending(e => TargetValue(grid, me, e) - 0.2 * Targeting.Range(grid, grid.SpaceOf(me), grid.SpaceOf(e)))
+                .ThenBy(e => e.Id, StringComparer.Ordinal).FirstOrDefault();
+            return target == null ? null : CombatCommand.Power(id, target);
         }
 
         // ---- Weapons ----

@@ -318,6 +318,8 @@ namespace DnD4e.Core.Content
         public bool MarkedByUser { get; set; }
         /// <summary>"One creature that is your quarry" (shadow wasp strike): every target must be the user's quarry.</summary>
         public bool QuarryOnly { get; set; }
+        /// <summary>"Your oath of enmity target".</summary>
+        public bool OathTargetOnly { get; set; }
         /// <summary>"One ally within a number of squares equal to your Wisdom modifier" (benign transposition): the range of an ally target.</summary>
         public Ability? WithinAbility { get; set; }
     }
@@ -1048,6 +1050,8 @@ namespace DnD4e.Core.Content
         RegainArcanePower,
         /// <summary>Deadly trickster's epic trick: one of four recoveries.</summary>
         EpicTrick,
+        /// <summary>One of the avenger's special effects; <see cref="EffectStep.Trick"/> says which.</summary>
+        Avenger,
     }
 
     /// <summary>What an <see cref="StepKind.AttackInterrupt"/> step does to the triggering attack.</summary>
@@ -1181,6 +1185,8 @@ namespace DnD4e.Core.Content
         SecondAttack,
         AnyTargetHit,
         NoTargetHit,
+        /// <summary>No enemy of the user is adjacent to the target (death stroke).</summary>
+        TargetHasNoAdjacentEnemy,
         TargetNotActed,
         TargetHasKeyword,
         NoDailyLeft,
@@ -1288,6 +1294,8 @@ namespace DnD4e.Core.Content
 
         // Ongoing damage, temporary hit points, attack or defense modifier
         public int Amount { get; set; }
+        /// <summary>Which avenger effect a <see cref="StepKind.Avenger"/> step is.</summary>
+        public AvengerTrick Trick { get; set; }
 
         // Condition and durations
         public List<Condition> Conditions { get; set; } = new List<Condition>();
@@ -1471,6 +1479,60 @@ namespace DnD4e.Core.Content
         internal EffectStep Copy() => (EffectStep)MemberwiseClone();
     }
 
+    /// <summary>The avenger's special effects (avenger.md "Avenger Encounter/Daily Powers", PHB2 pp. 33-41).</summary>
+    public enum AvengerTrick
+    {
+        None,
+        /// <summary>The target becomes the oath of enmity target.</summary>
+        SetOath,
+        /// <summary>Enemies that hit or miss the user, or end their turn next to it, take damage (avenging echo).</summary>
+        AuraAttackedOrEndsAdjacent,
+        /// <summary>Enemies that end their turn next to the user take damage.</summary>
+        AuraEndsAdjacent,
+        /// <summary>Enemies that start their turn next to the user, or hit or miss it with a melee attack, take damage (aspect of fury).</summary>
+        AuraFury,
+        /// <summary>Enemies that end their turn next to the target take damage (halo of fire).</summary>
+        AuraAroundTarget,
+        /// <summary>If the target doesn't end its next turn next to the user, the user shifts closer (bond of pursuit).</summary>
+        BondShift,
+        /// <summary>The first time another enemy hits or misses the user, the target takes damage (bond of retribution).</summary>
+        BondRadiant,
+        /// <summary>When the target hits or misses the user, it gains the step's conditions (avenger's shield, aspect of terror).</summary>
+        OnAttacksMe,
+        /// <summary>For the encounter, after the target's turn in which it moved, the user shifts 3 squares closer (oath of pursuit).</summary>
+        Pursue,
+        /// <summary>At the start of the user's turn, if the target is more than 3 squares away, it can teleport within 3 of it.</summary>
+        FinalDuel,
+        /// <summary>The target takes damage at the end of a turn in which it didn't move (oath of divine lightning).</summary>
+        MoveOrBurn,
+        /// <summary>The target takes damage at the start of its turn while the user is within 5 squares (aspect of death).</summary>
+        DeathAura,
+        /// <summary>The user's hits on the target deal extra dice (oath of consuming light, temple of light).</summary>
+        DivineExtra,
+        /// <summary>The user regains the power if the target is alive and not adjacent at the end of its turn (inevitable end).</summary>
+        InevitableEnd,
+        /// <summary>The target takes damage whenever another enemy hits the user (bond of the sacred duel).</summary>
+        SacredDuel,
+        /// <summary>The target's attacks against creatures more than 5 squares from it automatically miss (sigil of carceri).</summary>
+        Carceri,
+        /// <summary>The user's avenger encounter attacks that miss the target deal half damage (sigil of damnation).</summary>
+        DamnationHalf,
+        /// <summary>A bonus to the user's next damage roll against the target (oath of the inevitable blade).</summary>
+        NextDamage,
+        /// <summary>If the target moves, the user can slide it 2 squares (avenging winds).</summary>
+        WindsSlide,
+        /// <summary>The user teleports to a square next to the target.</summary>
+        TeleportAdjacent,
+        /// <summary>The holder rolls twice with melee attacks against the user's oath target (sworn crusade).</summary>
+        Crusade,
+        /// <summary>Avalanche action: each hit of the turn pushes (hammer of judgment).</summary>
+        Avalanche,
+        /// <summary>A second creature the user can see takes the same damage as the target (shared madness).</summary>
+        SecondTakesSame,
+        /// <summary>The target takes damage equal to that of the critical hit just scored on the user (wrath of the divine).</summary>
+        ReturnCrit,
+    }
+
     /// <summary>Named triggers for triggered powers (Brief 05 §4 D7).</summary>
     public enum TriggerKind
     {
@@ -1590,6 +1652,13 @@ namespace DnD4e.Core.Content
         YourAttackDropsEnemy,
         /// <summary>"You roll a natural 20 on a saving throw" (Sehanine's Reversal): offered by the session.</summary>
         NaturalTwentySave,
+
+        /// <summary>The avenger's oath of enmity target drops to 0 hit points (blessing of vengeance).</summary>
+        OathTargetDrops,
+        /// <summary>An enemy scores a critical hit against you (wrath of the divine).</summary>
+        EnemyCritsYou,
+        /// <summary>An ally's attack roll against your oath of enmity target (divine guidance).</summary>
+        AllyAttacksOathTarget,
     }
 
     public static class TriggerInfo

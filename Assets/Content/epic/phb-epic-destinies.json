@@ -165,6 +165,38 @@
         "heading": "Eternal Seeker (PHB p. 175)",
         "book": "PHB"
       }
+    },
+    {
+      "id": "revered-one",
+      "name": "Revered One",
+      "powerSource": "Divine",
+      "features": [
+        {
+          "feature": "ImmortalFoe",
+          "level": 21,
+          "name": "Immortal Foe",
+          "text": "Immortal creatures take a –2 penalty to attack rolls against you. In addition, you gain a bonus to damage rolls against immortal creatures equal to your Wisdom modifier."
+        },
+        {
+          "feature": "ManifestTheDivine",
+          "level": 24,
+          "name": "Manifest the Divine",
+          "text": "You can use each of your Channel Divinity powers once per encounter. In addition, you can select any Channel Divinity feat, even if you do not worship the required god.",
+          "note": "The feats still ask for their god."
+        },
+        {
+          "feature": "BestowGrace",
+          "level": 30,
+          "name": "Bestow Grace",
+          "text": "When any ally within 20 squares of you drops to 0 hit points or fewer, you can spend a healing surge as an immediate interrupt. You regain no hit points, but the ally regains hit points as if he or she had spent a healing surge."
+        }
+      ],
+      "choices": [],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/06_epic_destinies.md",
+        "heading": "Revered One (PHB2 p. 175)",
+        "book": "PHB2"
+      }
     }
   ]
 }

@@ -1,0 +1,96 @@
+{
+  "classes": [
+    {
+      "id": "avenger",
+      "name": "Avenger",
+      "role": "Striker",
+      "powerSource": "Divine",
+      "keyAbilities": [
+        "Wisdom",
+        "Dexterity",
+        "Intelligence"
+      ],
+      "hitPointsAtFirstLevel": 14,
+      "hitPointsPerLevel": 6,
+      "healingSurgesPerDay": 7,
+      "defenseBonuses": {
+        "Fortitude": 1,
+        "Reflex": 1,
+        "Will": 1
+      },
+      "armorProficiencies": [
+        "cloth"
+      ],
+      "shieldProficiencies": [],
+      "weaponProficiencies": [
+        "simple-melee",
+        "military-melee",
+        "simple-ranged"
+      ],
+      "implements": [
+        "holy-symbol"
+      ],
+      "fixedSkills": [
+        "religion"
+      ],
+      "skillChoiceGroups": [],
+      "extraSkills": 3,
+      "classSkills": [
+        "acrobatics",
+        "athletics",
+        "endurance",
+        "heal",
+        "intimidate",
+        "perception",
+        "religion",
+        "stealth",
+        "streetwise"
+      ],
+      "features": [
+        "ChannelDivinity",
+        "ArmorOfFaith"
+      ],
+      "featureChoices": [
+        {
+          "id": "censure",
+          "name": "Avenger's Censure",
+          "options": [
+            {
+              "id": "pursuit",
+              "name": "Censure of Pursuit",
+              "features": [
+                "CensureOfPursuit"
+              ],
+              "powers": [],
+              "bonusFeats": []
+            },
+            {
+              "id": "retribution",
+              "name": "Censure of Retribution",
+              "features": [
+                "CensureOfRetribution"
+              ],
+              "powers": [],
+              "bonusFeats": []
+            }
+          ]
+        }
+      ],
+      "featurePowers": [
+        "avenger-oath-of-enmity",
+        "avenger-abjure-undead",
+        "avenger-divine-guidance"
+      ],
+      "bonusFeats": [],
+      "atWillPicks": 2,
+      "encounterPicks": 1,
+      "dailyPicks": 1,
+      "deityRule": "Compatible",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Class Traits (PHB2 p. 32)",
+        "book": "PHB2"
+      }
+    }
+  ]
+}

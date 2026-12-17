@@ -1,0 +1,4836 @@
+{
+  "powers": [
+    {
+      "id": "avenger-oath-of-enmity",
+      "name": "Oath of Enmity",
+      "owner": "avenger",
+      "kind": "Feature",
+      "usage": "Encounter",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 10,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Enemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Divine · Minor Action · Close burst 10",
+        "Target: One enemy you can see in burst",
+        "Effect: When you make a melee attack against the target and the target is the only enemy adjacent to you, you make two attack rolls and use either result. This effect lasts until the end of the encounter or until the target drops to 0 hit points, at which point you regain the use of this power. If another effect lets you roll twice and use the higher result when making an attack roll, this power has no effect on that attack. If an effect forces you to roll twice and use the lower result when making an attack roll, this power has no effect on that attack either. If an effect lets you reroll an attack roll and you rolled twice because of this power, you reroll both dice."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Oath of Enmity — Avenger Feature (PHB2 p. 34)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "SetOath",
+          "duration": "EndOfEncounter"
+        }
+      ]
+    },
+    {
+      "id": "avenger-abjure-undead",
+      "name": "Channel Divinity: Abjure Undead",
+      "owner": "avenger",
+      "kind": "Feature",
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1,
+        "keywords": [
+          "undead"
+        ]
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "channelDivinity": true,
+      "scaling": [
+        {
+          "level": 5,
+          "dice": "4d10"
+        },
+        {
+          "level": 11,
+          "dice": "5d10"
+        },
+        {
+          "level": 15,
+          "dice": "6d10"
+        },
+        {
+          "level": 21,
+          "dice": "7d10"
+        },
+        {
+          "level": 25,
+          "dice": "8d10"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement, Radiant · Standard Action · Close burst 5",
+        "Target: One undead creature in burst",
+        "Attack: Wisdom vs. Will",
+        "Hit: 3d10 + Wisdom modifier radiant damage, and you pull the target a number of squares equal to 1 + your Wisdom modifier. The target is also immobilized until the end of your next turn. Level 5: 4d10 + Wisdom modifier damage.",
+        "Level 11: 5d10 + Wisdom modifier damage. Level 15: 6d10 + Wisdom modifier damage.",
+        "Level 21: 7d10 + Wisdom modifier damage. Level 25: 8d10 + Wisdom modifier damage.",
+        "Miss: Half damage, and you pull the target 1 square."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Channel Divinity: Abjure Undead — Avenger Feature (PHB2 p. 34)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d10",
+          "ability": "Wisdom",
+          "types": "Radiant"
+        },
+        {
+          "kind": "Pull",
+          "applies": "Target",
+          "distance": 1,
+          "distanceAbility": "Wisdom"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Pull",
+          "applies": "Target",
+          "distance": 1
+        }
+      ]
+    },
+    {
+      "id": "avenger-divine-guidance",
+      "name": "Channel Divinity: Divine Guidance",
+      "owner": "avenger",
+      "kind": "Feature",
+      "usage": "Encounter",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 10,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "AllyAttacksOathTarget",
+      "channelDivinity": true,
+      "text": [
+        "Encounter ✦ Divine · Immediate Interrupt · Close burst 10",
+        "Trigger: An ally within 10 squares of you makes an attack roll against your oath of enmity target",
+        "Target: The triggering ally",
+        "Effect: The target makes a second attack roll and uses either result."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Channel Divinity: Divine Guidance — Avenger Feature (PHB2 p. 34)",
+        "book": "PHB2"
+      },
+      "isTriggered": true,
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "None",
+          "duration": "EndOfTurn"
+        }
+      ]
+    },
+    {
+      "id": "avenger-bond-of-pursuit",
+      "name": "Bond of Pursuit",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "At-Will ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 1[W] + Wisdom modifier damage. If the target doesn’t end its next turn adjacent to you, you can shift a number of squares equal to 1 + your Dexterity modifier as a free action, and you must end that shift closer to the target.",
+        "Level 21: 2[W] + Wisdom modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Bond of Pursuit — Avenger Attack 1 (PHB2 p. 35)",
+        "book": "PHB2"
+      },
+      "scaling": [
+        {
+          "level": 21,
+          "weaponDice": 2
+        }
+      ],
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Wisdom"
+        },
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "BondShift",
+          "duration": "EndOfNextTurn",
+          "targetsTurn": true
+        }
+      ]
+    },
+    {
+      "id": "avenger-bond-of-retribution",
+      "name": "Bond of Retribution",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Divine",
+        "Radiant",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "At-Will ✦ Divine, Radiant, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 1[W] + Wisdom modifier damage. The first time an enemy other than the target hits or misses you before the end of your next turn, the target takes radiant damage equal to your Intelligence modifier.",
+        "Level 21: 2[W] + Wisdom modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Bond of Retribution — Avenger Attack 1 (PHB2 p. 35)",
+        "book": "PHB2"
+      },
+      "scaling": [
+        {
+          "level": 21,
+          "weaponDice": 2
+        }
+      ],
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Wisdom"
+        },
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "BondRadiant",
+          "duration": "EndOfNextTurn",
+          "types": "Radiant",
+          "ability": "Intelligence"
+        }
+      ]
+    },
+    {
+      "id": "avenger-overwhelming-strike",
+      "name": "Overwhelming Strike",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "At-Will ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 1[W] + Wisdom modifier damage. You shift 1 square and slide the target 1 square into the space you occupied.",
+        "Level 21: 2[W] + Wisdom modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Overwhelming Strike — Avenger Attack 1 (PHB2 p. 35)",
+        "book": "PHB2"
+      },
+      "scaling": [
+        {
+          "level": 21,
+          "weaponDice": 2
+        }
+      ],
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Wisdom"
+        },
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "distance": 1,
+          "optional": true
+        },
+        {
+          "kind": "Slide",
+          "applies": "Target",
+          "distance": 1,
+          "intoVacatedSquare": true
+        }
+      ]
+    },
+    {
+      "id": "avenger-radiant-vengeance",
+      "name": "Radiant Vengeance",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d8",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "TemporaryHitPoints",
+          "applies": "User",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "dice": "2d8"
+        }
+      ],
+      "text": [
+        "At-Will ✦ Divine, Implement, Radiant · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 1d8 + Wisdom modifier radiant damage, and you gain temporary hit points equal to your Wisdom modifier.",
+        "Level 21: 2d8 + Wisdom modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Radiant Vengeance — Avenger Attack 1 (PHB2 p. 35)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "avenger-angelic-alacrity",
+      "name": "Angelic Alacrity",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Encounter ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Effect: Before the attack, you shift 2 squares. Censure of Pursuit: The number of squares you shift equals 1 + your Dexterity modifier.",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 2[W] + Wisdom modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Angelic Alacrity — Avenger Attack 1 (PHB2 p. 35)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Wisdom"
+        }
+      ],
+      "beforeAttack": [
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "distance": 2,
+          "optional": true,
+          "rider": {
+            "feature": "CensureOfPursuit",
+            "amount": 1,
+            "ability": "Dexterity"
+          }
+        }
+      ]
+    },
+    {
+      "id": "avenger-avenging-echo",
+      "name": "Avenging Echo",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Radiant",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Encounter ✦ Divine, Radiant, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 1[W] + Wisdom modifier damage. Until the end of your next turn, any enemy that ends its turn adjacent to you or that hits or misses you takes 5 radiant damage. Censure of Retribution: The radiant damage equals 5 + your Intelligence modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Avenging Echo — Avenger Attack 1 (PHB2 p. 35)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Wisdom"
+        },
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "AuraAttackedOrEndsAdjacent",
+          "duration": "EndOfNextTurn",
+          "amount": 5,
+          "types": "Radiant",
+          "rider": {
+            "feature": "CensureOfRetribution",
+            "amount": 0,
+            "extraAbility": "Intelligence"
+          }
+        }
+      ]
+    },
+    {
+      "id": "avenger-shared-madness",
+      "name": "Shared Madness",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "text": [
+        "Encounter ✦ Divine, Implement, Psychic · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Wisdom vs. Will",
+        "Hit: 1d10 + Wisdom modifier psychic damage, and a second creature you can see takes the same damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Shared Madness — Avenger Attack 1 (PHB2 p. 35)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d10",
+          "ability": "Wisdom",
+          "types": "Psychic"
+        },
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "SecondTakesSame",
+          "duration": "EndOfNextTurn"
+        }
+      ]
+    },
+    {
+      "id": "avenger-whirlwind-charge",
+      "name": "Whirlwind Charge",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Encounter ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 2[W] + Wisdom modifier damage.",
+        "Special: When charging, you can use this power in place of a melee basic attack. If you charge, you gain a +4 bonus to AC against opportunity attacks you provoke while moving to the target."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Whirlwind Charge — Avenger Attack 1 (PHB2 p. 35)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Wisdom"
+        }
+      ]
+    },
+    {
+      "id": "avenger-aspect-of-might",
+      "name": "Aspect of Might",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Daily ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 3[W] + Wisdom modifier damage.",
+        "Miss: Half damage.",
+        "Effect: Until the end of the encounter, you gain a +5 power bonus to Athletics checks, a +2 power bonus to speed, and a +2 power bonus to the damage rolls of melee attacks."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Aspect of Might — Avenger Attack 1 (PHB2 p. 36)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Wisdom"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "DamageModifier",
+          "applies": "User",
+          "amount": 2,
+          "powerBonus": true,
+          "duration": "EndOfEncounter"
+        },
+        {
+          "kind": "SpeedModifier",
+          "applies": "User",
+          "amount": 2,
+          "duration": "EndOfEncounter"
+        }
+      ]
+    },
+    {
+      "id": "avenger-oath-of-the-final-duel",
+      "name": "Oath of the Final Duel",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Teleportation",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Daily ✦ Divine, Teleportation, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 2[W] + Wisdom modifier damage.",
+        "Miss: Half damage.",
+        "Effect: Until the end of the encounter, if the target is more than 3 squares away from you at the start of your turn, you can teleport to a space within 3 squares of it as a minor action. This effect ends if you end your turn more than 3 squares away from the target."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Oath of the Final Duel — Avenger Attack 1 (PHB2 p. 36)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Wisdom"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "FinalDuel",
+          "duration": "EndOfEncounter"
+        }
+      ]
+    },
+    {
+      "id": "avenger-renewing-strike",
+      "name": "Renewing Strike",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Healing",
+        "Implement",
+        "Lightning"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d10",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Lightning",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Healing, Implement, Lightning · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 2d10 + Wisdom modifier lightning damage.",
+        "Miss: Half damage.",
+        "Effect: You can spend a healing surge."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Renewing Strike — Avenger Attack 1 (PHB2 p. 36)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "avenger-temple-of-light",
+      "name": "Temple of Light",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Radiant",
+        "Weapon",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Daily ✦ Divine, Radiant, Weapon, Zone · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 2[W] + Wisdom modifier radiant damage.",
+        "Effect: The attack creates a zone of radiant energy in a burst 2 centered on the target. The zone lasts until the end of the encounter. When the target moves, the zone moves with it, remaining centered on it. Whenever you hit a creature that is within the zone, that attack deals 1d6 extra radiant damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Temple of Light — Avenger Attack 1 (PHB2 p. 36)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Wisdom",
+          "types": "Radiant"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "DivineExtra",
+          "duration": "EndOfEncounter",
+          "dice": "1d6"
+        }
+      ]
+    },
+    {
+      "id": "avenger-blessing-of-vengeance",
+      "name": "Blessing of Vengeance",
+      "owner": "avenger",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Free",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "OathTargetDrops",
+      "text": [
+        "Daily ✦ Divine · Free Action · Personal",
+        "Trigger: Your oath of enmity target drops to 0 hit points",
+        "Effect: You gain temporary hit points equal to your healing surge value."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Blessing of Vengeance — Avenger Utility 2 (PHB2 p. 36)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "TemporaryHitPoints",
+          "applies": "User",
+          "plusSurgeValue": true
+        }
+      ]
+    },
+    {
+      "id": "avenger-distracting-flare",
+      "name": "Distracting Flare",
+      "owner": "avenger",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Divine · Move Action · Personal",
+        "Effect: You become invisible and move your speed. You are invisible until the end of the movement."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Distracting Flare — Avenger Utility 2 (PHB2 p. 36)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "speedTimes": 1,
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "avenger-refocus-enmity",
+      "name": "Refocus Enmity",
+      "owner": "avenger",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 10,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Enemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Divine · Minor Action · Close burst 10",
+        "Target: One creature you can see in burst",
+        "Effect: The target becomes the target of your oath of enmity, replacing the current target."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Refocus Enmity — Avenger Utility 2 (PHB2 p. 36)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "SetOath",
+          "duration": "EndOfEncounter"
+        }
+      ]
+    },
+    {
+      "id": "avenger-resonant-escape",
+      "name": "Resonant Escape",
+      "owner": "avenger",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Teleportation"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "EnemyMeleeAttacksYou",
+      "text": [
+        "Encounter ✦ Divine, Teleportation · Immediate Reaction · Personal",
+        "Trigger: An enemy hits or misses you with a melee attack",
+        "Effect: You teleport 3 squares."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Resonant Escape — Avenger Utility 2 (PHB2 p. 36)",
+        "book": "PHB2"
+      },
+      "isTriggered": true,
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "Teleport",
+          "applies": "User",
+          "distance": 3
+        }
+      ]
+    },
+    {
+      "id": "avenger-deflecting-thunder",
+      "name": "Deflecting Thunder",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Thunder",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Thunder",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Thunder, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 1[W] + Wisdom modifier thunder damage. Until the end of your next turn, the next melee or ranged attack against you instead targets an enemy adjacent to you other than the attacker."
+      ],
+      "unsupported": "turning the next attack onto another enemy is not built",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Deflecting Thunder — Avenger Attack 3 (PHB2 p. 36)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "avenger-enmity-s-reach",
+      "name": "Enmity’s Reach",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Thunder"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d10",
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Thunder",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Pull",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 2,
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Implement, Thunder · Standard Action · Close burst 5",
+        "Target: One creature in burst",
+        "Attack: Wisdom vs. Fortitude",
+        "Hit: 1d10 + Wisdom modifier thunder damage, and you pull the target 2 squares. The target is slowed until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Enmity’s Reach — Avenger Attack 3 (PHB2 p. 36)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "avenger-halo-of-fire",
+      "name": "Halo of Fire",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Fire",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Encounter ✦ Divine, Fire, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 2[W] + Wisdom modifier fire damage. Until the end of your next turn, any enemy that ends its turn adjacent to the target takes 5 fire damage. Censure of Retribution: The fire damage equals 5 + your Intelligence modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Halo of Fire — Avenger Attack 3 (PHB2 p. 37)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Wisdom",
+          "types": "Fire"
+        },
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "AuraAroundTarget",
+          "duration": "EndOfNextTurn",
+          "amount": 5,
+          "types": "Fire",
+          "rider": {
+            "feature": "CensureOfRetribution",
+            "amount": 0,
+            "extraAbility": "Intelligence"
+          }
+        }
+      ]
+    },
+    {
+      "id": "avenger-sequestering-strike",
+      "name": "Sequestering Strike",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Teleportation",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Encounter ✦ Divine, Teleportation, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 2[W] + Wisdom modifier damage, and you teleport the target 2 squares. You then teleport to a space adjacent to the target. Censure of Pursuit: The number of squares you teleport the target equals 1 + your Dexterity modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Sequestering Strike — Avenger Attack 3 (PHB2 p. 37)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Wisdom"
+        },
+        {
+          "kind": "TeleportTarget",
+          "applies": "Target",
+          "distance": 2,
+          "rider": {
+            "feature": "CensureOfPursuit",
+            "amount": 1,
+            "ability": "Dexterity"
+          }
+        },
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "TeleportAdjacent",
+          "duration": "EndOfNextTurn"
+        }
+      ]
+    },
+    {
+      "id": "avenger-bond-of-foresight",
+      "name": "Bond of Foresight",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Daily ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 2[W] + Wisdom modifier damage.",
+        "Miss: Half damage.",
+        "Effect: When the target hits or misses you or shifts, the target provokes an opportunity attack from you (save ends)."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Bond of Foresight — Avenger Attack 5 (PHB2 p. 37)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Wisdom"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Watch",
+          "applies": "Target",
+          "duration": "SaveEnds",
+          "watch": {
+            "shift": true,
+            "attacks": "AgainstUser",
+            "reaction": true,
+            "immediate": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "avenger-dawn-fire-sigil",
+      "name": "Dawn Fire Sigil",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Radiant",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Daily ✦ Divine, Radiant, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 2[W] + Wisdom modifier radiant damage.",
+        "Miss: Half damage.",
+        "Effect: The target doesn’t benefit from cover or concealment against your attacks (save ends). The target can still benefit from superior cover or total concealment against your attacks. Until the end of the encounter, you gain a +1 bonus to attack rolls against the target."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Dawn Fire Sigil — Avenger Attack 5 (PHB2 p. 37)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Wisdom",
+          "types": "Radiant"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "AttackModifier",
+          "applies": "User",
+          "amount": 1,
+          "duration": "EndOfEncounter",
+          "againstTarget": true
+        }
+      ]
+    },
+    {
+      "id": "avenger-executioner-s-cloak",
+      "name": "Executioner’s Cloak",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Illusion",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Daily ✦ Divine, Illusion, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 2[W] + Wisdom modifier damage, and you are invisible to the target (save ends).",
+        "Aftereffect: You are invisible to the target until the end of your next turn.",
+        "Miss: Half damage, and you are invisible to the target until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Executioner’s Cloak — Avenger Attack 5 (PHB2 p. 37)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Wisdom"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [],
+          "duration": "SaveEnds",
+          "invisibleToTarget": true
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [],
+          "duration": "EndOfNextTurn",
+          "invisibleToTarget": true
+        }
+      ]
+    },
+    {
+      "id": "avenger-oath-of-consuming-light",
+      "name": "Oath of Consuming Light",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "text": [
+        "Daily ✦ Divine, Implement, Radiant · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 2d10 + Wisdom modifier radiant damage. Whenever you hit the target with a divine power, the target takes 1d6 extra radiant damage (save ends).",
+        "Aftereffect: Whenever you hit the target with a divine power, the target takes 1d4 extra radiant damage (save ends).",
+        "Miss: Half damage. Whenever you hit the target with a divine power, the target takes 1d4 extra radiant damage (save ends)."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Oath of Consuming Light — Avenger Attack 5 (PHB2 p. 37)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d10",
+          "ability": "Wisdom",
+          "types": "Radiant"
+        },
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "DivineExtra",
+          "duration": "EndOfEncounter",
+          "dice": "1d6"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "DivineExtra",
+          "duration": "EndOfEncounter",
+          "dice": "1d4"
+        }
+      ]
+    },
+    {
+      "id": "avenger-aspect-of-agility",
+      "name": "Aspect of Agility",
+      "owner": "avenger",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Divine · Move Action · Personal",
+        "Effect: You shift 5 squares, and you gain a +2 bonus to AC and Reflex until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Aspect of Agility — Avenger Utility 6 (PHB2 p. 37)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "distance": 5,
+          "optional": true
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "amount": 2,
+          "duration": "EndOfNextTurn",
+          "defense": "AC"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "amount": 2,
+          "duration": "EndOfNextTurn",
+          "defense": "Reflex"
+        }
+      ]
+    },
+    {
+      "id": "avenger-oath-of-enduring-wrath",
+      "name": "Oath of Enduring Wrath",
+      "owner": "avenger",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine · Minor Action · Personal",
+        "Effect: You gain a +2 power bonus to saving throws until the end of the encounter."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Oath of Enduring Wrath — Avenger Utility 6 (PHB2 p. 37)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "SaveBonus",
+          "applies": "User",
+          "amount": 2,
+          "duration": "EndOfEncounter"
+        }
+      ]
+    },
+    {
+      "id": "avenger-oath-of-the-relentless-hunter",
+      "name": "Oath of the Relentless Hunter",
+      "owner": "avenger",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "MeleeTouch",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine · Minor Action · Melee touch",
+        "Target: One creature",
+        "Effect: Until you use this power on a different target, you can take a standard action to determine the distance and the direction to the target. The distance and the direction are based on a straight line between you and the target, ignoring any barriers. If the target is on a different plane from you, you know which plane but gain no other information."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Oath of the Relentless Hunter — Avenger Utility 6 (PHB2 p. 37)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "NoCombatEffect",
+          "applies": "User"
+        }
+      ]
+    },
+    {
+      "id": "avenger-wrath-of-the-divine",
+      "name": "Wrath of the Divine",
+      "owner": "avenger",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Radiant"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 10,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "EnemyCritsYou",
+      "text": [
+        "Daily ✦ Divine, Radiant · Immediate Reaction · Close burst 10",
+        "Trigger: An enemy scores a critical hit against you",
+        "Target: Your oath of enmity target in burst",
+        "Effect: The target takes radiant damage equal to the critical hit’s damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Wrath of the Divine — Avenger Utility 6 (PHB2 p. 38)",
+        "book": "PHB2"
+      },
+      "isTriggered": true,
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "ReturnCrit",
+          "duration": "EndOfTurn"
+        }
+      ]
+    },
+    {
+      "id": "avenger-avenging-winds",
+      "name": "Avenging Winds",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "text": [
+        "Encounter ✦ Divine, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 2d8 + Wisdom modifier damage. Until the end of your next turn, if the target moves, you can slide it 2 squares as an immediate reaction."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Avenging Winds — Avenger Attack 7 (PHB2 p. 38)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Wisdom"
+        },
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "WindsSlide",
+          "duration": "EndOfNextTurn"
+        }
+      ]
+    },
+    {
+      "id": "avenger-blade-step",
+      "name": "Blade Step",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Teleportation",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Encounter ✦ Divine, Teleportation, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 2[W] + Wisdom modifier damage, and you teleport 10 squares to a space that must be adjacent to an enemy."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Blade Step — Avenger Attack 7 (PHB2 p. 38)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Wisdom"
+        },
+        {
+          "kind": "Teleport",
+          "applies": "User",
+          "distance": 10
+        }
+      ]
+    },
+    {
+      "id": "avenger-inexorable-pursuit",
+      "name": "Inexorable Pursuit",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Encounter ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Effect: Before the attack, you gain phasing until the end of your turn, and you shift 3 squares. Censure of Pursuit: The number of squares you shift equals 2 + your Dexterity modifier.",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 2[W] + Wisdom modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Inexorable Pursuit — Avenger Attack 7 (PHB2 p. 38)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Wisdom"
+        }
+      ],
+      "beforeAttack": [
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "distance": 3,
+          "optional": true,
+          "rider": {
+            "feature": "CensureOfPursuit",
+            "amount": 2,
+            "ability": "Dexterity"
+          }
+        }
+      ]
+    },
+    {
+      "id": "avenger-splinter-the-formation",
+      "name": "Splinter the Formation",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Teleportation",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Encounter ✦ Divine, Teleportation, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 1[W] + Wisdom modifier damage, and you teleport each enemy within 2 squares of the target 2 squares. Censure of Retribution: The number of squares you teleport each enemy equals 1 + your Intelligence modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Splinter the Formation — Avenger Attack 7 (PHB2 p. 38)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Wisdom"
+        },
+        {
+          "kind": "TeleportTarget",
+          "applies": "EnemiesWithinOfTarget",
+          "distance": 2,
+          "within": 2,
+          "rider": {
+            "feature": "CensureOfRetribution",
+            "amount": 1,
+            "ability": "Intelligence"
+          }
+        }
+      ]
+    },
+    {
+      "id": "avenger-aspect-of-speed",
+      "name": "Aspect of Speed",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Daily ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Effect: Before and after the attack, you shift 5 squares.",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 2[W] + Wisdom modifier damage.",
+        "Miss: Half damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Aspect of Speed — Avenger Attack 9 (PHB2 p. 38)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Wisdom"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "distance": 5,
+          "optional": true
+        }
+      ],
+      "beforeAttack": [
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "distance": 5,
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "avenger-enduring-strike",
+      "name": "Enduring Strike",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Daily ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 3[W] + Wisdom modifier damage, and you make a saving throw with a +5 bonus.",
+        "Miss: Half damage, and you make a saving throw."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Enduring Strike — Avenger Attack 9 (PHB2 p. 38)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Wisdom"
+        },
+        {
+          "kind": "SavingThrow",
+          "applies": "User",
+          "amount": 5
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "SavingThrow",
+          "applies": "User"
+        }
+      ]
+    },
+    {
+      "id": "avenger-oath-of-pursuit",
+      "name": "Oath of Pursuit",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Daily ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 2[W] + Wisdom modifier damage.",
+        "Miss: Half damage.",
+        "Effect: Until the end of the encounter, if the target moves on its turn, you can shift 3 squares at the end of the target’s turn as an opportunity action. You must end this movement closer to the target."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Oath of Pursuit — Avenger Attack 9 (PHB2 p. 38)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Wisdom"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "Pursue",
+          "duration": "EndOfEncounter"
+        }
+      ]
+    },
+    {
+      "id": "avenger-temple-of-shadow",
+      "name": "Temple of Shadow",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Weapon",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Weapon, Zone · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 2[W] + Wisdom modifier damage.",
+        "Miss: Half damage.",
+        "Effect: The attack creates a zone of swirling shadows in a burst 1 centered on the target. The zone lasts until the end of the encounter. When the target moves, the zone moves with it, remaining centered on it. While you are within the zone, you gain concealment and can make Stealth checks to become hidden. When you leave the zone, you have concealment until the end of your turn."
+      ],
+      "unsupported": "the concealing zone that moves with the target is not built",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Temple of Shadow — Avenger Attack 9 (PHB2 p. 38)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "avenger-avenger-s-readiness",
+      "name": "Avenger’s Readiness",
+      "owner": "avenger",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "NoAction",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "InitiativeRolled",
+      "text": [
+        "Daily ✦ Divine · No Action · Personal",
+        "Trigger: You roll initiative at the beginning of an encounter",
+        "Effect: You gain a +5 power bonus to the initiative check. You shift 3 squares as a free action when the first creature in the initiative order starts its turn, even if you’re surprised."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Avenger’s Readiness — Avenger Utility 10 (PHB2 p. 39)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "InitiativeBonus",
+          "applies": "User",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "avenger-channel-endurance",
+      "name": "Channel Endurance",
+      "owner": "avenger",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Divine · Minor Action · Personal",
+        "Effect: You gain resist 5 to all damage until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Channel Endurance — Avenger Utility 10 (PHB2 p. 39)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "ResistDamage",
+          "applies": "User",
+          "amount": 5,
+          "duration": "EndOfNextTurn"
+        }
+      ]
+    },
+    {
+      "id": "avenger-eye-of-justice",
+      "name": "Eye of Justice",
+      "owner": "avenger",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Divine · Minor Action · Personal",
+        "Effect: Until the end of your next turn, you can see invisible creatures within 5 squares of you."
+      ],
+      "unsupported": "seeing invisible creatures is not built",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Eye of Justice — Avenger Utility 10 (PHB2 p. 39)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "avenger-river-of-life",
+      "name": "River of Life",
+      "owner": "avenger",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Healing"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine, Healing · Minor Action · Personal",
+        "Effect: You gain regeneration 5 until the end of the encounter."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "River of Life — Avenger Utility 10 (PHB2 p. 39)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "Regeneration",
+          "applies": "User",
+          "amount": 5,
+          "duration": "EndOfEncounter"
+        }
+      ]
+    },
+    {
+      "id": "avenger-cloud-of-souls",
+      "name": "Cloud of Souls",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Psychic",
+        "Weapon",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Psychic",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Psychic, Weapon, Zone · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. Will",
+        "Hit: 2[W] + Wisdom modifier psychic damage. The attack creates a zone of shrieking souls in a close burst 1. The zone lasts until the end of your next turn or until you dismiss it as a minor action. Any enemy that enters the zone is dazed until the end of your next turn. Censure of Retribution: Until the end of your next turn, you gain a bonus to attack rolls against the target equal to one-half your Intelligence modifier."
+      ],
+      "unsupported": "the dazing zone and the censure bonus are not built",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Cloud of Souls — Avenger Attack 13 (PHB2 p. 39)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "avenger-light-of-the-avenging-sun",
+      "name": "Light of the Avenging Sun",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Radiant",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Encounter ✦ Divine, Radiant, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 2[W] + Wisdom modifier radiant damage, and the target takes a –4 penalty to attack rolls against you until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Light of the Avenging Sun — Avenger Attack 13 (PHB2 p. 39)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Wisdom",
+          "types": "Radiant"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "amount": 4,
+          "duration": "EndOfNextTurn",
+          "againstTarget": true
+        }
+      ]
+    },
+    {
+      "id": "avenger-sequestering-word",
+      "name": "Sequestering Word",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Teleportation",
+        "Thunder"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "text": [
+        "Encounter ✦ Divine, Implement, Teleportation, Thunder · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Wisdom vs. Will",
+        "Hit: 2d8 + Wisdom modifier thunder damage, and you teleport the target 5 squares. You then teleport to a space adjacent to the target. Censure of Pursuit: Until the end of your next turn, any enemy that ends its turn adjacent to you takes thunder damage equal to 5 + your Dexterity modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Sequestering Word — Avenger Attack 13 (PHB2 p. 39)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Wisdom",
+          "types": "Thunder"
+        },
+        {
+          "kind": "TeleportTarget",
+          "applies": "Target",
+          "distance": 5
+        },
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "TeleportAdjacent",
+          "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "AuraEndsAdjacent",
+          "duration": "EndOfNextTurn",
+          "amount": 5,
+          "types": "Thunder",
+          "rider": {
+            "feature": "CensureOfPursuit",
+            "amount": -1,
+            "extraAbility": "Dexterity"
+          }
+        }
+      ]
+    },
+    {
+      "id": "avenger-whirling-blades",
+      "name": "Whirling Blades",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Encounter ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC. You gain a +2 bonus to the attack roll if no enemy is adjacent to the target.",
+        "Hit: 3[W] + Wisdom modifier damage. The attack deals 5 extra damage if no enemy is adjacent to the target."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Whirling Blades — Avenger Attack 13 (PHB2 p. 39)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Wisdom"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "when": "TargetHasNoAdjacentEnemy",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "flat": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "avenger-aspect-of-fury",
+      "name": "Aspect of Fury",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Daily ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 3[W] + Wisdom modifier damage.",
+        "Miss: Half damage.",
+        "Effect: Until the end of the encounter, any enemy that starts its turn adjacent to you or that hits or misses you with a melee attack takes 5 damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Aspect of Fury — Avenger Attack 15 (PHB2 p. 39)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Wisdom"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "AuraFury",
+          "duration": "EndOfEncounter",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "avenger-bond-of-the-sacred-duel",
+      "name": "Bond of the Sacred Duel",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Psychic",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "text": [
+        "Daily ✦ Divine, Psychic, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. Will",
+        "Hit: 2[W] + Wisdom modifier psychic damage.",
+        "Miss: Half damage.",
+        "Effect: Until the end of the encounter or until you attack anyone other than the target, the target takes 5 psychic damage whenever another enemy hits you."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Bond of the Sacred Duel — Avenger Attack 15 (PHB2 p. 40)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Wisdom",
+          "types": "Psychic"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "SacredDuel",
+          "duration": "EndOfEncounter",
+          "amount": 5,
+          "types": "Psychic"
+        }
+      ]
+    },
+    {
+      "id": "avenger-oath-of-divine-lightning",
+      "name": "Oath of Divine Lightning",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Lightning",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Daily ✦ Divine, Lightning, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 3[W] + Wisdom modifier lightning damage. The target takes 5 lightning damage at the end of its turn if it doesn’t move at least 1 square during its turn (save ends). Shifting doesn’t count toward this movement.",
+        "Miss: Half damage, and the target takes 5 lightning damage at the end of its next turn if it doesn’t move at least 1 square during that turn. Shifting doesn’t count toward this movement."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Oath of Divine Lightning — Avenger Attack 15 (PHB2 p. 40)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Wisdom",
+          "types": "Lightning"
+        },
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "MoveOrBurn",
+          "duration": "SaveEnds",
+          "amount": 5,
+          "types": "Lightning"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "MoveOrBurn",
+          "duration": "EndOfNextTurn",
+          "amount": 5,
+          "types": "Lightning",
+          "targetsTurn": true
+        }
+      ]
+    },
+    {
+      "id": "avenger-sigil-of-carceri",
+      "name": "Sigil of Carceri",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Force",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Fortitude"
+      },
+      "text": [
+        "Daily ✦ Divine, Force, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Wisdom vs. Fortitude",
+        "Hit: 2d10 + Wisdom modifier force damage. The target is immobilized, and its attacks against creatures more than 5 squares away from it automatically miss (save ends both).",
+        "Miss: Half damage. Until the end of your next turn, the target is immobilized, and its attacks against creatures more than 5 squares away from it automatically miss."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Sigil of Carceri — Avenger Attack 15 (PHB2 p. 40)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d10",
+          "ability": "Wisdom",
+          "types": "Force"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "SaveEnds"
+        },
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "Carceri",
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "Carceri",
+          "duration": "EndOfNextTurn"
+        }
+      ]
+    },
+    {
+      "id": "avenger-astral-cloak",
+      "name": "Astral Cloak",
+      "owner": "avenger",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Illusion"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Divine, Illusion · Minor Action · Personal",
+        "Effect: You become invisible until the end of your turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Astral Cloak — Avenger Utility 16 (PHB2 p. 40)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "Invisible",
+          "applies": "User",
+          "duration": "EndOfTurn"
+        }
+      ]
+    },
+    {
+      "id": "avenger-bulwark-of-defiance",
+      "name": "Bulwark of Defiance",
+      "owner": "avenger",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "NoAction",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Divine · No Action · Personal",
+        "Trigger: You fail a saving throw other than a death saving throw",
+        "Effect: Until the end of your next turn, the effect you failed the saving throw against doesn’t affect you, but you make saving throws against it as normal."
+      ],
+      "unsupported": "reacting to a failed saving throw is not built",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Bulwark of Defiance — Avenger Utility 16 (PHB2 p. 40)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "avenger-vengeful-revenant",
+      "name": "Vengeful Revenant",
+      "owner": "avenger",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Healing"
+      ],
+      "action": "NoAction",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 5,
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill",
+          "powerBonus": true
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Healing · No Action · Personal",
+        "Trigger: You fail a death saving throw",
+        "Effect: You succeed on the death saving throw and spend a healing surge. You gain a +5 power bonus to all defenses until the end of your next turn."
+      ],
+      "unsupported": "reacting to a failed death saving throw is not built",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Vengeful Revenant — Avenger Utility 16 (PHB2 p. 40)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "avenger-winds-of-the-astral-sea",
+      "name": "Winds of the Astral Sea",
+      "owner": "avenger",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Teleportation"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Teleport",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "distance": 4,
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Teleportation · Move Action · Personal",
+        "Effect: You teleport 4 squares."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Winds of the Astral Sea — Avenger Utility 16 (PHB2 p. 40)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "avenger-astral-fury",
+      "name": "Astral Fury",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Psychic",
+        "Teleportation"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 2
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "text": [
+        "Encounter ✦ Divine, Implement, Psychic, Teleportation · Standard Action · Ranged 10",
+        "Target: One or two creatures",
+        "Attack: Wisdom vs. Will",
+        "Hit: 2d6 + Wisdom modifier psychic damage, and you teleport the target 3 squares. The target is immobilized until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Astral Fury — Avenger Attack 17 (PHB2 p. 40)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d6",
+          "ability": "Wisdom",
+          "types": "Psychic"
+        },
+        {
+          "kind": "TeleportTarget",
+          "applies": "Target",
+          "distance": 3
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ]
+    },
+    {
+      "id": "avenger-ready-the-final-blow",
+      "name": "Ready the Final Blow",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Encounter ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 2[W] + Wisdom modifier damage, and the target is immobilized until the end of your next turn. You gain a +2 bonus to your next attack roll against the target before the end of your next turn. Censure of Pursuit: The bonus to the attack roll equals 2 + your Dexterity modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Ready the Final Blow — Avenger Attack 17 (PHB2 p. 40)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Wisdom"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn"
+        },
+        {
+          "kind": "AttackModifier",
+          "applies": "User",
+          "amount": 2,
+          "duration": "EndOfNextTurn",
+          "againstTarget": true,
+          "nextAttackOnly": true,
+          "rider": {
+            "feature": "CensureOfPursuit",
+            "amount": 2,
+            "ability": "Dexterity"
+          }
+        }
+      ]
+    },
+    {
+      "id": "avenger-spectral-charge",
+      "name": "Spectral Charge",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Encounter ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Effect: Before the attack, you become insubstantial until the end of your next turn.",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 2[W] + Wisdom modifier damage.",
+        "Special: When charging, you can use this power in place of a melee basic attack. If you charge, you become insubstantial when you begin the charge."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Spectral Charge — Avenger Attack 17 (PHB2 p. 41)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Wisdom"
+        }
+      ],
+      "beforeAttack": [
+        {
+          "kind": "Insubstantial",
+          "applies": "User",
+          "duration": "EndOfNextTurn"
+        }
+      ]
+    },
+    {
+      "id": "avenger-warding-blade",
+      "name": "Warding Blade",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Thunder",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Encounter ✦ Divine, Thunder, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 2[W] + Wisdom modifier thunder damage, and you push any enemy within 2 squares of you, other than the target, 2 squares. Until the end of your next turn, if any enemy other than the target enters a square adjacent to you or hits or misses you from a square within your reach, you can make a melee basic attack against that enemy as an opportunity action. Censure of Retribution: You gain a power bonus to the attack roll of the melee basic attack equal to your Intelligence modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Warding Blade — Avenger Attack 17 (PHB2 p. 41)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 2,
+          "ability": "Wisdom",
+          "types": "Thunder"
+        },
+        {
+          "kind": "Push",
+          "applies": "EnemiesWithinOfTarget",
+          "distance": 2,
+          "within": 2
+        }
+      ]
+    },
+    {
+      "id": "avenger-aspect-of-awe",
+      "name": "Aspect of Awe",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Charm",
+        "Divine",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "text": [
+        "Daily ✦ Charm, Divine, Implement, Psychic · Standard Action · Close burst 5",
+        "Target: One creature in burst",
+        "Attack: Wisdom vs. Will",
+        "Hit: 4d8 + Wisdom modifier psychic damage, and you pull the target 3 squares. At the start of each of your turns, you pull the target 3 squares (save ends).",
+        "Miss: Half damage, and you pull the target 2 squares. At the start of your next turn, you pull the target 3 squares."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Aspect of Awe — Avenger Attack 19 (PHB2 p. 41)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "4d8",
+          "ability": "Wisdom",
+          "types": "Psychic"
+        },
+        {
+          "kind": "Pull",
+          "applies": "Target",
+          "distance": 3
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Pull",
+          "applies": "Target",
+          "distance": 2
+        }
+      ]
+    },
+    {
+      "id": "avenger-oath-of-the-inevitable-blade",
+      "name": "Oath of the Inevitable Blade",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Daily ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 5[W] + Wisdom modifier damage.",
+        "Miss: Half damage. You gain a +5 power bonus to your next damage roll against the target before the end of the encounter, unless you attack another creature first."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Oath of the Inevitable Blade — Avenger Attack 19 (PHB2 p. 41)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 5,
+          "ability": "Wisdom"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "NextDamage",
+          "duration": "EndOfEncounter",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "avenger-temple-of-respite",
+      "name": "Temple of Respite",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Radiant",
+        "Weapon",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Daily ✦ Divine, Radiant, Weapon, Zone · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 3[W] + Wisdom modifier radiant damage, and the target is slowed (save ends).",
+        "Miss: Half damage, and the target is slowed until the end of your next turn.",
+        "Effect: The attack creates a zone of radiance in a close burst 1. The zone lasts until the end of the encounter. While you are within the zone, you gain a +2 bonus to all defenses. The zone is difficult terrain to enemies."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Temple of Respite — Avenger Attack 19 (PHB2 p. 41)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Wisdom",
+          "types": "Radiant"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "SaveEnds"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "zone": {
+            "name": "temple of respite",
+            "lasts": "Encounter",
+            "anchor": "Owner",
+            "margin": 1,
+            "defenseBonus": 2,
+            "obscured": "None"
+          }
+        }
+      ]
+    },
+    {
+      "id": "avenger-vengeful-recovery",
+      "name": "Vengeful Recovery",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Healing",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "HealAsSurge",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 1,
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "SpendHealingSurge",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Healing, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 3[W] + Wisdom modifier damage, and the target is dazed (save ends). You regain hit points as if you had spent a healing surge.",
+        "Miss: Half damage, and the target is dazed until the end of your next turn. You can spend a healing surge."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Vengeful Recovery — Avenger Attack 19 (PHB2 p. 41)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "avenger-ghostly-vengeance",
+      "name": "Ghostly Vengeance",
+      "owner": "avenger",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine · Minor Action · Personal",
+        "Effect: Until the end of the encounter, you gain phasing, and you take half damage from opportunity attacks."
+      ],
+      "unsupported": "phasing and half damage from opportunity attacks are not built",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Ghostly Vengeance — Avenger Utility 22 (PHB2 p. 41)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "avenger-indomitable-resolve",
+      "name": "Indomitable Resolve",
+      "owner": "avenger",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine · Immediate Interrupt · Personal",
+        "Trigger: You take damage",
+        "Effect: The damage is reduced to 0."
+      ],
+      "unsupported": "reducing damage already dealt is not built",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Indomitable Resolve — Avenger Utility 22 (PHB2 p. 41)",
+        "book": "PHB2"
+      },
+      "isTriggered": true,
+      "handAuthored": true
+    },
+    {
+      "id": "avenger-oath-of-the-final-strike",
+      "name": "Oath of the Final Strike",
+      "owner": "avenger",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine · Immediate Interrupt · Personal",
+        "Trigger: An attack reduces you to 0 hit points or fewer and doesn’t kill you",
+        "Effect: You are dying but don’t fall unconscious. Until the end of your next turn, you don’t take any damage after the triggering attack, and you gain a +4 bonus to attack rolls. At the end of your next turn, you fall unconscious if you are still dying."
+      ],
+      "unsupported": "staying conscious while dying is not built",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Oath of the Final Strike — Avenger Utility 22 (PHB2 p. 41)",
+        "book": "PHB2"
+      },
+      "isTriggered": true,
+      "handAuthored": true
+    },
+    {
+      "id": "avenger-twin-step",
+      "name": "Twin Step",
+      "owner": "avenger",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Teleportation"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Divine, Teleportation · Move Action · Personal",
+        "Effect: You teleport 8 squares. As the last action of your turn, you can teleport 8 squares as a free action."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Twin Step — Avenger Utility 22 (PHB2 p. 42)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "effect": [
+        {
+          "kind": "Teleport",
+          "applies": "User",
+          "distance": 8
+        }
+      ]
+    },
+    {
+      "id": "avenger-avenger-s-shield",
+      "name": "Avenger’s Shield",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 20,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "text": [
+        "Encounter ✦ Divine, Implement, Radiant · Standard Action · Ranged 20",
+        "Target: One creature",
+        "Attack: Wisdom vs. Will",
+        "Hit: 4d6 + Wisdom modifier radiant damage. If the target hits or misses you before the end of your next turn, as an immediate reaction you cause the target to be blinded until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Avenger’s Shield — Avenger Attack 23 (PHB2 p. 42)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "4d6",
+          "ability": "Wisdom",
+          "types": "Radiant"
+        },
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "OnAttacksMe",
+          "duration": "EndOfNextTurn",
+          "conditions": [
+            "Blinded"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "avenger-bond-of-justice",
+      "name": "Bond of Justice",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Radiant",
+        "Teleportation",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Encounter ✦ Divine, Radiant, Teleportation, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 4[W] + Wisdom modifier radiant damage. If the target is not adjacent to you at the start of your next turn, you gain a +4 bonus to attack rolls against it until the end of that turn, and during that turn, you can teleport to a space adjacent to the target as a move action. Censure of Pursuit: When you use this power to teleport adjacent to the target, it takes radiant damage equal to 5 + your Dexterity modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Bond of Justice — Avenger Attack 23 (PHB2 p. 42)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Wisdom",
+          "types": "Radiant"
+        }
+      ]
+    },
+    {
+      "id": "avenger-phase-duel",
+      "name": "Phase Duel",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 3[W] + Wisdom modifier damage. Until the end of your next turn, you and the target are immobilized. In addition, no other creature has line of sight or line of effect to either of you, and the two of you have line of sight and line of effect only to each other. This effect ends if the immobilized condition ends on either of you before the end of your next turn. Censure of Retribution: Until the end of your next turn, you gain a bonus to all defenses against the target’s attacks equal to your Intelligence modifier."
+      ],
+      "unsupported": "cutting the duel off from all other creatures is not built",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Phase Duel — Avenger Attack 23 (PHB2 p. 42)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    },
+    {
+      "id": "avenger-aspect-of-death",
+      "name": "Aspect of Death",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Fortitude"
+      },
+      "text": [
+        "Daily ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. Fortitude",
+        "Hit: 6[W] + Wisdom modifier damage, and the target takes 10 damage at the start of its turn if you are within 5 squares of it (save ends).",
+        "Miss: Half damage, and the target takes 5 damage at the start of its turn if you are within 5 squares of it (save ends)."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Aspect of Death — Avenger Attack 25 (PHB2 p. 42)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 6,
+          "ability": "Wisdom"
+        },
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "DeathAura",
+          "duration": "SaveEnds",
+          "amount": 10,
+          "targetsTurn": true
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "DeathAura",
+          "duration": "SaveEnds",
+          "amount": 5,
+          "targetsTurn": true
+        }
+      ]
+    },
+    {
+      "id": "avenger-bond-of-destiny",
+      "name": "Bond of Destiny",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Implement",
+        "Psychic",
+        "Teleportation"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 20,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "text": [
+        "Daily ✦ Divine, Implement, Psychic, Teleportation · Standard Action · Ranged 20",
+        "Target: One creature",
+        "Attack: Wisdom vs. Will",
+        "Hit: 6d8 + Wisdom modifier psychic damage.",
+        "Miss: Half damage.",
+        "Effect: The target suffers a bond of destiny (save ends). Until the bond ends, you can teleport to a space adjacent to the target as a minor action. You don’t need line of sight to the destination space.",
+        "Aftereffect: You can teleport to a space adjacent to the target as a free action once. You don’t need line of sight to the destination space."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Bond of Destiny — Avenger Attack 25 (PHB2 p. 42)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "6d8",
+          "ability": "Wisdom",
+          "types": "Psychic"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "FinalDuel",
+          "duration": "EndOfEncounter"
+        }
+      ]
+    },
+    {
+      "id": "avenger-executioner-s-justice",
+      "name": "Executioner’s Justice",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Psychic",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Daily ✦ Divine, Psychic, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 4[W] + Wisdom modifier psychic damage, and the target is dazed (save ends).",
+        "First Failed Saving Throw: The target is stunned instead of dazed (save ends). Each Additional Failed Saving Throw: The target takes 20 psychic damage.",
+        "Miss: Half damage, and the target is dazed (save ends)."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Executioner’s Justice — Avenger Attack 25 (PHB2 p. 42)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Wisdom",
+          "types": "Psychic"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "SaveEnds",
+          "onFirstFailedSave": [
+            "Stunned"
+          ]
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "SaveEnds"
+        }
+      ]
+    },
+    {
+      "id": "avenger-sigil-of-damnation",
+      "name": "Sigil of Damnation",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Daily ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 4[W] + Wisdom modifier damage.",
+        "Miss: Half damage.",
+        "Effect: Until the end of the encounter, when you miss the target with an avenger encounter attack power, the attack deals half damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Sigil of Damnation — Avenger Attack 25 (PHB2 p. 42)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Wisdom"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "DamnationHalf",
+          "duration": "EndOfEncounter"
+        }
+      ]
+    },
+    {
+      "id": "avenger-astral-charge",
+      "name": "Astral Charge",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Encounter ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 1[W] + Wisdom modifier damage, and the target is stunned until the end of your next turn.",
+        "Special: When charging, you can use this power in place of a melee basic attack."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Astral Charge — Avenger Attack 27 (PHB2 p. 43)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 1,
+          "ability": "Wisdom"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "conditions": [
+            "Stunned"
+          ],
+          "duration": "EndOfNextTurn"
+        }
+      ]
+    },
+    {
+      "id": "avenger-death-stroke",
+      "name": "Death Stroke",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Encounter ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC. You gain a +4 bonus to the attack roll if no enemy is adjacent to the target.",
+        "Hit: 4[W] + Wisdom modifier damage. The attack deals 2[W] extra damage if no enemy is adjacent to the target."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Death Stroke — Avenger Attack 27 (PHB2 p. 43)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Wisdom"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "when": "TargetHasNoAdjacentEnemy",
+          "steps": [
+            {
+              "kind": "Damage",
+              "applies": "Target",
+              "weaponDice": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "avenger-inevitable-end",
+      "name": "Inevitable End",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Encounter ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC Censure of Pursuit: You gain a bonus to the attack roll equal to your Dexterity modifier.",
+        "Hit: 4[W] + Wisdom modifier damage.",
+        "Effect: If the target is still alive and not adjacent to you at the end of its next turn, you regain the use of this power. You can regain the use of this power in this manner once per encounter."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Inevitable End — Avenger Attack 27 (PHB2 p. 43)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 4,
+          "ability": "Wisdom"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "InevitableEnd",
+          "duration": "EndOfNextTurn",
+          "targetsTurn": true
+        }
+      ]
+    },
+    {
+      "id": "avenger-scatter-to-the-astral-winds",
+      "name": "Scatter to the Astral Winds",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Divine",
+        "Teleportation",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "text": [
+        "Encounter ✦ Divine, Teleportation, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. Will",
+        "Hit: 3[W] + Wisdom modifier damage, and you teleport each enemy within 5 squares of you, other than the target, 5 squares. Censure of Retribution: The number of squares you teleport each enemy equals 4 + your Intelligence modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Scatter to the Astral Winds — Avenger Attack 27 (PHB2 p. 43)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 3,
+          "ability": "Wisdom"
+        },
+        {
+          "kind": "TeleportTarget",
+          "applies": "EnemiesWithinOfTarget",
+          "distance": 5,
+          "within": 5,
+          "rider": {
+            "feature": "CensureOfRetribution",
+            "amount": 4,
+            "ability": "Intelligence"
+          }
+        }
+      ]
+    },
+    {
+      "id": "avenger-aspect-of-terror",
+      "name": "Aspect of Terror",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Fear",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Will"
+      },
+      "text": [
+        "Daily ✦ Divine, Fear, Implement, Psychic · Standard Action · Close burst 5",
+        "Target: Each enemy in burst",
+        "Attack: Wisdom vs. Will",
+        "Hit: 5d6 + Wisdom modifier psychic damage, and you push the target 3 squares. If the target hits or misses you, it is stunned until the end of its next turn (save ends).",
+        "Miss: Half damage. If the target hits or misses you before the end of your next turn, the target is stunned until the end of its next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Aspect of Terror — Avenger Attack 29 (PHB2 p. 43)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "5d6",
+          "ability": "Wisdom",
+          "types": "Psychic"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "distance": 3
+        },
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "OnAttacksMe",
+          "duration": "EndOfNextTurn",
+          "conditions": [
+            "Stunned"
+          ]
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        },
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "OnAttacksMe",
+          "duration": "EndOfNextTurn",
+          "conditions": [
+            "Stunned"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "avenger-fiery-vengeance",
+      "name": "Fiery Vengeance",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Fire",
+        "Healing",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "text": [
+        "Daily ✦ Divine, Fire, Healing, Implement, Radiant · Standard Action · Close burst 3",
+        "Target: Each creature in burst",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 7d6 + Wisdom modifier fire and radiant damage.",
+        "Miss: Half damage.",
+        "Effect: You regain hit points as if you had spent a healing surge. Until the end of the encounter, any enemy that ends its turn adjacent to you takes 10 fire and radiant damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Fiery Vengeance — Avenger Attack 29 (PHB2 p. 43)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "7d6",
+          "ability": "Wisdom",
+          "types": "Fire, Radiant"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "HealAsSurge",
+          "applies": "User"
+        },
+        {
+          "kind": "Avenger",
+          "applies": "Target",
+          "trick": "AuraEndsAdjacent",
+          "duration": "EndOfEncounter",
+          "amount": 10,
+          "types": "Fire, Radiant"
+        }
+      ]
+    },
+    {
+      "id": "avenger-final-oath",
+      "name": "Final Oath",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Weapon"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "AC"
+      },
+      "text": [
+        "Daily ✦ Divine, Weapon · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. AC",
+        "Hit: 9[W] + Wisdom modifier damage.",
+        "Miss: Half damage.",
+        "Effect: Until the end of the encounter, you and the target gain a +5 bonus to attack rolls against each other."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Final Oath — Avenger Attack 29 (PHB2 p. 43)",
+        "book": "PHB2"
+      },
+      "handAuthored": true,
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 9,
+          "ability": "Wisdom"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "AttackModifier",
+          "applies": "User",
+          "amount": 5,
+          "duration": "EndOfEncounter",
+          "againstTarget": true
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "amount": -5,
+          "duration": "EndOfEncounter",
+          "againstTarget": true
+        }
+      ]
+    },
+    {
+      "id": "avenger-temple-of-resolution",
+      "name": "Temple of Resolution",
+      "owner": "avenger",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Divine",
+        "Radiant",
+        "Weapon",
+        "Zone"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "MeleeWeapon",
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Wisdom",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "weaponDice": 5,
+          "ability": "Wisdom",
+          "hook": "None",
+          "types": "Radiant",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Divine, Radiant, Weapon, Zone · Standard Action · Melee weapon",
+        "Target: One creature",
+        "Attack: Wisdom vs. Reflex",
+        "Hit: 5[W] + Wisdom modifier radiant damage.",
+        "Miss: Half damage.",
+        "Effect: The attack creates a zone of radiant energy in a close burst 2. The zone lasts until the end of the encounter. The target takes 25 radiant damage whenever it leaves the zone. Any enemy other than the target takes 25 radiant damage when entering the zone or ending its turn there. An enemy that enters or leaves the zone as a result of forced movement does not take this damage."
+      ],
+      "unsupported": "the zone that burns creatures leaving or entering it is not built",
+      "source": {
+        "file": "04_character_creation_and_classes/04_classes_divine/avenger.md",
+        "heading": "Temple of Resolution — Avenger Attack 29 (PHB2 p. 43)",
+        "book": "PHB2"
+      },
+      "handAuthored": true
+    }
+  ]
+}

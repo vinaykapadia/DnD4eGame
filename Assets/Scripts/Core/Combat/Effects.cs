@@ -195,6 +195,8 @@ namespace DnD4e.Core.Combat
         /// <summary>With <see cref="SlideAllyAfterHit"/>: allies within this many squares of the creature do the same.</summary>
         public int SlideAllyAura { get; set; }
         /// <summary>What the effect waits for (riposte, hellish rebuke...); see <see cref="EffectHook"/>.</summary>
+        /// <summary>What an avenger power's effect waits for.</summary>
+        public AvengerHold Avenger { get; set; }
         public EffectHook Hook { get; set; }
         /// <summary>The other creature a hook involves (the riposting rogue, the rebuked target...).</summary>
         public string HookCreatureId { get; set; }

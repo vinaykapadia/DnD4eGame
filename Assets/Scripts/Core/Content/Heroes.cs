@@ -242,7 +242,8 @@ namespace DnD4e.Core.Content
                 if (p.OncePerRound) c.Powers.SetOncePerRound(p.Id);
                 if (p.OncePerTurn) c.Powers.SetOncePerTurn(p.Id);
                 if (p.UsesAbility != null) c.Powers.SetUsesPerEncounter(p.Id, Math.Max(1, c.AbilityModifier(p.UsesAbility.Value)));
-                if (p.ChannelDivinity) c.Powers.SetGroup(p.Id, "channel-divinity");
+                // Manifest the Divine: each Channel Divinity power once per encounter (PHB2 p. 175).
+                if (p.ChannelDivinity && !c.Has(ClassFeature.ManifestTheDivine)) c.Powers.SetGroup(p.Id, "channel-divinity");
             }
         }
 

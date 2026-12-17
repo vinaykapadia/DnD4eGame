@@ -809,6 +809,8 @@ namespace DnD4e.Core.Content
                 return "the target must be grabbed by the user";
             if (power.Target.MarkedByUser && targets.Any(t => t.MarkedBy != user.Id))
                 return "the target must be marked by the user";
+            if (power.Target.OathTargetOnly && targets.Any(t => AvengerFeatures.OathTarget(user) != t.Id))
+                return "the target must be your oath of enmity target";
             if (power.Target.QuarryOnly && targets.Any(t => !user.Feature.HasQuarry(t.Id)))
                 return "the target must be your quarry";
             if (power.Target.MaxSize != null && targets.Any(t => t.Size.Category() > power.Target.MaxSize.Value.Category()))
@@ -1415,6 +1417,7 @@ namespace DnD4e.Core.Content
                         break;
                     }
                 AttackRollResult roll;
+                AvengerAttackBonus(target, tr, parts);
                 var ward2 = natural == null && !redirected ? target.Effects.FirstOrDefault(e => e.AttackersRollTwice) : null;
                 var twice = natural == null ? _user.Effects.FirstOrDefault(e => e.RollTwiceLower) : null;
                 if (twice != null)
@@ -1449,6 +1452,13 @@ namespace DnD4e.Core.Content
                     if (!roll.IsHit)
                         _user.AddEffect(new Effect("dazed (Terrifying Insight)", _user.Id, DurationKind.EndOfNextTurn, _user.Id).With(Condition.Dazed), _turnId);
                 }
+                else if (natural == null && kind == AttackKind.Melee && AvengerFeatures.RollsTwice(_grid, _user, target))
+                {
+                    var one = AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense, CritMin(target));
+                    var two = AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense, CritMin(target));
+                    roll = one.Total >= two.Total ? one : two;
+                    Log.Add($"{_user.Id} rolls twice ({one.Natural}, {two.Natural}) and uses the higher (Oath of Enmity).");
+                }
                 else if (natural == null && RacesInCombat.TakesFirstAttackTwice(_user))
                 {
                     var one = AttackRolls.Roll(_random, tr.AttackBonus, tr.Defense, CritMin(target));
@@ -1470,6 +1480,7 @@ namespace DnD4e.Core.Content
                         Log.Add($"Warpriest's Strategy: the natural 1 is rerolled: {roll.Total}.");
                     }
                 }
+                if (!redirected) roll = AvengerAfterRoll(target, tr, roll);
                 // The curse of five fates counts each attack roll.
                 var fateEnded = _user.CountFateInstance();
                 if (fateEnded != null) Log.Add(fateEnded);
@@ -1917,6 +1928,7 @@ namespace DnD4e.Core.Content
                     foreach (var p in target.PowerDefinitions.Where(p => p.Trigger == TriggerKind.HitOrMissedByCloseOrAreaAttack))
                         if (CanOffer(target, p)) _outcome.Triggers.Add(new TriggerOffer(target, p, _user));
                 AfterAttackReactions(target, tr, roll, kind);
+                AvengerAfterAttack(target, tr, roll, kind, hit);
                 if (!target.IsAllyOf(_user))
                     foreach (var p in target.PowerDefinitions)
                     {
@@ -2731,6 +2743,7 @@ namespace DnD4e.Core.Content
                         && !kv.Value.half)
                     {
                         var (extra, notes) = ClassFeatures.ExtraDamage(_user, target, _weapon, _combatAdvantage, crit, _random);
+                        extra += AvengerExtraDamage(target, crit, notes);
                         if (_nextAttackDamage > 0)
                         {
                             extra += _nextAttackDamage;
@@ -2997,6 +3010,8 @@ namespace DnD4e.Core.Content
                         return _attackIndex == 1;
                     case StepCondition.AnyTargetHit:
                         return _outcome.Targets.Any(t => t.Hit);
+                    case StepCondition.TargetHasNoAdjacentEnemy:
+                        return target != null && NoEnemyNextTo(target);
                     case StepCondition.NoTargetHit:
                         return !_outcome.Targets.Any(t => t.Hit);
                     case StepCondition.TargetHasKeyword:
@@ -3065,6 +3080,7 @@ namespace DnD4e.Core.Content
                     case StepKind.Push:
                     case StepKind.Pull:
                     case StepKind.Slide:
+                    case StepKind.TeleportTarget:
                         s.Distance = rider.Amount;
                         s.DistanceAbility = rider.Ability;
                         break;
@@ -3867,7 +3883,8 @@ namespace DnD4e.Core.Content
                         var labels = step.Options.Select(o => o.Types.ToString().ToLowerInvariant()).ToList();
                         int pick = _choices?.ChooseOption(_user, $"{_power.Name}: which damage type does {who.Id} resist?", labels) ?? 0;
                         var type = step.Options[Math.Max(0, Math.Min(step.Options.Count - 1, pick))].Types;
-                        int amount = Math.Max(0, step.Amount + (step.HalfLevel ? _user.Level / 2 : _user.Level) + (step.Ability != null ? _user.AbilityModifier(step.Ability.Value) : 0));
+                        int amount = step.Flat > 0 ? step.Flat // a printed number (serene protection's resist 30)
+                            : Math.Max(0, step.Amount + (step.HalfLevel ? _user.Level / 2 : _user.Level) + (step.Ability != null ? _user.AbilityModifier(step.Ability.Value) : 0));
                         if (amount == 0) break;
                         who.AddEffect(new Effect(EffectName($"resist {type.ToString().ToLowerInvariant()} {amount}"), _user.Id, step.Duration, Holder(step, who))
                             { ResistTypes = type, ResistAmount = amount, Beneficial = true }, _turnId);
@@ -4027,6 +4044,9 @@ namespace DnD4e.Core.Content
                     default:
                         ApplyEpic(step, who, target);
                         break;
+                    case StepKind.Avenger:
+                        ApplyAvenger(step, who, target);
+                        break;
                     case StepKind.TeleportTarget:
                         TeleportTarget(step, who);
                         break;
@@ -4181,7 +4201,7 @@ namespace DnD4e.Core.Content
                     case StepKind.Push:
                     case StepKind.Pull:
                     case StepKind.Slide:
-                        ForcedMove(step, who);
+                        ForcedMove(Bloodthirsty(step, who), who);
                         // Come and get it: "If the target is adjacent to you after the pull, it takes 1[W] damage."
                         if (step.Steps.Count > 0 && who != null && who.HitPoints.State != LifeState.Dead && _grid.IsPlaced(who)
                             && GridGeometry.Adjacent(_grid.SpaceOf(_user), _grid.SpaceOf(who)))

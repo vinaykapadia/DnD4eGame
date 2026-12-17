@@ -42,7 +42,11 @@ namespace DnD4e.Core.Content
             "02_classes_martial/fighter.md", "02_classes_martial/ranger.md", "02_classes_martial/rogue.md",
             "02_classes_martial/warlord.md", "03_classes_arcane/warlock.md", "03_classes_arcane/wizard_part1of2.md",
             "04_classes_divine/cleric.md", "04_classes_divine/paladin.md",
+            "04_classes_divine/avenger.md",
         };
+
+        /// <summary>The PHB2 classes whose powers are imported.</summary>
+        public static readonly string[] Phb2Classes = { "Avenger" };
 
         public const string RaceFile = "01a_races.md";
 
@@ -62,13 +66,19 @@ namespace DnD4e.Core.Content
             "Champion of Order", "Hospitaler", "Justiciar",
         };
 
+        /// <summary>The PHB2 paragon paths and epic destinies that are imported.</summary>
+        public static readonly string[] Phb2Paths = { "Hammer of Judgment", "Oathsworn", "Unveiled Visage", "Zealous Assassin" };
+
+        public static readonly string[] Phb2Destinies = { "Revered One" };
+
         public const string DestinyFile = "06_paragon_paths_and_epic_destinies/06_epic_destinies.md";
 
         /// <summary>The PHB epic destinies that have a power (Eternal Seeker prints none).</summary>
         public static readonly string[] PhbDestinies = { "Archmage", "Deadly Trickster", "Demigod" };
 
         public static bool TakeFromPathFile(CorpusPower p) =>
-            p.Heading.Contains("(PHB p.") && (p.KindLabel == "Attack" || p.KindLabel == "Utility") && PhbPaths.Contains(p.Owner);
+            (p.Heading.Contains("(PHB p.") && PhbPaths.Contains(p.Owner) || p.Heading.Contains("(PHB2 p.") && Phb2Paths.Contains(p.Owner))
+            && (p.KindLabel == "Attack" || p.KindLabel == "Utility");
 
         /// <summary>The highest power level imported: heroic, paragon and epic tiers (Brief 12 §6 L5).</summary>
         public const int MaxLevel = 30;
@@ -94,7 +104,7 @@ namespace DnD4e.Core.Content
         /// <summary>Whether a block from a class file is imported: PHB attack and utility powers up to
         /// <see cref="MaxLevel"/> and PHB feature powers (wizard cantrips are out of scope, Brief 07 D8).</summary>
         public static bool TakeFromClassFile(CorpusPower p) =>
-            p.Heading.Contains("(PHB p.") && (((p.KindLabel == "Attack" || p.KindLabel == "Utility") && p.Level >= 1 && p.Level <= MaxLevel)
+            (p.Heading.Contains("(PHB p.") || (p.Heading.Contains("(PHB2 p.") && Phb2Classes.Contains(p.Owner))) && (((p.KindLabel == "Attack" || p.KindLabel == "Utility") && p.Level >= 1 && p.Level <= MaxLevel)
                                               || p.KindLabel == "Feature");
 
         /// <summary>
@@ -144,15 +154,16 @@ namespace DnD4e.Core.Content
             foreach (var f in ClassFiles) Take(ClassRoot + f, TakeFromClassFile);
             Take(ClassRoot + RaceFile, TakeFromRaceFile);
             foreach (var f in PathFiles) Take(ClassRoot + f, TakeFromPathFile);
-            Take(ClassRoot + DestinyFile, p => p.Heading.Contains("(PHB p.") && p.KindLabel == "Utility" && PhbDestinies.Contains(p.Owner));
+            Take(ClassRoot + DestinyFile, p => (p.Heading.Contains("(PHB p.") && PhbDestinies.Contains(p.Owner)
+                                               || p.Heading.Contains("(PHB2 p.") && Phb2Destinies.Contains(p.Owner)) && p.KindLabel == "Utility");
             return result;
         }
 
         /// <summary>The content file a power is written to.</summary>
         public static string OutputFile(PowerDefinition p) =>
             p.Kind == PowerKind.Racial ? "powers/racial.json"
-            : PhbPaths.Any(n => PowerImport.Slug(n) == p.Owner) ? "powers/paragon-paths.json"
-            : PhbDestinies.Any(n => PowerImport.Slug(n) == p.Owner) ? "powers/epic-destinies.json"
+            : PhbPaths.Concat(Phb2Paths).Any(n => PowerImport.Slug(n) == p.Owner) ? "powers/paragon-paths.json"
+            : PhbDestinies.Concat(Phb2Destinies).Any(n => PowerImport.Slug(n) == p.Owner) ? "powers/epic-destinies.json"
             : $"powers/{p.Owner}.json";
     }
 }

@@ -115,6 +115,101 @@
           "duration": "EndOfEncounter"
         }
       ]
+    },
+    {
+      "id": "revered-one-serene-protection",
+      "name": "Serene Protection",
+      "owner": "revered-one",
+      "kind": "Utility",
+      "level": 26,
+      "usage": "Daily",
+      "keywords": [
+        "Divine"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "SelfAndAllies",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Divine · Minor Action · Close burst 5",
+        "Target: You and each ally in burst",
+        "Effect: Choose a damage type: acid, cold, fire, force, lightning, necrotic, poison, psychic, radiant, or thunder. Each target gains resist 30 to that damage type until the end of your next turn.",
+        "Sustain Minor: The resistance persists."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/06_epic_destinies.md",
+        "heading": "Serene Protection — Revered One Utility 26 (PHB2 p. 175)",
+        "book": "PHB2"
+      },
+      "effect": [
+        {
+          "kind": "GainResistance",
+          "applies": "Target",
+          "flat": 30,
+          "duration": "EndOfNextTurn",
+          "options": [
+            {
+              "kind": "GainResistance",
+              "applies": "Target",
+              "types": "Acid"
+            },
+            {
+              "kind": "GainResistance",
+              "applies": "Target",
+              "types": "Cold"
+            },
+            {
+              "kind": "GainResistance",
+              "applies": "Target",
+              "types": "Fire"
+            },
+            {
+              "kind": "GainResistance",
+              "applies": "Target",
+              "types": "Force"
+            },
+            {
+              "kind": "GainResistance",
+              "applies": "Target",
+              "types": "Lightning"
+            },
+            {
+              "kind": "GainResistance",
+              "applies": "Target",
+              "types": "Necrotic"
+            },
+            {
+              "kind": "GainResistance",
+              "applies": "Target",
+              "types": "Poison"
+            },
+            {
+              "kind": "GainResistance",
+              "applies": "Target",
+              "types": "Psychic"
+            },
+            {
+              "kind": "GainResistance",
+              "applies": "Target",
+              "types": "Radiant"
+            },
+            {
+              "kind": "GainResistance",
+              "applies": "Target",
+              "types": "Thunder"
+            }
+          ]
+        }
+      ],
+      "handAuthored": true
     }
   ]
 }
