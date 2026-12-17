@@ -455,7 +455,10 @@ namespace DnD4e.Core.Content
             var ac = new SheetValue(10 + HalfLevel, "10 + ½ level")
                 .Add(Armor?.Bonus ?? 0, BonusType.Armor, Armor?.Name)
                 .Add(shieldBonus, BonusType.Shield, Shield?.Name);
-            if (lightOrNone)
+            // Draconic Resilience (sorcerer.md "Dragon Magic (PHB2 p. 137)"): Strength also counts, while not in heavy armor.
+            if (lightOrNone && Features.Contains(ClassFeature.DragonMagic))
+                ac.Add(Math.Max(Better(Ability.Dexterity, Ability.Intelligence), Modifier(Ability.Strength)), BonusType.Untyped, "Dexterity, Intelligence or Strength");
+            else if (lightOrNone)
                 ac.Add(Better(Ability.Dexterity, Ability.Intelligence), BonusType.Untyped, "Dexterity or Intelligence");
             // Staff of Defense: +1 AC while wielding a staff (wizard_part1of2.md "Wizard Class Features (PHB p. 157–158)").
             if (Features.Contains(ClassFeature.StaffOfDefense) && Implement?.Id == "staff")
@@ -600,6 +603,10 @@ namespace DnD4e.Core.Content
                 if (!b.ClassOptions.TryGetValue(choice.Id, out var opt) || choice.Options.All(o => o.Id != opt))
                     problems.Add($"Choose {choice.Name}: {string.Join(" or ", choice.Options.Select(o => o.Name))}.");
             }
+            // Dragon Soul: acid, cold, fire, lightning, poison or thunder (sorcerer.md "Dragon Magic (PHB2 p. 137)").
+            if (cls.Id == "sorcerer" && b.ClassOptions.TryGetValue("spell-source", out var source) && source == "dragon"
+                && b.ClassOptions.TryGetValue("soul", out var soul) && !SorcererRules.DragonSoulTypes.Contains(soul))
+                problems.Add("Dragon Soul is acid, cold, fire, lightning, poison or thunder.");
             foreach (var key in b.ClassOptions.Keys.Where(k => cls.FeatureChoices.All(c => c.Id != k)))
                 problems.Add($"{cls.Name} has no choice '{key}'.");
         }

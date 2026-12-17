@@ -195,6 +195,40 @@
       "alignment": "Unaligned",
       "deity": "raven-queen",
       "design": "The Wrathful Invoker build (invoker.md 'Builds (PHB2 p. 102)'), Wisdom then Constitution."
+    },
+    {
+      "id": "example-bard",
+      "name": "Bard",
+      "race": "half-elf",
+      "class": "bard",
+      "abilityScores": { "Strength": 8, "Constitution": 14, "Dexterity": 12, "Intelligence": 13, "Wisdom": 13, "Charisma": 16 },
+      "racialAbility": "Charisma",
+      "raceOption": "knack-for-success",
+      "classOptions": { "bardic-virtue": "cunning" },
+      "skills": ["diplomacy", "history", "insight", "streetwise"],
+      "feats": [ { "id": "bardic-knowledge" } ],
+      "powers": ["bard-vicious-mockery", "bard-misdirected-mark", "bard-blunder", "bard-stirring-shout"],
+      "armor": "leather-armor",
+      "mainWeapon": "longsword",
+      "implement": "wand",
+      "design": "The Cunning Bard build (bard.md 'Bard Builds (PHB2 p. 68)'): Charisma, Intelligence, Constitution."
+    },
+    {
+      "id": "example-sorcerer",
+      "name": "Sorcerer",
+      "race": "half-elf",
+      "class": "sorcerer",
+      "abilityScores": { "Strength": 14, "Constitution": 13, "Dexterity": 12, "Intelligence": 8, "Wisdom": 13, "Charisma": 16 },
+      "racialAbility": "Charisma",
+      "raceOption": "knack-for-success",
+      "classOptions": { "spell-source": "dragon", "soul": "fire" },
+      "skills": ["bluff", "endurance", "intimidate"],
+      "feats": [ { "id": "improved-dragon-soul" } ],
+      "powers": ["sorcerer-burning-spray", "sorcerer-dragonfrost", "sorcerer-tempest-breath", "sorcerer-lightning-breath"],
+      "armor": "cloth-armor",
+      "mainWeapon": "dagger",
+      "implement": "staff",
+      "design": "A Dragon Magic sorcerer (sorcerer.md 'Dragon Magic (PHB2 p. 137)'): Charisma, Strength, Constitution; fire is the Dragon Soul."
     }
   ]
 }

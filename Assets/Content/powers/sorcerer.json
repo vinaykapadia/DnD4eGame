@@ -1,0 +1,4944 @@
+{
+  "powers": [
+    {
+      "id": "sorcerer-acid-orb",
+      "name": "Acid Orb",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Acid",
+        "Arcane",
+        "Implement"
+      ],
+      "action": "Standard",
+      "basicAttack": true,
+      "range": {
+        "kind": "Ranged",
+        "distance": 20,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d10",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Acid",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "dice": "2d10"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "At-Will ✦ Acid, Arcane, Implement · Standard Action · Ranged 20",
+        "Target: One creature",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 1d10 + Charisma modifier acid damage.",
+        "Level 21: 2d10 + Charisma modifier acid damage.",
+        "Special: This power can be used as a ranged basic attack."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Acid Orb — Sorcerer Attack 1 (PHB2 p. 138)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-burning-spray",
+      "name": "Burning Spray",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Arcane",
+        "Fire",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Fire",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "dice": "2d8"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "At-Will ✦ Arcane, Fire, Implement · Standard Action · Close blast 3",
+        "Target: Each creature in blast",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 1d8 + Charisma modifier fire damage.",
+        "Level 21: 2d8 + Charisma modifier fire damage. Dragon Magic: The next enemy that hits you with a melee attack before the end of your next turn takes fire damage equal to your Strength modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Burning Spray — Sorcerer Attack 1 (PHB2 p. 138)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-chaos-bolt",
+      "name": "Chaos Bolt",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "otherThanPrimary": true,
+        "burstOnPrimary": 5,
+        "attack": {
+          "ability": "Charisma",
+          "defense": "Will"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "dice": "1d6",
+            "hook": "None",
+            "types": "Psychic",
+            "trick": "None",
+            "duration": "SaveEnds",
+            "regain": "AtWill"
+          }
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d10",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Psychic",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "when": "AttackRollEven",
+          "steps": [
+            {
+              "kind": "SecondaryAttack",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "trick": "None",
+              "duration": "SaveEnds",
+              "regain": "AtWill"
+            }
+          ],
+          "rider": {
+            "feature": "WildMagic"
+          }
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "dice": "2d10"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "At-Will ✦ Arcane, Implement, Psychic · Standard Action · Ranged 10",
+        "Primary Target: One creature",
+        "Primary Attack: Charisma vs. Will",
+        "Hit: 1d10 + Charisma modifier psychic damage.",
+        "Level 21: 2d10 + Charisma modifier psychic damage. Wild Magic: If you rolled an even number for the primary attack roll, make a secondary attack.",
+        "Secondary Target: One creature within 5 squares of the target last hit by this power",
+        "Secondary Attack: Charisma vs. Will",
+        "Hit: 1d6 psychic damage. If you rolled an even number for the secondary attack roll, repeat the secondary attack. You can attack a creature only once with a single use of this power."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Chaos Bolt — Sorcerer Attack 1 (PHB2 p. 138)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-dragonfrost",
+      "name": "Dragonfrost",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Arcane",
+        "Cold",
+        "Implement"
+      ],
+      "action": "Standard",
+      "basicAttack": true,
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Cold",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "regain": "AtWill"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "dice": "2d8"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "At-Will ✦ Arcane, Cold, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 1d8 + Charisma modifier cold damage, and you push the target 1 square.",
+        "Level 21: 2d8 + Charisma modifier cold damage.",
+        "Special: This power can be used as a ranged basic attack."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Dragonfrost — Sorcerer Attack 1 (PHB2 p. 139)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-storm-walk",
+      "name": "Storm Walk",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "AtWill",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Thunder"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Thunder",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Shift",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "distance": 1,
+          "optional": true,
+          "regain": "AtWill"
+        }
+      ],
+      "scaling": [
+        {
+          "level": 21,
+          "dice": "2d8"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "At-Will ✦ Arcane, Implement, Thunder · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 1d8 + Charisma modifier thunder damage.",
+        "Level 21: 2d8 + Charisma modifier thunder damage.",
+        "Effect: Before or after the attack, you shift 1 square."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Storm Walk — Sorcerer Attack 1 (PHB2 p. 139)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-bedeviling-burst",
+      "name": "Bedeviling Burst",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 2
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d10",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Psychic",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "when": "UserHasRiderFeature",
+          "steps": [
+            {
+              "kind": "Conditional",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "trick": "None",
+              "duration": "SaveEnds",
+              "regain": "AtWill",
+              "when": "AttackRollEven",
+              "steps": [
+                {
+                  "kind": "Slide",
+                  "applies": "Target",
+                  "hook": "None",
+                  "types": "None",
+                  "trick": "None",
+                  "duration": "SaveEnds",
+                  "distanceAbility": "Dexterity",
+                  "regain": "AtWill"
+                }
+              ],
+              "otherwise": [
+                {
+                  "kind": "Push",
+                  "applies": "Target",
+                  "hook": "None",
+                  "types": "None",
+                  "trick": "None",
+                  "duration": "SaveEnds",
+                  "distanceAbility": "Dexterity",
+                  "regain": "AtWill"
+                }
+              ]
+            }
+          ],
+          "otherwise": [
+            {
+              "kind": "Push",
+              "applies": "Target",
+              "hook": "None",
+              "types": "None",
+              "trick": "None",
+              "duration": "SaveEnds",
+              "distanceAbility": "Dexterity",
+              "regain": "AtWill"
+            }
+          ],
+          "rider": {
+            "feature": "WildMagic"
+          }
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Arcane, Implement, Psychic · Standard Action · Close burst 3",
+        "Target: One or two creatures in burst",
+        "Attack: Charisma vs. Will",
+        "Hit: 1d10 + Charisma modifier psychic damage, and you push the target a number of squares equal to your Dexterity modifier. Wild Magic: If you rolled an even number on the attack roll, you slide the target instead of pushing it."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Bedeviling Burst — Sorcerer Attack 1 (PHB2 p. 139)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-explosive-pyre",
+      "name": "Explosive Pyre",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Fire",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Fire",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Arcane, Fire, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 2d8 + Charisma modifier fire damage. Until the start of your next turn, any enemy that enters a square adjacent to the target or starts its turn there takes 1d6 fire damage. An enemy can take this damage only once per turn."
+      ],
+      "unsupported": "hit: 'enemies entering or starting next to the target take fire damage until the start of your next turn' (aura around a creature not built)",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Explosive Pyre — Sorcerer Attack 1 (PHB2 p. 139)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-frostbind",
+      "name": "Frostbind",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Cold",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d6",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Cold",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": -2,
+          "trick": "None",
+          "duration": "EndOfNextTurn",
+          "defense": "Reflex",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Cold, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 3d6 + Charisma modifier cold damage, and the target takes a –2 penalty to Reflex until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Frostbind — Sorcerer Attack 1 (PHB2 p. 139)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-tempest-breath",
+      "name": "Tempest Breath",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Acid",
+        "Arcane",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d6",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Acid",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Encounter ✦ Acid, Arcane, Implement · Standard Action · Close blast 3",
+        "Target: Each creature in blast",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 2d6 + Charisma modifier acid damage, and the target can’t gain combat advantage against any creature until the end of your next turn. Dragon Magic: You gain concealment until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Tempest Breath — Sorcerer Attack 1 (PHB2 p. 139)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-thunder-slam",
+      "name": "Thunder Slam",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Thunder"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d10",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Thunder",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "distance": 3,
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement, Thunder · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 2d10 + Charisma modifier thunder damage, and you push the target 3 squares."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Thunder Slam — Sorcerer Attack 1 (PHB2 p. 139)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-chromatic-orb",
+      "name": "Chromatic Orb",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement; Varies"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d10",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": -2,
+          "trick": "None",
+          "duration": "SaveEnds",
+          "defense": "AC",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d10",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Daily ✦ Arcane, Implement; Varies · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 3d10 + Charisma modifier damage. Roll a d6 to determine the attack’s damage type and effect. 1. Yellow: Radiant damage, and the target is dazed (save ends). 2. Red: Fire damage, and each creature adjacent to the target takes fire damage equal to your Dexterity modifier. 3. Green: Poison damage, and ongoing 5 poison damage (save ends). 4. Turquoise: Lightning damage, and you slide the target a number of squares equal to your Dexterity modifier. 5. Blue: Cold damage, and the target is immobilized (save ends). 6. Violet: Psychic damage, and the target takes a –2 penalty to AC (save ends).",
+        "Miss: 1d10 damage. Roll a d6 to determine the attack’s damage type and effect, as above."
+      ],
+      "unsupported": "hit: 'd6 table of damage type and effect applied to a 3d10 hit and a 1d10 miss' (not built)",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Chromatic Orb — Sorcerer Attack 1 (PHB2 p. 139)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-dazzling-ray",
+      "name": "Dazzling Ray",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "6d6",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Radiant",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Conditional",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill",
+          "when": "AttackRollEven",
+          "steps": [
+            {
+              "kind": "AttackModifier",
+              "applies": "Target",
+              "ability": "Dexterity",
+              "hook": "None",
+              "types": "None",
+              "trick": "None",
+              "duration": "SaveEnds",
+              "regain": "AtWill",
+              "penalty": true
+            }
+          ],
+          "rider": {
+            "feature": "WildMagic"
+          }
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Daily ✦ Arcane, Implement, Radiant · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Will",
+        "Hit: 6d6 + Charisma modifier radiant damage. Wild Magic: If you rolled an even number on the attack roll, the target takes a penalty to attack rolls against you equal to your Dexterity modifier (save ends).",
+        "Miss: Half damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Dazzling Ray — Sorcerer Attack 1 (PHB2 p. 139)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-dragonfang-bolt",
+      "name": "Dragonfang Bolt",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Poison"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 2
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Poison",
+          "amount": 5,
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Implement, Poison · Standard Action · Ranged 10",
+        "Target: One or two creatures",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 2d8 + Charisma modifier damage, and ongoing 5 poison damage (save ends).",
+        "Miss: 2d8 + Charisma modifier damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Dragonfang Bolt — Sorcerer Attack 1 (PHB2 p. 140)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-lightning-breath",
+      "name": "Lightning Breath",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 1,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Lightning"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Lightning",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "handAuthored": true,
+      "text": [
+        "Daily ✦ Arcane, Implement, Lightning · Standard Action · Close blast 3",
+        "Target: Each creature in blast",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 3d8 + Charisma modifier lightning damage.",
+        "Miss: Half damage.",
+        "Effect: Until the end of your next turn, whenever an enemy hits you with a melee attack, you push that enemy 1 square. Dragon Magic: The enemy also takes 5 lightning damage.",
+        "Sustain Minor: The effect persists."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Lightning Breath — Sorcerer Attack 1 (PHB2 p. 140)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-dragonflame-mantle",
+      "name": "Dragonflame Mantle",
+      "owner": "sorcerer",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Fire"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "HitByAttack",
+      "text": [
+        "Encounter ✦ Arcane, Fire · Immediate Interrupt · Personal",
+        "Trigger: You are hit by an attack",
+        "Effect: Until the end of your next turn, you gain a +1 power bonus to all defenses, and any creature that hits you with a melee attack takes 1d6 fire damage."
+      ],
+      "unsupported": "effect: 'you gain a +1 power bonus to all defenses'; effect: 'any creature that hits you with a melee attack takes 1d6 fire damage Until the end of your next turn'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Dragonflame Mantle — Sorcerer Utility 2 (PHB2 p. 140)",
+        "book": "PHB2"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "sorcerer-elemental-shift",
+      "name": "Elemental Shift",
+      "owner": "sorcerer",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane · Minor Action · Personal",
+        "Effect: You can change the resistance granted by your Dragon Soul or Wild Soul to one of the other damage types for the rest of the encounter. In addition, one ally adjacent to you gains resist 5 to the damage type that you resist until the end of the encounter.",
+        "Level 11: Resist 10.",
+        "Level 21: Resist 15."
+      ],
+      "unsupported": "effect: 'You can change the resistance granted by your Dragon Soul or Wild Soul to one of the other damage types for the rest of the encounter'; effect: 'one ally adjacent to you gains resist 5 to the damage type that you resist until the end of the encounter'; level 11 line: 'Resist 10.'; level 21 line: 'Resist 15.'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Elemental Shift — Sorcerer Utility 2 (PHB2 p. 140)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-stretch-spell",
+      "name": "Stretch Spell",
+      "owner": "sorcerer",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Arcane · Minor Action · Personal",
+        "Effect: Until the end of your turn, add your Dexterity modifier to the range of your ranged arcane powers."
+      ],
+      "unsupported": "effect: 'Until the end of your turn, add your Dexterity modifier to the range of your ranged arcane powers'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Stretch Spell — Sorcerer Utility 2 (PHB2 p. 140)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-unseen-aid",
+      "name": "Unseen Aid",
+      "owner": "sorcerer",
+      "kind": "Utility",
+      "level": 2,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Arcane · Minor Action · Personal",
+        "Effect: You gain a +2 bonus to a skill check you make this turn."
+      ],
+      "unsupported": "effect: 'You gain a +2 bonus to a skill check you make this turn'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Unseen Aid — Sorcerer Utility 2 (PHB2 p. 140)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-dancing-lightning",
+      "name": "Dancing Lightning",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Lightning",
+        "Thunder"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d10",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Lightning",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement, Lightning, Thunder · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 2d10 + Charisma modifier lightning damage, and each creature adjacent to the target takes thunder damage equal to your Charisma modifier."
+      ],
+      "unsupported": "hit: 'each creature adjacent to the target takes thunder damage equal to your Charisma modifier'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Dancing Lightning — Sorcerer Attack 3 (PHB2 p. 140)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-flame-spiral",
+      "name": "Flame Spiral",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Fire",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 2,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d10",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Fire",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Fire, Implement · Standard Action · Close burst 2",
+        "Target: One, two, or three creatures in burst",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 1d10 + Charisma modifier fire damage.",
+        "Effect: Until the start of your next turn, any enemy that enters a square adjacent to you or starts its turn there takes 1d6 fire damage. An enemy can take this damage only once per turn."
+      ],
+      "unsupported": "target: 'One, two, or three creatures in burst'; effect: 'Until the start of your next turn, any enemy that enters a square adjacent to you or starts its turn there takes 1d6 fire damage'; effect: 'An enemy can take this damage only once per turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Flame Spiral — Sorcerer Attack 3 (PHB2 p. 140)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-ice-dragon-s-teeth",
+      "name": "Ice Dragon’s Teeth",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Cold",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Cold",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Cold, Implement · Standard Action · Area burst 1 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 2d8 + Charisma modifier cold damage, and the target is slowed until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Ice Dragon’s Teeth — Sorcerer Attack 3 (PHB2 p. 140)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-poisonous-exhalation",
+      "name": "Poisonous Exhalation",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Poison"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Poison",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "DefenseModifier",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": -2,
+          "trick": "None",
+          "duration": "EndOfNextTurn",
+          "defense": "Fortitude",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement, Poison · Standard Action · Close blast 3",
+        "Target: Each creature in blast",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 2d8 + Charisma modifier poison damage, and the target takes a –2 penalty to Fortitude until the end of your next turn. Dragon Magic: The penalty to Fortitude equals 1 + your Strength modifier."
+      ],
+      "unsupported": "hit: 'Dragon Magic: The penalty to Fortitude equals 1 + your Strength modifier'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Poisonous Exhalation — Sorcerer Attack 3 (PHB2 p. 140)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-spectral-claw",
+      "name": "Spectral Claw",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 3,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Force",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Force",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Force, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 1d8 + Charisma modifier force damage, and the target is immobilized until the end of your next turn. Wild Magic: If you rolled an even number on the attack roll, you slide the target a number of squares equal to your Dexterity modifier."
+      ],
+      "unsupported": "hit: 'Wild Magic: If you rolled an even number on the attack roll, you slide the target a number of squares equal to your Dexterity modifier'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Spectral Claw — Sorcerer Attack 3 (PHB2 p. 141)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-acidic-implantation",
+      "name": "Acidic Implantation",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Acid",
+        "Arcane",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "attack": {
+          "ability": "Charisma",
+          "defense": "Reflex"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "dice": "2d6",
+            "hook": "None",
+            "types": "Acid",
+            "trick": "None",
+            "duration": "SaveEnds",
+            "regain": "AtWill"
+          }
+        ]
+      },
+      "text": [
+        "Daily ✦ Acid, Arcane, Implement · Standard Action · Ranged 10",
+        "Primary Target: One creature",
+        "Primary Attack: Charisma vs. Fortitude",
+        "Hit: You slide the primary target 3 squares.",
+        "Effect: The primary target takes 2d6 acid damage. Make a secondary attack that is an area burst 1 centered on the primary target.",
+        "Secondary Target: Each creature in burst",
+        "Secondary Attack: Charisma vs. Reflex",
+        "Hit: 2d6 acid damage."
+      ],
+      "unsupported": "hit: 'You slide the primary target 3 squares'; effect: 'The primary target takes 2d6 acid damage'; effect: 'Make a secondary attack that is an area burst 1 centered on the primary target'; secondary target: 'Each creature in burst'; secondary attack never made",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Acidic Implantation — Sorcerer Attack 5 (PHB2 p. 141)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-palest-flames",
+      "name": "Palest Flames",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Fire",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d10",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Fire",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Fire, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 1d10 + Charisma modifier fire damage, and the target gains vulnerable 10 cold (save ends).",
+        "Miss: Half damage, and the target gains vulnerable 5 cold until the end of your next turn."
+      ],
+      "unsupported": "hit: 'the target gains vulnerable 10 cold (save ends)'; miss: 'the target gains vulnerable 5 cold until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Palest Flames — Sorcerer Attack 5 (PHB2 p. 141)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-reeling-torment",
+      "name": "Reeling Torment",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Charm",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Psychic",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Charm, Implement, Psychic · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Will",
+        "Hit: 3d8 + Charisma modifier psychic damage. At the start of each of the target’s turns, you can slide the target 3 squares as a free action (save ends).",
+        "Miss: Half damage. At the start of each of the target’s turns, you can slide the target 1 square as a free action (save ends)."
+      ],
+      "unsupported": "hit: 'At the start of each of the target’s turns, you can slide the target 3 squares as a free action (save ends)'; miss: 'At the start of each of the target’s turns, you can slide the target 1 square as a free action (save ends)'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Reeling Torment — Sorcerer Attack 5 (PHB2 p. 141)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-serpentine-blast",
+      "name": "Serpentine Blast",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Lightning"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "defense": "AC"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d10",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Lightning",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Implement, Lightning · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Reflex. The attack ignores cover and concealment, but not superior cover or total concealment.",
+        "Hit: 3d10 + Charisma modifier lightning damage.",
+        "Miss: Half damage."
+      ],
+      "unsupported": "attack: 'Charisma vs. Reflex. The attack ignores cover and concealment, but not superior cover or total concealment.'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Serpentine Blast — Sorcerer Attack 5 (PHB2 p. 141)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-thunder-leap",
+      "name": "Thunder Leap",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 5,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Thunder"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "attack": {
+          "ability": "Charisma",
+          "defense": "Fortitude"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "dice": "2d6",
+            "hook": "None",
+            "types": "Thunder",
+            "trick": "None",
+            "duration": "SaveEnds",
+            "regain": "AtWill"
+          }
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d6",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Thunder",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Implement, Thunder · Standard Action · Close burst 1",
+        "Primary Target: Each creature in burst",
+        "Primary Attack: Charisma vs. Fortitude",
+        "Hit: 2d6 + Charisma modifier thunder damage.",
+        "Effect: You jump a number of squares equal to your speed + your Charisma modifier. This movement does not provoke opportunity attacks. Then make a secondary attack.",
+        "Secondary Target: Each creature in burst",
+        "Secondary Attack: Charisma vs. Fortitude",
+        "Hit: 2d6 thunder damage, and you push the secondary target 1 square."
+      ],
+      "unsupported": "effect: 'You jump a number of squares equal to your speed + your Charisma modifier'; effect: 'This movement does not provoke opportunity attacks'; effect: 'Then make a secondary attack'; secondary target: 'Each creature in burst'; secondary hit: 'you push the secondary target 1 square'; secondary attack never made",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Thunder Leap — Sorcerer Attack 5 (PHB2 p. 141)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-arcane-empowerment",
+      "name": "Arcane Empowerment",
+      "owner": "sorcerer",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane · Minor Action · Personal",
+        "Effect: Until the end of your turn, increase the size of your arcane powers’ blasts and bursts by 1."
+      ],
+      "unsupported": "effect: 'Until the end of your turn, increase the size of your arcane powers’ blasts and bursts by 1'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Arcane Empowerment — Sorcerer Utility 6 (PHB2 p. 141)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-energetic-flight",
+      "name": "Energetic Flight",
+      "owner": "sorcerer",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane · Minor Action · Personal",
+        "Effect: Until the end of your next turn, you gain a fly speed equal to your speed, and you can hover."
+      ],
+      "unsupported": "effect: 'you gain a fly speed equal to your speed'; effect: 'you can hover Until the end of your next turn'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Energetic Flight — Sorcerer Utility 6 (PHB2 p. 141)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-sudden-scales",
+      "name": "Sudden Scales",
+      "owner": "sorcerer",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "HitByAttack",
+      "text": [
+        "Encounter ✦ Arcane · Immediate Interrupt · Personal",
+        "Trigger: You are hit by an attack",
+        "Effect: You gain a +4 bonus to all defenses against the triggering attack. Dragon Magic: The bonus to all defenses equals 3 + your Strength modifier."
+      ],
+      "unsupported": "effect: 'You gain a +4 bonus to all defenses against the triggering attack'; effect: 'Dragon Magic: The bonus to all defenses equals 3 + your Strength modifier'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Sudden Scales — Sorcerer Utility 6 (PHB2 p. 141)",
+        "book": "PHB2"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "sorcerer-swift-escape",
+      "name": "Swift Escape",
+      "owner": "sorcerer",
+      "kind": "Utility",
+      "level": 6,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Teleportation"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Teleport",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "distance": 3,
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Teleportation · Immediate Interrupt · Personal",
+        "Trigger: You are hit by an area or a close attack",
+        "Effect: You teleport 3 squares. Wild Magic: The number of squares you teleport equals 2 + your Dexterity modifier."
+      ],
+      "unsupported": "trigger: 'You are hit by an area or a close attack'; effect: 'Wild Magic: The number of squares you teleport equals 2 + your Dexterity modifier'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Swift Escape — Sorcerer Utility 6 (PHB2 p. 142)",
+        "book": "PHB2"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "sorcerer-chaos-storm",
+      "name": "Chaos Storm",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Lightning",
+        "Teleportation"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d6",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Lightning",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement, Lightning, Teleportation · Standard Action · Area burst 1 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 2d6 + Charisma modifier lightning damage.",
+        "Effect: You teleport each target hit by the attack so that it swaps positions with another target hit by the attack. Wild Magic: You instead teleport each target hit by the attack to any other space within the burst."
+      ],
+      "unsupported": "effect: 'You teleport each target hit by the attack so that it swaps positions with another target hit by the attack'; effect: 'Wild Magic: You instead teleport each target hit by the attack to any other space within the burst'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Chaos Storm — Sorcerer Attack 7 (PHB2 p. 142)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-crushing-sphere",
+      "name": "Crushing Sphere",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Force",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d6",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Force",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "AttackModifier",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "amount": -2,
+          "trick": "None",
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Force, Implement · Standard Action · Area burst 1 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 2d6 + Charisma modifier force damage, and the target takes a –2 penalty to attack rolls until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Crushing Sphere — Sorcerer Attack 7 (PHB2 p. 142)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-rimestorm",
+      "name": "Rimestorm",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Cold",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Cold",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Cold, Implement · Standard Action · Close blast 3",
+        "Target: Each enemy in blast",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 2d8 + Charisma modifier cold damage, and you knock the target prone. Dragon Magic: The target also takes a –2 penalty to Fortitude until the end of your next turn."
+      ],
+      "unsupported": "hit: 'Dragon Magic: The target also takes a –2 penalty to Fortitude until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Rimestorm — Sorcerer Attack 7 (PHB2 p. 142)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-shout",
+      "name": "Shout",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 7,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Thunder"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Thunder",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement, Thunder · Standard Action · Close blast 5",
+        "Target: Each creature in blast",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 2d8 + Charisma modifier thunder damage, and the target is deafened until the end of your next turn."
+      ],
+      "unsupported": "hit: 'the target is deafened until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Shout — Sorcerer Attack 7 (PHB2 p. 142)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-adamantine-echo",
+      "name": "Adamantine Echo",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Thunder"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d6",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Thunder",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Thunder",
+          "amount": 5,
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Thunder",
+          "amount": 5,
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "amount": 2,
+          "trick": "None",
+          "duration": "EndOfEncounter",
+          "defense": "AC",
+          "regain": "AtWill",
+          "powerBonus": true
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Implement, Thunder · Standard Action · Close blast 3",
+        "Target: Each creature in blast",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 2d6 + Charisma modifier thunder damage, and ongoing 5 thunder damage (save ends).",
+        "Miss: Ongoing 5 thunder damage (save ends).",
+        "Effect: You gain a +2 power bonus to AC until the end of the encounter. Dragon Magic: The power bonus to AC equals your Strength modifier."
+      ],
+      "unsupported": "effect: 'Dragon Magic: The power bonus to AC equals your Strength modifier'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Adamantine Echo — Sorcerer Attack 9 (PHB2 p. 142)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-contagious-curse",
+      "name": "Contagious Curse",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Poison"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d10",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Poison",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Slide",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "distanceAbility": "Charisma",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Implement, Poison · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 2d10 + Charisma modifier poison damage.",
+        "Effect: You slide the target a number of squares equal to your Charisma modifier. The target is poisonous to your enemies (save ends). While the target is poisonous, any enemy that starts its turn adjacent to the target takes 1d10 poison damage. Wild Magic: If you rolled an even number on the attack roll, any enemy that starts its turn within 2 squares of the poisonous target takes 1d10 poison damage."
+      ],
+      "unsupported": "effect: 'The target is poisonous to your enemies (save ends)'; effect: 'While the target is poisonous, any enemy that starts its turn adjacent to the target takes 1d10 poison damage'; effect: 'Wild Magic: If you rolled an even number on the attack roll, any enemy that starts its turn within 2 squares of the poisonous target takes 1d10 poison damage'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Contagious Curse — Sorcerer Attack 9 (PHB2 p. 142)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-prime-the-fire",
+      "name": "Prime the Fire",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Fire",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Fire",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Fire, Implement · Standard Action · Area burst 1 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 2d8 + Charisma modifier fire damage.",
+        "Effect: If the target attacks before the start of your next turn, the target takes 2d8 fire damage."
+      ],
+      "unsupported": "effect: 'If the target attacks before the start of your next turn, the target takes 2d8 fire damage'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Prime the Fire — Sorcerer Attack 9 (PHB2 p. 142)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-staggering-blast",
+      "name": "Staggering Blast",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 9,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Psychic",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Implement, Psychic · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Will",
+        "Hit: 3d8 + Charisma modifier psychic damage. If the target moves before the end of your next turn, you can knock the target prone during that movement as an immediate interrupt.",
+        "Miss: Half damage, and you knock the target prone."
+      ],
+      "unsupported": "hit: 'If the target moves before the end of your next turn, you can knock the target prone during that movement as an immediate interrupt'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Staggering Blast — Sorcerer Attack 9 (PHB2 p. 142)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-chaos-link",
+      "name": "Chaos Link",
+      "owner": "sorcerer",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane · Immediate Reaction · Close burst 5",
+        "Trigger: You are hit by an area or a close attack",
+        "Target: One creature in burst",
+        "Effect: The triggering attack also hits the target."
+      ],
+      "unsupported": "trigger: 'You are hit by an area or a close attack'; effect: 'The triggering attack also hits the target'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Chaos Link — Sorcerer Utility 10 (PHB2 p. 143)",
+        "book": "PHB2"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "sorcerer-devour-magic",
+      "name": "Devour Magic",
+      "owner": "sorcerer",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "ConjurationOrZone",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "defense": "AC"
+      },
+      "text": [
+        "Daily ✦ Arcane, Implement · Standard Action · Ranged 5",
+        "Target: One conjuration or zone",
+        "Attack: Charisma + 2 vs. the Will of the target’s creator",
+        "Hit: The target is destroyed. All its effects end, including those that a save can end. Dragon Magic: You gain the bonus from your Scales of the Dragon, whether or not you’re bloodied. Wild Magic: Until the end of the encounter, the first time you attack during each of your turns, you can choose your Chaos Burst benefit, instead of having your attack roll determine it."
+      ],
+      "unsupported": "attack: 'Charisma + 2 vs. the Will of the target’s creator'; hit: 'The target is destroyed'; hit: 'All its effects end, including those that a save can end'; hit: 'Dragon Magic: You gain the bonus from your Scales of the Dragon, whether or not you’re bloodied'; hit: 'Wild Magic: Until the end of the encounter, the first time you attack during each of your turns, you can choose your Chaos Burst benefit, instead of having your attack roll determine it'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Devour Magic — Sorcerer Utility 10 (PHB2 p. 143)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-invert-resistance",
+      "name": "Invert Resistance",
+      "owner": "sorcerer",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane · Minor Action · Close burst 5",
+        "Target: Each enemy in burst",
+        "Effect: Each target loses its resistances and gains vulnerable 5 to the damage types it had resistance against (save ends both)."
+      ],
+      "unsupported": "effect: 'Each target loses its resistances and gains vulnerable 5 to the damage types it had resistance against (save ends both)'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Invert Resistance — Sorcerer Utility 10 (PHB2 p. 143)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-narrow-escape",
+      "name": "Narrow Escape",
+      "owner": "sorcerer",
+      "kind": "Utility",
+      "level": 10,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Teleportation"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "HitByAttack",
+      "text": [
+        "Encounter ✦ Arcane, Teleportation · Immediate Reaction · Personal",
+        "Trigger: You are hit by an attack",
+        "Effect: You take half damage from the attack. You then teleport a number of squares equal to your Charisma modifier + your Dexterity modifier."
+      ],
+      "unsupported": "effect: 'You take half damage from the attack'; effect: 'You then teleport a number of squares equal to your Charisma modifier + your Dexterity modifier'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Narrow Escape — Sorcerer Utility 10 (PHB2 p. 143)",
+        "book": "PHB2"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "sorcerer-chains-of-fire",
+      "name": "Chains of Fire",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Fire",
+        "Implement",
+        "Teleportation"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 2
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Fire",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Fire, Implement, Teleportation · Standard Action · Ranged 10",
+        "Target: One or two creatures",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 2d8 + Charisma modifier fire damage. If you hit two targets with this power, you teleport one of them to a space that must be adjacent to the other, and until the end of your next turn, the two targets take 1d10 fire damage the first time they are more than 3 squares apart."
+      ],
+      "unsupported": "hit: 'If you hit two targets with this power, you teleport one of them to a space that must be adjacent to the other'; hit: 'until the end of your next turn, the two targets take 1d10 fire damage the first time they are more than 3 squares apart'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Chains of Fire — Sorcerer Attack 13 (PHB2 p. 143)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-jaws-of-the-earth",
+      "name": "Jaws of the Earth",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d6",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Immobilized"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 3d6 + Charisma modifier damage, and the target is immobilized until the end of your next turn. While the target is immobilized by this power, you and your allies can move through the target’s space and don’t provoke opportunity attacks from it by leaving a square adjacent to it."
+      ],
+      "unsupported": "hit: 'While the target is immobilized by this power, you and your allies can move through the target’s space and don’t provoke opportunity attacks from it by leaving a square adjacent to it'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Jaws of the Earth — Sorcerer Attack 13 (PHB2 p. 143)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-mind-hammer",
+      "name": "Mind Hammer",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d10",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Psychic",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement, Psychic · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Will",
+        "Hit: 2d10 + Charisma modifier psychic damage, and you knock the target prone. Wild Magic: If you rolled an even number on the attack roll, the target can’t stand up until the end of your next turn. If you rolled an odd number on the attack roll, you slide the target a number of squares equal to your Dexterity modifier."
+      ],
+      "unsupported": "hit: 'Wild Magic: If you rolled an even number on the attack roll, the target can’t stand up until the end of your next turn'; hit: 'If you rolled an odd number on the attack roll, you slide the target a number of squares equal to your Dexterity modifier'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Mind Hammer — Sorcerer Attack 13 (PHB2 p. 143)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-thunder-breath",
+      "name": "Thunder Breath",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 13,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Thunder"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d6",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Thunder",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement, Thunder · Standard Action · Close blast 3",
+        "Target: Each creature in blast",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 2d6 + Charisma modifier thunder damage, and the target is dazed until the end of your next turn. Dragon Magic: The target is also slowed until the end of your next turn."
+      ],
+      "unsupported": "hit: 'Dragon Magic: The target is also slowed until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Thunder Breath — Sorcerer Attack 13 (PHB2 p. 143)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-frost-eddies",
+      "name": "Frost Eddies",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Cold",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "5d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Cold",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Cold, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 5d8 + Charisma modifier cold damage.",
+        "Effect: Until the end of the encounter, wherever the target moves, each square adjacent to it is difficult terrain for your enemies."
+      ],
+      "unsupported": "effect: 'wherever the target moves, each square adjacent to it is difficult terrain for your enemies Until the end of the encounter'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Frost Eddies — Sorcerer Attack 15 (PHB2 p. 143)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-hostility-charm",
+      "name": "Hostility Charm",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Charm",
+        "Psychic",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "5d6",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Psychic",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Charm, Psychic, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Will",
+        "Hit: 5d6 + Charisma modifier psychic damage, and as a free action, the target charges your enemy nearest to it that it can charge and makes a melee basic attack. Wild Magic: If you rolled an even number on the attack roll, your enemies can provoke opportunity attacks from the target, and the target must make any opportunity attack that they provoke (save ends).",
+        "Miss: Half damage."
+      ],
+      "unsupported": "hit: 'as a free action, the target charges your enemy nearest to it that it can charge and makes a melee basic attack'; hit: 'Wild Magic: If you rolled an even number on the attack roll, your enemies can provoke opportunity attacks from the target'; hit: 'the target must make any opportunity attack that they provoke (save ends)'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Hostility Charm — Sorcerer Attack 15 (PHB2 p. 144)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-scintillating-starburst",
+      "name": "Scintillating Starburst",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Radiant"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 20,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "4d6",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Radiant",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Blinded"
+          ],
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Implement, Radiant · Standard Action · Ranged 20",
+        "Target: One creature",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 4d6 + Charisma modifier radiant damage, and the target is blinded (save ends).",
+        "Miss: Half damage."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Scintillating Starburst — Sorcerer Attack 15 (PHB2 p. 144)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-spitfire-furnace",
+      "name": "Spitfire Furnace",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 15,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Fire",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "4d10",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Fire",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Fire, Implement · Standard Action · Close blast 3",
+        "Target: Each creature in blast",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 4d10 + Charisma modifier fire damage.",
+        "Effect: Until the end of the encounter, any enemy that starts its turn within 2 squares of you takes 3 fire damage. Dragon Magic: Until the end of the encounter, any enemy that starts its turn within 2 squares of you instead takes fire damage equal to 2 + your Strength modifier."
+      ],
+      "unsupported": "effect: 'any enemy that starts its turn within 2 squares of you takes 3 fire damage Until the end of the encounter'; effect: 'Dragon Magic: Until the end of the encounter, any enemy that starts its turn within 2 squares of you instead takes fire damage equal to 2 + your Strength modifier'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Spitfire Furnace — Sorcerer Attack 15 (PHB2 p. 144)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-breath-of-the-desert-dragon",
+      "name": "Breath of the Desert Dragon",
+      "owner": "sorcerer",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "Move",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 3,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Arcane · Move Action · Area burst 3 within 10 squares",
+        "Target: Each creature in burst",
+        "Effect: Each target can fly a number of squares equal to 6 + your Strength modifier as an immediate reaction. Until the end of your next turn, each target can fly the same distance as a move action."
+      ],
+      "unsupported": "effect: 'Each target can fly a number of squares equal to 6 + your Strength modifier as an immediate reaction'; effect: 'each target can fly the same distance as a move action Until the end of your next turn'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Breath of the Desert Dragon — Sorcerer Utility 16 (PHB2 p. 144)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-chaos-echoes",
+      "name": "Chaos Echoes",
+      "owner": "sorcerer",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane · Immediate Reaction · Close burst 5",
+        "Trigger: You are hit or missed by an attack",
+        "Target: One enemy in burst",
+        "Effect: The triggering attack hits the target."
+      ],
+      "unsupported": "trigger: 'You are hit or missed by an attack'; target: 'One enemy in burst'; effect: 'The triggering attack hits the target'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Chaos Echoes — Sorcerer Utility 16 (PHB2 p. 144)",
+        "book": "PHB2"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "sorcerer-chaos-sanctuary",
+      "name": "Chaos Sanctuary",
+      "owner": "sorcerer",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 10,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Arcane · Minor Action · Close burst 10",
+        "Effect: Choose a number of squares in the burst equal to your Dexterity modifier. Until the end of your turn, any creature whose space is entirely in those squares is not affected by your area or close arcane powers."
+      ],
+      "unsupported": "effect: 'Choose a number of squares in the burst equal to your Dexterity modifier'; effect: 'Until the end of your turn, any creature whose space is entirely in those squares is not affected by your area or close arcane powers'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Chaos Sanctuary — Sorcerer Utility 16 (PHB2 p. 144)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-comrades-mantle",
+      "name": "Comrades’ Mantle",
+      "owner": "sorcerer",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "SelfAndAllies",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane · Minor Action · Close burst 5",
+        "Target: You and each ally in burst",
+        "Effect: Choose a damage type: acid, cold, fire, force, lightning, necrotic, poison, psychic, radiant, or thunder. Each target gains resist 5 to that damage type until the end of the encounter."
+      ],
+      "unsupported": "effect: 'Choose a damage type: acid, cold, fire, force, lightning, necrotic, poison, psychic, radiant, or thunder'; effect: 'Each target gains resist 5 to that damage type until the end of the encounter'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Comrades’ Mantle — Sorcerer Utility 16 (PHB2 p. 144)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-draconic-majesty",
+      "name": "Draconic Majesty",
+      "owner": "sorcerer",
+      "kind": "Utility",
+      "level": 16,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Fear",
+        "Zone"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "None",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "EndOfYourNextTurn",
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Fear, Zone · Minor Action · Close burst 3",
+        "Effect: The burst creates a zone of fear that lasts until the end of your next turn. When you move, the zone moves with you, remaining centered on you. The zone is difficult terrain for your enemies. While within the zone, any enemy takes a penalty to attack rolls equal to your Strength modifier."
+      ],
+      "unsupported": "effect: 'When you move, the zone moves with you, remaining centered on you'; effect: 'The zone is difficult terrain for your enemies'; effect: 'While within the zone, any enemy takes a penalty to attack rolls equal to your Strength modifier'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Draconic Majesty — Sorcerer Utility 16 (PHB2 p. 144)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-breath-of-winter",
+      "name": "Breath of Winter",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Cold",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Cold",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "targetsTurn": true,
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Slowed"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Cold, Implement · Standard Action · Close blast 3",
+        "Target: Each creature in blast",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 2d8 + Charisma modifier cold damage, and the target is slowed until the end of its next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Breath of Winter — Sorcerer Attack 17 (PHB2 p. 144)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-dragon-tail-meditation",
+      "name": "Dragon Tail Meditation",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Lightning"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "Melee",
+        "distance": 1,
+        "attackKind": "Melee"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d10",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Lightning",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement, Lightning · Immediate Reaction · Melee 1",
+        "Trigger: An enemy moves into a space where it flanks you",
+        "Target: The triggering creature",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 2d10 + Charisma modifier lightning damage. Dragon Magic: You push the target a number of squares equal to your Strength modifier."
+      ],
+      "unsupported": "trigger: 'An enemy moves into a space where it flanks you'; target: 'The triggering creature'; hit: 'Dragon Magic: You push the target a number of squares equal to your Strength modifier'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Dragon Tail Meditation — Sorcerer Attack 17 (PHB2 p. 144)",
+        "book": "PHB2"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "sorcerer-poisonous-evasion",
+      "name": "Poisonous Evasion",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Poison",
+        "Teleportation"
+      ],
+      "action": "ImmediateReaction",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 1,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d10",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Poison",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Teleport",
+          "applies": "User",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "distance": 10,
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement, Poison, Teleportation · Immediate Reaction · Close burst 1",
+        "Trigger: An enemy misses you with an attack",
+        "Target: Each creature in burst",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 3d10 + Charisma modifier poison damage.",
+        "Effect: You teleport 10 squares."
+      ],
+      "unsupported": "trigger: 'An enemy misses you with an attack'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Poisonous Evasion — Sorcerer Attack 17 (PHB2 p. 145)",
+        "book": "PHB2"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "sorcerer-thunder-summons",
+      "name": "Thunder Summons",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 17,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Teleportation",
+        "Thunder"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 3
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Thunder",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement, Teleportation, Thunder · Standard Action · Ranged 10",
+        "Target: One, two, or three creatures",
+        "Attack: Charisma vs. Will",
+        "Hit: 3d8 + Charisma modifier thunder damage, and you teleport the target to a space adjacent to your enemy that is nearest to it. Wild Magic: If you rolled an even number on the attack roll, you can teleport the target to a space adjacent to your ally, not your enemy, who is nearest to it."
+      ],
+      "unsupported": "hit: 'you teleport the target to a space adjacent to your enemy that is nearest to it'; hit: 'Wild Magic: If you rolled an even number on the attack roll, you can teleport the target to a space adjacent to your ally, not your enemy, who is nearest to it'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Thunder Summons — Sorcerer Attack 17 (PHB2 p. 145)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-baleful-gaze-of-the-basilisk",
+      "name": "Baleful Gaze of the Basilisk",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Fear",
+        "Implement",
+        "Poison"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "miss": [
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Poison",
+          "amount": 10,
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Fear, Implement, Poison · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: The target is stunned and takes ongoing 10 poison damage (save ends both).",
+        "Miss: Ongoing 10 poison damage (save ends). Dragon Magic: When the target saves against the ongoing poison damage, you slide the target a number of squares equal to your Strength modifier."
+      ],
+      "unsupported": "hit: 'The target is stunned and takes ongoing 10 poison damage (save ends both)'; miss: 'Dragon Magic: When the target saves against the ongoing poison damage, you slide the target a number of squares equal to your Strength modifier'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Baleful Gaze of the Basilisk — Sorcerer Attack 19 (PHB2 p. 145)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-blackfire-serpent",
+      "name": "Blackfire Serpent",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Conjuration",
+        "Fire",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d12",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Fire",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "conjuration": true,
+            "name": "blackfire serpent",
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Conjuration, Fire, Implement · Standard Action · Ranged 10",
+        "Effect: You conjure a blackfire serpent in an unoccupied square within range. The serpent lasts until the end of your next turn. The serpent occupies 1 square. Enemies cannot move through its space, but allies can. When it appears, the serpent makes the following attack, which is a close blast 3. As a move action, you can move the serpent a number of squares equal to your Strength modifier.",
+        "Target: Each creature in blast",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 2d12 + Charisma modifier fire damage.",
+        "Sustain Minor: The snake persists, and it can repeat the attack."
+      ],
+      "unsupported": "effect: 'The serpent occupies 1 square'; effect: 'Enemies cannot move through its space, but allies can'; effect: 'When it appears, the serpent makes the following attack, which is a close blast 3'; effect: 'As a move action, you can move the serpent a number of squares equal to your Strength modifier'; sustain: 'The snake persists, and it can repeat the attack'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Blackfire Serpent — Sorcerer Attack 19 (PHB2 p. 145)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-prismatic-explosion",
+      "name": "Prismatic Explosion",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement; Varies"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 10,
+        "size": 1,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d12",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d12",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Implement; Varies · Standard Action · Area burst 1 within 10 squares",
+        "Target: Each creature in burst",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 3d12 + Charisma modifier damage. Roll a d6 for each target to determine the attack’s damage type and effect. 1. Yellow: Radiant damage, and the target is blinded (save ends). 2. Red: Fire damage, and the target is knocked prone and takes ongoing 10 fire damage (save ends). 3. Green: Poison damage, and the target takes ongoing 15 poison damage (save ends). 4. Turquoise: Lightning damage, and you knock the target prone and slide it a number of squares equal to your Dexterity modifier. 5. Blue: Cold damage, and the target is stunned (save ends). 6. Violet: Psychic damage, and the target takes a penalty to AC equal to your Dexterity modifier (save ends).",
+        "Miss: 2d12 damage. Roll a d6 for each target to determine the attack’s damage type and effect, as above."
+      ],
+      "unsupported": "hit: 'Roll a d6 for each target to determine the attack’s damage type and effect. 1'; hit: 'Yellow: Radiant damage'; hit: 'the target is blinded (save ends). 2'; hit: 'Red: Fire damage'; hit: 'the target is knocked prone and takes ongoing 10 fire damage (save ends). 3'; hit: 'Green: Poison damage'; hit: 'the target takes ongoing 15 poison damage (save ends). 4'; hit: 'Turquoise: Lightning damage'; hit: 'you knock the target prone and slide it a number of squares equal to your Dexterity modifier. 5'; hit: 'Blue: Cold damage'; hit: 'the target is stunned (save ends). 6'; hit: 'Violet: Psychic damage'; hit: 'the target takes a penalty to AC equal to your Dexterity modifier (save ends)'; miss: 'Roll a d6 for each target to determine the attack’s damage type and effect, as above'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Prismatic Explosion — Sorcerer Attack 19 (PHB2 p. 145)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-split-strike",
+      "name": "Split Strike",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 19,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Lightning"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 2
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "6d6",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Lightning",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Implement, Lightning · Standard Action · Ranged 10",
+        "Target: One or two creatures",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 6d6 + Charisma modifier lightning damage. Wild Magic: If you rolled an even number on the attack roll, the target is immobilized (save ends). If you rolled an odd number on the attack roll, the target is dazed (save ends).",
+        "Miss: Half damage."
+      ],
+      "unsupported": "hit: 'Wild Magic: If you rolled an even number on the attack roll, the target is immobilized (save ends)'; hit: 'If you rolled an odd number on the attack roll, the target is dazed (save ends)'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Split Strike — Sorcerer Attack 19 (PHB2 p. 145)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-dragon-fear",
+      "name": "Dragon Fear",
+      "owner": "sorcerer",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Fear"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Ranged",
+        "distance": 5,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Arcane, Fear · Immediate Interrupt · Ranged 5",
+        "Trigger: A creature moves closer to you during its turn",
+        "Target: The triggering creature",
+        "Effect: The target can’t move closer to you until the end of its turn."
+      ],
+      "unsupported": "trigger: 'A creature moves closer to you during its turn'; target: 'The triggering creature'; effect: 'The target can’t move closer to you until the end of its turn'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Dragon Fear — Sorcerer Utility 22 (PHB2 p. 145)",
+        "book": "PHB2"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "sorcerer-platinum-scales",
+      "name": "Platinum Scales",
+      "owner": "sorcerer",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "ImmediateInterrupt",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "HitByAttack",
+      "effect": [
+        {
+          "kind": "DefenseModifier",
+          "applies": "User",
+          "ability": "Strength",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "EndOfEncounter",
+          "regain": "AtWill",
+          "powerBonus": true
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane · Immediate Interrupt · Personal",
+        "Trigger: You are hit by an attack",
+        "Effect: Until the end of the encounter, you gain a power bonus to all defenses equal to your Strength modifier."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Platinum Scales — Sorcerer Utility 22 (PHB2 p. 145)",
+        "book": "PHB2"
+      },
+      "isTriggered": true
+    },
+    {
+      "id": "sorcerer-shared-sorcery",
+      "name": "Shared Sorcery",
+      "owner": "sorcerer",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "SelfAndAllies",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Daily ✦ Arcane · Minor Action · Close burst 5",
+        "Target: You and each ally in burst",
+        "Effect: Choose a damage type: acid, cold, fire, force, lightning, necrotic, poison, psychic, radiant, or thunder. Each target gains resist 10 to that damage type until the end of the encounter."
+      ],
+      "unsupported": "effect: 'Choose a damage type: acid, cold, fire, force, lightning, necrotic, poison, psychic, radiant, or thunder'; effect: 'Each target gains resist 10 to that damage type until the end of the encounter'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Shared Sorcery — Sorcerer Utility 22 (PHB2 p. 146)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-wind-shape",
+      "name": "Wind Shape",
+      "owner": "sorcerer",
+      "kind": "Utility",
+      "level": 22,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Polymorph"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "Personal",
+        "attackKind": "Melee",
+        "isPersonal": true
+      },
+      "target": {
+        "kind": "Self",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "text": [
+        "Encounter ✦ Arcane, Polymorph · Minor Action · Personal",
+        "Effect: Until the end of your next turn, you become insubstantial, you gain a fly speed equal to your speed, and you can hover."
+      ],
+      "unsupported": "effect: 'you become insubstantial, you gain a fly speed equal to your speed'; effect: 'you can hover Until the end of your next turn'; no attack or effect read",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Wind Shape — Sorcerer Utility 22 (PHB2 p. 146)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-black-breath",
+      "name": "Black Breath",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Acid",
+        "Arcane",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "5d6",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Acid",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Acid, Arcane, Implement · Standard Action · Close blast 3",
+        "Target: Each creature in blast",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 5d6 + Charisma modifier acid damage. Dragon Magic: Until the end of your next turn, the target doesn’t have line of sight to any creature more than 3 squares away from it."
+      ],
+      "unsupported": "hit: 'Dragon Magic: Until the end of your next turn, the target doesn’t have line of sight to any creature more than 3 squares away from it'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Black Breath — Sorcerer Attack 23 (PHB2 p. 146)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-chaos-orbs",
+      "name": "Chaos Orbs",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 2
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Psychic",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Dazed"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement, Psychic · Standard Action · Ranged 10",
+        "Target: One or two creatures",
+        "Attack: Charisma vs. Will",
+        "Hit: 3d8 + Charisma modifier psychic damage, and the target is dazed until the end of your next turn."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Chaos Orbs — Sorcerer Attack 23 (PHB2 p. 146)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-iron-chains",
+      "name": "Iron Chains",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "2d6",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 2d6 + Charisma modifier damage, and the target and each creature adjacent to it are restrained until the end of your next turn."
+      ],
+      "unsupported": "hit: 'the target and each creature adjacent to it are restrained until the end of your next turn'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Iron Chains — Sorcerer Attack 23 (PHB2 p. 146)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-plates-of-ice",
+      "name": "Plates of Ice",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 23,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Cold",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 20,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "4d6",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Cold",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Weakened"
+          ],
+          "duration": "EndOfNextTurn",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Cold, Implement · Standard Action · Ranged 20",
+        "Target: One creature",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 4d6 + Charisma modifier cold damage, and the target is weakened until the end of your next turn. Wild Magic: If you rolled an even number on the attack roll, each creature adjacent to the target takes 1d6 cold damage."
+      ],
+      "unsupported": "hit: 'Wild Magic: If you rolled an even number on the attack roll, each creature adjacent to the target takes 1d6 cold damage'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Plates of Ice — Sorcerer Attack 23 (PHB2 p. 146)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-draconic-incarnation",
+      "name": "Draconic Incarnation",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement; Varies"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBlast",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "7d6",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Implement; Varies · Standard Action · Close blast 5",
+        "Target: Each creature in blast",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 7d6 + Charisma modifier damage. Choose a damage type: acid, cold, fire, lightning, poison, or thunder. The attack deals damage of this type to each target.",
+        "Miss: Half damage. Dragon Magic: Until the end of the encounter, once during each of your turns, you can slide one enemy within 3 squares of you 2 squares as a free action."
+      ],
+      "unsupported": "hit: 'Choose a damage type: acid, cold, fire, lightning, poison, or thunder'; hit: 'The attack deals damage of this type to each target'; miss: 'Dragon Magic: Until the end of the encounter, once during each of your turns, you can slide one enemy within 3 squares of you 2 squares as a free action'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Draconic Incarnation — Sorcerer Attack 25 (PHB2 p. 146)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-force-storm",
+      "name": "Force Storm",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Force",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 20,
+        "size": 2,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d6",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Force",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "HalfDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Force, Implement · Standard Action · Area burst 2 within 20 squares",
+        "Target: Each creature in burst",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 3d6 + Charisma modifier force damage. The attack deals 5 extra force damage for each target it hits.",
+        "Miss: Half damage."
+      ],
+      "unsupported": "hit: 'The attack deals 5 extra force damage for each target it hits'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Force Storm — Sorcerer Attack 25 (PHB2 p. 146)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-words-of-chaos",
+      "name": "Words of Chaos",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 25,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Charm",
+        "Implement",
+        "Psychic"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "sameTarget": true,
+        "attack": {
+          "ability": "Charisma",
+          "defense": "Will"
+        }
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "4d12",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Psychic",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Charm, Implement, Psychic · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Primary Attack: Charisma vs. Will",
+        "Hit: 4d12 + Charisma modifier psychic damage.",
+        "Effect: When the target makes an attack roll for a melee or a ranged attack, you can make a secondary attack against the target if it is within 10 squares of you (save ends).",
+        "Granted attack: Immediate Interrupt Close burst 10",
+        "Secondary Attack: Charisma vs. Will",
+        "Hit: The target must choose a different creature to target with its attack if it can. Otherwise, its attack is unaffected by this secondary attack. Wild Magic: If you rolled an even number on the secondary attack roll, you choose the creature that the target attacks."
+      ],
+      "unsupported": "effect: 'When the target makes an attack roll for a melee or a ranged attack, you can make a secondary attack against the target if it is within 10 squares of you (save ends)'; granted attack rider; secondary hit: 'The target must choose a different creature to target with its attack if it can'; secondary hit: 'Otherwise, its attack is unaffected by this secondary attack'; secondary hit: 'Wild Magic: If you rolled an even number on the secondary attack roll, you choose the creature that the target attacks'; secondary attack never made",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Words of Chaos — Sorcerer Attack 25 (PHB2 p. 146)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-lightning-eruption",
+      "name": "Lightning Eruption",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Lightning"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d12",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Lightning",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement, Lightning · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 3d12 + Charisma modifier lightning damage, and each enemy adjacent to the target takes 1d12 + your Charisma modifier lightning damage."
+      ],
+      "unsupported": "hit: 'each enemy adjacent to the target takes 1d12 + your Charisma modifier lightning damage'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Lightning Eruption — Sorcerer Attack 27 (PHB2 p. 147)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-poison-ward",
+      "name": "Poison Ward",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Poison"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "4d10",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Poison",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement, Poison · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 4d10 + Charisma modifier poison damage. If the target moves closer to you or hits or misses you during its next turn, the target takes 2d10 poison damage."
+      ],
+      "unsupported": "hit: 'If the target moves closer to you or hits or misses you during its next turn, the target takes 2d10 poison damage'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Poison Ward — Sorcerer Attack 27 (PHB2 p. 147)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-thunder-pulse",
+      "name": "Thunder Pulse",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Thunder"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 3,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d6",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Thunder",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Push",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "distanceAbility": "Charisma",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "Condition",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "conditions": [
+            "Prone"
+          ],
+          "duration": "UntilRemoved",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Implement, Thunder · Standard Action · Close burst 3",
+        "Target: Each enemy in burst",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 3d6 + Charisma modifier thunder damage, and you push the target a number of squares equal to your Charisma modifier and knock it prone."
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Thunder Pulse — Sorcerer Attack 27 (PHB2 p. 147)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-wildfire-curse",
+      "name": "Wildfire Curse",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 27,
+      "usage": "Encounter",
+      "keywords": [
+        "Arcane",
+        "Fire",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "secondary": {
+        "target": {
+          "kind": "Creature",
+          "count": 1
+        },
+        "attack": {
+          "ability": "Charisma",
+          "defense": "Reflex"
+        },
+        "hit": [
+          {
+            "kind": "Damage",
+            "applies": "Target",
+            "dice": "4d6",
+            "ability": "Charisma",
+            "hook": "None",
+            "types": "Fire",
+            "trick": "None",
+            "duration": "SaveEnds",
+            "regain": "AtWill"
+          }
+        ]
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "4d6",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Fire",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "SecondaryAttack",
+          "applies": "Target",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Encounter ✦ Arcane, Fire, Implement · Standard Action · Ranged 10",
+        "Primary Target: One creature",
+        "Primary Attack: Charisma vs. Reflex",
+        "Hit: 4d6 + Charisma modifier fire damage. Make a secondary attack.",
+        "Secondary Target: One creature within 5 squares of the target last hit by this power",
+        "Secondary Attack: Charisma vs. Reflex",
+        "Hit: 4d6 + Charisma modifier fire damage. Repeat the secondary attack against a creature you haven’t already targeted with this power during this encounter."
+      ],
+      "unsupported": "secondary target: 'One creature within 5 squares of the target last hit by this power'; secondary hit: 'Repeat the secondary attack against a creature you haven’t already targeted with this power during this encounter'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Wildfire Curse — Sorcerer Attack 27 (PHB2 p. 147)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-endless-acid",
+      "name": "Endless Acid",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Acid",
+        "Arcane",
+        "Implement"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "Ranged",
+        "distance": 10,
+        "attackKind": "Ranged"
+      },
+      "target": {
+        "kind": "Creature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Fortitude"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "1d6",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "Acid",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        },
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Acid",
+          "amount": 15,
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "OngoingDamage",
+          "applies": "Target",
+          "hook": "None",
+          "types": "Acid",
+          "amount": 15,
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Acid, Arcane, Implement · Standard Action · Ranged 10",
+        "Target: One creature",
+        "Attack: Charisma vs. Fortitude",
+        "Hit: 1d6 + Charisma modifier acid damage, and ongoing 15 acid damage (save ends).",
+        "Aftereffect: Ongoing 10 acid damage (save ends).",
+        "Aftereffect: Ongoing 5 acid damage (save ends).",
+        "Miss: Ongoing 15 acid damage (save ends)."
+      ],
+      "unsupported": "aftereffect rider",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Endless Acid — Sorcerer Attack 29 (PHB2 p. 147)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-entropic-whirlwind",
+      "name": "Entropic Whirlwind",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement",
+        "Teleportation"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "EachEnemy",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Will"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Implement, Teleportation · Standard Action · Close burst 5",
+        "Target: Each enemy in burst",
+        "Attack: Charisma vs. Will",
+        "Hit: 3d8 + Charisma modifier damage, and you teleport the target a number of squares equal to your Dexterity modifier. The target again takes 3d8 + your Charisma modifier damage whenever it teleports (save ends).",
+        "Effect: Until the end of the encounter, when any creature ends its turn within 5 squares of you, you can teleport the creature to any space within 5 squares of you as an immediate reaction."
+      ],
+      "unsupported": "hit: 'you teleport the target a number of squares equal to your Dexterity modifier'; hit: 'The target again takes 3d8 + your Charisma modifier damage whenever it teleports (save ends)'; effect: 'when any creature ends its turn within 5 squares of you, you can teleport the creature to any space within 5 squares of you as an immediate reaction Until the end of the encounter'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Entropic Whirlwind — Sorcerer Attack 29 (PHB2 p. 147)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerer-prismatic-storm",
+      "name": "Prismatic Storm",
+      "owner": "sorcerer",
+      "kind": "Attack",
+      "level": 29,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Implement; Varies"
+      ],
+      "action": "Standard",
+      "range": {
+        "kind": "AreaBurst",
+        "distance": 20,
+        "size": 3,
+        "attackKind": "Area"
+      },
+      "target": {
+        "kind": "EachCreature",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "attack": {
+        "ability": "Charisma",
+        "defense": "Reflex"
+      },
+      "hit": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "5d8",
+          "ability": "Charisma",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "miss": [
+        {
+          "kind": "Damage",
+          "applies": "Target",
+          "dice": "3d8",
+          "hook": "None",
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Implement; Varies · Standard Action · Area burst 3 within 20 squares",
+        "Target: Each creature in burst",
+        "Attack: Charisma vs. Reflex",
+        "Hit: 5d8 + Charisma modifier damage. Roll a d6 for each target to determine the attack’s damage type and effect. 1. Yellow: Radiant damage, and the target is blinded and takes a –2 penalty to saving throws (save ends both). 2. Red: Fire damage, and the target is knocked prone and takes ongoing 15 fire damage (save ends). 3. Green: Poison damage, and the target takes ongoing 20 poison damage (save ends). 4. Turquoise: Lightning damage, and you knock the target prone and slide it a number of squares equal to your Dexterity modifier. In addition, the target is dazed (saved ends). 5. Blue: Cold damage, and the target is stunned (save ends). 6. Violet: Psychic damage, and the target takes a penalty to AC and Reflex equal to your Dexterity modifier (save ends).",
+        "Miss: 3d8 damage. Roll a d6 for each target to determine the attack’s damage type and effect, as above."
+      ],
+      "unsupported": "hit: 'Roll a d6 for each target to determine the attack’s damage type and effect. 1'; hit: 'Yellow: Radiant damage'; hit: 'the target is blinded and takes a –2 penalty to saving throws (save ends both). 2'; hit: 'Red: Fire damage'; hit: 'the target is knocked prone and takes ongoing 15 fire damage (save ends). 3'; hit: 'Green: Poison damage'; hit: 'the target takes ongoing 20 poison damage (save ends). 4'; hit: 'Turquoise: Lightning damage'; hit: 'you knock the target prone and slide it a number of squares equal to your Dexterity modifier'; hit: 'the target is dazed (saved ends). 5'; hit: 'Blue: Cold damage'; hit: 'the target is stunned (save ends). 6'; hit: 'Violet: Psychic damage'; hit: 'the target takes a penalty to AC and Reflex equal to your Dexterity modifier (save ends)'; miss: 'Roll a d6 for each target to determine the attack’s damage type and effect, as above'",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Prismatic Storm — Sorcerer Attack 29 (PHB2 p. 147)",
+        "book": "PHB2"
+      }
+    }
+  ]
+}

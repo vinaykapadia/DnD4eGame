@@ -86,6 +86,7 @@ namespace DnD4e.Core.Content
                     c.PathChoices[MulticlassRules.SwordChoice] = MulticlassRules.Parse(grant, sheet.Feats[i].Choice).Option;
             SetFeats(c, sheet);
             ApplyRaceTraits(c, sheet);
+            ApplyClassTraits(c, sheet);
             ApplyItems(c, build, sheet);
             c.Implement = sheet.Implement?.Id;
             foreach (var kv in build.PowerChoices) c.PowerChoices[kv.Key] = kv.Value;
@@ -119,6 +120,7 @@ namespace DnD4e.Core.Content
             c.Feats.Clear();
             SetFeats(c, sheet);
             ApplyRaceTraits(c, sheet); // fire resistance grows with level; same-type resistance keeps the highest
+            ApplyClassTraits(c, sheet);
             ApplyItems(c, build, sheet);
             c.Implement = sheet.Implement?.Id;
             // Paragon path features arrive with levels.
@@ -179,6 +181,19 @@ namespace DnD4e.Core.Content
                 c.Feats.Add(sheet.Feats[i]);
                 c.FeatDefinitions.Add(sheet.FeatDefinitions[i]);
             }
+        }
+
+        /// <summary>
+        /// The sorcerer's Dragon Soul and Wild Soul: resist 5 (10 at 11th level, 15 at 21st) to the chosen damage type, which the
+        /// sorcerer's arcane powers also ignore up to that value. Ref: Docs/RulesCorpus/04_character_creation_and_classes/03_classes_arcane/sorcerer.md
+        /// "Dragon Magic (PHB2 p. 137)", "Wild Magic (PHB2 p. 137)".
+        /// </summary>
+        private static void ApplyClassTraits(Combatant c, CharacterSheet sheet)
+        {
+            if (!sheet.Features.Contains(ClassFeature.SpellSource) || !sheet.Build.ClassOptions.TryGetValue("soul", out var soul)) return;
+            if (!Enum.TryParse<DamageTypes>(soul, true, out var type) || type == DamageTypes.None) return;
+            c.Traits.Resist(type, SorcererRules.SoulResistance(sheet.Level, c.HasFeat("improved-dragon-soul") && sheet.Features.Contains(ClassFeature.DragonMagic)));
+            c.PathChoices[SorcererRules.SoulChoice] = soul;
         }
 
         /// <summary>

@@ -1,0 +1,395 @@
+{
+  "feats": [
+    {
+      "id": "advantage-of-cunning",
+      "name": "Advantage of Cunning",
+      "prerequisites": {
+        "classes": [
+          "bard"
+        ],
+        "features": [
+          "VirtueOfCunning"
+        ]
+      },
+      "choice": "None",
+      "effects": [],
+      "benefit": "When you slide an ally with your Virtue of Cunning, you can also slide an enemy that was adjacent to that ally into the space the ally vacated.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
+        "heading": "Advantage of Cunning (PHB2 p. 184)",
+        "book": "PHB2"
+      },
+      "unsupported": "Virtue of Cunning is not built yet"
+    },
+    {
+      "id": "arcane-spellfury",
+      "name": "Arcane Spellfury",
+      "prerequisites": {
+        "classes": [
+          "sorcerer"
+        ]
+      },
+      "choice": "None",
+      "effects": [],
+      "benefit": "When you hit any enemy with a sorcerer at-will attack power, you gain a +1 bonus to attack rolls against that enemy until the end of your next turn.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
+        "heading": "Arcane Spellfury (PHB2 p. 184)",
+        "book": "PHB2"
+      },
+      "unsupported": "the +1 bonus against that enemy is not built"
+    },
+    {
+      "id": "bardic-knowledge",
+      "name": "Bardic Knowledge",
+      "prerequisites": {
+        "classes": [
+          "bard"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "SkillBonus",
+          "skills": [
+            "arcana",
+            "dungeoneering",
+            "history",
+            "nature",
+            "religion",
+            "streetwise"
+          ],
+          "amount": 2
+        }
+      ],
+      "benefit": "You gain a +2 feat bonus to Arcana, Dungeoneering, History, Nature, Religion, and Streetwise checks.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
+        "heading": "Bardic Knowledge (PHB2 p. 184)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "disciplined-wild-soul",
+      "name": "Disciplined Wild Soul",
+      "prerequisites": {
+        "classes": [
+          "sorcerer"
+        ],
+        "features": [
+          "WildMagic"
+        ]
+      },
+      "choice": "None",
+      "effects": [],
+      "benefit": "When determining your Wild Soul damage type, roll twice and use either result.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part1of3.md",
+        "heading": "Disciplined Wild Soul (PHB2 p. 184)",
+        "book": "PHB2"
+      },
+      "unsupported": "the Wild Soul damage type is chosen by the player, not rolled"
+    },
+    {
+      "id": "improved-dragon-soul",
+      "name": "Improved Dragon Soul",
+      "prerequisites": {
+        "classes": [
+          "sorcerer"
+        ],
+        "features": [
+          "DragonMagic"
+        ]
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "The resistance granted by your Dragon Soul increases by 2. The increase changes to 5 at 11th level and 10 at 21st level.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Improved Dragon Soul (PHB2 p. 185)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "improved-majestic-word",
+      "name": "Improved Majestic Word",
+      "prerequisites": {
+        "classes": [
+          "bard"
+        ]
+      },
+      "choice": "None",
+      "effects": [],
+      "benefit": "When you use majestic word, the target of the power gains temporary hit points equal to your Charisma modifier.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part2of3.md",
+        "heading": "Improved Majestic Word (PHB2 p. 186)",
+        "book": "PHB2"
+      },
+      "unsupported": "the temporary hit points are not built"
+    },
+    {
+      "id": "sorcerous-blade-channeling",
+      "name": "Sorcerous Blade Channeling",
+      "prerequisites": {
+        "classes": [
+          "sorcerer"
+        ]
+      },
+      "choice": "None",
+      "effects": [],
+      "benefit": "When you use any ranged sorcerer attack power through a dagger, you can use the power as a melee attack. If you do so, the power's range equals your melee reach.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part3of3.md",
+        "heading": "Sorcerous Blade Channeling (PHB2 p. 189)",
+        "book": "PHB2"
+      },
+      "unsupported": "sorcerers use staffs only in the game, so there is no dagger implement"
+    },
+    {
+      "id": "strength-of-valor",
+      "name": "Strength of Valor",
+      "prerequisites": {
+        "classes": [
+          "bard"
+        ],
+        "features": [
+          "VirtueOfValor"
+        ]
+      },
+      "choice": "None",
+      "effects": [],
+      "benefit": "When you grant an ally temporary hit points with your Virtue of Valor, that ally also gains a +2 bonus to the next damage roll he or she makes before the end of his or her next turn.",
+      "source": {
+        "file": "05_feats_and_rituals/02_feats_heroic_part3of3.md",
+        "heading": "Strength of Valor (PHB2 p. 189)",
+        "book": "PHB2"
+      },
+      "unsupported": "the damage bonus is not built"
+    },
+    {
+      "id": "arcane-flexibility",
+      "name": "Arcane Flexibility",
+      "prerequisites": {
+        "classes": [
+          "sorcerer"
+        ],
+        "features": [
+          "SpellSource"
+        ],
+        "minLevel": 11
+      },
+      "choice": "None",
+      "effects": [],
+      "benefit": "When you score a critical hit with a sorcerer power, you can change the damage type dealt by the power to a damage type you have resistance or immunity to.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Arcane Flexibility (PHB2 p. 190)",
+        "book": "PHB2"
+      },
+      "unsupported": "changing the damage type of a critical hit is not built"
+    },
+    {
+      "id": "draconic-spellfury",
+      "name": "Draconic Spellfury",
+      "prerequisites": {
+        "classes": [
+          "sorcerer"
+        ],
+        "features": [
+          "DragonMagic"
+        ],
+        "minLevel": 11
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "Whenever you hit an enemy with a sorcerer at-will attack power, you gain temporary hit points equal to your Strength modifier.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Draconic Spellfury (PHB2 p. 190)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "improved-cunning",
+      "name": "Improved Cunning",
+      "prerequisites": {
+        "classes": [
+          "bard"
+        ],
+        "features": [
+          "VirtueOfCunning"
+        ],
+        "minLevel": 11
+      },
+      "choice": "None",
+      "effects": [],
+      "benefit": "When you use Virtue of Cunning to slide an ally, you can slide the ally 2 squares instead of 1.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Improved Cunning (PHB2 p. 191)",
+        "book": "PHB2"
+      },
+      "unsupported": "Virtue of Cunning is not built yet"
+    },
+    {
+      "id": "improved-valor",
+      "name": "Improved Valor",
+      "prerequisites": {
+        "classes": [
+          "bard"
+        ],
+        "features": [
+          "VirtueOfValor"
+        ],
+        "minLevel": 11
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "The number of temporary hit points granted by your Virtue of Valor increases by 3.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Improved Valor (PHB2 p. 191)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "lyric-of-rejuvenation",
+      "name": "Lyric of Rejuvenation",
+      "prerequisites": {
+        "classes": [
+          "bard"
+        ],
+        "features": [
+          "SongOfRest"
+        ],
+        "minLevel": 11
+      },
+      "choice": "None",
+      "effects": [],
+      "benefit": "Each ally affected by your Song of Rest regains 2 additional hit points with each healing surge he or she spends at the end of the rest.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Lyric of Rejuvenation (PHB2 p. 191)",
+        "book": "PHB2"
+      },
+      "unsupported": "Song of Rest is not built yet"
+    },
+    {
+      "id": "wild-spellfury",
+      "name": "Wild Spellfury",
+      "prerequisites": {
+        "classes": [
+          "sorcerer"
+        ],
+        "features": [
+          "WildMagic"
+        ],
+        "minLevel": 11
+      },
+      "choice": "None",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "benefit": "Whenever you hit an enemy with a sorcerer at-will attack power, each enemy adjacent to you takes damage equal to your Dexterity modifier.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part1of2.md",
+        "heading": "Wild Spellfury (PHB2 p. 193)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "sorcerous-flux",
+      "name": "Sorcerous Flux",
+      "prerequisites": {
+        "classes": [
+          "sorcerer"
+        ],
+        "minLevel": 21
+      },
+      "choice": "None",
+      "effects": [],
+      "benefit": "When you attack at least two enemies with a sorcerer power, you can swap the attack rolls against two of the targets after you make all the attack rolls for that power.",
+      "source": {
+        "file": "05_feats_and_rituals/03_feats_paragon_epic_part2of2.md",
+        "heading": "Sorcerous Flux (PHB2 p. 194)",
+        "book": "PHB2"
+      },
+      "unsupported": "swapping attack rolls is not built"
+    },
+    {
+      "id": "arcane-prodigy",
+      "name": "Arcane Prodigy",
+      "type": "Multiclass Sorcerer",
+      "prerequisites": {
+        "abilities": {
+          "Charisma": 13
+        }
+      },
+      "choice": "Multiclass",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "multiclass": {
+        "class": "sorcerer",
+        "skill": "arcana",
+        "implements": [
+          "staff"
+        ]
+      },
+      "benefit": "You gain training in Arcana. Once per encounter as a free action, you can gain a +2 bonus to your next damage roll. The bonus increases to +3 at 11th level and +4 at 21st level. In addition, you can wield sorcerer implements.",
+      "note": "The once-per-encounter damage bonus is not built; the training and the sorcerer implement are.",
+      "source": {
+        "file": "05_feats_and_rituals/04_feats_multiclass_and_combat_styles.md",
+        "heading": "Arcane Prodigy [Multiclass Sorcerer] (PHB2 p. 196)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "bardic-dilettante",
+      "name": "Bardic Dilettante",
+      "type": "Multiclass Bard",
+      "prerequisites": {
+        "abilities": {
+          "Charisma": 13
+        }
+      },
+      "choice": "Multiclass",
+      "effects": [
+        {
+          "kind": "InCombat"
+        }
+      ],
+      "multiclass": {
+        "class": "bard",
+        "power": "bard-majestic-word",
+        "powerUsage": "Daily",
+        "implements": [
+          "wand"
+        ]
+      },
+      "benefit": "You gain training in one skill from the bard's class skills list. Once per day, you can use the bard's majestic word power. In addition, you can wield bard implements.",
+      "source": {
+        "file": "05_feats_and_rituals/04_feats_multiclass_and_combat_styles.md",
+        "heading": "Bardic Dilettante [Multiclass Bard] (PHB2 p. 196)",
+        "book": "PHB2"
+      }
+    }
+  ]
+}

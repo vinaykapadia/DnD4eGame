@@ -77,6 +77,9 @@ namespace DnD4e.Core.Combat
         public bool IgnoreResistance { get; set; }
         /// <summary>Fire resistance counts as this much lower (Irresistible Flame).</summary>
         public int FireResistReduction { get; set; }
+        /// <summary>Resistance to these types counts as <see cref="ResistReduction"/> lower (a sorcerer's Dragon Soul or Wild Soul).</summary>
+        public DamageTypes ResistReductionTypes { get; set; }
+        public int ResistReduction { get; set; }
         /// <summary>An insubstantial target takes full damage (Inescapable Force).</summary>
         public bool IgnoreInsubstantial { get; set; }
 
@@ -244,6 +247,7 @@ namespace DnD4e.Core.Combat
             r.Vulnerability = traits.VulnerabilityAgainst(damage.Types) + Math.Max(0, damage.ExtraVulnerability);
             r.Resistance = damage.IgnoreResistance ? 0 : traits.ResistanceAgainst(damage.Types, extraResistAll);
             if ((damage.Types & DamageTypes.Fire) != DamageTypes.None) r.Resistance = Math.Max(0, r.Resistance - damage.FireResistReduction);
+            if (damage.ResistReduction > 0 && (damage.Types & damage.ResistReductionTypes) != DamageTypes.None) r.Resistance = Math.Max(0, r.Resistance - damage.ResistReduction);
             int amount = Math.Max(0, damage.Amount + r.Vulnerability - r.Resistance);
 
             int halvings = 0;

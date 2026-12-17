@@ -395,6 +395,52 @@ namespace DnD4e.Core.Content
         LingeringRebuke,
         EnduringCastigation,
         Penance,
+
+        // Bard (bard.md "Class Traits (PHB2 p. 66)") and sorcerer (sorcerer.md "Class Traits (PHB2 p. 136)")
+        /// <summary>Song of Rest: allies who hear the bard spend extra surge healing in a short rest (an out-of-combat feature).</summary>
+        SongOfRest,
+        /// <summary>+1 to untrained skill checks.</summary>
+        SkillVersatility,
+        /// <summary>Class-specific multiclass feats from more than one class.</summary>
+        MulticlassVersatility,
+        /// <summary>Virtue of Cunning: slide an ally 1 square when an enemy attack misses an ally near you.</summary>
+        VirtueOfCunning,
+        /// <summary>Virtue of Valor: temporary hit points for an ally who bloodies or drops an enemy.</summary>
+        VirtueOfValor,
+        /// <summary>The Spell Source class feature itself (Dragon Magic or Wild Magic): the prerequisite of Arcane Flexibility.</summary>
+        SpellSource,
+        /// <summary>Dragon Magic: Draconic Power, Draconic Resilience, Dragon Soul and Scales of the Dragon; the draconic riders of sorcerer powers.</summary>
+        DragonMagic,
+        /// <summary>Wild Magic: Chaos Burst, Chaos Power, Unfettered Power and Wild Soul; the chaotic riders of sorcerer powers.</summary>
+        WildMagic,
+        // PHB2 bard and sorcerer paragon paths and the Fatesinger epic destiny (text in the content; none has combat effect yet)
+        AntagonisticTransposition,
+        BoomingWords,
+        ChaosAction,
+        CompensatoryInsight,
+        CriticalSurge,
+        DailyMastery,
+        DemonFury,
+        DestinyFulfilled,
+        DoubleResistance,
+        DraconicDurability,
+        DraconicResilienceAction,
+        DragonSoulResistance,
+        FatesClarity,
+        Feypath,
+        GlimpseOfTheAbyss,
+        HeroicInspiration,
+        InspireByDeed,
+        InspireByExample,
+        InspireByWord,
+        JudgmentOfTheSummerCourt,
+        SplitSpellAction,
+        TheQueensGrace,
+        VariableResistance,
+        VersatileAction,
+        VoiceOfThunder,
+        VoiceToWakeTheDead,
+        WildSurge,
     }
 
     /// <summary>One choice inside a class feature (Fighter Weapon Talent, Rogue Tactics, Eldritch Pact...).</summary>

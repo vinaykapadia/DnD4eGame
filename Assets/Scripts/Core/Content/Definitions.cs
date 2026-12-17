@@ -1052,6 +1052,13 @@ namespace DnD4e.Core.Content
         EpicTrick,
         /// <summary>One of the avenger's special effects; <see cref="EffectStep.Trick"/> says which.</summary>
         Avenger,
+        /// <summary>
+        /// "Whenever an ally hits the target, that ally regains hit points equal to your Charisma modifier" (stirring shout), "any ally who
+        /// hits the target gains temporary hit points" (war song strike): until the step's duration ends, each hit on the target by the user
+        /// or an ally of the user rewards the attacker with temporary hit points (<see cref="EffectStep.Count"/> 0) or healing (1):
+        /// <see cref="EffectStep.Amount"/> plus the <see cref="EffectStep.Ability"/> modifier.
+        /// </summary>
+        HitReward,
     }
 
     /// <summary>What an <see cref="StepKind.AttackInterrupt"/> step does to the triggering attack.</summary>
@@ -1202,6 +1209,10 @@ namespace DnD4e.Core.Content
         OnlyOneTarget,
         /// <summary>A bloodied ally of the user is adjacent to the target (avenging light).</summary>
         BloodiedAllyNextToTarget,
+        /// <summary>"If you rolled an even number on the attack roll" (a sorcerer's Wild Magic riders): the natural d20 against the target.</summary>
+        AttackRollEven,
+        /// <summary>"If you rolled an odd number on the attack roll" (mind hammer).</summary>
+        AttackRollOdd,
     }
 
     /// <summary>
@@ -1339,6 +1350,10 @@ namespace DnD4e.Core.Content
         public bool EndsAdjacentToUser { get; set; }
         /// <summary>The step happens at most once in one use of the power, however many times its list comes round.</summary>
         public bool OnceInPower { get; set; }
+        /// <summary>With <see cref="StepKind.Mark"/>: the target is marked by an ally of the user within <see cref="Within"/> squares, not by the user (misdirected mark).</summary>
+        public bool MarkerIsAlly { get; set; }
+        /// <summary>With <see cref="StepKind.CannotAttack"/> and <see cref="ProtectOneAlly"/>: the user can be the one protected ("choose yourself or an ally").</summary>
+        public bool IncludeUser { get; set; }
         /// <summary>A hook that works "as long as you are able to make opportunity attacks" (rain of steel).</summary>
         public bool RequiresOpportunity { get; set; }
         /// <summary>The bonus of <see cref="StepKind.AdjacentAllyDefense"/> while the user is using a shield (+2); it then applies to Reflex too.</summary>

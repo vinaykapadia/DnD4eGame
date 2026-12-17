@@ -197,6 +197,40 @@
         "heading": "Revered One (PHB2 p. 175)",
         "book": "PHB2"
       }
+    },
+    {
+      "id": "fatesinger",
+      "name": "Fatesinger",
+      "powerSource": "Arcane",
+      "features": [
+        {
+          "feature": "DestinyFulfilled",
+          "level": 21,
+          "name": "Destiny Fulfilled",
+          "text": "You can spend an action point to allow an ally within 20 squares of you to make an attack as a free action, instead of taking an extra action yourself. If the ally's attack hits, you regain the action point.",
+          "note": "Not built yet: this destiny feature has no effect in combat."
+        },
+        {
+          "feature": "FatesClarity",
+          "level": 24,
+          "name": "Fate's Clarity",
+          "text": "Whenever you use your majestic word power, the target can roll twice on all attack rolls, saving throws, skill checks, and ability checks and use the result he or she prefers until the start of your next turn.",
+          "note": "Not built yet: this destiny feature has no effect in combat."
+        },
+        {
+          "feature": "HeroicInspiration",
+          "level": 30,
+          "name": "Heroic Inspiration",
+          "text": "Whenever an ally within 5 squares of you spends an action point to make an attack, you and all allies can spend a healing surge as a free action.",
+          "note": "Not built yet: this destiny feature has no effect in combat."
+        }
+      ],
+      "choices": [],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/06_epic_destinies.md",
+        "heading": "Fatesinger (PHB2 p. 170)",
+        "book": "PHB2"
+      }
     }
   ]
 }

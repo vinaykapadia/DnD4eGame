@@ -76,6 +76,10 @@ namespace DnD4e.Core.Content
         public int AttackBonus { get; internal set; }
         public int Defense { get; internal set; }
         public bool Hit => Roll?.IsHit ?? false;
+        /// <summary>The attack's damage bloodied this target (it was not bloodied before): the trigger of the bard's Virtue of Valor.</summary>
+        public bool Bloodied { get; internal set; }
+        /// <summary>The attack's damage dropped this target to 0 hit points or fewer.</summary>
+        public bool Dropped { get; internal set; }
         public List<DamageResult> Damage { get; } = new List<DamageResult>();
     }
 
@@ -359,6 +363,15 @@ namespace DnD4e.Core.Content
                 {
                     t.AddEffect(new Effect(bleed.Name + " (ongoing)", bleed.SourceId, DurationKind.SaveEnds).WithOngoing(bleed.BleedsWhenHit, DamageTypes.None), currentTurnId);
                     outcome.Log.Add($"{t.Id} takes ongoing {bleed.BleedsWhenHit} damage ({bleed.Name}).");
+                }
+            // Stirring shout, war song strike: a hit on a rewarding target by the user or an ally pays the attacker.
+            foreach (var t in outcome.Targets.Where(t => t.Hit && t.Target.HitPoints.State != LifeState.Dead).Select(t => t.Target).Distinct().ToList())
+                foreach (var reward in t.Effects.Where(e => (e.RewardTempHp > 0 || e.RewardHeal > 0)
+                             && (e.SourceId == user.Id || grid.Combatants.Any(c => c.Id == e.SourceId && c.IsAllyOf(user)))).ToList())
+                {
+                    if (reward.RewardTempHp > 0) user.HitPoints.GainTemporary(reward.RewardTempHp);
+                    if (reward.RewardHeal > 0) user.Heal(reward.RewardHeal);
+                    outcome.Log.Add($"{user.Id} gains {Math.Max(reward.RewardTempHp, reward.RewardHeal)} {(reward.RewardTempHp > 0 ? "temporary hit points" : "hit points")} ({reward.Name}).");
                 }
             if (power.ByHits.Count > 0)
                 foreach (var target in targets)
@@ -2748,6 +2761,7 @@ namespace DnD4e.Core.Content
                         var (extra, notes) = ClassFeatures.ExtraDamage(_user, target, _weapon, _combatAdvantage, crit, _random);
                         extra += AvengerExtraDamage(target, crit, notes);
                         extra += InvokerExtraDamage(target, crit, notes);
+                        extra += SorcererExtraDamage(notes);
                         if (_nextAttackDamage > 0)
                         {
                             extra += _nextAttackDamage;
@@ -2808,6 +2822,8 @@ namespace DnD4e.Core.Content
                         IgnoreInsubstantial = inescapable,
                         FromMiss = fromMiss,
                         FireResistReduction = _user.HasFeat("irresistible-flame") ? 20 : 0,
+                        ResistReductionTypes = SoulType(),
+                        ResistReduction = SoulType() == DamageTypes.None ? 0 : SorcererRules.SoulResistance(_user.Level, _user.HasFeat("improved-dragon-soul") && _user.Has(ClassFeature.DragonMagic)),
                         HalfDamage = kv.Value.half || _halved && kv.Key == target || (_noble != null && kv.Key == target && kv.Key != _noble && kv.Key.IsAllyOf(_noble) && !fromMiss),
                         AttackerWeakened = _user.Conditions.IsWeakened && _power.Attack != null,
                         ExtraVulnerability = _power.Attack != null ? kv.Key.AttackVulnerabilityTo(_user.Id) : 0,
@@ -2822,6 +2838,11 @@ namespace DnD4e.Core.Content
                     foreach (var note in kv.Key.DamageNotes) Log.Add(note);
                     kv.Key.DamageNotes.Clear();
                     if (kv.Key == target) result?.Damage.Add(dr);
+                    if (kv.Key == target && result != null)
+                    {
+                        if (!wasBloodied && kv.Key.HitPoints.IsBloodied) result.Bloodied = true;
+                        if (wasUp && kv.Key.HitPoints.State != LifeState.Conscious) result.Dropped = true;
+                    }
                     Log.Add($"{kv.Key.Id} takes {dr.Final} damage (rolled {dr.Rolled}).");
                     if (critDice > 0 && kv.Key.HitPoints.State != LifeState.Dead)
                     {
@@ -3008,6 +3029,13 @@ namespace DnD4e.Core.Content
                         return _attackIndex == 0;
                     case StepCondition.UserHasRiderFeature:
                         return step.Rider != null && _user.Has(step.Rider.Feature);
+                    case StepCondition.AttackRollEven:
+                    case StepCondition.AttackRollOdd:
+                    {
+                        var roll = _outcome?.Targets.FirstOrDefault(t => t.Target == target)?.Roll;
+                        if (roll == null) return false;
+                        return (roll.Value.Natural % 2 == 0) == (step.When.Value == StepCondition.AttackRollEven);
+                    }
                     case StepCondition.ThirdAttack:
                         return _attackIndex == 2;
                     case StepCondition.SecondAttack:
@@ -3410,7 +3438,7 @@ namespace DnD4e.Core.Content
                         }
                         // Healing word and inspiring word add more dice at 6th level and up (their Scaling lines).
                         string surgeDice = step.Dice;
-                        if (!string.IsNullOrEmpty(surgeDice) && !_power.Hit.Concat(_power.Effect).Any(s => s.Kind == StepKind.Damage && s.Dice != null))
+                        if (!_power.Hit.Concat(_power.Effect).Any(s => s.Kind == StepKind.Damage && s.Dice != null))
                             foreach (var sc in _power.Scaling.Where(s => s.Dice != null && _user.Level >= s.Level).OrderBy(s => s.Level))
                                 surgeDice = sc.Dice;
                         int extra = string.IsNullOrEmpty(surgeDice) ? 0 : DiceExpression.Parse(surgeDice).Roll(_random).Total;
@@ -3752,8 +3780,8 @@ namespace DnD4e.Core.Content
                     case StepKind.CannotAttack when step.ProtectOneAlly:
                     {
                         if (who == null || !_grid.IsPlaced(_user)) break;
-                        var allies = _grid.Combatants.Where(c => c != _user && c.IsAllyOf(_user) && c.HitPoints.State != LifeState.Dead && _grid.IsPlaced(c)
-                            && Targeting.Range(_grid, _grid.SpaceOf(_user), _grid.SpaceOf(c)) <= step.Within).ToList();
+                        var allies = _grid.Combatants.Where(c => (c != _user || step.IncludeUser) && c.IsAllyOf(_user) && c.HitPoints.State != LifeState.Dead && _grid.IsPlaced(c)
+                            && (c == _user || Targeting.Range(_grid, _grid.SpaceOf(_user), _grid.SpaceOf(c)) <= step.Within)).ToList();
                         var ally = allies.Count == 0 ? null : allies.Count == 1 ? allies[0] : _choices?.ChooseCreature(_user, allies);
                         if (ally == null) break;
                         who.AddEffect(new Effect(EffectName($"can't attack {ally.Id}"), _user.Id, step.Duration, Holder(step, who)) { CannotAttackId = ally.Id }, _turnId);
@@ -4195,10 +4223,30 @@ namespace DnD4e.Core.Content
                         break;
                     }
                     case StepKind.Mark:
+                    {
+                        var marker = _user;
+                        if (step.MarkerIsAlly)
+                        {
+                            // Misdirected mark: "the target is marked by an ally within 5 squares of you".
+                            var allies = _grid.Combatants.Where(c => c != _user && c.IsAllyOf(_user) && c.HitPoints.State == LifeState.Conscious && _grid.IsPlaced(c) && _grid.IsPlaced(_user)
+                                && (step.Within <= 0 || Targeting.Range(_grid, _grid.SpaceOf(_user), _grid.SpaceOf(c)) <= step.Within)).ToList();
+                            marker = allies.Count == 0 ? null : allies.Count == 1 ? allies[0] : _choices?.ChooseCreature(_user, allies);
+                            if (marker == null) break;
+                        }
                         who.AddEffect(new Effect(EffectName("mark"), _user.Id, step.Duration, Holder(step, who))
-                            { MarkerId = _user.Id }.With(Condition.Marked), _turnId);
-                        Log.Add($"{_user.Id} marks {who.Id}.");
+                            { MarkerId = marker.Id }.With(Condition.Marked), _turnId);
+                        Log.Add($"{marker.Id} marks {who.Id}.");
                         break;
+                    }
+                    case StepKind.HitReward:
+                    {
+                        if (who == null) break;
+                        int reward = step.Amount + (step.Ability != null ? Math.Max(0, _user.AbilityModifier(step.Ability.Value)) : 0);
+                        who.AddEffect(new Effect(EffectName(step.Count == 1 ? "heals when hit" : "gives temporary hit points when hit"), _user.Id, step.Duration, Holder(step, who))
+                            { RewardHeal = step.Count == 1 ? reward : 0, RewardTempHp = step.Count == 1 ? 0 : reward }, _turnId);
+                        Log.Add($"Each hit on {who.Id} by {_user.Id} or an ally now {(step.Count == 1 ? "heals" : "gives temporary hit points to")} the attacker by {reward} ({step.Duration}).");
+                        break;
+                    }
                     case StepKind.TemporaryHitPoints:
                     {
                         int amount = TemporaryHitPointsOf(step, target) + (step.PlusSurgeValue ? who.HitPoints.SurgeValue : 0);
@@ -4579,7 +4627,7 @@ namespace DnD4e.Core.Content
             /// </summary>
             private void FreeBasicAttack(EffectStep step, Combatant ally)
             {
-                if (ally == null || ally == _user || ally.HitPoints.State != LifeState.Conscious || !ally.Conditions.CanTakeActions) return;
+                if (ally == null || (ally == _user && step.Applies != StepTarget.UserOrOneAlly) || ally.HitPoints.State != LifeState.Conscious || !ally.Conditions.CanTakeActions) return;
                 var choices = ChoicesOf(ally) ?? _choices;
                 var basics = new[] { ally.MeleeBasicAttack, ally.PowerDefinitions.FirstOrDefault(p => p.BasicAttack && p.Range?.AttackKind == AttackKind.Ranged) }
                     .Where(p => p != null).ToList();

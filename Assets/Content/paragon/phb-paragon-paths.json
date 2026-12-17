@@ -1266,6 +1266,270 @@
         "heading": "Hammer of Vengeance — Paragon Path (PHB2 p. 117)",
         "book": "PHB2"
       }
+    },
+    {
+      "id": "student-of-the-seven",
+      "name": "Student of the Seven",
+      "class": "bard",
+      "features": [
+        {
+          "feature": "DailyMastery",
+          "level": 11,
+          "name": "Daily Mastery",
+          "text": "At the end of an extended rest, you can replace a daily attack power granted through a multiclass feat with another daily attack power of the same level or lower from the same class.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        },
+        {
+          "feature": "VersatileAction",
+          "level": 11,
+          "name": "Versatile Action",
+          "text": "When you spend an action point to take an extra action, you regain the use of an encounter utility power or an encounter attack power that you gained through a multiclass feat and that you have used during this encounter.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        },
+        {
+          "feature": "CompensatoryInsight",
+          "level": 16,
+          "name": "Compensatory Insight",
+          "text": "When you use an attack power granted through a multiclass feat, you gain a bonus to the attack's damage roll equal to your Intelligence modifier.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Student of the Seven — Paragon Path (PHB2 p. 78)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "summer-rhymer",
+      "name": "Summer Rhymer",
+      "class": "bard",
+      "features": [
+        {
+          "feature": "Feypath",
+          "level": 11,
+          "name": "Feypath",
+          "text": "When you spend an action point to take an extra action, you teleport yourself or an ally adjacent to you 5 squares as a free action before or after the extra action.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        },
+        {
+          "feature": "TheQueensGrace",
+          "level": 11,
+          "name": "The Queen's Grace",
+          "text": "Whenever you grant healing with a bard healing power, add your Charisma modifier to the hit points regained by each target.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        },
+        {
+          "feature": "JudgmentOfTheSummerCourt",
+          "level": 16,
+          "name": "Judgment of the Summer Court",
+          "text": "Whenever an enemy's missed attack triggers your Virtue of Cunning class feature, you gain a +2 bonus to attack rolls against that enemy until the end of your next turn.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Summer Rhymer — Paragon Path (PHB2 p. 79)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "voice-of-thunder",
+      "name": "Voice of Thunder",
+      "class": "bard",
+      "features": [
+        {
+          "feature": "VoiceOfThunder",
+          "level": 11,
+          "name": "Voice of Thunder",
+          "text": "When you spend an action point to take an extra action, the size of any close burst attack you make during that action increases by 1, and the size of any close blast attack you make during that action increases by 2.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        },
+        {
+          "feature": "VoiceToWakeTheDead",
+          "level": 11,
+          "name": "Voice to Wake the Dead",
+          "text": "As a free action, you can grant a dying ally within 10 squares of you a +2 power bonus to death saving throws. The bonus lasts until that ally is no longer dying.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        },
+        {
+          "feature": "BoomingWords",
+          "level": 16,
+          "name": "Booming Words",
+          "text": "You gain a +2 bonus to damage rolls when using a thunder power.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Voice of Thunder — Paragon Path (PHB2 p. 80)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "war-chanter",
+      "name": "War Chanter",
+      "class": "bard",
+      "features": [
+        {
+          "feature": "InspireByExample",
+          "level": 11,
+          "name": "Inspire by Example",
+          "text": "When you spend an action point to take an extra action, each ally within 5 squares of you gains a bonus to attack rolls and damage rolls equal to your Constitution modifier until the end of your next turn.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        },
+        {
+          "feature": "InspireByWord",
+          "level": 11,
+          "name": "Inspire by Word",
+          "text": "When an ally gains temporary hit points from your Virtue of Valor, you gain the same number of temporary hit points. In addition, when you reduce an enemy to 0 hit points or bloody an enemy, one ally within 10 squares of you gains temporary hit points equal to 5 + your Constitution modifier. The number of temporary hit points equals 8 + your Constitution modifier at 21st level.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        },
+        {
+          "feature": "InspireByDeed",
+          "level": 16,
+          "name": "Inspire by Deed",
+          "text": "You can spend 2 action points during an encounter, instead of only 1.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "War Chanter — Paragon Path (PHB2 p. 81)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "arcane-wellspring",
+      "name": "Arcane Wellspring",
+      "class": "sorcerer",
+      "features": [
+        {
+          "feature": "DoubleResistance",
+          "level": 11,
+          "name": "Double Resistance",
+          "text": "If you have Dragon Magic, choose a second damage type for your Dragon Soul class feature. If you have Wild Magic, roll twice on the Wild Soul table after each extended rest. (If you get the same result a second time, roll again.) Whichever of these two Spell Source options you have, you gain resistance to both damage types, and your arcane powers ignore any target's resistance to both types up to the value of your resistance.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        },
+        {
+          "feature": "SplitSpellAction",
+          "level": 11,
+          "name": "Split Spell Action",
+          "text": "You can spend an action point to target an additional creature when you use an arcane power that normally targets only one, instead of taking an extra action.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        },
+        {
+          "feature": "AntagonisticTransposition",
+          "level": 16,
+          "name": "Antagonistic Transposition",
+          "text": "When you use an arcane power that is an area or a close attack, you can teleport two creatures hit by the attack, swapping their positions before resolving the attack.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Arcane Wellspring — Paragon Path (PHB2 p. 148)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "demonskin-adept",
+      "name": "Demonskin Adept",
+      "class": "sorcerer",
+      "features": [
+        {
+          "feature": "DemonFury",
+          "level": 11,
+          "name": "Demon Fury",
+          "text": "When you spend an action point to take an extra action, you and your allies gain a +3 bonus to attack rolls until the start of your next turn, and your enemies gain a +3 bonus to their attack rolls against you until the start of your next turn.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        },
+        {
+          "feature": "VariableResistance",
+          "level": 11,
+          "name": "Variable Resistance",
+          "text": "Once per encounter as a minor action, you can change the damage type that you resist through your Dragon Soul or Wild Soul class feature. Choose the new damage type from those available in the class feature.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        },
+        {
+          "feature": "GlimpseOfTheAbyss",
+          "level": 16,
+          "name": "Glimpse of the Abyss",
+          "text": "When you score a critical hit, you and the target are blinded until the start of your next turn.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Demonskin Adept — Paragon Path (PHB2 p. 149)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "dragonsoul-heir",
+      "name": "Dragonsoul Heir",
+      "class": "sorcerer",
+      "features": [
+        {
+          "feature": "DraconicDurability",
+          "level": 11,
+          "name": "Draconic Durability",
+          "text": "Your number of healing surges per day increases by two.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        },
+        {
+          "feature": "DraconicResilienceAction",
+          "level": 11,
+          "name": "Draconic Resilience Action",
+          "text": "When you spend an action point to take an extra action, you also gain a number of temporary hit points equal to one-half your level.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        },
+        {
+          "feature": "DragonSoulResistance",
+          "level": 16,
+          "name": "Dragon Soul Resistance",
+          "text": "The resistance provided by your Dragon Soul class feature increases by 10.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Dragonsoul Heir — Paragon Path (PHB2 p. 150)",
+        "book": "PHB2"
+      }
+    },
+    {
+      "id": "wild-mage",
+      "name": "Wild Mage",
+      "class": "sorcerer",
+      "features": [
+        {
+          "feature": "ChaosAction",
+          "level": 11,
+          "name": "Chaos Action",
+          "text": "When you spend an action point to take an extra action, you can roll a d6 to also gain one of the benefits below.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        },
+        {
+          "feature": "WildSurge",
+          "level": 11,
+          "name": "Wild Surge",
+          "text": "When you roll a natural 1 on an attack roll for an arcane power, you can take the miss result and your Unfettered Power class feature, or you can roll a d6 to substitute one of the results below.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        },
+        {
+          "feature": "CriticalSurge",
+          "level": 16,
+          "name": "Critical Surge",
+          "text": "When you score a critical hit, it deals 1d10 extra damage.",
+          "note": "Not built yet: this path feature has no effect in combat."
+        }
+      ],
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/02_paths_arcane.md",
+        "heading": "Wild Mage — Paragon Path (PHB2 p. 151)",
+        "book": "PHB2"
+      }
     }
   ]
 }

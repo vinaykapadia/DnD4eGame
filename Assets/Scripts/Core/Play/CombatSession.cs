@@ -1630,6 +1630,8 @@ namespace DnD4e.Core.Play
             if (user == Encounter.Active && user.NoStandardActions) Encounter.Budget?.ForbidStandard();
             PathAfterAttack(user, outcome);
             InvokerAfterAttack(user, outcome);
+            BardAfterAttack(user, outcome);
+            SorcererAfterAttack(user, outcome);
         }
 
         private static readonly PowerDefinition VillainsNightmareCancel = PowerResolver.Synthetic("warlord-villains-nightmare-cancel", "Villain's Nightmare", PowerAction.ImmediateInterrupt);

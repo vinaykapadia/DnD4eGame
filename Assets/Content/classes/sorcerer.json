@@ -1,0 +1,165 @@
+{
+  "classes": [
+    {
+      "id": "sorcerer",
+      "name": "Sorcerer",
+      "role": "Striker",
+      "powerSource": "Arcane",
+      "keyAbilities": [
+        "Charisma",
+        "Dexterity",
+        "Strength"
+      ],
+      "hitPointsAtFirstLevel": 12,
+      "hitPointsPerLevel": 5,
+      "healingSurgesPerDay": 6,
+      "defenseBonuses": {
+        "Will": 2
+      },
+      "armorProficiencies": [
+        "cloth"
+      ],
+      "shieldProficiencies": [],
+      "weaponProficiencies": [
+        "simple-melee",
+        "simple-ranged"
+      ],
+      "implements": [
+        "staff"
+      ],
+      "fixedSkills": [
+        "arcana"
+      ],
+      "skillChoiceGroups": [],
+      "extraSkills": 3,
+      "classSkills": [
+        "arcana",
+        "athletics",
+        "bluff",
+        "diplomacy",
+        "dungeoneering",
+        "endurance",
+        "history",
+        "insight",
+        "intimidate",
+        "nature"
+      ],
+      "features": [
+        "SpellSource"
+      ],
+      "featureChoices": [
+        {
+          "id": "spell-source",
+          "name": "Spell Source",
+          "options": [
+            {
+              "id": "dragon",
+              "name": "Dragon Magic",
+              "features": [
+                "DragonMagic"
+              ],
+              "powers": [],
+              "bonusFeats": []
+            },
+            {
+              "id": "wild",
+              "name": "Wild Magic",
+              "features": [
+                "WildMagic"
+              ],
+              "powers": [],
+              "bonusFeats": []
+            }
+          ]
+        },
+        {
+          "id": "soul",
+          "name": "Dragon Soul or Wild Soul damage type",
+          "options": [
+            {
+              "id": "acid",
+              "name": "Acid",
+              "features": [],
+              "powers": [],
+              "bonusFeats": []
+            },
+            {
+              "id": "cold",
+              "name": "Cold",
+              "features": [],
+              "powers": [],
+              "bonusFeats": []
+            },
+            {
+              "id": "fire",
+              "name": "Fire",
+              "features": [],
+              "powers": [],
+              "bonusFeats": []
+            },
+            {
+              "id": "force",
+              "name": "Force",
+              "features": [],
+              "powers": [],
+              "bonusFeats": []
+            },
+            {
+              "id": "lightning",
+              "name": "Lightning",
+              "features": [],
+              "powers": [],
+              "bonusFeats": []
+            },
+            {
+              "id": "necrotic",
+              "name": "Necrotic",
+              "features": [],
+              "powers": [],
+              "bonusFeats": []
+            },
+            {
+              "id": "poison",
+              "name": "Poison",
+              "features": [],
+              "powers": [],
+              "bonusFeats": []
+            },
+            {
+              "id": "psychic",
+              "name": "Psychic",
+              "features": [],
+              "powers": [],
+              "bonusFeats": []
+            },
+            {
+              "id": "radiant",
+              "name": "Radiant",
+              "features": [],
+              "powers": [],
+              "bonusFeats": []
+            },
+            {
+              "id": "thunder",
+              "name": "Thunder",
+              "features": [],
+              "powers": [],
+              "bonusFeats": []
+            }
+          ]
+        }
+      ],
+      "featurePowers": [],
+      "bonusFeats": [],
+      "atWillPicks": 2,
+      "encounterPicks": 1,
+      "dailyPicks": 1,
+      "deityRule": "None",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/sorcerer.md",
+        "heading": "Class Traits (PHB2 p. 136)",
+        "book": "PHB2"
+      }
+    }
+  ]
+}

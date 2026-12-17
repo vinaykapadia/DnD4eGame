@@ -1,0 +1,111 @@
+{
+  "classes": [
+    {
+      "id": "bard",
+      "name": "Bard",
+      "role": "Leader",
+      "powerSource": "Arcane",
+      "keyAbilities": [
+        "Charisma",
+        "Intelligence",
+        "Constitution"
+      ],
+      "hitPointsAtFirstLevel": 12,
+      "hitPointsPerLevel": 5,
+      "healingSurgesPerDay": 7,
+      "defenseBonuses": {
+        "Reflex": 1,
+        "Will": 1
+      },
+      "armorProficiencies": [
+        "cloth",
+        "leather",
+        "hide",
+        "chain"
+      ],
+      "shieldProficiencies": [
+        "light"
+      ],
+      "weaponProficiencies": [
+        "simple-melee",
+        "longsword",
+        "scimitar",
+        "short-sword",
+        "simple-ranged",
+        "military-ranged"
+      ],
+      "implements": [
+        "wand"
+      ],
+      "fixedSkills": [
+        "arcana"
+      ],
+      "skillChoiceGroups": [],
+      "extraSkills": 4,
+      "classSkills": [
+        "acrobatics",
+        "arcana",
+        "athletics",
+        "bluff",
+        "diplomacy",
+        "dungeoneering",
+        "heal",
+        "history",
+        "insight",
+        "intimidate",
+        "nature",
+        "perception",
+        "religion",
+        "streetwise"
+      ],
+      "features": [
+        "RitualCasting",
+        "SongOfRest",
+        "SkillVersatility",
+        "MulticlassVersatility"
+      ],
+      "featureChoices": [
+        {
+          "id": "bardic-virtue",
+          "name": "Bardic Virtue",
+          "options": [
+            {
+              "id": "cunning",
+              "name": "Virtue of Cunning",
+              "features": [
+                "VirtueOfCunning"
+              ],
+              "powers": [],
+              "bonusFeats": []
+            },
+            {
+              "id": "valor",
+              "name": "Virtue of Valor",
+              "features": [
+                "VirtueOfValor"
+              ],
+              "powers": [],
+              "bonusFeats": []
+            }
+          ]
+        }
+      ],
+      "featurePowers": [
+        "bard-majestic-word",
+        "bard-words-of-friendship"
+      ],
+      "bonusFeats": [
+        "ritual-caster"
+      ],
+      "atWillPicks": 2,
+      "encounterPicks": 1,
+      "dailyPicks": 1,
+      "deityRule": "None",
+      "source": {
+        "file": "04_character_creation_and_classes/03_classes_arcane/bard.md",
+        "heading": "Class Traits (PHB2 p. 66)",
+        "book": "PHB2"
+      }
+    }
+  ]
+}

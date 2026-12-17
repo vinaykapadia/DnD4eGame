@@ -43,10 +43,11 @@ namespace DnD4e.Core.Content
             "02_classes_martial/warlord.md", "03_classes_arcane/warlock.md", "03_classes_arcane/wizard_part1of2.md",
             "04_classes_divine/cleric.md", "04_classes_divine/paladin.md",
             "04_classes_divine/avenger.md", "04_classes_divine/invoker.md",
+            "03_classes_arcane/bard.md", "03_classes_arcane/sorcerer.md",
         };
 
         /// <summary>The PHB2 classes whose powers are imported.</summary>
-        public static readonly string[] Phb2Classes = { "Avenger", "Invoker" };
+        public static readonly string[] Phb2Classes = { "Avenger", "Invoker", "Bard", "Sorcerer" };
 
         public const string RaceFile = "01a_races.md";
 
@@ -67,9 +68,10 @@ namespace DnD4e.Core.Content
         };
 
         /// <summary>The PHB2 paragon paths and epic destinies that are imported.</summary>
-        public static readonly string[] Phb2Paths = { "Hammer of Judgment", "Oathsworn", "Unveiled Visage", "Zealous Assassin", "Angelic Aspect", "Blightspeaker", "Flame of Hope", "Hammer of Vengeance" };
+        public static readonly string[] Phb2Paths = { "Hammer of Judgment", "Oathsworn", "Unveiled Visage", "Zealous Assassin", "Angelic Aspect", "Blightspeaker", "Flame of Hope", "Hammer of Vengeance",
+            "Student of the Seven", "Summer Rhymer", "Voice of Thunder", "War Chanter", "Arcane Wellspring", "Demonskin Adept", "Dragonsoul Heir", "Wild Mage" };
 
-        public static readonly string[] Phb2Destinies = { "Revered One" };
+        public static readonly string[] Phb2Destinies = { "Revered One", "Fatesinger" };
 
         public const string DestinyFile = "06_paragon_paths_and_epic_destinies/06_epic_destinies.md";
 

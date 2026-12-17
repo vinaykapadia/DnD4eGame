@@ -210,6 +210,60 @@
         }
       ],
       "handAuthored": true
+    },
+    {
+      "id": "fatesinger-fragment-of-the-song",
+      "name": "Fragment of the Song",
+      "owner": "fatesinger",
+      "kind": "Utility",
+      "level": 26,
+      "usage": "Daily",
+      "keywords": [
+        "Arcane",
+        "Zone"
+      ],
+      "action": "Minor",
+      "range": {
+        "kind": "CloseBurst",
+        "size": 5,
+        "attackKind": "Close"
+      },
+      "target": {
+        "kind": "None",
+        "count": 1
+      },
+      "requirement": "None",
+      "trigger": "None",
+      "effect": [
+        {
+          "kind": "Zone",
+          "applies": "User",
+          "hook": "None",
+          "zone": {
+            "lasts": "Sustained",
+            "sustainAction": "Minor",
+            "moveDistance": 3,
+            "moveAction": "Move",
+            "obscured": "None",
+            "anchor": "None"
+          },
+          "types": "None",
+          "trick": "None",
+          "duration": "SaveEnds",
+          "regain": "AtWill"
+        }
+      ],
+      "text": [
+        "Daily ✦ Arcane, Zone · Minor Action · Close burst 5",
+        "Effect: The burst creates a zone of emboldening music that lasts until the end of your next turn. While within the zone, you and each ally can spend an action point to take two extra actions, instead of one. As a move action, you can move the zone 3 squares.",
+        "Sustain Minor: The zone persists."
+      ],
+      "unsupported": "effect: 'While within the zone, you and each ally can spend an action point to take two extra actions, instead of one'",
+      "source": {
+        "file": "04_character_creation_and_classes/06_paragon_paths_and_epic_destinies/06_epic_destinies.md",
+        "heading": "Fragment of the Song — Fatesinger Utility 26 (PHB2 p. 170)",
+        "book": "PHB2"
+      }
     }
   ]
 }

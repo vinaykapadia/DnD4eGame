@@ -75,7 +75,9 @@ namespace DnD4e.Tests.EditMode
         {
             var open = Lib.Feats.Where(f => f.Source != null && f.Source.File.Contains("heroic") && f.Unsupported != null).Select(f => f.Id).ToList();
             // The invoker feats that need an effect the engine lacks (the ally hit by a preserver's rebuke, a bonus to the next at-will attack, vulnerability to other damage) are still open.
-            Assert.That(open, Is.EqualTo(new[] { "mounted-combat", "insightful-preservation", "resonating-covenant", "scouring-wrath" }), "still open: " + string.Join(", ", open));
+            // The bard and sorcerer feats that need an effect the engine lacks (Virtue of Cunning's slide, a Wild Soul roll, a dagger implement, extra temporary hit points) are open too.
+            Assert.That(open, Is.EquivalentTo(new[] { "mounted-combat", "insightful-preservation", "resonating-covenant", "scouring-wrath",
+                "advantage-of-cunning", "arcane-spellfury", "disciplined-wild-soul", "improved-majestic-word", "sorcerous-blade-channeling", "strength-of-valor" }), "still open: " + string.Join(", ", open));
         }
 
         // ---- Weapon damage feats

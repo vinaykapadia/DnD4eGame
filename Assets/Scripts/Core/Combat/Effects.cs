@@ -331,6 +331,10 @@ namespace DnD4e.Core.Combat
         public bool Untargetable { get; set; }
         /// <summary>A hit on the holder by <see cref="SourceId"/> or its side also deals this much ongoing damage.</summary>
         public int BleedsWhenHit { get; set; }
+        /// <summary>A hit on the holder by <see cref="SourceId"/> or its side gives the attacker this many temporary hit points (war song strike).</summary>
+        public int RewardTempHp { get; set; }
+        /// <summary>A hit on the holder by <see cref="SourceId"/> or its side heals the attacker this many hit points (stirring shout).</summary>
+        public int RewardHeal { get; set; }
         /// <summary>After a standard action the holder makes a basic attack as a free action, once.</summary>
         public bool FollowUpBasicAttack { get; set; }
         /// <summary>With <see cref="CannotSeeId"/>: ends when the unseen creature leaves its square.</summary>

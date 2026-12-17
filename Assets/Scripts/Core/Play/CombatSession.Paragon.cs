@@ -297,6 +297,14 @@ namespace DnD4e.Core.Play
         private void FirstBloodied(Combatant c, Combatant by)
         {
             if (!IsUp(c) || !Grid.IsPlaced(c)) return;
+            // Scales of the Dragon: "the first time you become bloodied in an encounter, +2 AC until the end of the encounter"
+            // (sorcerer.md "Dragon Magic", PHB2 p. 137).
+            if (c.Has(ClassFeature.DragonMagic) && c.Has(ClassFeature.SpellSource))
+            {
+                c.AddEffect(new Effect("Scales of the Dragon", c.Id, DurationKind.EndOfEncounter)
+                    { DefenseModifier = 2, DefenseOnly = DefenseKind.AC, Beneficial = true }, Encounter.Active?.Id);
+                Say($"{c.Id} gains +2 AC until the end of the encounter (Scales of the Dragon).");
+            }
             // Storm Fury: "all your enemies within 10 squares of you take 5 + your Wisdom modifier lightning damage".
             if (c.Has(ClassFeature.StormFury))
                 foreach (var foe in Placed(e => !e.IsAllyOf(c) && Squares(c, e) <= 10))
